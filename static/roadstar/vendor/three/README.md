@@ -1,4 +1,4 @@
-# three.js, only the parts road-chart.js, gate-truck.js and lorries.js use
+# three.js, only the parts city-chart.js, gate-truck.js and lorries.js use
 
 Version 0.188.0. To build it again:
 
