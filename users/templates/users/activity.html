@@ -1,0 +1,55 @@
+{% extends "users/layout.html" %}
+{% load i18n %}
+{% load ui %}
+{% block title %}{% translate "Harakatlar tarixi" %}{% endblock %}
+{% block heading %}{% translate "Harakatlar tarixi" %}{% endblock %}
+{% block here %}{% translate "Harakatlar tarixi" %}{% endblock %}
+{% block content %}
+<div class="card filters filters-tall">
+<form class="toolbar" method="get" data-live-list>
+  {% if chosen.object %}<input type="hidden" name="object" value="{{ chosen.object }}">{% endif %}
+  <div class="search">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input type="search" name="q" value="{{ query }}" placeholder="{% translate "Shartnoma raqami, nomi yoki xodim" %}" aria-label="{% translate "Harakatlardan qidirish" %}">
+  </div>
+  {% include "users/_period.html" %}
+  <div class="selects">
+  {% for name, label, all, options in filters %}
+  <select class="form-select filter-select" name="{{ name }}" aria-label="{{ label }}">
+    <option value="">{{ all }}</option>
+    {% for value, title in options %}<option value="{{ value }}" {% for key, now in chosen.items %}{% if key == name and now == value %}selected{% endif %}{% endfor %}>{{ title|capfirst }}</option>{% endfor %}
+  </select>
+  {% endfor %}
+  </div>
+  <noscript><button class="btn btn-primary">{% translate "Ko'rsatish" %}</button></noscript>
+  <span data-live>{% if is_filtered %}<a class="btn btn-quiet" href="{% url 'users:activity' %}"><i class="bi bi-trash" aria-hidden="true"></i>{% translate "Tozalash" %}</a>{% endif %}</span>
+</form>
+</div>
+
+<div class="card" data-live>
+  {% if page.object_list %}
+  <table class="data log">
+    <thead><tr><th>{% translate "Vaqti" %}</th><th>{% translate "Kim" %}</th><th>{% translate "Harakat" %}</th><th>{% translate "Nima" %}</th><th>{% translate "O'zgarishlar" %}</th></tr></thead>
+    <tbody>
+      {% for log in page %}
+      <tr>
+        <td class="num nowrap">{{ log.created_at|date:"d.m.Y" }} <span class="muted">{{ log.created_at|date:"H:i" }}</span></td>
+        <td class="log-who">{{ log.who }}</td>
+        <td><span class="state event-{{ log.event }}">{{ log.get_event_display|capfirst }}</span></td>
+        <td class="log-what"><small>{{ log.kind }}</small>{% if log.url %}<a href="{{ log.url }}">{{ log.label|default:"—"|truncatechars:90 }}</a>{% else %}<b>{{ log.label|truncatechars:90 }}</b>{% endif %}{% if log.department %}<small>{{ log.department.department_name }}</small>{% endif %}</td>
+        <td class="log-changes">{% if log.changes %}
+          {% if log.lines %}<ul>{% for line in log.lines %}{% include "users/_change.html" %}{% endfor %}</ul>{% endif %}
+          {% if log.more %}<details><summary>{{ log.more_title }}</summary><ul>{% for line in log.more %}{% include "users/_change.html" %}{% endfor %}</ul></details>{% endif %}
+        {% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "users/_pager.html" %}
+  {% elif is_filtered %}
+  <div class="empty"><i class="bi bi-search" aria-hidden="true"></i><h3>{% translate "Mos harakat topilmadi" %}</h3><p>{% translate "Boshqa davr yoki so'z bilan qidirib ko'ring." %}</p><a class="btn btn-quiet" href="{% url 'users:activity' %}">{% translate "Barcha harakatlar" %}</a></div>
+  {% else %}
+  <div class="empty"><i class="bi bi-clock-history" aria-hidden="true"></i><h3>{% translate "Hali harakat yo'q" %}</h3><p>{% translate "Kim nimani yaratgani, o'zgartirgani yoki o'chirgani shu yerda ko'rinadi." %}</p></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -121,22 +121,24 @@
   </div>
 
   <div class="aside">
+    {% if sees_log %}
     <section class="card">
-      <div class="card-head"><h2>{% translate "So'nggi o'zgarishlar" %}</h2></div>
+      <div class="card-head"><h2>{% translate "So'nggi o'zgarishlar" %}</h2><a class="small" href="{% url 'users:activity' %}">{% translate "Hammasi" %}</a></div>
       <div class="card-body">
         {% if logs %}
         <ul class="timeline">
           {% for log in logs %}
           <li class="dot-{{ log.event }}">
             <time datetime="{{ log.created_at|date:'c' }}" title="{{ log.created_at|date:'d.m.Y H:i' }}">{{ log.created_at|date:"d.m.y" }}</time>
-            <div>{% if log.contract %}<a href="{% url 'contracts:detail' log.contract.pk %}">{% blocktranslate with code=log.contract.code %}{{ code }}-shartnoma{% endblocktranslate %}</a>{% else %}{% translate "Shartnoma" %}{% endif %} {{ log.get_event_display }}
-              <div class="small muted">{{ log.author.get_full_name|default:log.author.username }}</div></div>
+            <div>{{ log.kind }} {% if log.url %}<a href="{{ log.url }}">{{ log.label }}</a>{% else %}<b>{{ log.label }}</b>{% endif %}
+              <div class="small muted">{{ log.get_event_display|capfirst }}: {{ log.who }}</div></div>
           </li>
           {% endfor %}
         </ul>
         {% else %}<p class="muted m-0">{% translate "Hali o'zgarish yo'q." %}</p>{% endif %}
       </div>
     </section>
+    {% endif %}
 
     <section class="card">
       <div class="card-head"><h2>{% translate "Eng ko'p sotilgan" %} <span class="sub">{% translate "6 oyda" %}</span></h2></div>

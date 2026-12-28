@@ -11,10 +11,11 @@ from django.shortcuts import get_object_or_404, render, redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _, pgettext
-from .decorators import department_required
+from .decorators import department_required, is_superadmin
 from .listing import paginate, xlsx_response
 from .templatetags.ui import CLIENT_KINDS
 from .models import UserProfile, Client_company, Client_Person, Department
+from contracts.activity import describe
 from contracts.models import ContractNew, ContractItem, ActivityLog
 from products.models import Mahsulot
 from .forms import CustomUserForm
@@ -92,13 +93,11 @@ def index(request):
     for row in top_products:
         row['width'] = round((row['summ'] or 0) / best * 100, 1)
 
-    logs = ActivityLog.objects.filter(content_type__app_label='contracts', content_type__model='contractnew')
+    sees_log = is_superadmin(request.user)
+    logs = ActivityLog.objects.filter(event__in=['create', 'edit', 'delete', 'close', 'cancel', 'restore', 'archive'])
     if not everyone:
-        logs = logs.filter(object_id__in=ContractNew.objects.filter(partner=profile.department).values('pk'))
-    logs = list(logs.select_related('author').order_by('-created_at')[:8])
-    logged = ContractNew.objects.in_bulk([log.object_id for log in logs])
-    for log in logs:
-        log.contract = logged.get(log.object_id)
+        logs = logs.filter(department=profile.department)
+    logs = describe(logs.select_related('author', 'content_type').order_by('-pk')[:8]) if sees_log else []
 
     return render(request, "users/index.html", {
         "profile": profile,
@@ -110,6 +109,7 @@ def index(request):
         "tallest": tallest,
         "top_products": top_products,
         "recent": contracts.select_related('client_company', 'client_person', 'partner').order_by('-id')[:8],
+        "sees_log": sees_log,
         "logs": logs,
     })
 
@@ -147,7 +147,7 @@ def logout_view(request):
 def choose_department(request):
     if request.user.is_superuser:
         # `createsuperuser` makes no profile, and without one no page opens.
-        profile, _ = UserProfile.objects.get_or_create(user=request.user, defaults={'role': 'superadmin'})
+        profile = UserProfile.objects.get_or_create(user=request.user, defaults={'role': 'superadmin'})[0]
     else:
         profile = get_object_or_404(UserProfile, user=request.user)
 
@@ -644,17 +644,13 @@ def departments(request):
         "department": department
     })
 
-def can_edit_mail_settings(user):
-    return user.is_superuser or UserProfile.objects.filter(user=user, role='superadmin').exists()
-
-
 @login_required
 def create_department(request):
 
     profile = get_object_or_404(UserProfile, user=request.user)
     return render(request, "users/add_department.html", {
         "profile": profile,
-        "can_edit_mail": can_edit_mail_settings(request.user),
+        "can_edit_mail": is_superadmin(request.user),
     }) 
 
 @login_required
@@ -679,7 +675,7 @@ def save_department(request):
         department.phone_number = request.POST.get("phone_number")
         department.head_of_company = request.POST.get("head_of_company")
         department.category = request.POST.get("category")
-        if can_edit_mail_settings(request.user):
+        if is_superadmin(request.user):
             department.email = request.POST.get("email", "").strip() or None
             # The saved password is never sent to the browser. Empty means "keep it".
             app_password = request.POST.get("app_password", "").replace(" ", "")
@@ -702,5 +698,5 @@ def edit_department(request, pk):
     return render(request, "users/add_department.html", {
         "profile": profile,
         "department": department,
-        "can_edit_mail": can_edit_mail_settings(request.user),
+        "can_edit_mail": is_superadmin(request.user),
     })
