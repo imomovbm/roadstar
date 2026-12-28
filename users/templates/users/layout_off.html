@@ -9,13 +9,18 @@
 <div class="load-bar" aria-hidden="true"></div>
 {% block main %}
 <main class="gate">
-  <a class="brand" href="{% url 'users:login' %}"><img src="{% asset 'roadstar/img/logo.svg' %}" alt="Road Star"></a>
-  <div class="card gate-card">{% block content %}{% endblock %}</div>
+  {# A flat road first. gate-truck.js puts the 3D lorry on it when the page is ready and the browser can draw it. #}
+  <div class="gate-road" data-lorry="{% block lorry %}drives{% endblock %}" data-three="{% asset 'roadstar/vendor/three/three.slim.min.js' %}" data-lorries="{% asset 'roadstar/js/lorries.js' %}" data-logo="{% asset 'roadstar/img/logo.svg' %}">
+    <a class="brand" href="{% url 'users:login' %}"><img src="{% asset 'roadstar/img/logo.svg' %}" alt="Road Star" width="92" height="56"></a>
+    <h2>Shartnoma tuzishdan yetkazib berishgacha</h2>
+    <p>Mijozlar, mahsulotlar va shartnomalar bitta joyda.</p>
+  </div>
+  <div class="gate-form"><div>{% block content %}{% endblock %}</div></div>
 </main>
-<div class="gate-road" aria-hidden="true">{% include "users/_truck_side.html" only %}</div>
 {% endblock main %}
 {% include "users/_overlays.html" %}
 <script src="{% asset 'roadstar/vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
 <script src="{% asset 'roadstar/js/app.js' %}"></script>
+<script type="module" src="{% asset 'roadstar/js/gate-truck.js' %}"></script>
 </body>
 </html>

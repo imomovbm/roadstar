@@ -69,6 +69,34 @@ class PagesTests(TestCase):
         self.profile = UserProfile.objects.create(user=self.user, role='moder', department=self.department)
         self.client.force_login(self.user)
 
+    def test_menu_is_short_and_marks_the_open_page(self):
+        def menu(name):
+            html = self.client.get(reverse(name)).content.decode()
+            return html[html.index('<nav class="sidebar"'):].split('</nav>')[0]
+        links = ('users:index', 'contracts:index', 'sms_gate:index', 'users:client_company', 'users:client_person',
+                 'products:index', 'users:departments')
+        for name in links + ('users:create_client_company', 'products:create'):
+            html = menu(name)
+            self.assertEqual(html.count('class="side-link"'), len(links))
+            self.assertEqual(html.count('aria-current="page"'), 1, name)
+            for link in links:
+                self.assertIn(f'href="{reverse(link)}"', html)
+
+    def test_administrator_pages_are_only_in_the_menu_of_administrators(self):
+        links = [f'href="{reverse(name)}"' for name in ('users:create_user', 'admin:index')]
+        for allowed in (False, True):
+            page = self.client.get(reverse('users:index'))
+            for link in links:
+                (self.assertContains if allowed else self.assertNotContains)(page, link)
+            User.objects.filter(pk=self.user.pk).update(is_superuser=True, is_staff=True)
+
+    def test_sign_in_page_works_without_the_lorry(self):
+        self.client.logout()
+        url = reverse('users:login')
+        self.assertContains(self.client.get(url), 'data-lorry="drives"')
+        self.assertContains(self.client.post(url, {'username': 'operator', 'password': 'xato'}), 'data-lorry="waits"')
+        self.assertEqual(self.client.post(url, {'username': 'operator', 'password': 'pass'}).status_code, 302)
+
     def test_client_search_filter_and_export(self):
         Client_company.objects.create(client_name='Alfa Savdo', tin_number='111111111', verified=True)
         Client_company.objects.create(client_name='Beta', pinfl_number_if_yatt='12345678901234')

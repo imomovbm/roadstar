@@ -4,7 +4,8 @@
 {% block heading %}Shartnomalar{% endblock %}
 {% block actions %}
 <span data-live>{% if page.paginator.count %}<a class="btn btn-good" href="{% querystring export='xlsx' page=None %}" data-download="Excel fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Excelga yuklab olish</a>{% endif %}</span>
-<div class="dropdown">
+{# In the menu too: shown here only while the menu is hidden #}
+<div class="dropdown in-menu-too">
   <button type="button" class="btn btn-primary" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-plus-lg" aria-hidden="true"></i>Yangi shartnoma</button>
   <ul class="dropdown-menu dropdown-menu-end">{% include "contracts/_new_contract_links.html" %}</ul>
 </div>
