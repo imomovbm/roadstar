@@ -36,7 +36,7 @@ Remove this section when everything is done.
 |---|---|
 | Bosh sahifa | See this month's contracts, open and closed totals, the last six months, best-selling products and recent activity, for the chosen department or for all. |
 | Shartnomalar | Create a contract with a company, a sole trader (YATT) or a person, or copy an older one. Search by number, client, INN or phone, filter by date and status, and download the list to Excel. |
-| Contract page | Edit clauses, add new ones, make additional agreements, mark the contract as signed, cancel or delete it, download PDF and Word, and see whether each message was sent. |
+| Contract page | See which stage the contract has reached, edit clauses, add new ones, make additional agreements, mark the contract as signed, cancel or delete it, download PDF and Word, and see whether each message was sent. |
 | Yuridik shaxs va YATT, Jismoniy shaxslar | Keep the client lists, search them, download them to Excel and start a contract from a client's page. |
 | Tashkilotlar | Keep the departments that sell. Each has its own bank details and contract numbers. |
 | Mahsulotlar | Keep the products, their units and default prices. An archived product is not offered in new contracts, and old contracts keep it. |
@@ -55,6 +55,10 @@ The search starts by itself when the number is complete, and the message lists t
 soliq.uz is not known to supply the bank account, MFO or bank name. The bank name is filled in from the MFO
 when a client of that bank was saved before. `users/soliq.py` picks the fields, and
 `python manage.py soliq_fields INN` lists everything soliq.uz returns.
+
+The clause editor offers bold, italic, underline, strikethrough, superscript and subscript, lists and
+alignment. The page, the PDF and the Word file show the same result. Text pasted from Word keeps these
+formats and loses its fonts and colours.
 
 PDF and Word downloads open once the contract has a QR code. The code links to the PDF, which anyone
 with the link can open without logging in.
@@ -160,6 +164,7 @@ stopped the site because nobody uses it, that happens at the next visit to any p
 | `contracts/services.py` | Creating and editing a contract, contract numbers |
 | `contracts/notifications.py` | The e-mail and SMS queue |
 | `contracts/utils.py` | PDF, Word and QR code files, default clause texts |
+| `contracts/clauses.py` | Reads the text from the clause editor and writes it to the page, the PDF and the Word file |
 | `users/` | Login, staff profiles, departments, clients, soliq.uz lookup, dashboard |
 | `products/` | Products |
 | `sms_gate/` | The Excel page |
@@ -168,6 +173,10 @@ stopped the site because nobody uses it, that happens at the next visit to any p
 | `static/roadstar/` | The design of the site: `css/app.css`, and `js/app.js` for all pages |
 | `static/roadstar/js/contract-form.js` | Product rows, totals and client search on the contract form |
 | `static/roadstar/js/client-lookup.js` | Fills the client fields on all forms |
+| `static/roadstar/js/editor.js` | The clause editor |
+| `static/roadstar/js/road-chart.js` | The 3D chart on the home page. It uses `vendor/three/`, a small build of three.js. Without 3D support the page shows plain columns |
+| `static/roadstar/js/road-truck.js` | The lorry on the contract page |
+| `static/roadstar/img/logo.svg` | The Road Star logo |
 | `users/templates/users/layout.html` | The frame of every page: menu, search, messages |
 | `users/listing.py` | Paging, date filters and Excel export of the lists |
 | `passenger_wsgi.py`, `tmp/restart.txt` | Start and restart the application under Passenger |
@@ -184,6 +193,8 @@ Superusers also see **Yangi foydalanuvchi** (add a staff member) and **Admin pan
   new database, make the first product a placeholder.
 - **Access:** every logged-in user can choose any department. The role in a profile limits one
   thing: only SuperAdmin and superusers can change a department's e-mail and app password.
+- **New format in the clause editor:** add it to `contracts/clauses.py` first, for the page, the PDF and the Word
+  file. Everything that file does not know is removed when the text is saved.
 - **Cancelled contracts:** the QR code of a cancelled contract opens its PDF without a login, marked as cancelled.
 - **New files in `static/`:** git keeps only `static/roadstar/` and `static/fonts/` and ignores the rest. After
   changing static files on the server, run `python manage.py collectstatic`.
