@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:11+0500\n"
+"POT-Creation-Date: 2026-12-28 23:34+0500\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -84,6 +84,9 @@ msgstr "Unit"
 
 msgid "Narxi"
 msgstr "Price"
+
+msgid "Mahsulot rasmi"
+msgstr "Picture of the product"
 
 msgid "Arxiv"
 msgstr "Archive"
@@ -1043,8 +1046,14 @@ msgstr "The code from the national electronic catalogue (tasnif.soliq.uz)."
 msgid "Shtrix kod"
 msgstr "Barcode"
 
-msgid "Mahsulot rasmi"
-msgstr "Picture of the product"
+msgid "Boshqa rasm tanlash"
+msgstr "Choose another picture"
+
+msgid "“Avtomatik” tanlansa, rasm mahsulot nomiga qarab o'zgaradi."
+msgstr "With “Automatic”, the picture follows the product's name."
+
+msgid "Avtomatik"
+msgstr "Automatic"
 
 msgid "Harakatini ko'rsatish"
 msgstr "Show it moving"
@@ -1056,8 +1065,8 @@ msgstr "Unnamed product"
 msgid "<span data-price>%(cost)s</span> so'm"
 msgstr "<span data-price>%(cost)s</span> UZS"
 
-msgid "Rasm mahsulot nomiga qarab o'zi tanlanadi va shartnomaga chiqmaydi."
-msgstr "The picture is chosen from the product's name and does not appear in the contract."
+msgid "Rasm faqat saytda ko'rinadi, shartnomaga chiqmaydi."
+msgstr "The picture is shown only on the site, not in the contract."
 
 msgid "Ma'lumotlarini o'zgartirish"
 msgstr "Edit details"
@@ -1704,9 +1713,24 @@ msgstr "contracts: <b>%(this)s</b>, last month: %(last)s"
 msgid "So'nggi 6 oydagi shartnomalar"
 msgstr "Contracts in the last 6 months"
 
+msgid "Grafik ko'rinishi"
+msgstr "Chart view"
+
+msgid "Ustunlar"
+msgstr "Columns"
+
+msgid "3D shahar"
+msgstr "3D city"
+
+msgid "Chiziqli grafik"
+msgstr "Line graph"
+
 #, python-format
 msgid "%(month)s: %(closed)s yopilgan, %(open)s ochiq, %(canceled)s bekor qilingan, %(summ)s so'm"
 msgstr "%(month)s: %(closed)s closed, %(open)s open, %(canceled)s cancelled, %(summ)s UZS"
+
+msgid "Bu oy hali tugamagan"
+msgstr "This month is not over yet"
 
 msgid "Jadval ko'rinishida"
 msgstr "Show as a table"

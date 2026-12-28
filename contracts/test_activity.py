@@ -281,6 +281,13 @@ class ActivityPageTests(Fixtures, TestCase):
         self.assertContains(page, '<ins>&lt;b&gt;Yangi&lt;/b&gt;</ins>')
         self.assertContains(page, reverse('users:edit_client_company', args=[self.contract.client_company_id]))
 
+    def test_picture_of_a_product_is_shown_by_its_name(self):
+        UserProfile.objects.update(role='superadmin')
+        self.client.post(reverse('products:save'), {
+            'product_id': self.product.pk, 'name': 'Damas', 'category': '1', 'measurement': '1', 'cost': '1 000', 'picture': 'bus'})
+        self.assertIn(['picture', None, 'bus'], ActivityLog.objects.get(content_type__model='mahsulot', event='edit').changes)
+        self.assertContains(self.page(kind='product', event='edit'), '<ins>Avtobus</ins>')
+
     def test_entries_without_details_or_with_things_that_are_gone(self):
         UserProfile.objects.update(role='superadmin')
         contracts = ContentType.objects.get_for_model(ContractNew)
