@@ -1,17 +1,17 @@
 {% extends "users/layout.html" %}
 {% load ui %}
-{# Page of one client. add_company/add_yatt/add_person.html fill the blocks. #}
-{% block title %}{{ client.client_name|default:person.client_name|default:"Yangi mijoz" }}{% endblock %}
-{% block heading %}{{ client.client_name|default:person.client_name|default:"Yangi mijoz" }}{% endblock %}
+{# Page of one client. add_company/add_yatt/add_person.html fill the blocks. `record` is the client, empty for a new one. #}
+{% block title %}{{ record.client_name|default:"Yangi mijoz" }}{% endblock %}
+{% block heading %}{{ record.client_name|default:"Yangi mijoz" }}{% endblock %}
 {% block content %}
-{% if not client and not person %}
+{% if not record %}
 <nav class="seg mb-3" aria-label="Mijoz turi">
   <a href="{% url 'users:create_client_company' %}" {% if request.resolver_match.url_name == 'create_client_company' %}aria-current="page"{% endif %}>Yuridik shaxs</a>
   <a href="{% url 'users:create_client_yatt' %}" {% if request.resolver_match.url_name == 'create_client_yatt' %}aria-current="page"{% endif %}>YATT</a>
   <a href="{% url 'users:create_client_person' %}" {% if request.resolver_match.url_name == 'create_client_person' %}aria-current="page"{% endif %}>Jismoniy shaxs</a>
 </nav>
 {% endif %}
-<div class="{% if client or person %}with-aside{% else %}narrow{% endif %}">
+<div class="{% if record %}with-aside{% else %}narrow{% endif %}">
   <form method="post" class="card" data-validate data-guard {% block form_attributes %}{% endblock %}>
     {% csrf_token %}
     <div class="card-body">
@@ -19,7 +19,7 @@
         {% block fields %}{% endblock %}
         <div class="col-12">
           <label class="switch-card">
-            <input class="form-check-input" type="checkbox" name="verified" value="true" {% if client.verified or person.verified %}checked{% endif %}>
+            <input class="form-check-input" type="checkbox" name="verified" value="true" {% if record.verified %}checked{% endif %}>
             <span>Ma'lumotlar tekshirilgan<small>soliq.uz dan topilganda o'zi belgilanadi.</small></span>
           </label>
         </div>
@@ -28,10 +28,10 @@
     <div class="form-foot">
       <button type="submit" class="btn btn-primary">Saqlash</button>
       <button type="button" class="btn btn-quiet" id="edit-btn" disabled>Tahrirlash</button>
-      {% if not client and not person %}<button type="reset" class="btn btn-link">Tozalash</button>{% endif %}
+      {% if not record %}<button type="reset" class="btn btn-link">Tozalash</button>{% endif %}
     </div>
   </form>
-  {% if client or person %}
+  {% if record %}
   <aside class="aside">
     <section class="card">
       <div class="card-head"><h2>Shartnomalari</h2>{% if contracts %}<span class="muted num">{{ contracts|length }} ta</span>{% endif %}</div>
@@ -49,7 +49,7 @@
           </li>
           {% endfor %}
         </ul>
-        {% if contracts|length > 10 %}<a class="d-inline-block mt-3" href="{% url 'contracts:index' %}?q={{ client.tin_number|default:person.tin_number|default:client.client_name|default:person.client_name|urlencode }}">Barcha shartnomalari</a>{% endif %}
+        {% if contracts|length > 10 %}<a class="d-inline-block mt-3" href="{% url 'contracts:index' %}?q={{ record.tin_number|default:record.client_name|urlencode }}">Barcha shartnomalari</a>{% endif %}
         {% else %}<p class="muted m-0">Bu tashkilot nomidan hali shartnoma tuzilmagan.</p>{% endif %}
       </div>
     </section>

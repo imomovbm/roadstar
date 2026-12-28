@@ -1,6 +1,7 @@
 import smtplib
 import threading
 from datetime import timedelta
+from io import BytesIO
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
@@ -8,9 +9,11 @@ from django.core import mail
 from django.core.management import call_command
 from django.db import DatabaseError, connection
 from django.test import TestCase, TransactionTestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 from eskiz_sms.exceptions import HTTPError
+from openpyxl import load_workbook
 
 from contracts import notifications
 from contracts.models import ActivityLog, Agreement, ContractContext, ContractNew, Notification
@@ -317,10 +320,16 @@ class PageTests(Fixtures, TestCase):
         self.assertEqual(self.client.get(reverse('contracts:public_contract_pdf', args=[contract.public_token])).status_code, 200)
 
     def test_list_query_count_does_not_grow(self):
-        for i in range(10):
-            self.create(tin_number=str(100000000 + i))
-        with self.assertNumQueries(4):
-            self.client.get(reverse('contracts:index'))
+        for url in (reverse('contracts:index'), reverse('users:index'), reverse('users:client_company')):
+            ContractNew.objects.all().delete()
+            self.create(tin_number='100000000')
+            with CaptureQueriesContext(connection) as few:
+                self.client.get(url)
+            for i in range(1, 8):
+                self.create(tin_number=str(100000000 + i))
+            with CaptureQueriesContext(connection) as many:
+                self.client.get(url)
+            self.assertEqual(len(few), len(many), url)
 
     def test_every_page_opens(self):
         contract = self.create()
@@ -336,9 +345,127 @@ class PageTests(Fixtures, TestCase):
             ('contracts:context_text', [contract.pk, 2]), ('contracts:new_context', [contract.pk]),
             ('contracts:create_contract_company', []), ('contracts:create_contract_yatt', []),
             ('contracts:create_contract_person', []), ('contracts:edit_contract_company', [contract.pk]),
+            ('contracts:additional', [contract.pk, Agreement.objects.create(contract=contract, code=1).pk]),
+            ('users:create_client_company', []), ('users:create_client_person', []), ('users:create_department', []),
         ]
         for name, args in pages:
             self.assertEqual(self.client.get(reverse(name, args=args)).status_code, 200, name)
+
+
+@override_settings(NOTIFICATIONS_BACKGROUND=False)
+class ContractListTests(Fixtures, TestCase):
+    def setUp(self):
+        super().setUp()
+        self.first = self.create(client_name='Alfa Savdo', tin_number='111111111')
+        self.second = self.create(client_name='=Beta()', tin_number='222222222', phone_number='+998930000000')
+        ContractNew.objects.filter(pk=self.first.pk).update(created_date='2026-01-15')
+        ContractNew.objects.filter(pk=self.second.pk).update(created_date='2026-03-20')
+
+    def codes(self, **params):
+        response = self.client.get(reverse('contracts:index'), params)
+        self.assertEqual(response.status_code, 200)
+        return [contract.code for contract in response.context['page']]
+
+    def test_search(self):
+        self.assertEqual(self.codes(), ['2', '1'])
+        self.assertEqual(self.codes(q='savdo alfa'), ['1'])
+        self.assertEqual(self.codes(q='222222222'), ['2'])
+        self.assertEqual(self.codes(q='99893'), ['2'])
+        self.assertEqual(self.codes(q='yoq'), [])
+
+    def test_period_in_the_new_and_the_old_form(self):
+        self.assertEqual(self.codes(**{'from': '2026-01-01', 'to': '2026-01-31'}), ['1'])
+        self.assertEqual(self.codes(**{'from': '2026-01-31', 'to': '2026-01-01'}), ['1'])
+        self.assertEqual(self.codes(date_range='2026-03-01 to 2026-03-31'), ['2'])
+        self.assertEqual(self.codes(**{'from': '2026-02-31'}), ['2', '1'])
+
+    def test_status_tabs(self):
+        self.client.post(reverse('contracts:close', args=[self.first.pk]))
+        self.client.post(reverse('contracts:cancel', args=[self.second.pk]))
+        self.assertEqual(self.codes(contract_status='closed'), ['1'])
+        self.assertEqual(self.codes(contract_status='canceled'), ['2'])
+        self.assertEqual(self.codes(contract_status='open'), [])
+
+    def test_old_contracts_are_reachable_by_page(self):
+        for i in range(25):
+            self.create(tin_number=str(300000000 + i))
+        self.assertEqual(self.codes(page=2), ['2', '1'])
+        self.assertEqual(self.codes(page=99), ['2', '1'])
+
+    def test_other_departments_stay_hidden(self):
+        other = Department.objects.create(department_name='Boshqa', tin_number='399999999', category='1')
+        ContractNew.objects.filter(pk=self.first.pk).update(partner=other)
+        self.assertEqual(self.codes(), ['2'])
+        found = self.client.get(reverse('users:global_search'), {'q': '1'}).json()['results']
+        self.assertNotIn('№ 1', [row['title'] for row in found])
+
+    def test_excel_export_follows_the_filter_and_has_no_formulas(self):
+        response = self.client.get(reverse('contracts:index'), {'export': 'xlsx', 'q': 'beta'})
+        sheet = load_workbook(BytesIO(response.content)).active
+        self.assertEqual(sheet.max_row, 2)
+        self.assertEqual((sheet['A2'].value, sheet['D2'].value, sheet['D2'].data_type), ('2', '=Beta()', 's'))
+        self.assertEqual(sheet['G2'].value, 4500000)
+
+    def test_dashboard_numbers(self):
+        self.client.post(reverse('contracts:close', args=[self.second.pk]))
+        ContractNew.objects.update(created_date=timezone.localdate())
+        totals = self.client.get(reverse('users:index')).context['totals']
+        self.assertEqual((totals['month_count'], totals['month_summ']), (2, 9000000))
+        self.assertEqual((totals['open_count'], totals['closed_count'], totals['closed_summ']), (1, 1, 4500000))
+        response = self.client.get(reverse('users:index'))
+        self.assertEqual(response.context['top_products'][0]['pieces'], 6)
+        self.assertEqual((response.context['monthly'][-1]['open'], response.context['monthly'][-1]['closed']), (1, 1))
+
+
+@override_settings(NOTIFICATIONS_BACKGROUND=False)
+class ContractFormTests(Fixtures, TestCase):
+    def test_copy_brings_the_client_and_the_items(self):
+        contract = self.create(client_name='Alfa Savdo')
+        Mahsulot.objects.update(deleted=True)  # still offered, because the copied contract has it
+        response = self.client.get(reverse('contracts:create_contract_company'), {'copy': contract.pk})
+        self.assertContains(response, 'value="Alfa Savdo"')
+        self.assertEqual([(row['id'], row['cost']) for row in response.context['rows']], [(2, 1000000), (2, 2500000)])
+        self.assertEqual([product['id'] for product in response.context['products']], [2])
+
+    def test_contract_for_a_chosen_client(self):
+        client = Client_company.objects.create(client_name='Gamma', tin_number='444444444')
+        url = reverse('contracts:create_contract_company')
+        self.assertContains(self.client.get(url, {'client': client.pk}), 'value="Gamma"')
+        for wrong in ('999999', 'abc', ''):
+            self.assertEqual(self.client.get(url, {'client': wrong, 'copy': wrong}).status_code, 200)
+
+    def test_archived_products_are_not_offered(self):
+        Mahsulot.objects.filter(pk=1).update(deleted=True)
+        response = self.client.get(reverse('contracts:create_contract_company'))
+        self.assertEqual([product['id'] for product in response.context['products']], [2])
+
+    def test_agreement_needs_a_clause(self):
+        contract = self.create()
+        add, save = (reverse(f'contracts:{name}', args=[contract.pk]) for name in ('add_additional', 'save_additional'))
+        self.assertRedirects(self.client.post(add), reverse('contracts:detail', args=[contract.pk]))
+        self.assertContains(self.client.post(add, {'items[]': ['2-1']}), 'name="text_2_1"')
+        self.client.post(save, {'text_2_1': '  '})
+        self.assertFalse(Agreement.objects.exists())
+        response = self.client.post(save, {'text_2_1': 'Yangi matn'}, follow=True)
+        self.assertContains(response, 'Yangi matn')
+
+    def test_clause_text_cannot_carry_a_script(self):
+        contract = self.create()
+        ContractContext.objects.create(contract=contract, paragraph_number=2, key='text', value=1,
+                                       paragraph_text='<b>Matn</b><script>alert(1)</script><img src=x onerror=alert(2)>')
+        for name, args in (('detail', [contract.pk]), ('context', [contract.pk]), ('context_text', [contract.pk, 2])):
+            page = self.client.get(reverse(f'contracts:{name}', args=args)).content.decode()
+            self.assertIn('<b>Matn</b>', page, name)
+            self.assertNotIn('<script>alert(1)', page, name)
+            self.assertNotIn('onerror', page, name)
+
+    def test_canceled_pdf_opens_for_the_client_only_when_canceled(self):
+        contract = self.create()
+        url = reverse('contracts:canceled_pdf', args=[contract.public_token])
+        self.client.logout()
+        self.assertEqual(self.client.get(url).status_code, 302)
+        ContractNew.objects.filter(pk=contract.pk).update(canceled=True)
+        self.assertEqual(self.client.get(url).status_code, 200)
 
 
 class HelperTests(TestCase):

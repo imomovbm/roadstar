@@ -122,7 +122,7 @@
           <li>
             <div><span>{{ row.name|default:"Nomsiz mahsulot" }}</span><b class="num nowrap" title="{{ row.summ|money }} so'm">{{ row.summ|short_money }}</b></div>
             <i class="bar" style="width: {{ row.width|stringformat:'.1f' }}%"></i>
-            <small>{{ row.amount|money }} ta</small>
+            <small>{{ row.pieces|money }} ta</small>
           </li>
           {% endfor %}
         </ol>
