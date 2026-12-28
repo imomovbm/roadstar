@@ -1,0 +1,143 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Roadstar\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+msgid "Yopish"
+msgstr "Закрыть"
+
+msgid "Tasdiqlaysizmi?"
+msgstr "Подтверждаете?"
+
+msgid "Tasdiqlash"
+msgstr "Подтвердить"
+
+msgid "Parollar bir xil emas"
+msgstr "Пароли не совпадают"
+
+msgid "Ro'yxatdan tanlang"
+msgstr "Выберите из списка"
+
+msgid "Bu maydonni to'ldiring"
+msgstr "Заполните это поле"
+
+msgid "Email noto'g'ri. Masalan: ism@mail.uz"
+msgstr "Неверный email. Пример: ism@mail.uz"
+
+msgid "Format noto'g'ri"
+msgstr "Неверный формат"
+
+msgid "Qiymat noto'g'ri"
+msgstr "Неверное значение"
+
+#, javascript-format
+msgid "%s ta maydonni tekshiring."
+msgstr "Полей с ошибкой: %s."
+
+msgid "Fayl tayyorlanmoqda…"
+msgstr "Файл готовится…"
+
+msgid "Havola nusxalandi. Uni mijozga yuborishingiz mumkin."
+msgstr "Ссылка скопирована. Её можно отправить клиенту."
+
+msgid "Havolani nusxalang:"
+msgstr "Скопируйте ссылку:"
+
+msgid "Parolni yashirish"
+msgstr "Скрыть пароль"
+
+msgid "Parolni ko'rsatish"
+msgstr "Показать пароль"
+
+#, javascript-format
+msgid "“%s” bo'yicha hech narsa topilmadi."
+msgstr "По запросу «%s» ничего не найдено."
+
+msgid "Avval INN kiriting."
+msgstr "Сначала введите ИНН."
+
+msgid "Avval JSHSHIR kiriting."
+msgstr "Сначала введите ПИНФЛ."
+
+msgid "Maydonlarni qulflash"
+msgstr "Заблокировать поля"
+
+msgid "Qo'lda o'zgartirish"
+msgstr "Изменить вручную"
+
+msgid "Sessiya tugagan. Sahifani yangilab, qayta kiring."
+msgstr "Сеанс завершён. Обновите страницу и войдите снова."
+
+msgid "soliq.uz dan qidirish uchun pasport seriya va raqamini kiriting (AA1234567)."
+msgstr "Для поиска на soliq.uz введите серию и номер паспорта (AA1234567)."
+
+msgid "Tizimda bunday mijoz yo'q."
+msgstr "Такого клиента в системе нет."
+
+msgid "Bu shaxs topilmadi. Ma'lumotlarni qo'lda kiriting."
+msgstr "Этот человек не найден. Введите данные вручную."
+
+msgid "Ma'lumot topilmadi."
+msgstr "Данные не найдены."
+
+#, javascript-format
+msgid "Qo'lda kiriting: %s."
+msgstr "Введите вручную: %s."
+
+#, javascript-format
+msgid "Mijoz tizimda topildi: %s."
+msgstr "Клиент найден в системе: %s."
+
+#, javascript-format
+msgid "Bu mijoz tizimda bor: %s. Saqlasangiz, ma'lumotlari yangilanadi."
+msgstr "Этот клиент уже есть в системе: %s. При сохранении его данные обновятся."
+
+#, javascript-format
+msgid "Diqqat, soliq.uz dagi holati: %s."
+msgstr "Внимание, статус на soliq.uz: %s."
+
+#, javascript-format
+msgid "%s dan to'ldirildi: %s."
+msgstr "Заполнено из %s: %s."
+
+msgid "Ma'lumot olib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."
+msgstr "Не удалось получить данные. Проверьте интернет и попробуйте ещё раз."
+
+msgid "Mahsulotni tanlang"
+msgstr "Выберите товар"
+
+msgid "Mahsulot topilmadi"
+msgstr "Товар не найден"
+
+#, javascript-format
+msgid "%s ta"
+msgstr "%s шт."
+
+msgid "INN"
+msgstr "ИНН"
+
+msgid "JSHSHIR"
+msgstr "ПИНФЛ"
+
+msgid "Bunday mijoz topilmadi. Ma'lumotlarni quyida kiriting."
+msgstr "Такой клиент не найден. Введите данные ниже."
+
+msgid "Qidirilmoqda…"
+msgstr "Идёт поиск…"
+
+msgid "Kiritgan ma'lumotlaringiz tiklandi."
+msgstr "Введённые вами данные восстановлены."
+
+msgid "Formani tozalash"
+msgstr "Очистить форму"
+
+msgid "Kiritilgan barcha ma'lumotlar o'chadi."
+msgstr "Все введённые данные будут удалены."
+
+msgid "Tozalash"
+msgstr "Очистить"

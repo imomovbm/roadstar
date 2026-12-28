@@ -1,4 +1,4 @@
-{# Both parties' details at the end of a contract or agreement. `code` is the QR image, if there is one. #}
+{% load i18n %}{# Both parties' details at the end of a contract or agreement. `code` is the QR image, if there is one. #}
 <div class="parties">
   <div>
     <strong>“СОТУВЧИ”</strong>
@@ -30,4 +30,4 @@
     <strong class="mt-3">{{ contract.get_head_of_company|default_if_none:'' }}</strong>
   </div>
 </div>
-{% if code %}<img class="qr" src="{{ code }}" alt="QR kod">{% endif %}
+{% if code %}<img class="qr" src="{{ code }}" alt="{% translate "QR kod" %}">{% endif %}

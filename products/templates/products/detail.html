@@ -1,39 +1,40 @@
 {% extends "users/layout.html" %}
-{% block title %}{{ product.item_name|default:"Yangi mahsulot" }}{% endblock %}
-{% block crumbs %}<li><a href="{% url 'products:index' %}">Mahsulotlar</a></li>{% endblock %}
-{% block heading %}{{ product.item_name|default:"Yangi mahsulot" }}{% endblock %}
+{% load i18n %}
+{% block title %}{{ product.item_name|default:_("Yangi mahsulot") }}{% endblock %}
+{% block crumbs %}<li><a href="{% url 'products:index' %}">{% translate "Mahsulotlar" %}</a></li>{% endblock %}
+{% block heading %}{{ product.item_name|default:_("Yangi mahsulot") }}{% endblock %}
 {% block content %}
 <form method="post" class="card narrow" action="{% url 'products:save' %}" data-validate data-guard>
   {% csrf_token %}
   <input type="hidden" name="product_id" value="{{ product.id|default:'' }}">
   <div class="card-body">
     <div class="row g-3">
-      {% include "users/fields/_input.html" with id="name" label="Mahsulot nomi" value=product.item_name required=True maxlength="255" only %}
-      {% include "users/fields/_input.html" with id="cost" label="Narxi, so'm" value=product.default_cost required=True mask="money" mode="numeric" hint="QQS bilan. Shartnomada o'zgartirish mumkin." col="col-md-6" only %}
+      {% include "users/fields/_input.html" with id="name" label=_("Mahsulot nomi") value=product.item_name required=True maxlength="255" only %}
+      {% include "users/fields/_input.html" with id="cost" label=_("Narxi, so'm") value=product.default_cost required=True mask="money" mode="numeric" hint=_("QQS bilan. Shartnomada o'zgartirish mumkin.") col="col-md-6" only %}
       <div class="col-md-6" data-field>
-        <label for="measurement" class="form-label">O'lchov birligi</label>
+        <label for="measurement" class="form-label">{% translate "O'lchov birligi" %}</label>
         <select class="form-select" name="measurement" id="measurement">
-          <option value="1" {% if product.measurement == '1' %}selected{% endif %}>Dona</option>
-          <option value="2" {% if product.measurement == '2' %}selected{% endif %}>Litr</option>
+          <option value="1" {% if product.measurement == '1' %}selected{% endif %}>{% translate "Dona" %}</option>
+          <option value="2" {% if product.measurement == '2' %}selected{% endif %}>{% translate "Litr" %}</option>
         </select>
       </div>
       <div class="col-12" data-field>
-        <label for="category" class="form-label">Kategoriya</label>
+        <label for="category" class="form-label">{% translate "Kategoriya" %}</label>
         {% with category=product.category|default:profile.department.category %}
         <select class="form-select" name="category" id="category">
-          <option value="1" {% if category == '1' %}selected{% endif %}>Yuk mashinasi</option>
-          <option value="2" {% if category == '2' %}selected{% endif %}>Avtoehtiyot qismlari</option>
+          <option value="1" {% if category == '1' %}selected{% endif %}>{% translate "Yuk mashinasi" %}</option>
+          <option value="2" {% if category == '2' %}selected{% endif %}>{% translate "Avtoehtiyot qismlari" %}</option>
         </select>
         {% endwith %}
       </div>
-      {% include "users/fields/_input.html" with id="code" label="MXIK kodi va nomi" value=product.code maxlength="255" hint="Yagona elektron milliy katalogdagi (tasnif.soliq.uz) kod." only %}
-      {% include "users/fields/_input.html" with id="cypher_code" label="Shtrix kod" value=product.cypher_code maxlength="255" only %}
+      {% include "users/fields/_input.html" with id="code" label=_("MXIK kodi va nomi") value=product.code maxlength="255" hint=_("Yagona elektron milliy katalogdagi (tasnif.soliq.uz) kod.") only %}
+      {% include "users/fields/_input.html" with id="cypher_code" label=_("Shtrix kod") value=product.cypher_code maxlength="255" only %}
     </div>
   </div>
   <div class="form-foot">
-    <button type="submit" class="btn btn-primary">Saqlash</button>
-    <a class="btn btn-link" href="{% url 'products:index' %}">Ortga</a>
+    <button type="submit" class="btn btn-primary">{% translate "Saqlash" %}</button>
+    <a class="btn btn-link" href="{% url 'products:index' %}">{% translate "Ortga" %}</a>
   </div>
 </form>
 {% endblock %}
-{% block here %}{% if product %}Ma'lumotlarini o'zgartirish{% else %}Yangi mahsulot{% endif %}{% endblock %}
+{% block here %}{% if product %}{% translate "Ma'lumotlarini o'zgartirish" %}{% else %}{% translate "Yangi mahsulot" %}{% endif %}{% endblock %}

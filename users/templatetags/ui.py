@@ -6,9 +6,16 @@ from django import template
 from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.templatetags.static import static
+from django.urls import reverse
+from django.utils import translation
+from django.utils.formats import get_format
 from django.utils.html import format_html
+from django.utils.translation import gettext, gettext_lazy
+
+from roadstar_project.language import js_texts_for, translate_stored
 
 register = template.Library()
+register.filter('translate_stored', translate_stored)
 
 NBSP = '\u00a0'
 
@@ -31,10 +38,23 @@ def asset(path):
     return f"{static(path)}?v={version}" if version else static(path)
 
 
+@register.simple_tag
+def js_texts():
+    """URL of the script with gettext() for the current language. It must come before our own scripts."""
+    language = translation.get_language()
+    return f"{reverse('js_texts', args=[language])}?v={js_texts_for(language)[1]}"
+
+
+@register.simple_tag
+def languages():
+    """(code, name) of every language, each in its own words. Django's own tag translates the names."""
+    return settings.LANGUAGES
+
+
 CLIENT_KINDS = {
-    'company': ('building', 'Yuridik shaxs'),
-    'yatt': ('shop', 'YATT'),
-    'person': ('person', 'Jismoniy shaxs'),
+    'company': ('building', gettext_lazy('Yuridik shaxs')),
+    'yatt': ('shop', gettext_lazy('YATT')),
+    'person': ('person', gettext_lazy('Jismoniy shaxs')),
 }
 
 
@@ -65,9 +85,9 @@ def short_money(value):
         number = int(value or 0)
     except (TypeError, ValueError):
         return value
-    for size, name in ((10 ** 12, 'trln'), (10 ** 9, 'mlrd'), (10 ** 6, 'mln')):
+    for size, name in ((10 ** 12, gettext('trln')), (10 ** 9, gettext('mlrd')), (10 ** 6, gettext('mln'))):
         if abs(number) >= size:
-            text = f"{number / size:.1f}".removesuffix('.0').replace('.', ',')
+            text = f"{number / size:.1f}".removesuffix('.0').replace('.', get_format('DECIMAL_SEPARATOR'))
             return f"{text}{NBSP}{name}"
     return money(number)
 

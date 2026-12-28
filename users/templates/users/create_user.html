@@ -1,6 +1,7 @@
 {% extends "users/layout.html" %}
-{% block title %}Yangi foydalanuvchi{% endblock %}
-{% block heading %}Yangi foydalanuvchi{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Yangi foydalanuvchi" %}{% endblock %}
+{% block heading %}{% translate "Yangi foydalanuvchi" %}{% endblock %}
 {% block content %}
 <form method="post" class="card narrow" data-validate data-guard>
   {% csrf_token %}
@@ -18,9 +19,9 @@
     </div>
   </div>
   <div class="form-foot">
-    <button type="submit" class="btn btn-primary">Foydalanuvchi qo'shish</button>
-    <a class="btn btn-link" href="{% url 'users:index' %}">Ortga</a>
+    <button type="submit" class="btn btn-primary">{% translate "Foydalanuvchi qo'shish" %}</button>
+    <a class="btn btn-link" href="{% url 'users:index' %}">{% translate "Ortga" %}</a>
   </div>
 </form>
 {% endblock %}
-{% block here %}Yangi foydalanuvchi{% endblock %}
+{% block here %}{% translate "Yangi foydalanuvchi" %}{% endblock %}

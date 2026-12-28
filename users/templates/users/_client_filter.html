@@ -1,7 +1,7 @@
 {# Tabs and search above a client list. Parameters: placeholder, list_url #}
-{% load ui %}
+{% load ui i18n %}
 <div class="card filters">
-<nav class="seg" data-live aria-label="Tekshirilganligi bo'yicha">
+<nav class="seg" data-live aria-label="{% translate "Tekshirilganligi bo'yicha" %}">
   {% for key, label, count in tabs %}
   <a href="{% querystring verified_status=key page=None %}" {% if key == verified_status %}aria-current="true"{% endif %}>{{ label }} <small>{{ count|money }}</small></a>
   {% endfor %}
@@ -10,9 +10,9 @@
   {% if verified_status != 'all' %}<input type="hidden" name="verified_status" value="{{ verified_status }}">{% endif %}
   <div class="search">
     <i class="bi bi-search" aria-hidden="true"></i>
-    <input type="search" name="q" value="{{ query }}" placeholder="{{ placeholder }}" aria-label="Mijozlardan qidirish">
+    <input type="search" name="q" value="{{ query }}" placeholder="{{ placeholder }}" aria-label="{% translate "Mijozlardan qidirish" %}">
   </div>
-  <noscript><button class="btn btn-primary">Qidirish</button></noscript>
-  <span data-live>{% if query %}<a class="btn btn-quiet" href="{% url list_url %}"><i class="bi bi-trash" aria-hidden="true"></i>Tozalash</a>{% endif %}</span>
+  <noscript><button class="btn btn-primary">{% translate "Qidirish" %}</button></noscript>
+  <span data-live>{% if query %}<a class="btn btn-quiet" href="{% url list_url %}"><i class="bi bi-trash" aria-hidden="true"></i>{% translate "Tozalash" %}</a>{% endif %}</span>
 </form>
 </div>

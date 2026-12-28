@@ -1,3 +1,4 @@
+import logging
 import re
 from io import BytesIO
 
@@ -7,6 +8,9 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import render
+from django.utils.translation import gettext as _
+
+logger = logging.getLogger(__name__)
 
 CONTRACT_ROW = re.compile(r"^№.*\d.* от \d{2}\.\d{2}\.\d{4}$")
 MINIMUM = 1_000_000  # smaller debts and advances are not shown
@@ -47,7 +51,7 @@ def find_balances(rows):
         cells = list(row) + [None] * (ADVANCE + 1 - len(row))
         debt, advance = parse_number(cells[DEBT]), parse_number(cells[ADVANCE])
         if debt >= MINIMUM or advance >= MINIMUM:
-            clients.append({'contract': name.replace('от', 'raqamli'), 'debt': debt, 'advance': advance})
+            clients.append({'contract': name.replace('от', _('raqamli')), 'debt': debt, 'advance': advance})
     return clients
 
 
@@ -66,12 +70,13 @@ def send_sms(request):
     if request.method == 'POST':
         file = request.FILES.get('excel_file')
         if file is None:
-            messages.error(request, "Avval Excel faylni tanlang.")
+            messages.error(request, _("Avval Excel faylni tanlang."))
         else:
             try:
                 clients = find_balances(read_rows(file))
-            except Exception as error:  # a damaged or different file must not break the page
-                messages.error(request, f"Faylni o'qib bo'lmadi: {error}")
+            except Exception:  # a damaged or different file must not break the page
+                logger.warning("Debt file %s was not read", file.name, exc_info=True)
+                messages.error(request, _("Faylni o'qib bo'lmadi. U .xls yoki .xlsx ekanini va buzilmaganini tekshiring."))
             else:
                 context = {
                     'checked': True,
@@ -80,5 +85,5 @@ def send_sms(request):
                     'total_debt': sum(c['debt'] for c in clients),
                     'total_advance': sum(c['advance'] for c in clients),
                 }
-                messages.success(request, f"{len(clients)} ta mijoz topildi.")
+                messages.success(request, _("%(total)s ta mijoz topildi.") % {'total': len(clients)})
     return render(request, "sms_gate/sms.html", context)

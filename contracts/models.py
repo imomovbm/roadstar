@@ -8,6 +8,7 @@ from django.contrib.contenttypes.fields import GenericForeignKey
     
 from django.contrib.postgres.fields import ArrayField
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 
 def default_paragraph_numbers():
@@ -50,7 +51,7 @@ class ContractNew(models.Model):
         CLOSED: models.Q(done_deal=True, canceled=False),
         CANCELED: models.Q(canceled=True),
     }
-    STATUS_LABELS = {OPEN: 'Ochiq', CLOSED: 'Yopilgan', CANCELED: 'Bekor qilingan'}
+    STATUS_LABELS = {OPEN: _('Ochiq'), CLOSED: _('Yopilgan'), CANCELED: _('Bekor qilingan')}
 
     def __str__(self):
         return f"{self.code} raqamli yangi shartnoma"
@@ -156,9 +157,9 @@ class ContractItem(models.Model):
 
 class ActivityLog(models.Model):
     EVENT_CHOICES = [
-        ('create', 'yaratildi'),
-        ('edit', 'o\'zgartirildi'),
-        ('delete', 'o\'chirildi'),
+        ('create', _('yaratildi')),
+        ('edit', _('o\'zgartirildi')),
+        ('delete', _('o\'chirildi')),
     ]
 
     author = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -184,10 +185,10 @@ class Notification(models.Model):
     SENT = 'sent'
     FAILED = 'failed'
     STATUS_CHOICES = [
-        (PENDING, 'navbatda'),
-        (SENDING, 'yuborilmoqda'),
-        (SENT, 'yuborildi'),
-        (FAILED, 'yuborilmadi'),
+        (PENDING, _('navbatda')),
+        (SENDING, _('yuborilmoqda')),
+        (SENT, _('yuborildi')),
+        (FAILED, _('yuborilmadi')),
     ]
 
     contract = models.ForeignKey(ContractNew, on_delete=models.CASCADE, related_name="notifications")

@@ -1,63 +1,64 @@
 {% extends "users/layout.html" %}
+{% load i18n %}
 {% load ui %}
-{% block title %}{{ department.department_name|default:"Yangi tashkilot" }}{% endblock %}
-{% block crumbs %}<li><a href="{% url 'users:departments' %}">Bizning tashkilotlar</a></li>{% endblock %}
-{% block heading %}{{ department.department_name|default:"Yangi tashkilot" }}{% endblock %}
+{% block title %}{{ department.department_name|default:_("Yangi tashkilot") }}{% endblock %}
+{% block crumbs %}<li><a href="{% url 'users:departments' %}">{% translate "Bizning tashkilotlar" %}</a></li>{% endblock %}
+{% block heading %}{{ department.department_name|default:_("Yangi tashkilot") }}{% endblock %}
 {% block content %}
 <form method="post" class="card narrow" action="{% url 'users:save_department' %}" data-client-lookup="department" data-validate data-guard>
   {% csrf_token %}
   <input type="hidden" name="department_id" value="{{ department.id|default:'' }}">
   <section class="form-section">
-    <h2>Rekvizitlar</h2>
-    <p class="lead-text">Shartnomalarda “Sotuvchi” sifatida shu ma'lumotlar chiqadi.</p>
+    <h2>{% translate "Rekvizitlar" %}</h2>
+    <p class="lead-text">{% translate "Shartnomalarda “Sotuvchi” sifatida shu ma'lumotlar chiqadi." %}</p>
     <div class="row g-3">
       <div class="col-12" data-field>
-        <label for="tin_number" class="form-label">INN <span class="req" aria-hidden="true"></span></label>
+        <label for="tin_number" class="form-label">{% translate "INN" %} <span class="req" aria-hidden="true"></span></label>
         <div class="lookup">
           <input type="text" class="form-control" name="tin_number" id="tin_number" value="{{ department.tin_number|default:'' }}" required
-            pattern="\d{9,10}" maxlength="10" inputmode="numeric" data-mask="digits" data-error="INN 9 yoki 10 ta raqam bo'lishi kerak" autocomplete="off">
+            pattern="\d{9,10}" maxlength="10" inputmode="numeric" data-mask="digits" data-error="{% translate "INN 9 yoki 10 ta raqam bo'lishi kerak" %}" autocomplete="off">
           {% include "users/fields/_lookup_button.html" %}
         </div>
       </div>
-      {% include "users/fields/_input.html" with id="department" label="Tashkilot nomi" value=department.department_name required=True maxlength="100" only %}
-      {% include "users/fields/_input.html" with id="address" label="Manzil" value=department.address required=True only %}
+      {% include "users/fields/_input.html" with id="department" label=_("Tashkilot nomi") value=department.department_name required=True maxlength="100" only %}
+      {% include "users/fields/_input.html" with id="address" label=_("Manzil") value=department.address required=True only %}
       {% include "users/fields/_bank.html" with owner=department only %}
-      {% include "users/fields/_input.html" with id="phone_number" label="Telefon" value=department.phone_number required=True pattern="998[0-9]{9}" maxlength="12" mask="digits" mode="tel" type="tel" error="Telefon 998 va 9 ta raqam bo'lishi kerak" hint="Plyus belgisisiz: 998901234567" col="col-md-6" only %}
+      {% include "users/fields/_input.html" with id="phone_number" label=_("Telefon") value=department.phone_number required=True pattern="998[0-9]{9}" maxlength="12" mask="digits" mode="tel" type="tel" error=_("Telefon 998 va 9 ta raqam bo'lishi kerak") hint=_("Plyus belgisisiz: 998901234567") col="col-md-6" only %}
       <div class="col-md-6" data-field>
-        <label for="category" class="form-label">Nima sotadi</label>
+        <label for="category" class="form-label">{% translate "Nima sotadi" %}</label>
         <select class="form-select" name="category" id="category">
-          <option value="1" {% if department.category == '1' %}selected{% endif %}>Yuk mashinalari (avtosalon)</option>
-          <option value="2" {% if department.category == '2' %}selected{% endif %}>Avtoehtiyot qismlari</option>
+          <option value="1" {% if department.category == '1' %}selected{% endif %}>{% translate "Yuk mashinalari (avtosalon)" %}</option>
+          <option value="2" {% if department.category == '2' %}selected{% endif %}>{% translate "Avtoehtiyot qismlari" %}</option>
         </select>
       </div>
-      {% include "users/fields/_input.html" with id="head_of_company" label="Direktor" value=department.head_of_company required=True maxlength="100" only %}
+      {% include "users/fields/_input.html" with id="head_of_company" label=_("Direktor") value=department.head_of_company required=True maxlength="100" only %}
     </div>
   </section>
 
   {% if can_edit_mail %}
   <section class="form-section">
-    <h2>Email yuborish</h2>
-    <p class="lead-text">Shartnomalar mijozga shu Gmail manzilidan yuboriladi. Bu sozlamasiz shartnoma tuziladi, lekin email ketmaydi.</p>
+    <h2>{% translate "Email yuborish" %}</h2>
+    <p class="lead-text">{% translate "Shartnomalar mijozga shu Gmail manzilidan yuboriladi. Bu sozlamasiz shartnoma tuziladi, lekin email ketmaydi." %}</p>
     <div class="row g-3">
-      {% include "users/fields/_input.html" with id="email" label="Gmail manzili" value=department.email type="email" placeholder="tashkilot@gmail.com" col="col-md-6" only %}
+      {% include "users/fields/_input.html" with id="email" label=_("Gmail manzili") value=department.email type="email" placeholder=_("tashkilot@gmail.com") col="col-md-6" only %}
       <div class="col-md-6" data-field>
-        <label for="app_password" class="form-label">Gmail ilova paroli</label>
+        <label for="app_password" class="form-label">{% translate "Gmail ilova paroli" %}</label>
         <div class="password-field">
-          <input type="password" class="form-control" name="app_password" id="app_password" maxlength="100" autocomplete="new-password" placeholder="{% if department.app_password %}Saqlangan{% else %}16 ta harf{% endif %}">
-          <button type="button" class="icon-btn" data-show-password aria-label="Parolni ko'rsatish"><i class="bi bi-eye" aria-hidden="true"></i></button>
+          <input type="password" class="form-control" name="app_password" id="app_password" maxlength="100" autocomplete="new-password" placeholder="{% if department.app_password %}{% translate "Saqlangan" %}{% else %}{% translate "16 ta harf" %}{% endif %}">
+          <button type="button" class="icon-btn" data-show-password aria-label="{% translate "Parolni ko'rsatish" %}"><i class="bi bi-eye" aria-hidden="true"></i></button>
         </div>
-        <div class="form-text">{% if department.app_password %}Bo'sh qoldirsangiz, saqlangani o'zgarmaydi. {% endif %}Oddiy parol emas. Uni <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">Google hisobingizda</a> yaratasiz.</div>
+        <div class="form-text">{% if department.app_password %}{% translate "Bo'sh qoldirsangiz, saqlangani o'zgarmaydi." %} {% endif %}{% blocktranslate with link='<a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">'|safe %}Oddiy parol emas. Uni {{ link }}Google hisobingizda</a> yaratasiz.{% endblocktranslate %}</div>
       </div>
     </div>
   </section>
   {% endif %}
 
   <div class="form-foot">
-    <button type="submit" class="btn btn-primary">Saqlash</button>
-    <button type="button" class="btn btn-edit" id="edit-btn" disabled>Qo'lda o'zgartirish</button>
-    <a class="btn btn-link" href="{% url 'users:departments' %}">Ortga</a>
+    <button type="submit" class="btn btn-primary">{% translate "Saqlash" %}</button>
+    <button type="button" class="btn btn-edit" id="edit-btn" disabled>{% translate "Qo'lda o'zgartirish" %}</button>
+    <a class="btn btn-link" href="{% url 'users:departments' %}">{% translate "Ortga" %}</a>
   </div>
 </form>
 {% endblock %}
 {% block scripts %}<script src="{% asset 'roadstar/js/client-lookup.js' %}"></script>{% endblock %}
-{% block here %}{% if department %}Ma'lumotlarini o'zgartirish{% else %}Yangi tashkilot{% endif %}{% endblock %}
+{% block here %}{% if department %}{% translate "Ma'lumotlarini o'zgartirish" %}{% else %}{% translate "Yangi tashkilot" %}{% endif %}{% endblock %}
