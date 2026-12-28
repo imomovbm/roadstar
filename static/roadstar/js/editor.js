@@ -1,4 +1,4 @@
-/* Contract text editor (contracts/_editor.html).
+/* Contract text editor: one row of buttons (contracts/_editor_bar.html) for every .editor-text on the page.
  * It offers only formats that the page, the PDF and the Word file can all show (contracts/clauses.py).
  */
 (function () {
@@ -61,75 +61,81 @@
     return out;
   }
 
-  const editors = [...document.querySelectorAll('.editor')].map((box) => {
-    const text = box.querySelector('.editor-text');
-    const field = box.querySelector('input[type="hidden"]');
-    const buttons = [...box.querySelectorAll('[data-cmd]')];
-    buttons[0].tabIndex = 0;
+  const bar = document.querySelector('.editor-bar');
+  const buttons = [...bar.querySelectorAll('[data-cmd]')];
+  const textOf = (node) => (node instanceof Element ? node : node?.parentElement)?.closest('.editor-text') || null;
+  let current = null; // the text the buttons work on: the one with the cursor, also while a button has the focus
 
-    const refresh = () => buttons.forEach((button) => {
-      if (STATES.includes(button.dataset.cmd)) button.setAttribute('aria-pressed', document.queryCommandState(button.dataset.cmd));
-    });
-
-    const act = (command) => {
-      if (!text.contains(getSelection().anchorNode)) {
-        text.focus();
-        getSelection().selectAllChildren(text);
-        getSelection().collapseToEnd();
-      }
-      text.focus();
-      run('styleWithCSS', false);
-      if (command === 'clear') {
-        run('removeFormat');
-        ['insertUnorderedList', 'insertOrderedList'].forEach((list) => { if (document.queryCommandState(list)) run(list); });
-        run('justifyFull');
-      } else {
-        const before = letters();
-        run(command);
-        if (STATES.indexOf(command) > 5) restore(before);
-      }
-      refresh();
-    };
-
-    buttons.forEach((button) => {
-      button.addEventListener('mousedown', (event) => event.preventDefault()); // keep the selection
-      button.addEventListener('click', () => act(button.dataset.cmd));
-    });
-
-    // One Tab stop for the whole bar, arrows inside it
-    box.querySelector('.editor-bar').addEventListener('keydown', (event) => {
-      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-      const now = buttons.indexOf(document.activeElement);
-      if (!step || now < 0) return;
-      event.preventDefault();
-      const next = buttons[(now + step + buttons.length) % buttons.length];
-      buttons.forEach((button) => { button.tabIndex = button === next ? 0 : -1; });
-      next.focus();
-    });
-
-    let before = null;
-    text.addEventListener('beforeinput', (event) => { before = /^insert(Paragraph|LineBreak)$/.test(event.inputType) ? letters() : null; });
-    text.addEventListener('input', () => { if (before) { const was = before; before = null; restore(was); } });
-
-    text.addEventListener('paste', (event) => {
-      event.preventDefault();
-      const html = event.clipboardData.getData('text/html');
-      const words = event.clipboardData.getData('text/plain');
-      if (!html) { run('insertText', words); return; }
-      const page = new DOMParser().parseFromString(html, 'text/html');
-      run('styleWithCSS', false);
-      run('insertHTML', clean(page.body).replace(/^<div>(.*)<\/div>$/s, '$1').trim() || safe(words));
-    });
-    text.addEventListener('drop', (event) => event.preventDefault());
-
-    box.closest('form').addEventListener('formdata', (event) => event.formData.set(field.name, text.innerHTML));
-    return { text, refresh };
+  const refresh = () => buttons.forEach((button) => {
+    if (STATES.includes(button.dataset.cmd)) button.setAttribute('aria-pressed', document.queryCommandState(button.dataset.cmd));
   });
 
-  document.execCommand('defaultParagraphSeparator', false, 'div');
+  function act(command) {
+    if (!current?.isConnected) current = document.querySelector('.editor-text');
+    if (!current) return;
+    if (!current.contains(getSelection().anchorNode)) {
+      current.focus();
+      getSelection().selectAllChildren(current);
+      getSelection().collapseToEnd();
+    }
+    current.focus();
+    run('styleWithCSS', false);
+    if (command === 'clear') {
+      run('removeFormat');
+      ['insertUnorderedList', 'insertOrderedList'].forEach((list) => { if (document.queryCommandState(list)) run(list); });
+      run('justifyFull');
+    } else {
+      const before = letters();
+      run(command);
+      if (STATES.indexOf(command) > 5) restore(before);
+    }
+    refresh();
+  }
+
+  buttons[0].tabIndex = 0;
+  buttons.forEach((button) => {
+    button.addEventListener('mousedown', (event) => event.preventDefault()); // keep the selection
+    button.addEventListener('click', () => act(button.dataset.cmd));
+  });
+
+  // One Tab stop for the whole bar, arrows inside it
+  bar.addEventListener('keydown', (event) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    const now = buttons.indexOf(document.activeElement);
+    if (!step || now < 0) return;
+    event.preventDefault();
+    const next = buttons[(now + step + buttons.length) % buttons.length];
+    buttons.forEach((button) => { button.tabIndex = button === next ? 0 : -1; });
+    next.focus();
+  });
+
+  // Texts come and go in the points editor, so the page listens for all of them.
+  let before = null;
+  document.addEventListener('beforeinput', (event) => {
+    if (textOf(event.target)) before = /^insert(Paragraph|LineBreak)$/.test(event.inputType) ? letters() : null;
+  });
+  document.addEventListener('input', () => { if (before) { const was = before; before = null; restore(was); } });
+  document.addEventListener('paste', (event) => {
+    if (!textOf(event.target)) return;
+    event.preventDefault();
+    const html = event.clipboardData.getData('text/html');
+    const words = event.clipboardData.getData('text/plain');
+    if (!html) { run('insertText', words); return; }
+    const page = new DOMParser().parseFromString(html, 'text/html');
+    run('styleWithCSS', false);
+    run('insertHTML', clean(page.body).replace(/^<div>(.*)<\/div>$/s, '$1').trim() || safe(words));
+  });
+  document.addEventListener('drop', (event) => { if (textOf(event.target)) event.preventDefault(); });
   document.addEventListener('selectionchange', () => {
-    const at = getSelection().anchorNode;
-    const editor = editors.find(({ text }) => text.contains(at));
-    if (editor) editor.refresh();
+    const text = textOf(getSelection().anchorNode);
+    if (!text) return;
+    current = text;
+    refresh();
   });
+
+  // A text with data-name is sent as a field of its form.
+  bar.closest('form').addEventListener('formdata', (event) => {
+    event.target.querySelectorAll('.editor-text[data-name]').forEach((text) => event.formData.set(text.dataset.name, text.innerHTML));
+  });
+  document.execCommand('defaultParagraphSeparator', false, 'div');
 }());

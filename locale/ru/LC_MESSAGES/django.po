@@ -2,6 +2,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 20:13+0500\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -47,12 +49,41 @@ msgstr "Для организации не указан email или парол�
 msgid ".env faylida ESKIZ_EMAIL va ESKIZ_PASSWORD yo'q"
 msgstr "В файле .env нет ESKIZ_EMAIL и ESKIZ_PASSWORD"
 
+msgid "Matn to'liq kelmadi. Sahifani yangilab, qayta urinib ko'ring."
+msgstr "Текст получен не полностью. Обновите страницу и попробуйте ещё раз."
+
+msgid "Bo'limlar juda ko'p."
+msgstr "Слишком много разделов."
+
+msgid "Shartnomada kamida bitta bo'lim bo'lishi kerak."
+msgstr "В договоре должен быть хотя бы один раздел."
+
+#, python-format
+msgid "%(number)s-bo'limning sarlavhasi bo'sh."
+msgstr "У раздела %(number)s нет заголовка."
+
+#, python-format
+msgid "%(number)s-bo'limning sarlavhasi juda uzun."
+msgstr "Заголовок раздела %(number)s слишком длинный."
+
+#, python-format
+msgid "%(number)s-bo'limda band yo'q. Band qo'shing yoki bo'limni o'chiring."
+msgstr "В разделе %(number)s нет пунктов. Добавьте пункт или удалите раздел."
+
+#, python-format
+msgid "%(number)s-bo'limda bandlar juda ko'p."
+msgstr "В разделе %(number)s слишком много пунктов."
+
+#, python-format
+msgid "%(number)s-band bo'sh. Matn yozing yoki bandni o'chiring."
+msgstr "Пункт %(number)s пуст. Напишите текст или удалите пункт."
+
 #, python-format
 msgid "%(number)s-band matni"
 msgstr "Текст пункта %(number)s"
 
-msgid "Band matni"
-msgstr "Текст пункта"
+msgid "Matnni kiriting"
+msgstr "Введите текст"
 
 msgid "Matnni formatlash"
 msgstr "Форматирование текста"
@@ -116,9 +147,6 @@ msgstr "По ширине"
 
 msgid "Formatni tozalash"
 msgstr "Очистить форматирование"
-
-msgid "Matnni kiriting"
-msgstr "Введите текст"
 
 #, python-format
 msgid "%(code)s-shartnomani o'zgartirish"
@@ -277,6 +305,70 @@ msgstr "QR-код"
 msgid "Shartnoma %(code)s"
 msgstr "Договор %(code)s"
 
+msgid "Band matnini yozing"
+msgstr "Напишите текст пункта"
+
+msgid "Yuqoriga"
+msgstr "Вверх"
+
+msgid "Bandni yuqoriga surish"
+msgstr "Переместить пункт вверх"
+
+msgid "Pastga"
+msgstr "Вниз"
+
+msgid "Bandni pastga surish"
+msgstr "Переместить пункт вниз"
+
+msgid "O'chirish"
+msgstr "Удалить"
+
+msgid "Bandni o'chirish"
+msgstr "Удалить пункт"
+
+msgid "Yana"
+msgstr "Ещё"
+
+msgid "Band uchun boshqa amallar"
+msgstr "Другие действия с пунктом"
+
+msgid "Pastiga band qo'shish"
+msgstr "Добавить пункт ниже"
+
+msgid "Tayyor bandlarga saqlash"
+msgstr "Сохранить в готовые пункты"
+
+msgid "Standart matnga qaytarish"
+msgstr "Вернуть стандартный текст"
+
+#, python-format
+msgid "%(number)s-bo'lim sarlavhasi"
+msgstr "Заголовок раздела %(number)s"
+
+msgid "Bo'lim sarlavhasi"
+msgstr "Заголовок раздела"
+
+msgid "Bo'limni yuqoriga"
+msgstr "Раздел вверх"
+
+msgid "Bo'limni yuqoriga surish"
+msgstr "Переместить раздел вверх"
+
+msgid "Bo'limni pastga"
+msgstr "Раздел вниз"
+
+msgid "Bo'limni pastga surish"
+msgstr "Переместить раздел вниз"
+
+msgid "Bo'limni o'chirish"
+msgstr "Удалить раздел"
+
+msgid "Band qo'shish"
+msgstr "Добавить пункт"
+
+msgid "Tayyor band qo'shish"
+msgstr "Добавить готовый пункт"
+
 #, python-format
 msgid "%(contract_code)s-shartnomaga %(code)s-kelishuv"
 msgstr "Соглашение %(code)s к договору %(contract_code)s"
@@ -317,25 +409,33 @@ msgstr "Текст договора %(code)s"
 msgid "Shartnoma matni"
 msgstr "Текст договора"
 
-msgid "Band qo'shish"
-msgstr "Добавить пункт"
+msgid "Bu shartnomaning qo'shimcha kelishuvi bor. Kelishuvda bandlar raqami bilan yozilgan, shuning uchun bandlar tartibini o'zgartirmaganingiz ma'qul."
+msgstr "У этого договора есть дополнительное соглашение. Пункты в нём указаны по номерам, поэтому порядок пунктов лучше не менять."
 
 #, python-format
-msgid "%(number)s-bandni o'zgartirish"
-msgstr "Изменить пункт %(number)s"
+msgid "Mahsulotlar jadvali. Uni <a href=\"%(goods_url)s\">Mijoz va mahsulotlar</a> sahifasida o'zgartirasiz."
+msgstr "Таблица товаров. Её можно изменить на странице <a href=\"%(goods_url)s\">Клиент и товары</a>."
 
-msgid "O'zgartirish"
-msgstr "Изменить"
+msgid "Yangi bo'lim qo'shish"
+msgstr "Добавить раздел"
+
+msgid "Tashkilot va mijoz ma'lumotlaridan o'zi yoziladi."
+msgstr "Заполняется автоматически из данных организации и клиента."
+
+msgid "Ko'rish"
+msgstr "Просмотр"
+
+msgid "Shartnoma shunday ko'rinadi"
+msgstr "Так будет выглядеть договор"
+
+msgid "Matndan qidirish"
+msgstr "Поиск по тексту"
+
+msgid "Tayyor bandlardan qidirish"
+msgstr "Поиск по готовым пунктам"
 
 msgid "Matni"
 msgstr "Текст"
-
-#, python-format
-msgid "%(number)s-band"
-msgstr "Пункт %(number)s"
-
-msgid "Band sarlavhasi"
-msgstr "Заголовок пункта"
 
 msgid "Qo'shimcha kelishuv"
 msgstr "Дополнительное соглашение"
@@ -351,13 +451,6 @@ msgstr "Сохранить соглашение"
 
 msgid "Yangi kelishuv"
 msgstr "Новое соглашение"
-
-msgid "Yangi band"
-msgstr "Новый пункт"
-
-#, python-format
-msgid "Yangi %(number)s-band"
-msgstr "Новый пункт %(number)s"
 
 msgid "Sahifa yo'li"
 msgstr "Путь к странице"
@@ -423,6 +516,9 @@ msgstr "Скачать Word"
 msgid "PDF, Word va mijoz uchun havola QR kod yaratilgandan keyin ochiladi."
 msgstr "PDF, Word и ссылка для клиента появятся после создания QR-кода."
 
+msgid "O'zgartirish"
+msgstr "Изменить"
+
 msgid "Qo'shimcha kelishuv tuzish"
 msgstr "Дополнительное соглашение"
 
@@ -445,9 +541,6 @@ msgstr "Договор будет убран из списка."
 #, python-format
 msgid "%(code)s-shartnomani o'chirasizmi?"
 msgstr "Удалить договор %(code)s?"
-
-msgid "O'chirish"
-msgstr "Удалить"
 
 msgid "Shartnomani o'chirish"
 msgstr "Удалить договор"
@@ -590,14 +683,18 @@ msgstr "Договор %(code)s сохранён."
 msgid "Xabar navbatga qo'yildi va tez orada qayta yuboriladi."
 msgstr "Сообщение поставлено в очередь и скоро будет отправлено ещё раз."
 
-msgid "Band saqlandi."
-msgstr "Пункт сохранён."
+#, python-format
+msgid "%(code)s-shartnoma ochiq emas, matnini o'zgartirib bo'lmaydi."
+msgstr "Договор %(code)s не открыт, его текст нельзя изменить."
 
-msgid "Yangi band qo'shildi."
-msgstr "Новый пункт добавлен."
+msgid "Siz yozayotganda bu matnni boshqa xodim ham o'zgartirdi. Quyida sizning matningiz. Saqlasangiz, ularning o'zgarishlari o'rniga shu yoziladi."
+msgstr "Пока вы писали, этот текст изменил другой сотрудник. Ниже ваш вариант. Если вы сохраните его, он заменит те изменения."
 
-msgid "Yangi band saqlanmadi."
-msgstr "Новый пункт не сохранён."
+msgid "Shartnoma matni saqlandi."
+msgstr "Текст договора сохранён."
+
+msgid "Band bo'sh."
+msgstr "Пункт пуст."
 
 #, python-format
 msgid "%(code)s-shartnoma yopilgan, uni o'chirib bo'lmaydi."

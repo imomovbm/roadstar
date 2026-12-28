@@ -11,10 +11,11 @@
 {% block content %}
 <form method="post" action="{% url 'contracts:save_additional' contract.pk %}" class="card" data-guard>
   {% csrf_token %}
+  {% include "contracts/_editor_bar.html" only %}
   <div class="card-body">
     <p class="muted">{% translate "Har bir bandning yangi matnini yozing. Asl shartnoma o'zgarmaydi." %}</p>
     {% for sp in subparagraphs_to_edit %}
-      {% include "contracts/_editor.html" with prefix="text_" key=sp.key number=sp.number text=sp.text only %}
+      {% include "contracts/_editor.html" with key=sp.key number=sp.number text=sp.text only %}
     {% endfor %}
   </div>
   <div class="form-foot">

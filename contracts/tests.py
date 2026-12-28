@@ -1,3 +1,4 @@
+import json
 import runpy
 import smtplib
 import threading
@@ -21,11 +22,20 @@ from openpyxl import load_workbook
 
 from contracts import notifications
 from contracts.clauses import clean_clause, simplify_html
-from contracts.models import ActivityLog, Agreement, ContractContext, ContractNew, Notification
+from contracts.models import ActivityLog, Agreement, ContractContext, ContractNew, Notification, SavedClause
+from contracts.sections import contract_sections, plain_sections, standard_sections, version
 from contracts.services import create_contract, parse_decimal
 from contracts.utils import num_to_uz_cyrillic_text
 from products.models import Mahsulot
 from users.models import Client_company, Client_Person, Department, UserProfile
+
+
+def editor_text(page):
+    """What the points editor sends back when nothing is changed."""
+    return [{
+        'header': section['header'], 'std': section['std'],
+        'clauses': [{'text': simplify_html(clause['text']), 'std': clause['std']} for clause in section['clauses']],
+    } for section in page.context['sections']]
 
 
 class Fixtures:
@@ -57,6 +67,10 @@ class Fixtures:
         response = self.client.post(reverse(f'contracts:create_contract_{kind}'), self.form(**changes))
         self.assertEqual(response.status_code, 302)
         return ContractNew.objects.order_by('-pk').first()
+
+    def save_text(self, contract, page, sections, name='context'):
+        return self.client.post(reverse(f'contracts:{name}', args=[contract.pk]), {
+            'version': page.context['version'], 'sections': json.dumps(sections)})
 
     def detail(self, contract):
         return self.client.get(reverse('contracts:detail', args=[contract.pk]))
@@ -481,7 +495,6 @@ class PageTests(Fixtures, TestCase):
             ('users:edit_department', [self.department.pk]), ('users:choose_department', []),
             ('products:index', []), ('products:create', []), ('products:edit', [2]), ('sms_gate:index', []),
             ('contracts:index', []), ('contracts:detail', [contract.pk]), ('contracts:context', [contract.pk]),
-            ('contracts:context_text', [contract.pk, 2]), ('contracts:new_context', [contract.pk]),
             ('contracts:create_contract_company', []), ('contracts:create_contract_yatt', []),
             ('contracts:create_contract_person', []), ('contracts:edit_contract_company', [contract.pk]),
             ('contracts:additional', [contract.pk, Agreement.objects.create(contract=contract, code=1).pk]),
@@ -592,7 +605,7 @@ class ContractFormTests(Fixtures, TestCase):
         contract = self.create()
         ContractContext.objects.create(contract=contract, paragraph_number=2, key='text', value=1,
                                        paragraph_text='<b>Matn</b><script>alert(1)</script><img src=x onerror=alert(2)>')
-        for name, args in (('detail', [contract.pk]), ('context', [contract.pk]), ('context_text', [contract.pk, 2])):
+        for name, args in (('detail', [contract.pk]), ('context', [contract.pk])):
             page = self.client.get(reverse(f'contracts:{name}', args=args)).content.decode()
             self.assertIn('<b>Matn</b>', page, name)
             self.assertNotIn('<script>alert(1)', page, name)
@@ -600,15 +613,16 @@ class ContractFormTests(Fixtures, TestCase):
 
     def test_formatted_clause_on_the_page_in_pdf_and_in_word(self):
         contract = self.create()
-        page = self.client.get(reverse('contracts:context_text', args=[contract.pk, 2]))
-        self.assertContains(page, 'data-cmd="italic"')
-        texts = {f"text_{c['key']}": c['text'] for c in page.context['paragraph']['clauses']}
-        self.client.post(reverse('contracts:save_context_text'), {
-            'id': contract.pk, 'num': 2, 'header': page.context['paragraph']['header'], **texts, 'text_2': RICH_TEXT,
-        })
-        # only the changed clause is stored
-        saved = ContractContext.objects.get(contract=contract)
-        self.assertEqual((saved.value, saved.paragraph_text), (2, clean_clause(RICH_TEXT)))
+        page = self.client.get(reverse('contracts:context', args=[contract.pk]))
+        self.assertContains(page, 'data-cmd="italic"', 1)  # one row of buttons for all points
+        plain = plain_sections(contract_sections(contract))
+        sections = editor_text(page)
+        sections[0]['clauses'][1]['text'] = RICH_TEXT
+        self.assertRedirects(self.save_text(contract, page, sections), reverse('contracts:detail', args=[contract.pk]))
+        contract.refresh_from_db()
+        # every other point keeps its text to the letter
+        plain[0]['clauses'][1]['text'] = clean_clause(RICH_TEXT)
+        self.assertEqual(contract.sections, plain)
 
         html = self.detail(contract).content.decode()
         self.assertIn('2.2. Oddiy <b>qalin</b> <i>kursiv</i> <u>chiziq</u> <s>usti</s>', html)
@@ -650,6 +664,134 @@ class ContractFormTests(Fixtures, TestCase):
         self.assertEqual(self.client.get(url).status_code, 302)
         ContractNew.objects.filter(pk=contract.pk).update(canceled=True)
         self.assertEqual(self.client.get(url).status_code, 200)
+
+
+@override_settings(NOTIFICATIONS_BACKGROUND=False)
+class PointsEditorTests(Fixtures, TestCase):
+    def setUp(self):
+        super().setUp()
+        self.contract = self.create()
+
+    def page(self):
+        return self.client.get(reverse('contracts:context', args=[self.contract.pk]))
+
+    def stored(self):
+        self.contract.refresh_from_db()
+        return self.contract.sections
+
+    def numbers(self):
+        return [clause['number'] for section in contract_sections(self.contract) for clause in section['clauses']]
+
+    def test_texts_changed_before_the_editor_stay(self):
+        old = {'contract': self.contract, 'value': 1}
+        ContractContext.objects.create(contract=self.contract, paragraph_number=2, key='text', value=3, paragraph_text='Eski <i>matn</i>')
+        ContractContext.objects.create(**old, paragraph_number=6, key='header', paragraph_text='QOSHIMCHA')
+        ContractContext.objects.create(**old, paragraph_number=6, key='text', paragraph_text='Oltinchi')
+        ContractNew.objects.filter(pk=self.contract.pk).update(paragraph_numbers=[2, 3, 4, 5, 6])
+        page = self.page()
+        self.assertContains(page, '>Eski matn</div>')
+        detail = self.client.get(reverse('contracts:detail', args=[self.contract.pk]))
+        for text in ('2.3. Eski matn', '6. QOSHIMCHA', '6.1. Oltinchi', '7. ТОМОНЛАРНИНГ'):
+            self.assertContains(detail, text)
+
+        # opening and saving without a change stores nothing
+        self.save_text(self.contract, page, editor_text(page))
+        self.assertIsNone(self.stored())
+        self.assertFalse(ActivityLog.objects.filter(event='edit').exists())
+
+        # a change in one point does not touch the others
+        sections = editor_text(page)
+        sections[4]['clauses'][0]['text'] = 'Yangi oltinchi'
+        self.save_text(self.contract, page, sections)
+        self.assertEqual(self.stored()[0]['clauses'][2]['text'], 'Eski <i>matn</i>')
+        self.assertEqual(self.contract.sections[4]['clauses'], [{'text': 'Yangi oltinchi', 'std': None}])
+        self.assertTrue(ActivityLog.objects.filter(event='edit').exists())
+
+    def test_order_gives_the_numbers_everywhere(self):
+        page = self.page()
+        sections = editor_text(page)
+        self.assertEqual(self.numbers()[:5], ['2.1', '2.2', '2.3', '2.4', '3.1'])
+        moved = sections.pop(1)
+        sections[0]['clauses'] = [{'text': 'Birinchi', 'std': None}, sections[0]['clauses'][3]]
+        sections += [moved, {'header': 'YANGI', 'std': None, 'clauses': [{'text': 'Oxirgi', 'std': '99.9'}]}]
+        self.save_text(self.contract, page, sections)
+        self.assertIsNone(self.stored()[-1]['clauses'][0]['std'])
+        self.assertEqual(self.numbers()[:3], ['2.1', '2.2', '3.1'])
+
+        detail = self.client.get(reverse('contracts:detail', args=[self.contract.pk]))
+        for text in ('2.1. Birinchi', '5. ТОМОНЛАРНИНГ ЖАВОБГАРЛИГИ.', '6.1. Oxirgi', '7. ТОМОНЛАРНИНГ ЮРИДИК', 'value="6-1"'):
+            self.assertContains(detail, text)
+        word = self.client.get(reverse('contracts:docx', args=[self.contract.public_token]))
+        lines = [paragraph.text for paragraph in Document(BytesIO(word.content)).paragraphs]
+        for text in ('2.1. Birinchi', '6. YANGI', '6.1. Oxirgi'):
+            self.assertIn(text, lines)
+        self.assertTrue(any(line.startswith('7. ТОМОНЛАРНИНГ ЮРИДИК') for line in lines))
+        self.assertEqual(self.client.get(reverse('contracts:pdf', args=[self.contract.public_token])).status_code, 200)
+        # an additional agreement starts from the edited text
+        agreement = self.client.post(reverse('contracts:add_additional', args=[self.contract.pk]), {'items[]': ['6-1']})
+        self.assertContains(agreement, '>Oxirgi</div>')
+
+    def test_wrong_text_is_refused_and_nothing_is_stored(self):
+        page = self.page()
+        good = editor_text(page)[0]
+        for wrong in ('', '{', '[]', '[1]', '{"a": 1}', json.dumps([{'header': 'A'}]),
+                      json.dumps([{**good, 'header': '  '}]), json.dumps([{**good, 'clauses': []}]),
+                      json.dumps([{**good, 'clauses': [{'text': '<br> ', 'std': None}]}])):
+            data = {'version': page.context['version'], 'sections': wrong}
+            self.assertContains(self.client.post(reverse('contracts:context', args=[self.contract.pk]), data), 'alert-danger')
+            self.assertEqual(self.client.post(reverse('contracts:preview_context', args=[self.contract.pk]), data).status_code, 400)
+        self.assertIsNone(self.stored())
+
+    def test_two_people_at_once(self):
+        first, second = self.page(), self.page()
+        mine, theirs = editor_text(first), editor_text(second)
+        theirs[0]['clauses'][0]['text'] = 'Ularniki'
+        self.save_text(self.contract, second, theirs)
+        mine[0]['clauses'][1]['text'] = 'Meniki'
+        answer = self.save_text(self.contract, first, mine)
+        self.assertContains(answer, 'boshqa xodim')
+        self.assertContains(answer, '>Meniki</div>')
+        self.assertEqual(self.stored()[0]['clauses'][0]['text'], 'Ularniki')
+        self.save_text(self.contract, answer, mine)
+        self.assertEqual(self.stored()[0]['clauses'][1]['text'], 'Meniki')
+
+    def test_preview_saves_nothing(self):
+        page = self.page()
+        sections = editor_text(page)
+        sections[0]['clauses'][0]['text'] = 'Sinov <script>alert(1)</script><b>matni</b>'
+        preview = self.save_text(self.contract, page, sections, 'preview_context')
+        self.assertContains(preview, '2.1. Sinov <b>matni</b>')
+        self.assertNotContains(preview, 'alert(1)')
+        self.assertIsNone(self.stored())
+
+    def test_only_an_open_contract_can_be_edited(self):
+        page = self.page()
+        ContractNew.objects.filter(pk=self.contract.pk).update(done_deal=True)
+        sections = editor_text(page)
+        sections[0]['header'] = 'BOSHQA'
+        self.assertRedirects(self.save_text(self.contract, page, sections), reverse('contracts:detail', args=[self.contract.pk]))
+        self.assertIsNone(self.stored())
+
+    def test_saved_clauses(self):
+        save = reverse('contracts:save_clause')
+        first = self.client.post(save, {'text': 'Tayyor <b>band</b><img src=x onerror=alert(1)>'}).json()
+        self.assertEqual(first['html'], 'Tayyor <b>band</b>')
+        self.assertEqual(self.client.post(save, {'text': 'Tayyor <b>band</b>'}).json(), first)  # no second copy
+        self.assertEqual(self.client.post(save, {'text': ' <br> '}).status_code, 400)
+        self.assertEqual(self.page().context['saved'], [first])
+        self.client.post(reverse('contracts:delete_clause', args=[first['id']]))
+        self.assertFalse(SavedClause.objects.exists())
+
+    def test_old_addresses_open_the_editor(self):
+        editor = reverse('contracts:context', args=[self.contract.pk])
+        for path in (f'/contracts/context/{self.contract.pk}/change/2/', f'/contracts/context/new/{self.contract.pk}/'):
+            self.assertRedirects(self.client.get(path), editor)
+
+    def test_version_follows_the_text(self):
+        one, two = standard_sections(), standard_sections()
+        self.assertEqual(version(one), version(two))
+        two[0]['clauses'].reverse()
+        self.assertNotEqual(version(one), version(two))
 
 
 RICH_TEXT = (

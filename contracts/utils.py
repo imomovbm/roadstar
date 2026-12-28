@@ -13,7 +13,8 @@ from reportlab.lib.units import mm
 from reportlab.lib import colors
 from io import BytesIO
 from .clauses import clean_paragraph_for_pdf, docx_clauses, pdf_clauses, use_pdf_font
-from .models import ContractNew, ContractItem, ContractContext, Agreement, AgreementContext
+from .models import ContractNew, ContractItem, Agreement, AgreementContext
+from .sections import contract_sections, last_number
 from django.shortcuts import get_object_or_404
 from decimal import Decimal
 from django.http import HttpResponse
@@ -124,30 +125,6 @@ def get_default_paragraph_text(paragraph_number):
         "header": {1:None},
         "text": {1:"Paragraf matni topilmadi."}
     })
-
-def get_paragraph(contract, paragraph_number):
-    # Load all customizations for this contract
-    custom_contexts = ContractContext.objects.filter(
-        contract=contract,
-        paragraph_number=paragraph_number,
-        deleted=False
-    )
-    context_dict = {}
-    for o in custom_contexts:
-        context_dict[(o.key, o.value)] = o.paragraph_text
-
-    # Load defaults from your function
-    defaults = get_default_paragraph_text(paragraph_number)
-
-    # Get header
-    header = context_dict.get(('header', 1), defaults['header'][1])
-
-    # Get all subparagraphs (with fallback to defaults)
-    text_dict = {}
-    for subkey, subval in defaults['text'].items():
-        text_dict[subkey] = context_dict.get(('text', subkey), subval)
-
-    return {'header': header, 'text': text_dict}
 
 uNames = ["", "бир", "икки", "уч", "тўрт", "беш", "олти", "етти", "саккиз", "тўққиз"]
 dNames = ["", "ўн", "йигирма", "ўттиз", "қирқ", "эллик", "олтмиш", "етмиш", "саксон", "тўқсон"]
@@ -393,32 +370,16 @@ def generate_contract_pdf(pk):
     ))
     elements.append(Spacer(1, 8))
 
-    custom_contexts = ContractContext.objects.filter(contract=contract, deleted=False)
-    context_dict = {}
-    for ctx in custom_contexts:
-        # Key: (paragraph_number, key, value)
-        context_dict[(ctx.paragraph_number, ctx.key, ctx.value)] = ctx.paragraph_text
-    
-    all_paragraph_numbers = sorted(contract.paragraph_numbers)
-    
-    for num in all_paragraph_numbers:
-        defaults = get_default_paragraph_text(num)
-        # 1. Get header (always value=1 for header)
-        header = context_dict.get((num, 'header', 1), defaults['header'][1])
-        # 2. Get all subparagraphs (text)
-        subparagraphs = []
-        for subkey, default_text in defaults['text'].items():
-            sub_text = context_dict.get((num, 'text', subkey), default_text)
-            subparagraphs.append((f"{num}.{subkey}", sub_text))
-
-        # Build PDF elements
-        elements.append(Paragraph(f"<font name='TimesNewRomanBold'>{num}. {clean_paragraph_for_pdf(header)}</font>", styles['CenterBold']))
-        elements += pdf_clauses(subparagraphs, styles['Justify'])
+    sections = contract_sections(contract)
+    for section in sections:
+        header = clean_paragraph_for_pdf(section['header'])
+        elements.append(Paragraph(f"<font name='TimesNewRomanBold'>{section['number']}. {header}</font>", styles['CenterBold']))
+        elements += pdf_clauses([(clause['number'], clause['text']) for clause in section['clauses']], styles['Justify'])
         elements.append(Spacer(1, 6))
     
     elements.append(Spacer(1, 12))
     elements.append(Paragraph(
-        f" {max(all_paragraph_numbers) + 1}. ТОМОНЛАРНИНГ ЮРИДИК МАНЗИЛИ ВА РЕКВИЗИТЛАРИ",
+        f" {last_number(sections)}. ТОМОНЛАРНИНГ ЮРИДИК МАНЗИЛИ ВА РЕКВИЗИТЛАРИ",
         styles['CenterBold']
     ))
     elements.append(Spacer(1, 6))
@@ -963,31 +924,19 @@ def generate_contract_docx(pk):
     ])
 
     # --- 5. Dynamic Paragraphs ---
-    # This logic remains largely the same
-    custom_contexts = ContractContext.objects.filter(contract=contract, deleted=False)
-    context_dict = {(ctx.paragraph_number, ctx.key, ctx.value): ctx.paragraph_text for ctx in custom_contexts}
-    all_paragraph_numbers = sorted(contract.paragraph_numbers)
-
-    for num in all_paragraph_numbers:
-        defaults = get_default_paragraph_text(num)
-        header = context_dict.get((num, 'header', 1), defaults['header'][1])
-        
-        subparagraphs = []
-        for subkey, default_text in defaults['text'].items():
-            sub_text = context_dict.get((num, 'text', subkey), default_text)
-            subparagraphs.append((f"{num}.{subkey}", sub_text))
-
+    sections = contract_sections(contract)
+    for section in sections:
         p_header = document.add_paragraph()
         p_header.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_header.add_run(f"{num}. {header}").bold = True
+        p_header.add_run(f"{section['number']}. {section['header']}").bold = True
 
-        docx_clauses(document, subparagraphs)
+        docx_clauses(document, [(clause['number'], clause['text']) for clause in section['clauses']])
 
     # --- 6. Footer with Party Details ---
     document.add_paragraph() # Spacer
     footer_header = document.add_paragraph()
     footer_header.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    footer_header.add_run(f"{max(all_paragraph_numbers) + 1}. ТОМОНЛАРНИНГ ЮРИДИК МАНЗИЛИ ВА РЕКВИЗИТЛАРИ").bold = True
+    footer_header.add_run(f"{last_number(sections)}. ТОМОНЛАРНИНГ ЮРИДИК МАНЗИЛИ ВА РЕКВИЗИТЛАРИ").bold = True
     
     footer_table = document.add_table(rows=1, cols=2)
     seller_cell = footer_table.cell(0, 0)

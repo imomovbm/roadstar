@@ -1,0 +1,20 @@
+{# One section of the contract in the points editor. Parameter: section, or nothing for a new one #}
+{% load i18n %}{% get_current_language as LANGUAGE_CODE %}
+<section class="points-section" data-section data-std="{{ section.std|default_if_none:'' }}">
+  <div class="section-head">
+    <span class="section-no" aria-hidden="true">{{ section.number }}.</span>
+    <textarea class="section-title" rows="1" maxlength="500" aria-label="{% blocktranslate with number=section.number %}{{ number }}-bo'lim sarlavhasi{% endblocktranslate %}" placeholder="{% translate "Bo'lim sarlavhasi" %}">{{ section.header|default_if_none:'' }}</textarea>
+    <div class="point-tools" lang="{{ LANGUAGE_CODE }}">
+      <button type="button" data-do="section-up" title="{% translate "Bo'limni yuqoriga" %}" aria-label="{% translate "Bo'limni yuqoriga surish" %}"><i class="bi bi-arrow-up" aria-hidden="true"></i></button>
+      <button type="button" data-do="section-down" title="{% translate "Bo'limni pastga" %}" aria-label="{% translate "Bo'limni pastga surish" %}"><i class="bi bi-arrow-down" aria-hidden="true"></i></button>
+      <button type="button" data-do="section-remove" title="{% translate "Bo'limni o'chirish" %}" aria-label="{% translate "Bo'limni o'chirish" %}"><i class="bi bi-trash" aria-hidden="true"></i></button>
+    </div>
+  </div>
+  <div data-points>
+    {% for clause in section.clauses %}{% include "contracts/_point.html" with clause=clause only %}{% endfor %}
+  </div>
+  <div class="points-add" lang="{{ LANGUAGE_CODE }}">
+    <button type="button" class="btn btn-quiet btn-sm" data-do="add"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Band qo'shish" %}</button>
+    <button type="button" class="btn btn-quiet btn-sm" data-do="pick"><i class="bi bi-bookmark" aria-hidden="true"></i>{% translate "Tayyor band qo'shish" %}</button>
+  </div>
+</section>
