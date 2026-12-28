@@ -268,7 +268,21 @@
     button.ariaLabel = show ? gettext('Parolni yashirish') : gettext("Parolni ko'rsatish");
     button.firstElementChild.className = `bi bi-eye${show ? '-slash' : ''}`;
   });
-  /* ---- Filters above a list: <form data-live-list> reloads every [data-live] part while typing ---- */
+  /* ---- Lists: load `url` and replace every [data-live] part of this page. Gives the loaded page. ---- */
+  async function reload(url, signal) {
+    bar.classList.add('is-on');
+    const response = await fetch(url, { signal });
+    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const fresh = $$('[data-live]', page);
+    const old = $$('[data-live]');
+    if (!response.ok || response.redirected || fresh.length !== old.length) throw new Error('not the same page');
+    document.documentElement.classList.add('is-settled');
+    old.forEach((part, index) => part.replaceWith(fresh[index]));
+    release();
+    return page;
+  }
+
+  /* ---- Filters above a list: <form data-live-list> reloads the list while typing ---- */
   $$('form[data-live-list]').forEach((form) => {
     let request;
     let timer;
@@ -277,15 +291,9 @@
       request?.abort();
       request = new AbortController();
       const url = `${location.pathname}?${new URLSearchParams(new FormData(form))}`;
-      bar.classList.add('is-on');
       try {
-        const response = await fetch(url, { signal: request.signal });
-        const fresh = $$('[data-live]', new DOMParser().parseFromString(await response.text(), 'text/html'));
-        const old = $$('[data-live]');
-        if (!response.ok || response.redirected || fresh.length !== old.length) throw new Error('not the same page');
-        old.forEach((part, index) => part.replaceWith(fresh[index]));
+        await reload(url, request.signal);
         history.replaceState(null, '', url);
-        release();
       } catch (error) {
         if (error.name !== 'AbortError') location.assign(url);
       }
@@ -406,5 +414,5 @@
     } catch (error) { /* storage is off */ }
   }
 
-  window.RS = { toast, ask, money, toNumber, el, icon, validate, showProblem, leaving: false, touch: () => { dirty = true; } };
+  window.RS = { reload, toast, ask, money, toNumber, el, icon, validate, showProblem, leaving: false, touch: () => { dirty = true; } };
 }());

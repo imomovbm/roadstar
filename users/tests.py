@@ -224,6 +224,32 @@ def answer(data, status=200):
     return patch('users.soliq.requests.get', return_value=Mock(status_code=status, json=json))
 
 
+class OrganisationPicturesTests(TestCase):
+    def setUp(self):
+        self.salon = Department.objects.create(department_name='Salon', tin_number='300000001', category='1')
+        self.parts = Department.objects.create(department_name='Qismlar', tin_number='300000002', category='2')
+        user = User.objects.create_user('operator')
+        UserProfile.objects.create(user=user, role='moder', department=self.parts)
+        self.client.force_login(user)
+
+    def test_street_has_a_building_for_every_organisation(self):
+        page = self.client.get(reverse('users:departments'))
+        self.assertContains(page, 'data-plot=', count=2)
+        self.assertContains(page, f'data-plot="{self.parts.pk}" data-home')  # the lorry waits there
+        self.assertContains(page, ' data-home', count=1)
+        self.assertContains(page, 'class="thing thing-salon"', count=2)  # in the street and in the table
+        self.assertContains(page, 'class="thing thing-parts-shop"', count=2)
+        UserProfile.objects.update(department=None)  # a profile goes together with its organisation
+        Department.objects.all().delete()
+        self.assertNotContains(self.client.get(reverse('users:departments')), 'data-street')
+
+    def test_building_beside_the_form_and_on_the_choice_page(self):
+        page = self.client.get(reverse('users:edit_department', args=[self.parts.pk]))
+        self.assertContains(page, 'data-building="parts-shop"')
+        self.assertContains(self.client.get(reverse('users:create_department')), 'data-building="salon"')
+        self.assertContains(self.client.get(reverse('users:choose_department')), 'thing-parts-shop', count=1)
+
+
 @override_settings(SOLIQ_API_KEY='k')
 class SoliqLookupTests(TestCase):
     def setUp(self):

@@ -1,6 +1,7 @@
 {% extends "users/layout_off.html" %}
-{% load i18n %}
+{% load i18n ui %}
 {% block title %}{% translate "Tashkilotni tanlash" %}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% asset 'roadstar/css/things.css' %}">{% endblock %}
 {% block content %}
 <h1>{% translate "Tashkilotni tanlang" %}</h1>
 <p class="muted">{% translate "Yangi shartnomalar shu tashkilot nomidan tuziladi. Keyin istalgan payt almashtirish mumkin." %}</p>
@@ -13,7 +14,7 @@
   <div class="org-list">
     {% for dep in departments %}
     <button type="submit" name="department" value="{{ dep.pk }}" {% if dep.pk == profile.department_id %}aria-current="true"{% endif %}>
-      <i class="bi bi-{% if dep.category == '1' %}truck{% else %}gear-wide-connected{% endif %}" aria-hidden="true"></i>
+      {% department_kind dep %}
       <span>{{ dep.department_name|default:_("Nomsiz tashkilot") }}<small>{{ dep.get_category_display }}, {% translate "INN" %} {{ dep.tin_number }}</small></span>
       {% if dep.pk == profile.department_id %}<span class="tag flex-grow-0">{% translate "hozirgi" %}</span>{% endif %}
     </button>

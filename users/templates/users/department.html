@@ -5,15 +5,17 @@
 {% block here %}{% translate "Bizning tashkilotlar" %}{% endblock %}
 {% block heading %}{% translate "Bizning tashkilotlar" %}{% endblock %}
 {% block actions %}<a class="btn btn-primary" href="{% url 'users:create_department' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Yangi tashkilot" %}</a>{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% asset 'roadstar/css/things.css' %}">{% endblock %}
 {% block content %}
+{% if department %}{% include "users/_street.html" %}{% endif %}
 <div class="card">
   {% if department %}
   <table class="data data-wide">
     <thead><tr><th>{% translate "Nomi" %}</th><th>{% translate "INN" %}</th><th>{% translate "Hisob raqami, MFO" %}</th><th>{% translate "Telefon" %}</th><th>{% translate "Email yuborish" %}</th><th class="end">{% translate "Shartnomalar" %}</th><th><span class="visually-hidden">{% translate "O'zgartirish" %}</span></th></tr></thead>
     <tbody>
       {% for d in department %}
-      <tr data-href="{% url 'users:edit_department' d.pk %}"{% if d.pk == profile.department_id %} class="is-chosen"{% endif %}>
-        <td class="main-cell"><a href="{% url 'users:edit_department' d.pk %}">{{ d.department_name|default:_("Nomi kiritilmagan") }}</a>{% if d.pk == profile.department_id %} <span class="tag">{% translate "hozirgi" %}</span>{% endif %}<small>{{ d.get_category_display }}</small></td>
+      <tr data-org="{{ d.pk }}" data-href="{% url 'users:edit_department' d.pk %}"{% if d.pk == profile.department_id %} class="is-chosen"{% endif %}>
+        <td class="main-cell with-pic">{% department_kind d %}<a href="{% url 'users:edit_department' d.pk %}">{{ d.department_name|default:_("Nomi kiritilmagan") }}</a>{% if d.pk == profile.department_id %} <span class="tag">{% translate "hozirgi" %}</span>{% endif %}<small>{{ d.get_category_display }}</small></td>
         <td class="num" data-label="{% translate "INN" %}">{{ d.tin_number }}</td>
         <td class="num account" data-label="{% translate "Hisob raqami" %}">{{ d.account_number|default_if_none:'' }}<small class="d-block muted">{{ d.mfo|default_if_none:'' }}</small></td>
         <td class="num nowrap" data-label="{% translate "Telefon" %}">{{ d.phone_number|default_if_none:'' }}</td>
@@ -25,7 +27,8 @@
     </tbody>
   </table>
   {% else %}
-  <div class="empty"><i class="bi bi-buildings" aria-hidden="true"></i><h3>{% translate "Hali tashkilot yo'q" %}</h3><p>{% translate "Shartnomalar tashkilot nomidan tuziladi, shuning uchun avval uni qo'shing." %}</p><a class="btn btn-primary" href="{% url 'users:create_department' %}">{% translate "Yangi tashkilot" %}</a></div>
+  <div class="empty"><span class="pic pic-big is-awake">{% thing 'salon' %}</span><h3>{% translate "Hali tashkilot yo'q" %}</h3><p>{% translate "Shartnomalar tashkilot nomidan tuziladi, shuning uchun avval uni qo'shing." %}</p><a class="btn btn-primary" href="{% url 'users:create_department' %}">{% translate "Yangi tashkilot" %}</a></div>
   {% endif %}
 </div>
 {% endblock %}
+{% block scripts %}<script src="{% asset 'roadstar/js/street.js' %}"></script>{% endblock %}

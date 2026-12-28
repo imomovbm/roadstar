@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 20:13+0500\n"
+"POT-Creation-Date: 2026-12-28 21:06+0500\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -740,6 +740,63 @@ msgstr "The additional agreement has been saved."
 msgid "%(code)s-kelishuv uchun QR kod yaratildi. PDF tayyor."
 msgstr "The QR code for agreement %(code)s has been created. The PDF is ready."
 
+msgid "Xizmat"
+msgstr "Service"
+
+msgid "Tirkama"
+msgstr "Trailer"
+
+msgid "Tyagach"
+msgstr "Tractor unit"
+
+msgid "Beton mikseri"
+msgstr "Concrete mixer"
+
+msgid "Sisterna"
+msgstr "Tanker"
+
+msgid "Kranli mashina"
+msgstr "Crane lorry"
+
+msgid "Sovutgichli furgon"
+msgstr "Refrigerated van"
+
+msgid "Samosval"
+msgstr "Tipper"
+
+msgid "Bortli mashina"
+msgstr "Flatbed lorry"
+
+msgid "Furgon"
+msgstr "Box van"
+
+msgid "Avtobus"
+msgstr "Bus"
+
+msgid "Yuk mashinasi"
+msgstr "Truck"
+
+msgid "Filtr"
+msgstr "Filter"
+
+msgid "Tormoz qismi"
+msgstr "Brake part"
+
+msgid "Akkumulyator"
+msgstr "Battery"
+
+msgid "Chiroq"
+msgstr "Light"
+
+msgid "Shina va disk"
+msgstr "Tyre and rim"
+
+msgid "Moy va suyuqlik"
+msgstr "Oil and fluid"
+
+msgid "Ehtiyot qism"
+msgstr "Spare part"
+
 msgid "Yangi mahsulot"
 msgstr "New product"
 
@@ -761,9 +818,6 @@ msgstr "Litre"
 msgid "Kategoriya"
 msgstr "Category"
 
-msgid "Yuk mashinasi"
-msgstr "Truck"
-
 msgid "Avtoehtiyot qismlari"
 msgstr "Car parts"
 
@@ -775,6 +829,22 @@ msgstr "The code from the national electronic catalogue (tasnif.soliq.uz)."
 
 msgid "Shtrix kod"
 msgstr "Barcode"
+
+msgid "Mahsulot rasmi"
+msgstr "Picture of the product"
+
+msgid "Harakatini ko'rsatish"
+msgstr "Show it moving"
+
+msgid "Nomsiz mahsulot"
+msgstr "Unnamed product"
+
+#, python-format
+msgid "<span data-price>%(cost)s</span> so'm"
+msgstr "<span data-price>%(cost)s</span> UZS"
+
+msgid "Rasm mahsulot nomiga qarab o'zi tanlanadi va shartnomaga chiqmaydi."
+msgstr "The picture is chosen from the product's name and does not appear in the contract."
 
 msgid "Ma'lumotlarini o'zgartirish"
 msgstr "Edit details"
@@ -799,9 +869,6 @@ msgstr "Changed"
 
 msgid "Amallar"
 msgstr "Actions"
-
-msgid "Nomsiz mahsulot"
-msgstr "Unnamed product"
 
 msgid "MXIK"
 msgstr "IKPU"
@@ -1130,6 +1197,19 @@ msgstr "Previous page"
 msgid "Keyingi sahifa"
 msgstr "Next page"
 
+msgid "Tashkilotlar ko'chasi"
+msgstr "Street of organisations"
+
+msgid "Nomi kiritilmagan"
+msgstr "No name"
+
+msgid "hozirgi"
+msgstr "current"
+
+#, python-format
+msgid "<b>%(total)s</b> ta shartnoma"
+msgstr "Contracts: <b>%(total)s</b>"
+
 msgid "Tekshirilgan"
 msgstr "Verified"
 
@@ -1200,6 +1280,9 @@ msgstr "Show the password"
 msgid "Oddiy parol emas. Uni %(link)sGoogle hisobingizda</a> yaratasiz."
 msgstr "This is not the normal password. You create it %(link)sin your Google account</a>."
 
+msgid "Tashkilot binosi"
+msgstr "Building of the organisation"
+
 msgid "Jismoniy shaxslar"
 msgstr "Individuals"
 
@@ -1215,17 +1298,11 @@ msgstr "New contracts are made in the name of this organisation. You can switch 
 msgid "Nomsiz tashkilot"
 msgstr "Unnamed organisation"
 
-msgid "hozirgi"
-msgstr "current"
-
 msgid "Hali tashkilot yo'q. Administratordan tashkilot qo'shishni so'rang."
 msgstr "There are no organisations yet. Ask the administrator to add one."
 
 msgid "Boshqa foydalanuvchi sifatida kirish"
 msgstr "Sign in as another user"
-
-msgid "Nomi kiritilmagan"
-msgstr "No name"
 
 msgid "Yangi foydalanuvchi"
 msgstr "New user"

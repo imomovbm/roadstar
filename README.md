@@ -41,7 +41,7 @@ Remove this section when everything is done.
 | Contract page | See which stage the contract has reached, edit its text, make additional agreements, mark the contract as signed, cancel or delete it, download PDF and Word, and see whether each message was sent. |
 | Yuridik shaxs va YATT, Jismoniy shaxslar | Keep the client lists, search them, download them to Excel and start a contract from a client's page. |
 | Bizning tashkilotlar | Keep the departments that sell. Each has its own bank details and contract numbers. |
-| Mahsulotlar | Keep the products, their units and default prices. An archived product is not offered in new contracts, and old contracts keep it. |
+| Mahsulotlar | Keep the products, their units and default prices. An archived product is not offered in new contracts, and old contracts keep it. The picture of a product is chosen from its name and is only a picture. |
 | Qarzdorlar | Read an Excel file and list the contracts with a debt or advance of 1,000,000 or more. Both `.xls` and `.xlsx` work. It does not send SMS yet. |
 
 How client details are filled in today:
@@ -234,7 +234,11 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `static/roadstar/js/editor.js` | The formatting buttons above the text |
 | `static/roadstar/js/road-chart.js` | The 3D chart on the home page. It uses `vendor/three/`, a small build of three.js. Without 3D support the page shows plain columns |
 | `static/roadstar/js/gate-truck.js` | The 3D lorry on the sign-in page. The form works without it |
-| `static/roadstar/js/lorries.js` | The 3D lorry models used by the two files above |
+| `static/roadstar/js/lorries.js` | The 3D lorry models used by the two files above and by `models.js` |
+| `products/kinds.py` | Guesses from a product's name which picture it gets: a tipper, a tanker, a tyre. Add a word to its list when a product shows the wrong one |
+| `static/roadstar/img/things/`, `css/things.css` | The small pictures of products and organisations, and how they move |
+| `static/roadstar/js/showroom.js`, `js/models.js` | The 3D model beside the product form. Without 3D support the page shows the flat picture |
+| `static/roadstar/js/street.js`, `js/department-form.js` | The street of organisations and the building beside the organisation form |
 | `static/roadstar/js/road-truck.js` | The lorry on the contract page |
 | `static/roadstar/img/logo.svg` | The Road Star logo |
 | `users/templates/users/layout.html` | The frame of every page: menu, search, messages |

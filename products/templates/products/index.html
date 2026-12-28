@@ -5,6 +5,7 @@
 {% block here %}{% translate "Mahsulotlar" %}{% endblock %}
 {% block heading %}{% translate "Mahsulotlar" %}{% endblock %}
 {% block actions %}<a class="btn btn-primary" href="{% url 'products:create' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Yangi mahsulot" %}</a>{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% asset 'roadstar/css/things.css' %}">{% endblock %}
 {% block content %}
 <div class="card filters">
 <nav class="seg" data-live aria-label="{% translate "Holati bo'yicha" %}">
@@ -28,14 +29,14 @@
     <thead><tr><th>{% translate "Nomi" %}</th><th>{% translate "MXIK kodi" %}</th><th>{% translate "O'zgartirilgan" %}</th><th class="end">{% translate "Narxi, so'm" %}</th><th><span class="visually-hidden">{% translate "Amallar" %}</span></th></tr></thead>
     <tbody>
       {% for p in page %}
-      <tr data-href="{% url 'products:edit' p.pk %}">
-        <td class="main-cell"><a href="{% url 'products:edit' p.pk %}">{{ p.item_name|default:_("Nomsiz mahsulot") }}</a></td>
+      <tr data-href="{% url 'products:edit' p.pk %}" style="--row: {{ forloop.counter0 }}">
+        <td class="main-cell with-pic">{% product_kind p %}<a href="{% url 'products:edit' p.pk %}">{{ p.item_name|default:_("Nomsiz mahsulot") }}</a></td>
         <td class="wrap-any" data-label="{% translate "MXIK" %}">{{ p.code|default_if_none:'' }}</td>
         <td class="num nowrap hide-sm">{{ p.updated_at|date:"d.m.Y" }}</td>
         <td class="end num nowrap"><b>{{ p.default_cost|money }}</b></td>
         <td class="end row-actions">
           <a class="btn btn-primary btn-sm btn-square hide-sm" href="{% url 'products:edit' p.pk %}" aria-label="{% blocktranslate with name=p.item_name %}{{ name }} ma'lumotlarini o'zgartirish{% endblocktranslate %}"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>
-          <form method="post" action="{% url 'products:archive' p.pk %}">
+          <form method="post" action="{% url 'products:archive' p.pk %}" data-archive>
             {% csrf_token %}
             <button type="submit" class="btn btn-quiet btn-sm">{% if p.deleted %}{% translate "Sotuvga qaytarish" %}{% else %}{% translate "Arxivga olish" %}{% endif %}</button>
           </form>
@@ -50,7 +51,8 @@
   {% elif status == 'archived' %}
   <div class="empty"><i class="bi bi-archive" aria-hidden="true"></i><h3>{% translate "Arxiv bo'sh" %}</h3><p>{% translate "Arxivdagi mahsulot yangi shartnomalarda chiqmaydi, eski shartnomalarda esa qoladi." %}</p></div>
   {% else %}
-  <div class="empty"><i class="bi bi-box-seam" aria-hidden="true"></i><h3>{% translate "Hali mahsulot yo'q" %}</h3><p>{% translate "Shartnomaga qo'shish uchun avval mahsulot kiriting." %}</p><a class="btn btn-primary" href="{% url 'products:create' %}">{% translate "Yangi mahsulot" %}</a></div>
+  <div class="empty"><span class="pic pic-big is-awake">{% if profile.department.category == '2' %}{% thing 'part' %}{% else %}{% thing 'lorry' %}{% endif %}</span><h3>{% translate "Hali mahsulot yo'q" %}</h3><p>{% translate "Shartnomaga qo'shish uchun avval mahsulot kiriting." %}</p><a class="btn btn-primary" href="{% url 'products:create' %}">{% translate "Yangi mahsulot" %}</a></div>
   {% endif %}
 </div>
 {% endblock %}
+{% block scripts %}<script src="{% asset 'roadstar/js/products.js' %}"></script>{% endblock %}

@@ -1,0 +1,191 @@
+/* The small pictures on the products and organisations pages (static/roadstar/img/things/).
+   A picture stands still until its row is pointed at, reached with the keyboard or tapped. Then it does
+   what the thing does: a tipper tips, a mixer turns, a tyre rolls. .is-awake keeps a picture moving.
+
+   How it works: every animation below starts with var(--awake). While --awake is not set, the whole
+   declaration is invalid and nothing moves. An awake row sets it to an empty value, which is valid.
+   Sections: pictures, what each thing does, products list, product page, street, organisation page. */
+
+/* ---------- Pictures ---------- */
+.thing { display: block; width: 100%; height: auto; overflow: visible; }
+.thing :is(.wheel, .gear, .flake, .rays, .drop, .ink) { transform-box: fill-box; transform-origin: center; }
+.thing :is(.grains, .puffs, .drip, .ink) { opacity: 0; }
+.thing .shutter { transform-box: fill-box; transform-origin: top; transform: scaleY(calc(1 - .93 * var(--open, 0))); transition: transform .55s cubic-bezier(.4, 0, .2, 1); }
+.thing-parts-shop .door { transform-box: fill-box; transform-origin: right; transform: scaleX(calc(1 - .75 * var(--open, 0))); transition: transform .45s ease; }
+.thing .glass rect { transition: fill .3s; }
+[data-bs-theme="light"] .thing .glass rect { fill: color-mix(in srgb, #ffe28a calc(100% * var(--open, 0)), #cfe6fb); }
+
+.pic { display: inline-block; position: relative; flex: none; width: 3.75rem; vertical-align: middle; }
+.pic-shop { width: 3.1rem; }
+.pic-big { display: block; width: 8.5rem; margin: 0 auto .75rem; }
+.with-pic { position: relative; }
+.data tbody td.with-pic:first-child { height: 4rem; padding-left: 5.75rem; }
+.data .with-pic > .pic { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); }
+.data .with-pic > .pic-shop { left: 1.25rem; }
+.data tbody td.with-pic:has(> .pic-shop) { padding-left: 5.35rem; }
+@media (min-width: 768px) {
+  @container list (max-width: 64rem) { /* less room: smaller pictures, and the street above already shows the buildings */
+    .data tbody td.with-pic:first-child { padding-left: 4.6rem; }
+    .data .with-pic > .pic { left: .9rem; width: 3.1rem; }
+  }
+  @container list (max-width: 52rem) {
+    .data tbody td.with-pic:has(> .pic-shop) { height: auto; padding-left: 1rem; }
+    .data .with-pic > .pic-shop { display: none; }
+  }
+}
+
+:is(tr:hover, tr:focus-within, tr.is-called, .is-awake) { --awake: ; --open: 1; }
+
+/* ---------- What each thing does ---------- */
+@keyframes turn { to { transform: rotate(1turn); } }
+@keyframes turn-back { to { transform: rotate(-1turn); } }
+@keyframes shake { 50% { transform: translateY(-.4px); } }
+@keyframes tip { 0%, 100% { transform: none; } 30%, 62% { transform: rotate(-27deg); } }
+@keyframes pour { 0%, 22% { opacity: 0; transform: none; } 32% { opacity: 1; } 60% { opacity: 1; transform: translate(-1.5px, 4px); } 68%, 100% { opacity: 0; transform: translate(-2px, 5px); } }
+@keyframes empty-bed { 0%, 24% { transform: none; opacity: 1; } 58%, 90% { transform: translate(-6px, 6px); opacity: 0; } 91% { transform: none; opacity: 0; } 100% { opacity: 1; } }
+@keyframes land { 0% { transform: translateY(-13px); opacity: 0; } 30%, 46%, 90% { transform: none; opacity: 1; } 38% { transform: translateY(-1px); } 100% { opacity: 0; } }
+@keyframes open-door { 0%, 100% { transform: none; } 30%, 70% { transform: scaleX(.14); } }
+@keyframes roll-drum { to { stroke-dashoffset: -24; } }
+@keyframes lift { 0%, 100% { transform: none; } 45%, 60% { transform: rotate(11deg); } }
+@keyframes puff { 0% { opacity: 0; transform: translate(5px, 3px); } 35% { opacity: .75; } 100% { opacity: 0; transform: translate(-7px, -4px); } }
+@keyframes drop { 0% { opacity: 0; transform: translateY(-2px); } 25% { opacity: 1; } 80% { opacity: 1; transform: translateY(5px); } 100% { opacity: 0; transform: translateY(7px); } }
+@keyframes press { 0%, 100% { transform: none; } 38%, 52% { transform: translateY(7px); } }
+@keyframes ink { 0%, 40% { opacity: 0; transform: scale(.7); } 52%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes charge { 0%, 100% { opacity: .15; } 30%, 80% { opacity: 1; } }
+@keyframes shine { 0%, 100% { opacity: .25; transform: scaleX(.75); } 50% { opacity: 1; transform: none; } }
+@keyframes grip { 0%, 100% { transform: translateX(2.5px); } 50% { transform: translateX(-.6px); } }
+@keyframes squeeze { 0%, 100% { transform: none; } 50% { transform: scaleY(.9); } }
+@keyframes drive-in { from { transform: translateX(-4.5rem); opacity: 0; } }
+
+/* these drive on the spot */
+.thing:is(.thing-lorry, .thing-fridge, .thing-tanker, .thing-mixer, .thing-tractor, .thing-trailer, .thing-bus) .wheel { animation: var(--awake) turn .7s linear infinite; }
+.thing:is(.thing-lorry, .thing-fridge, .thing-tanker, .thing-mixer, .thing-tractor, .thing-trailer, .thing-bus) .body { animation: var(--awake) shake .28s linear infinite; }
+.thing-fridge .flake { animation: var(--awake) turn 3.2s linear infinite; }
+.thing-tanker .drip { animation: var(--awake) drop 1.3s ease-in infinite; }
+.thing-mixer .turn { animation: var(--awake) roll-drum 1.1s linear infinite; }
+.thing-tractor .puffs { animation: var(--awake) puff 1.2s ease-out infinite; }
+.thing-bus .door { transform-box: fill-box; transform-origin: right; animation: var(--awake) open-door 2.4s ease-in-out infinite; }
+/* these stand and work */
+.thing-tipper .bed { transform-box: view-box; transform-origin: 6.5px 27.4px; animation: var(--awake) tip 2.8s ease-in-out infinite; }
+.thing-tipper .load { animation: var(--awake) empty-bed 2.8s ease-in-out infinite; }
+.thing-tipper .grains { animation: var(--awake) pour 2.8s linear infinite; }
+.thing-flatbed .cargo { animation: var(--awake) land 2.4s ease-out infinite; }
+.thing-flatbed .late { animation-delay: .35s; animation-fill-mode: backwards; }
+.thing-van .door { transform-box: fill-box; transform-origin: left; animation: var(--awake) open-door 2s ease-in-out infinite; }
+.thing-crane .arm { transform-box: view-box; transform-origin: 36.5px 17px; animation: var(--awake) lift 2.4s ease-in-out infinite; }
+.thing-service .stamp { animation: var(--awake) press 1.7s ease-in-out infinite; }
+.thing-service .ink { animation: var(--awake) ink 1.7s ease-out infinite; }
+/* parts */
+.thing-tyre .wheel { animation: var(--awake) turn 1.6s linear infinite; }
+.thing-brake .wheel { animation: var(--awake) turn 1.1s linear infinite; }
+.thing-brake .grip { animation: var(--awake) grip 1.1s ease-in-out infinite; }
+.thing :is(.gear) { animation: var(--awake) turn 4s linear infinite; }
+.thing .gear.small { animation: var(--awake) turn-back 3.2s linear infinite; }
+.thing-oil .drop { animation: var(--awake) drop 1.1s ease-in infinite; }
+.thing-battery .cell { animation: var(--awake) charge 1.8s ease-in-out infinite; }
+.thing-battery .cell:nth-child(2) { animation-delay: .18s; } .thing-battery .cell:nth-child(3) { animation-delay: .36s; } .thing-battery .cell:nth-child(4) { animation-delay: .54s; }
+.thing-filter .can { transform-box: fill-box; transform-origin: bottom; animation: var(--awake) squeeze 1.2s ease-in-out infinite; }
+.thing-light .rays { transform-origin: left; animation: var(--awake) shine 1s ease-in-out infinite; }
+
+/* ---------- Products list ---------- */
+/* On the first load the pictures drive in one after the other. products.js and street.js add .is-settled. */
+html:not(.is-settled) .data .pic:not(.pic-shop) > .thing { animation: drive-in .55s cubic-bezier(.2, .8, .3, 1) backwards; animation-delay: calc(min(var(--row, 0), 14) * 45ms); }
+html:not(.is-settled) .data .pic:not(.pic-shop) .wheel { animation: turn .6s cubic-bezier(.2, .8, .3, 1) 2; }
+/* An archived product leaves its row on its own wheels. */
+.data tr.is-leaving { pointer-events: none; }
+.data tr.is-leaving > td > *:not(.pic) { opacity: .25; transition: opacity .25s; }
+.data tr.is-leaving .pic { z-index: 2; animation: drive-off .6s cubic-bezier(.5, 0, .9, .6) forwards; }
+.data tr.is-leaving .wheel { animation: turn .3s linear infinite; }
+.data tr.is-leaving .thing-service .stamp, .data tr.is-leaving .bed, .data tr.is-leaving .load { animation: none; }
+@keyframes drive-off { to { transform: translate(min(46vw, 34rem), -50%); opacity: 0; } }
+.toast-note .undo { margin: 0; padding: 0 .35rem; border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+
+/* ---------- Product page ---------- */
+.showroom { position: sticky; top: calc(var(--top) + 1rem); overflow: hidden; }
+.stage { position: relative; display: grid; place-items: center; height: 15rem; overflow: hidden;
+  background: radial-gradient(ellipse 60% 24% at 50% 82%, rgb(1 41 112 / .16), transparent 70%), linear-gradient(#e3ebff, #f8faff 62%, #dfe7f8 62.2%, #eef2fc); }
+[data-bs-theme="dark"] .stage { background: radial-gradient(ellipse 62% 30% at 50% 80%, rgb(151 163 255 / .22), transparent 70%), linear-gradient(#101935, #1a2547 62%, #131c38 62.2%, #0f172e); }
+.stage > .pic { width: 62%; margin: 0; translate: 0 .6rem; }
+.stage > .pic.is-new > .thing { animation: drive-in .5s cubic-bezier(.2, .8, .3, 1); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity .4s; }
+.stage canvas:active { cursor: grabbing; }
+.stage.is-3d canvas { opacity: 1; }
+.stage.is-3d > .pic { visibility: hidden; }
+.stage-label { position: absolute; left: .75rem; top: .75rem; z-index: 1; padding: .15rem .6rem; border-radius: 1rem; background: var(--brand); color: #fff; font: 700 .8125rem/1.5 var(--display); }
+.stage-play { position: absolute; right: .6rem; top: .6rem; z-index: 1; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--surface); color: var(--sign); font-size: 1.2rem; }
+.stage-play:hover { background: var(--sign-wash); }
+.price-tag { padding: .9rem 1.25rem 1.1rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.price-tag b { display: block; color: var(--head); font: 700 1.0625rem/1.35 var(--display); }
+.price-tag strong { display: block; margin-top: .15rem; font: 800 1.45rem/1.3 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.price-tag p { margin: .5rem 0 0; color: var(--ink-2); font-size: .8125rem; }
+
+/* ---------- Street: one building for each of our organisations ---------- */
+.street { position: relative; margin-bottom: 1.5rem; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin;
+  background: linear-gradient(#dfe9ff, #f7faff 70%); }
+[data-bs-theme="dark"] .street { background: linear-gradient(#0b1330, #1b2750 85%); }
+.street-row { position: relative; display: flex; justify-content: center; gap: clamp(.75rem, 3vw, 3rem); width: max-content; min-width: 100%; padding: 1.4rem 1.5rem 0; }
+.street-row::before { content: ""; position: absolute; inset: auto 0 4.6rem; height: 5.6rem; background: #c3d2f3; -webkit-mask: url("../img/things/skyline.svg") 50% 100% / 30rem 100% repeat-x; mask: url("../img/things/skyline.svg") 50% 100% / 30rem 100% repeat-x; }
+[data-bs-theme="dark"] .street-row::before { background: #2b3a70; }
+.plot { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 12.5rem; color: var(--ink); text-align: center; text-decoration: none; }
+.plot-sign { position: relative; max-width: 100%; margin-bottom: .65rem; padding: .3rem .7rem; border: 1px solid var(--line-strong); border-bottom: 3px solid var(--sign); border-radius: .35rem; background: var(--surface); font: 700 .8438rem/1.3 var(--display); overflow-wrap: anywhere; }
+.plot-sign .tag { margin-left: .2rem; font-weight: 600; }
+.plot-parts .plot-sign { border-bottom-color: #c96d10; }
+.plot-sign::before, .plot-sign::after { content: ""; position: absolute; top: calc(100% + 3px); width: 2px; height: .65rem; background: var(--line-strong); }
+.plot-sign::before { left: 25%; } .plot-sign::after { right: 25%; }
+.plot-shop { width: 8.75rem; transform-origin: bottom; transition: transform .25s cubic-bezier(.3, 1.6, .6, 1); }
+.plot:is(:hover, :focus-visible, .is-called) { color: var(--ink); --awake: ; }
+.plot:is(:hover, :focus-visible, .is-called) .plot-shop { transform: scale(1.05); }
+.plot:is(:hover, .is-called) .plot-sign { border-color: var(--sign); }
+.plot:focus-visible { outline-offset: -2px; }
+.plot.is-served { --open: 1; }
+.plot-count { width: 100%; height: 4.6rem; padding-top: 2.75rem; color: var(--asphalt-ink); font-size: .8125rem; line-height: 1.5rem; white-space: nowrap; }
+.plot-count b { color: #fff; font-variant-numeric: tabular-nums; }
+.street-road { position: absolute; left: 0; right: 0; bottom: 0; height: 4.6rem; border-top: 3px solid #9aa8c0; background: linear-gradient(var(--lane), var(--lane)) 0 0 / 0 0 no-repeat, var(--asphalt); }
+.street-road::before { content: ""; position: absolute; inset: 2.45rem 0 auto; height: 2px; background: repeating-linear-gradient(90deg, var(--lane) 0 1.4rem, transparent 1.4rem 2.4rem); }
+.street-lorry { position: absolute; left: 0; bottom: 2.25rem; z-index: 2; width: 4.75rem; opacity: 0; pointer-events: none; transform: translateX(var(--x, 0)); transition: transform var(--time, 0s) cubic-bezier(.45, .05, .35, 1), opacity .3s; }
+.street-lorry.is-on { opacity: 1; }
+.street-lorry > .thing { transition: transform .18s; }
+.street-lorry.is-back > .thing { transform: scaleX(-1); }
+.street-lorry.is-moving { --awake: ; }
+
+/* ---------- Organisation page ---------- */
+.building { padding: 1.4rem 1.25rem 0; background: linear-gradient(#dfe9ff, #f7faff 80%); }
+[data-bs-theme="dark"] .building { background: linear-gradient(#0b1330, #1b2750 90%); }
+.building .plot { width: 100%; }
+.building .plot-shop { width: 14rem; max-width: 86%; }
+.building .thing-salon .inside { transition: transform 1.1s cubic-bezier(.4, 0, .3, 1); }
+.building .is-ready .thing-salon .inside { transform: translate(15px, 1.5px); --awake: ; }
+.building .is-ready .thing-parts-shop { --awake: ; }
+.building-road { margin-inline: -1.25rem; height: 1.5rem; border-top: 3px solid #9aa8c0; background: linear-gradient(var(--asphalt), var(--asphalt)); position: relative; }
+.building-road::before { content: ""; position: absolute; inset: .6rem 0 auto; height: 2px; background: repeating-linear-gradient(90deg, var(--lane) 0 1.4rem, transparent 1.4rem 2.4rem); }
+.filled { padding: 1rem 1.25rem 1.15rem; }
+.filled b { color: var(--head); }
+.filled-bar { height: .5rem; margin: .5rem 0 .6rem; border-radius: 1rem; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-strong); overflow: hidden; }
+.filled-bar > i { display: block; width: 100%; height: 100%; background: var(--sign); transform: scaleX(var(--open, 0)); transform-origin: left; transition: transform .4s; }
+.filled p { margin: 0; font-size: .875rem; color: var(--ink-2); }
+
+/* ---------- Smaller screens: the picture goes above the form, beside its text ---------- */
+@media (max-width: 1199.98px) {
+  .with-aside:has(> .showroom-side) { grid-template-columns: minmax(0, 1fr); }
+  .showroom-side { order: -1; }
+  .showroom { position: relative; top: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .stage { height: 11rem; }
+  .stage > .pic { width: 11rem; }
+  .price-tag, .filled { align-self: center; border-top: 0; }
+  .building { padding-top: .9rem; }
+  .building .plot-shop { width: 9.5rem; }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 767.98px) {
+  .data tbody td.with-pic:first-child { height: auto; min-height: 2.5rem; padding-left: 4.6rem; }
+  .data .with-pic > .pic { left: 0; } .data .with-pic > .pic-shop { left: .25rem; }
+  .street-row { justify-content: flex-start; padding-inline: 1rem; }
+  .plot { width: 9.5rem; } .plot-shop { width: 7.25rem; }
+  .showroom { grid-template-columns: minmax(0, 1fr); }
+  .stage { height: 9.75rem; } .stage > .pic { width: 9.5rem; }
+  .price-tag { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; padding: .65rem 1rem; border-top: 1px solid var(--line); }
+  .price-tag strong { font-size: 1.125rem; } .price-tag p { display: none; }
+  .building .plot-shop { width: 8rem; }
+  .filled { padding: .75rem 1rem; } .filled-bar { margin-top: 0; }
+}

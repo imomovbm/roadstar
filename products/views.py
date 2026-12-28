@@ -6,6 +6,7 @@ from contracts.services import parse_decimal
 from users.decorators import department_required
 from users.listing import paginate
 from users.models import UserProfile
+from . import kinds
 from .models import Mahsulot
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
@@ -51,9 +52,13 @@ def create_product(request):
     
     profile = get_object_or_404(UserProfile, user=request.user)
 
+    new = Mahsulot(category=profile.department.category if profile.department else None)
     return render(request, "products/detail.html", {
-        "profile": profile
-    }) 
+        "profile": profile,
+        "category": new.category,
+        "kind": kinds.kind_of(new),
+        "kinds": kinds.for_script(),
+    })
 
 
 @login_required
@@ -87,11 +92,14 @@ def save_product(request):
 
 @login_required
 def edit_product(request, pk):
-    profile = UserProfile.objects.select_related('user').get(user=request.user)
+    profile = UserProfile.objects.select_related('user', 'department').get(user=request.user)
     product = get_object_or_404(Mahsulot, pk=pk)
     # Order and limit
 
     return render(request, "products/detail.html", {
         "profile": profile,
-        "product": product
+        "product": product,
+        "category": product.category or (profile.department.category if profile.department else None),
+        "kind": kinds.kind_of(product),
+        "kinds": kinds.for_script(),
     })
