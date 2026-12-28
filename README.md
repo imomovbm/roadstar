@@ -19,6 +19,8 @@ Russian and English.
 ## Server steps still to do
 
 The current version needs these steps on the server. The exact commands are in [DEPLOY.md](DEPLOY.md).
+Do them before 1 January 2027 if you can: the old version does not start the contract numbers again, so somebody
+would have to change them by hand once more.
 
 | Step | How to check that it is done |
 |---|---|
@@ -40,7 +42,7 @@ Remove this section when everything is done.
 | Shartnomalar | Create a contract with a company, a sole trader (YATT) or a person, or copy an older one. Search by number, client, INN or phone, filter by date and status, and download the list to Excel. |
 | Contract page | See which stage the contract has reached, edit its text, make additional agreements, mark the contract as signed, cancel or delete it, download PDF and Word, and see whether each message was sent. |
 | Yuridik shaxs va YATT, Jismoniy shaxslar | Keep the client lists, search them, download them to Excel and start a contract from a client's page. |
-| Bizning tashkilotlar | Keep the departments that sell. Each has its own bank details and contract numbers. |
+| Bizning tashkilotlar | Keep the departments that sell. Each has its own bank details and its own contract numbers, which start from 1 every year. |
 | Mahsulotlar | Keep the products, their units and default prices. An archived product is not offered in new contracts, and old contracts keep it. The picture of a product is chosen from its name and is only a picture. |
 | Qarzdorlar | Read an Excel file and list the contracts with a debt or advance of 1,000,000 or more. Both `.xls` and `.xlsx` work. It does not send SMS yet. |
 
@@ -255,6 +257,10 @@ top right.
   new text.
 - **Domain:** `roadstar.uz` is written in `ALLOWED_HOSTS` in `settings.py`, in the QR code links in
   `contracts/utils.py` and in the SMS link in `contracts/notifications.py`. Change all of them together.
+- **Contract numbers:** a new contract gets the number after its department's latest contract of the same year, so every
+  department starts from 1 on 1 January without a yearly job or a manual change. A contract deleted on the site keeps
+  its number. To correct the numbers, change `code` of the department's latest contract in `/admin-panel/`: the next
+  contract continues from it.
 - **Product number 1:** the product with id 1 is left out of the contract page, PDF and Word file. In a
   new database, make the first product a placeholder.
 - **Access:** every logged-in user can choose any department. The role in a profile limits one

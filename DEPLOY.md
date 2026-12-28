@@ -31,6 +31,9 @@ Run these in the application folder, with the virtualenv active, in this order.
 4. Create a test contract with your own e-mail and phone, wait a few seconds and refresh its page.
    Both messages must show `yuborildi`.
 
+   The test contract takes the next contract number. To give the number back, delete the contract in `/admin-panel/`.
+   A contract deleted on the site itself keeps its number.
+
 ## Which static folders to keep
 
 Keep `static/`. Inside it, `static/roadstar/` (the design) and `static/fonts/` (the fonts of the PDF files) come with
