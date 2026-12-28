@@ -1,0 +1,143 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Roadstar\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Yopish"
+msgstr "Close"
+
+msgid "Tasdiqlaysizmi?"
+msgstr "Are you sure?"
+
+msgid "Tasdiqlash"
+msgstr "Confirm"
+
+msgid "Parollar bir xil emas"
+msgstr "The passwords do not match"
+
+msgid "Ro'yxatdan tanlang"
+msgstr "Choose from the list"
+
+msgid "Bu maydonni to'ldiring"
+msgstr "Fill in this field"
+
+msgid "Email noto'g'ri. Masalan: ism@mail.uz"
+msgstr "This email is wrong. Example: ism@mail.uz"
+
+msgid "Format noto'g'ri"
+msgstr "Wrong format"
+
+msgid "Qiymat noto'g'ri"
+msgstr "Wrong value"
+
+#, javascript-format
+msgid "%s ta maydonni tekshiring."
+msgstr "Fields to check: %s."
+
+msgid "Fayl tayyorlanmoqda…"
+msgstr "Preparing the file…"
+
+msgid "Havola nusxalandi. Uni mijozga yuborishingiz mumkin."
+msgstr "The link has been copied. You can send it to the client."
+
+msgid "Havolani nusxalang:"
+msgstr "Copy the link:"
+
+msgid "Parolni yashirish"
+msgstr "Hide the password"
+
+msgid "Parolni ko'rsatish"
+msgstr "Show the password"
+
+#, javascript-format
+msgid "“%s” bo'yicha hech narsa topilmadi."
+msgstr "Nothing was found for “%s”."
+
+msgid "Avval INN kiriting."
+msgstr "Enter the TIN first."
+
+msgid "Avval JSHSHIR kiriting."
+msgstr "Enter the PINFL first."
+
+msgid "Maydonlarni qulflash"
+msgstr "Lock the fields"
+
+msgid "Qo'lda o'zgartirish"
+msgstr "Edit by hand"
+
+msgid "Sessiya tugagan. Sahifani yangilab, qayta kiring."
+msgstr "Your session has ended. Refresh the page and sign in again."
+
+msgid "soliq.uz dan qidirish uchun pasport seriya va raqamini kiriting (AA1234567)."
+msgstr "To search soliq.uz, enter the passport series and number (AA1234567)."
+
+msgid "Tizimda bunday mijoz yo'q."
+msgstr "This client is not in the system."
+
+msgid "Bu shaxs topilmadi. Ma'lumotlarni qo'lda kiriting."
+msgstr "This person was not found. Type the details by hand."
+
+msgid "Ma'lumot topilmadi."
+msgstr "Nothing was found."
+
+#, javascript-format
+msgid "Qo'lda kiriting: %s."
+msgstr "Type by hand: %s."
+
+#, javascript-format
+msgid "Mijoz tizimda topildi: %s."
+msgstr "The client is in the system: %s."
+
+#, javascript-format
+msgid "Bu mijoz tizimda bor: %s. Saqlasangiz, ma'lumotlari yangilanadi."
+msgstr "This client is already in the system: %s. Saving updates their details."
+
+#, javascript-format
+msgid "Diqqat, soliq.uz dagi holati: %s."
+msgstr "Take care, the status at soliq.uz is: %s."
+
+#, javascript-format
+msgid "%s dan to'ldirildi: %s."
+msgstr "Filled in from %s: %s."
+
+msgid "Ma'lumot olib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."
+msgstr "The details could not be loaded. Check the internet and try again."
+
+msgid "Mahsulotni tanlang"
+msgstr "Choose a product"
+
+msgid "Mahsulot topilmadi"
+msgstr "No product found"
+
+#, javascript-format
+msgid "%s ta"
+msgstr "%s pcs"
+
+msgid "INN"
+msgstr "TIN"
+
+msgid "JSHSHIR"
+msgstr "PINFL"
+
+msgid "Bunday mijoz topilmadi. Ma'lumotlarni quyida kiriting."
+msgstr "This client was not found. Enter the details below."
+
+msgid "Qidirilmoqda…"
+msgstr "Searching…"
+
+msgid "Kiritgan ma'lumotlaringiz tiklandi."
+msgstr "What you typed has been restored."
+
+msgid "Formani tozalash"
+msgstr "Clear the form"
+
+msgid "Kiritilgan barcha ma'lumotlar o'chadi."
+msgstr "Everything you typed will be cleared."
+
+msgid "Tozalash"
+msgstr "Clear"

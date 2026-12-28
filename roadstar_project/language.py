@@ -1,5 +1,6 @@
 """The interface language: Uzbek, Russian or English. See "Languages" in README.md."""
 import hashlib
+import re
 from functools import lru_cache
 
 from django.conf import settings
@@ -17,13 +18,24 @@ def language_middleware(get_response):
 
     def middleware(request):
         chosen = request.COOKIES.get(settings.LANGUAGE_COOKIE_NAME)
-        translation.activate(chosen if chosen in names else settings.LANGUAGE_CODE)
-        request.LANGUAGE_CODE = translation.get_language()
-        response = get_response(request)
+        request.LANGUAGE_CODE = chosen if chosen in names else settings.LANGUAGE_CODE
+        with translation.override(request.LANGUAGE_CODE):
+            response = get_response(request)
         response.headers.setdefault('Content-Language', request.LANGUAGE_CODE)
         return response
 
     return middleware
+
+
+def translate_stored(text):
+    """
+    A message that was saved in the database in Uzbek, in the current language. In the code
+    such texts are marked with gettext_noop(). A number in one is written as "(kod %(status)s)".
+    """
+    code = re.search(r'\(kod (\d+)\)', text or '')
+    if code:
+        return translation.gettext(text.replace(code[0], '(kod %(status)s)')).replace('%(status)s', code[1])
+    return translation.gettext(text) if text else ''
 
 
 def _build_js_texts(language):

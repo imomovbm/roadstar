@@ -1,5 +1,6 @@
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 from contracts.services import parse_decimal
 from users.decorators import department_required
@@ -28,7 +29,7 @@ def index(request):
         "page": paginate(request, products),
         "query": query,
         "status": 'archived' if archived else 'active',
-        "tabs": [('active', 'Sotuvda', counts['active']), ('archived', 'Arxiv', counts['archived'])],
+        "tabs": [('active', _('Sotuvda'), counts['active']), ('archived', _('Arxiv'), counts['archived'])],
     })
 
 
@@ -40,9 +41,9 @@ def archive_product(request, pk):
     product.deleted = not product.deleted
     product.save(update_fields=['deleted', 'updated_at'])
     if product.deleted:
-        messages.success(request, f"{product.item_name} arxivga olindi.")
+        messages.success(request, _("%(name)s arxivga olindi.") % {'name': product.item_name})
     else:
-        messages.success(request, f"{product.item_name} yana sotuvda.")
+        messages.success(request, _("%(name)s yana sotuvda.") % {'name': product.item_name})
     return redirect("products:index")
 
 @login_required
@@ -78,9 +79,9 @@ def save_product(request):
         product.save()
 
         if created:
-            messages.success(request, "Yangi mahsulot saqlandi.")
+            messages.success(request, _("Yangi mahsulot saqlandi."))
         else:
-            messages.success(request, "Mahsulot ma'lumotlari yangilandi.")
+            messages.success(request, _("Mahsulot ma'lumotlari yangilandi."))
 
     return redirect("products:index")
 

@@ -3,7 +3,7 @@
 <head>
   {% include "users/_head.html" %}
   <link rel="stylesheet" href="{% asset 'roadstar/css/app.css' %}">
-  <title>{% block title %}Tizimga kirish{% endblock %} · Roadstar.uz</title>
+  <title>{% block title %}{% translate "Tizimga kirish" %}{% endblock %} · Roadstar.uz</title>
 </head>
 <body>
 <div class="load-bar" aria-hidden="true"></div>
@@ -12,8 +12,8 @@
   {# A flat road first. gate-truck.js puts the 3D lorry on it when the page is ready and the browser can draw it. #}
   <div class="gate-road" data-lorry="{% block lorry %}drives{% endblock %}" data-three="{% asset 'roadstar/vendor/three/three.slim.min.js' %}" data-lorries="{% asset 'roadstar/js/lorries.js' %}" data-logo="{% asset 'roadstar/img/logo.svg' %}">
     <a class="brand" href="{% url 'users:login' %}"><img src="{% asset 'roadstar/img/logo.svg' %}" alt="Road Star" width="92" height="56"></a>
-    <h2>Shartnoma tuzishdan yetkazib berishgacha</h2>
-    <p>Mijozlar, mahsulotlar va shartnomalar bitta joyda.</p>
+    <h2>{% translate "Shartnoma tuzishdan yetkazib berishgacha" %}</h2>
+    <p>{% translate "Mijozlar, mahsulotlar va shartnomalar bitta joyda." %}</p>
   </div>
   <div class="gate-form">{% include "users/_languages.html" with look="row" %}<div>{% block content %}{% endblock %}</div></div>
 </main>

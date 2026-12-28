@@ -1,11 +1,12 @@
 {% extends "users/layout.html" %}
+{% load i18n %}
 {% load ui %}
-{% block title %}{{ paragraph_num }}-band{% endblock %}
+{% block title %}{% blocktranslate with number=paragraph_num %}{{ number }}-band{% endblocktranslate %}{% endblock %}
 {% block crumbs %}
 <li><a href="{% url 'contracts:detail' contract.pk %}">№ {{ contract.code }}</a></li>
-<li><a href="{% url 'contracts:context' contract.pk %}">Shartnoma matni</a></li>
+<li><a href="{% url 'contracts:context' contract.pk %}">{% translate "Shartnoma matni" %}</a></li>
 {% endblock %}
-{% block heading %}{{ paragraph_num }}-bandni o'zgartirish{% endblock %}
+{% block heading %}{% blocktranslate with number=paragraph_num %}{{ number }}-bandni o'zgartirish{% endblocktranslate %}{% endblock %}
 {% block content %}
 <form method="post" action="{% url 'contracts:save_context_text' %}" class="card" data-guard>
   {% csrf_token %}
@@ -13,7 +14,7 @@
   <input type="hidden" name="num" value="{{ paragraph_num }}">
   <div class="card-body">
     <div class="mb-3" data-field>
-      <label for="header" class="form-label">Band sarlavhasi</label>
+      <label for="header" class="form-label">{% translate "Band sarlavhasi" %}</label>
       <input type="text" class="form-control" id="header" name="header" value="{{ paragraph.header|default_if_none:'' }}" lang="uz-Cyrl">
     </div>
     {% for clause in paragraph.clauses %}
@@ -21,10 +22,10 @@
     {% endfor %}
   </div>
   <div class="form-foot">
-    <button type="submit" class="btn btn-primary">Saqlash</button>
-    <a href="{% url 'contracts:context' contract.pk %}" class="btn btn-quiet">Ortga</a>
+    <button type="submit" class="btn btn-primary">{% translate "Saqlash" %}</button>
+    <a href="{% url 'contracts:context' contract.pk %}" class="btn btn-quiet">{% translate "Ortga" %}</a>
   </div>
 </form>
 {% endblock %}
-{% block here %}{{ paragraph_num }}-band{% endblock %}
+{% block here %}{% blocktranslate with number=paragraph_num %}{{ number }}-band{% endblocktranslate %}{% endblock %}
 {% block scripts %}<script src="{% asset 'roadstar/js/editor.js' %}" defer></script>{% endblock %}

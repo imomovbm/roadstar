@@ -1,22 +1,22 @@
-{# Fields of a sole trader (YATT). Expects `client`. #}
+{% load i18n %}{# Fields of a sole trader (YATT). Expects `client`. #}
 <div class="col-md-5" data-field>
-  <label for="pinfl_number" class="form-label">JSHSHIR</label>
+  <label for="pinfl_number" class="form-label">{% translate "JSHSHIR" %}</label>
   <input type="text" class="form-control" name="pinfl_number" id="pinfl_number" value="{{ client.pinfl_number_if_yatt|default:'' }}"
-    pattern="\d{14}" maxlength="14" inputmode="numeric" data-mask="digits" data-error="JSHSHIR 14 ta raqam bo'lishi kerak" autocomplete="off">
+    pattern="\d{14}" maxlength="14" inputmode="numeric" data-mask="digits" data-error="{% translate "JSHSHIR 14 ta raqam bo'lishi kerak" %}" autocomplete="off">
 </div>
 <div class="col-md-7" data-field>
-  <label for="passport_series" class="form-label">Pasport seriyasi va raqami</label>
+  <label for="passport_series" class="form-label">{% translate "Pasport seriyasi va raqami" %}</label>
   <div class="lookup">
     <input type="text" class="form-control" name="passport_series" id="passport_series" value="{{ client.passport_series_number_if_yatt|default:'' }}"
-      pattern="[A-Za-z]{2}[0-9]{7}" maxlength="9" data-mask="passport" data-error="Pasport AB1234567 ko'rinishida bo'lishi kerak" placeholder="AB1234567" autocomplete="off">
+      pattern="[A-Za-z]{2}[0-9]{7}" maxlength="9" data-mask="passport" data-error="{% translate "Pasport AB1234567 ko'rinishida bo'lishi kerak" %}" placeholder="AB1234567" autocomplete="off">
     {% include "users/fields/_lookup_button.html" %}
   </div>
 </div>
-<div class="col-12 mt-1"><div class="form-text">JSHSHIR (14 ta raqam) va pasportni kiriting. “Topish” qolgan maydonlarni o'zi to'ldiradi.</div></div>
-{% include "users/fields/_input.html" with id="tin_number" label="INN" value=client.tin_number required=tin_required pattern="\d{9,10}" maxlength="10" mask="digits" mode="numeric" error="INN 9 yoki 10 ta raqam bo'lishi kerak" col="col-md-4" only %}
-{% include "users/fields/_input.html" with id="client_name" label="YATT nomi" value=client.client_name required=True col="col-md-8" only %}
-{% include "users/fields/_input.html" with id="address" label="Manzil" value=client.address required=True only %}
+<div class="col-12 mt-1"><div class="form-text">{% translate "JSHSHIR (14 ta raqam) va pasportni kiriting. “Topish” qolgan maydonlarni o'zi to'ldiradi." %}</div></div>
+{% include "users/fields/_input.html" with id="tin_number" label=_("INN") value=client.tin_number required=tin_required pattern="\d{9,10}" maxlength="10" mask="digits" mode="numeric" error=_("INN 9 yoki 10 ta raqam bo'lishi kerak") col="col-md-4" only %}
+{% include "users/fields/_input.html" with id="client_name" label=_("YATT nomi") value=client.client_name required=True col="col-md-8" only %}
+{% include "users/fields/_input.html" with id="address" label=_("Manzil") value=client.address required=True only %}
 {% include "users/fields/_bank.html" with owner=client only %}
-{% include "users/fields/_input.html" with id="phone_number" label="Telefon" value=client.phone_number required=True pattern="\+998[0-9]{9}" mask="phone" mode="tel" type="tel" error="Telefon +998 va 9 ta raqam bo'lishi kerak" placeholder="+998901234567" col="col-md-6" only %}
-{% include "users/fields/_input.html" with id="email" label="Email" value=client.email type="email" hint="Shartnoma PDF shu manzilga yuboriladi." col="col-md-6" only %}
-{% include "users/fields/_input.html" with id="head_of_company" label="Rahbar" value=client.head_of_company required=True only %}
+{% include "users/fields/_input.html" with id="phone_number" label=_("Telefon") value=client.phone_number required=True pattern="\+998[0-9]{9}" mask="phone" mode="tel" type="tel" error=_("Telefon +998 va 9 ta raqam bo'lishi kerak") placeholder="+998901234567" col="col-md-6" only %}
+{% include "users/fields/_input.html" with id="email" label="Email" value=client.email type="email" hint=_("Shartnoma PDF shu manzilga yuboriladi.") col="col-md-6" only %}
+{% include "users/fields/_input.html" with id="head_of_company" label=_("Rahbar") value=client.head_of_company required=True only %}

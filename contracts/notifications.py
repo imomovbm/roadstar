@@ -29,6 +29,7 @@ from django.core.mail import EmailMessage, get_connection
 from django.db import connection, transaction
 from django.db.models import Min, Q
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 from eskiz_sms import EskizSMS
 from eskiz_sms.exceptions import BadRequest, InvalidCredentials
 
@@ -283,7 +284,7 @@ def deliver_due(limit=50, should_stop=lambda: False):
             break
         try:
             if row.contract.deleted:
-                raise PermanentError("Shartnoma o'chirilgan")
+                raise PermanentError(gettext_noop("Shartnoma o'chirilgan"))
             if row.channel == Notification.EMAIL:
                 _send_email(row)
             else:
@@ -329,7 +330,7 @@ def _record_failure(row, exc):
 def _send_email(row):
     department = row.contract.partner
     if department is None or not department.email or not department.app_password:
-        raise PermanentError("Tashkilot uchun email yoki app parol kiritilmagan")
+        raise PermanentError(gettext_noop("Tashkilot uchun email yoki app parol kiritilmagan"))
 
     message = EmailMessage(
         subject=row.subject,
@@ -355,7 +356,7 @@ def _send_email(row):
 
 def _sms_client():
     if not settings.ESKIZ_EMAIL or not settings.ESKIZ_PASSWORD:
-        raise PermanentError(".env faylida ESKIZ_EMAIL va ESKIZ_PASSWORD yo'q")
+        raise PermanentError(gettext_noop(".env faylida ESKIZ_EMAIL va ESKIZ_PASSWORD yo'q"))
     return EskizSMS(email=settings.ESKIZ_EMAIL, password=settings.ESKIZ_PASSWORD)
 
 

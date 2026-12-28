@@ -1,8 +1,8 @@
-{# Parameters: icon, list_url, create_url #}
+{% load i18n %}{# Parameters: icon, list_url, create_url #}
 {% if query or verified_status != 'all' %}
-<div class="empty"><i class="bi bi-search" aria-hidden="true"></i><h3>Mos mijoz topilmadi</h3><p>Boshqa so'z bilan qidirib ko'ring yoki yangi mijoz qo'shing.</p>
-  <div class="quick justify-content-center"><a class="btn btn-quiet" href="{% url list_url %}">Barcha mijozlar</a><a class="btn btn-primary" href="{% url create_url %}">Yangi mijoz</a></div></div>
+<div class="empty"><i class="bi bi-search" aria-hidden="true"></i><h3>{% translate "Mos mijoz topilmadi" %}</h3><p>{% translate "Boshqa so'z bilan qidirib ko'ring yoki yangi mijoz qo'shing." %}</p>
+  <div class="quick justify-content-center"><a class="btn btn-quiet" href="{% url list_url %}">{% translate "Barcha mijozlar" %}</a><a class="btn btn-primary" href="{% url create_url %}">{% translate "Yangi mijoz" %}</a></div></div>
 {% else %}
-<div class="empty"><i class="bi bi-{{ icon }}" aria-hidden="true"></i><h3>Hali mijoz yo'q</h3><p>Mijoz birinchi shartnoma tuzilganda o'zi qo'shiladi. Uni oldindan ham kiritish mumkin.</p>
-  <a class="btn btn-primary" href="{% url create_url %}">Yangi mijoz</a></div>
+<div class="empty"><i class="bi bi-{{ icon }}" aria-hidden="true"></i><h3>{% translate "Hali mijoz yo'q" %}</h3><p>{% translate "Mijoz birinchi shartnoma tuzilganda o'zi qo'shiladi. Uni oldindan ham kiritish mumkin." %}</p>
+  <a class="btn btn-primary" href="{% url create_url %}">{% translate "Yangi mijoz" %}</a></div>
 {% endif %}

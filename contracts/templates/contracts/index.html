@@ -1,20 +1,21 @@
 {% extends "users/layout.html" %}
+{% load i18n %}
 {% load ui %}
-{% block title %}Shartnomalar{% endblock %}
-{% block heading %}Shartnomalar{% endblock %}
+{% block title %}{% translate "Shartnomalar" %}{% endblock %}
+{% block heading %}{% translate "Shartnomalar" %}{% endblock %}
 {% block actions %}
-<span data-live>{% if page.paginator.count %}<a class="btn btn-good" href="{% querystring export='xlsx' page=None %}" data-download="Excel fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Excelga yuklash</a>{% endif %}</span>
+<span data-live>{% if page.paginator.count %}<a class="btn btn-good" href="{% querystring export='xlsx' page=None %}" data-download="{% translate "Excel fayl tayyorlanmoqda…" %}"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>{% translate "Excelga yuklash" %}</a>{% endif %}</span>
 {# In the menu too: shown here only while the menu is hidden #}
 <div class="dropdown in-menu-too">
-  <button type="button" class="btn btn-primary" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-plus-lg" aria-hidden="true"></i>Yangi shartnoma</button>
+  <button type="button" class="btn btn-primary" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Yangi shartnoma" %}</button>
   <ul class="dropdown-menu dropdown-menu-end">{% include "contracts/_new_contract_links.html" %}</ul>
 </div>
 {% endblock %}
 
-{% block here %}Shartnomalar{% endblock %}
+{% block here %}{% translate "Shartnomalar" %}{% endblock %}
 {% block content %}
 <div class="card filters filters-tall">
-<nav class="seg" data-live aria-label="Holati bo'yicha">
+<nav class="seg" data-live aria-label="{% translate "Holati bo'yicha" %}">
   {% for key, label, count, icon in tabs %}
   <a href="{% querystring contract_status=key page=None %}" {% if key == status %}aria-current="true"{% endif %}><i class="bi bi-{{ icon }}" aria-hidden="true"></i>{{ label }} <small>{{ count|money }}</small></a>
   {% endfor %}
@@ -24,23 +25,23 @@
   <input type="hidden" name="contract_status" value="{% if status != 'all' %}{{ status }}{% endif %}">
   <div class="search">
     <i class="bi bi-search" aria-hidden="true"></i>
-    <input type="search" name="q" value="{{ query }}" placeholder="Raqam, mijoz, INN yoki telefon" aria-label="Shartnomalardan qidirish">
+    <input type="search" name="q" value="{{ query }}" placeholder="{% translate "Raqam, mijoz, INN yoki telefon" %}" aria-label="{% translate "Shartnomalardan qidirish" %}">
   </div>
   <div class="dates">
-    <input type="date" class="form-control" name="from" value="{{ start|date:'Y-m-d' }}" aria-label="Boshlanish sanasi">
+    <input type="date" class="form-control" name="from" value="{{ start|date:'Y-m-d' }}" aria-label="{% translate "Boshlanish sanasi" %}">
     <span class="muted">–</span>
-    <input type="date" class="form-control" name="to" value="{{ end|date:'Y-m-d' }}" aria-label="Tugash sanasi">
+    <input type="date" class="form-control" name="to" value="{{ end|date:'Y-m-d' }}" aria-label="{% translate "Tugash sanasi" %}">
   </div>
   <div class="dropdown">
-    <button type="button" class="btn btn-quiet" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-calendar3" aria-hidden="true"></i>Davr</button>
+    <button type="button" class="btn btn-quiet" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-calendar3" aria-hidden="true"></i>{% translate "Davr" %}</button>
     <ul class="dropdown-menu" data-live>
       {% for label, first, last in presets %}
       <li><a class="dropdown-item" href="{% querystring from=first|date:'Y-m-d' to=last|date:'Y-m-d' date_range=None page=None %}" {% if first == start and last == end %}aria-current="true"{% endif %}>{{ label }}</a></li>
       {% endfor %}
     </ul>
   </div>
-  <noscript><button class="btn btn-primary">Ko'rsatish</button></noscript>
-  <span data-live>{% if is_filtered %}<a class="btn btn-quiet" href="{% url 'contracts:index' %}"><i class="bi bi-trash" aria-hidden="true"></i>Tozalash</a>{% endif %}</span>
+  <noscript><button class="btn btn-primary">{% translate "Ko'rsatish" %}</button></noscript>
+  <span data-live>{% if is_filtered %}<a class="btn btn-quiet" href="{% url 'contracts:index' %}"><i class="bi bi-trash" aria-hidden="true"></i>{% translate "Tozalash" %}</a>{% endif %}</span>
 </form>
 </div>
 
@@ -48,14 +49,14 @@
   {% if page.object_list %}
   <table class="data">
     <thead>
-      <tr><th>Raqami</th><th>Mijoz</th><th>INN</th><th>Telefon</th><th>Sana</th><th>Holati</th><th class="end">Summa, so'm</th></tr>
+      <tr><th>{% translate "Raqami" %}</th><th>{% translate "Mijoz" %}</th><th>{% translate "INN" %}</th><th>{% translate "Telefon" %}</th><th>{% translate "Sana" %}</th><th>{% translate "Holati" %}</th><th class="end">{% translate "Summa, so'm" %}</th></tr>
     </thead>
     <tbody>
       {% for contract in page %}
       <tr data-href="{% url 'contracts:detail' contract.pk %}">
         <td>{% include "contracts/_plate.html" %}</td>
-        <td class="main-cell with-kind">{% client_kind contract.get_client %}{{ contract.get_client_name|default:"Mijoz ko'rsatilmagan" }}<small>{{ contract.manager|default:contract.author }}</small></td>
-        <td class="num late" data-label="INN">{{ contract.get_tin_number|default_if_none:'' }}</td>
+        <td class="main-cell with-kind">{% client_kind contract.get_client %}{{ contract.get_client_name|default:_("Mijoz ko'rsatilmagan") }}<small>{{ contract.manager|default:contract.author }}</small></td>
+        <td class="num late" data-label="{% translate "INN" %}">{{ contract.get_tin_number|default_if_none:'' }}</td>
         <td class="num nowrap hide-sm">{{ contract.get_phone_number|default_if_none:'' }}</td>
         <td class="num nowrap">{{ contract.created_date|date:"d.m.Y" }}</td>
         <td>{% include "contracts/_status.html" %}</td>
@@ -63,17 +64,17 @@
       </tr>
       {% endfor %}
     </tbody>
-    <tfoot><tr><td colspan="6">Jami {{ page.paginator.count|money }} ta shartnoma</td><td class="end num nowrap">{{ summ|money }}</td></tr></tfoot>
+    <tfoot><tr><td colspan="6">{% blocktranslate with total=page.paginator.count|money %}Jami {{ total }} ta shartnoma{% endblocktranslate %}</td><td class="end num nowrap">{{ summ|money }}</td></tr></tfoot>
   </table>
   {% include "users/_pager.html" %}
   {% elif is_filtered %}
-  <div class="empty"><i class="bi bi-search" aria-hidden="true"></i><h3>Mos shartnoma topilmadi</h3><p>Boshqa davr yoki so'z bilan qidirib ko'ring.</p><a class="btn btn-quiet" href="{% url 'contracts:index' %}">Barcha shartnomalar</a></div>
+  <div class="empty"><i class="bi bi-search" aria-hidden="true"></i><h3>{% translate "Mos shartnoma topilmadi" %}</h3><p>{% translate "Boshqa davr yoki so'z bilan qidirib ko'ring." %}</p><a class="btn btn-quiet" href="{% url 'contracts:index' %}">{% translate "Barcha shartnomalar" %}</a></div>
   {% else %}
-  <div class="empty"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><h3>Hali shartnoma yo'q</h3><p>Birinchi shartnomani tuzish uchun mijoz turini tanlang.</p>
+  <div class="empty"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><h3>{% translate "Hali shartnoma yo'q" %}</h3><p>{% translate "Birinchi shartnomani tuzish uchun mijoz turini tanlang." %}</p>
     <div class="quick justify-content-center">
-      <a class="btn btn-primary" href="{% url 'contracts:create_contract_company' %}">Yuridik shaxs</a>
-      <a class="btn btn-quiet" href="{% url 'contracts:create_contract_yatt' %}">YATT</a>
-      <a class="btn btn-quiet" href="{% url 'contracts:create_contract_person' %}">Jismoniy shaxs</a>
+      <a class="btn btn-primary" href="{% url 'contracts:create_contract_company' %}">{% translate "Yuridik shaxs" %}</a>
+      <a class="btn btn-quiet" href="{% url 'contracts:create_contract_yatt' %}">{% translate "YATT" %}</a>
+      <a class="btn btn-quiet" href="{% url 'contracts:create_contract_person' %}">{% translate "Jismoniy shaxs" %}</a>
     </div>
   </div>
   {% endif %}

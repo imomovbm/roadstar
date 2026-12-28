@@ -1,1 +1,1 @@
-<a class="plate" href="{% url 'contracts:detail' contract.pk %}" aria-label="Shartnoma {{ contract.code }}"><i>№</i><b>{{ contract.code }}</b></a>
+{% load i18n %}<a class="plate" href="{% url 'contracts:detail' contract.pk %}" aria-label="{% blocktranslate with code=contract.code %}Shartnoma {{ code }}{% endblocktranslate %}"><i>№</i><b>{{ contract.code }}</b></a>

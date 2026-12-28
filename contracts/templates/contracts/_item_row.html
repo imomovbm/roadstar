@@ -1,13 +1,13 @@
-<div class="item-row">
+{% load i18n %}<div class="item-row">
   <span class="item-index">{{ number }}</span>
   <div data-field>
-    <select class="product-select form-select" name="product[]" aria-label="Mahsulot" required>
+    <select class="product-select form-select" name="product[]" aria-label="{% translate "Mahsulot" %}" required>
       <option value=""></option>
       {% if row.id %}<option value="{{ row.id }}" selected>{{ row.name }}</option>{% endif %}
     </select>
   </div>
-  <div data-field><input type="text" class="form-control cost-input" name="cost[]" value="{{ row.cost|default_if_none:'' }}" inputmode="numeric" data-mask="money" aria-label="Narxi, so'm" placeholder="Narxi" autocomplete="off" required></div>
-  <div data-field><input type="text" class="form-control amount-input" name="amount[]" value="{{ row.amount|default:1 }}" inputmode="numeric" data-mask="digits" pattern="0*[1-9]\d*" data-error="Kamida 1" aria-label="Soni" placeholder="Soni" autocomplete="off" required></div>
-  <output class="row-sum" aria-label="Jami">0</output>
-  <button type="button" class="icon-btn remove-item-btn" aria-label="Mahsulotni olib tashlash" title="Olib tashlash"><i class="bi bi-trash" aria-hidden="true"></i></button>
+  <div data-field><input type="text" class="form-control cost-input" name="cost[]" value="{{ row.cost|default_if_none:'' }}" inputmode="numeric" data-mask="money" aria-label="{% translate "Narxi, so'm" %}" placeholder="{% translate "Narxi" %}" autocomplete="off" required></div>
+  <div data-field><input type="text" class="form-control amount-input" name="amount[]" value="{{ row.amount|default:1 }}" inputmode="numeric" data-mask="digits" pattern="0*[1-9]\d*" data-error="{% translate "Kamida 1" %}" aria-label="{% translate "Soni" %}" placeholder="{% translate "Soni" %}" autocomplete="off" required></div>
+  <output class="row-sum" aria-label="{% translate "Jami" %}">0</output>
+  <button type="button" class="icon-btn remove-item-btn" aria-label="{% translate "Mahsulotni olib tashlash" %}" title="{% translate "Olib tashlash" %}"><i class="bi bi-trash" aria-hidden="true"></i></button>
 </div>
