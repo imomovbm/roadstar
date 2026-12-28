@@ -626,6 +626,46 @@ class ContractFormTests(Fixtures, TestCase):
         self.assertEqual([(row['id'], row['cost']) for row in response.context['rows']], [(2, 1000000), (2, 2500000)])
         self.assertEqual([product['id'] for product in response.context['products']], [2])
 
+    def choose_another(self):
+        other = Department.objects.create(department_name='Boshqa', tin_number='311111111', category='1')
+        UserProfile.objects.filter(user=self.user).update(department=other)
+        return other
+
+    def test_editing_keeps_the_organisation_and_the_number(self):
+        contract = self.create()
+        url = reverse('contracts:edit_contract_company', args=[contract.pk])
+        note = 'nomidan tuzilgan'  # whose contract it is, shown only while another organisation is chosen
+        for page in (self.detail(contract), self.client.get(url)):
+            self.assertNotContains(page, note)
+        other = self.choose_another()
+        for page in (self.detail(contract), self.client.get(url)):
+            self.assertContains(page, note)
+        self.client.post(url, self.form(
+            client_id=contract.client_company_id, **{'product[]': ['2'], 'cost[]': ['500'], 'amount[]': ['1']}))
+        contract.refresh_from_db()
+        self.assertEqual((contract.partner, contract.code, contract.summ), (self.department, '1', 500))
+        first = self.create()
+        self.assertEqual((first.partner, first.code), (other, '1'))
+
+    def test_editing_a_contract_whose_organisation_was_deleted(self):
+        contract = self.create()
+        ContractNew.objects.update(partner=None)
+        self.assertEqual(self.detail(contract).status_code, 200)
+        self.client.post(reverse('contracts:edit_contract_company', args=[contract.pk]), self.form())
+        contract.refresh_from_db()
+        self.assertEqual(contract.partner, self.department)
+
+    def test_organisation_changed_while_the_form_was_open(self):
+        url = reverse('contracts:create_contract_company')
+        field = '<input type="hidden" name="department" value="%s">'
+        self.assertContains(self.client.get(url), field % self.department.pk, html=True)
+        other = self.choose_another()
+        response = self.client.post(url, self.form(department=self.department.pk), follow=True)
+        self.assertFalse(ContractNew.objects.exists())
+        self.assertContains(response, 'data-message="danger"')  # contract-form.js puts the typed values back
+        self.assertContains(response, field % other.pk, html=True)
+        self.assertEqual(self.create(department=other.pk).partner, other)
+
     def test_contract_for_a_chosen_client(self):
         client = Client_company.objects.create(client_name='Gamma', tin_number='444444444')
         url = reverse('contracts:create_contract_company')

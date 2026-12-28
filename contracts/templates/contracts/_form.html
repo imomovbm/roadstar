@@ -11,7 +11,7 @@
 {% block heading %}{% if contract %}{% blocktranslate with code=contract.code %}{{ code }}-shartnomani o'zgartirish{% endblocktranslate %}{% else %}{% translate "Yangi shartnoma" %}{% endif %}{% endblock %}
 
 {% block content %}
-{% if not contract %}
+{% if contract %}{% include "contracts/_whose.html" with editing=True %}{% else %}
 <nav class="seg mb-3" aria-label="{% translate "Mijoz turi" %}">
   <a href="{% url 'contracts:create_contract_company' %}" {% if kind == 'company' %}aria-current="page"{% endif %}><i class="bi bi-building" aria-hidden="true"></i>{% translate "Yuridik shaxs" %}</a>
   <a href="{% url 'contracts:create_contract_yatt' %}" {% if kind == 'yatt' %}aria-current="page"{% endif %}><i class="bi bi-shop" aria-hidden="true"></i>{% translate "YATT" %}</a>
@@ -26,6 +26,7 @@
   {% if not contract %}data-client-lookup="{{ kind }}"{% endif %}
   action="{% if contract %}{% if kind == 'person' %}{% url 'contracts:edit_contract_person' contract.pk %}{% else %}{% url 'contracts:edit_contract_company' contract.pk %}{% endif %}{% elif kind == 'person' %}{% url 'contracts:create_contract_person' %}{% elif kind == 'yatt' %}{% url 'contracts:create_contract_yatt' %}{% else %}{% url 'contracts:create_contract_company' %}{% endif %}">
   {% csrf_token %}
+  {% if not contract %}<input type="hidden" name="department" value="{{ profile.department_id }}">{% endif %}
   {% if kind == 'person' %}
   <input type="hidden" name="person_id" id="person_id" value="{{ person.id|default:'' }}">
   {% else %}
