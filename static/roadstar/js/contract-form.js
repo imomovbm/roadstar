@@ -152,7 +152,7 @@
 
   /* ---- Draft: the server answers an error with an empty form, so put the values back ---- */
   const DRAFT = `rs-draft:${form.getAttribute('action')}`;
-  const skipped = ['csrfmiddlewaretoken', 'product[]', 'cost[]', 'amount[]'];
+  const skipped = ['csrfmiddlewaretoken', 'department', 'product[]', 'cost[]', 'amount[]'];
 
   function saveDraft() {
     const data = new FormData(form);

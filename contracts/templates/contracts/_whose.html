@@ -1,0 +1,7 @@
+{% load i18n %}{# Whose contract this is, when the user has chosen another organisation. `editing`: on the form. #}
+{% if contract.partner_id and contract.partner_id != profile.department_id %}
+<div class="alert alert-info"><i class="bi bi-building" aria-hidden="true"></i><div>
+  {% blocktranslate with own=contract.partner.department_name %}Bu shartnoma {{ own }} nomidan tuzilgan.{% endblocktranslate %}
+  {% if editing %}{% translate "O'zgartirsangiz ham, u shu tashkilotda va shu raqam bilan qoladi." %}{% elif profile.department %}{% blocktranslate with chosen=profile.department.department_name %}Hozir {{ chosen }} tanlangan.{% endblocktranslate %}{% endif %}
+</div></div>
+{% endif %}

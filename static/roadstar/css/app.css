@@ -259,6 +259,7 @@ a { text-underline-offset: .18em; }
 .alert { --bs-alert-border-radius: .375rem; display: flex; align-items: flex-start; gap: .7rem; border: 1px solid transparent; }
 .alert > .bi { font-size: 1.1rem; line-height: 1.4; }
 .alert > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.crumbs + .alert { margin-top: .75rem; } /* the contract page has no heading between them */
 .alert-danger { background: var(--bad-wash); color: var(--bad); }
 .alert-warning { background: var(--wait-wash); color: var(--wait); }
 .alert-info { background: var(--sign-wash); color: var(--sign); }
@@ -483,8 +484,8 @@ h1 > .kind { width: 2rem; height: 2rem; margin: -.2rem .55rem .15rem 0; font-siz
 .summary dt { font-weight: 400; color: var(--ink-2); }
 .summary dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .summary .total { padding-top: .7rem; border-top: 1px solid var(--line); color: var(--ink); font-family: var(--display); font-size: 1.35rem; font-weight: 800; line-height: 1.2; }
-.client-card { display: flex; gap: 1rem; align-items: flex-start; padding: 1rem; border: 1px solid var(--line); border-radius: .375rem; background: var(--surface-2); }
-.client-card > div { flex: 1; min-width: 0; }
+.client-card { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: flex-start; padding: 1rem; border: 1px solid var(--line); border-radius: .375rem; background: var(--surface-2); }
+.client-card > div { flex: 1 1 12rem; min-width: 0; }
 
 /* ---------- Contract page ---------- */
 .contract-head { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-bottom: 1.25rem; }
