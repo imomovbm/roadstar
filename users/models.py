@@ -42,7 +42,14 @@ class Client_company(models.Model):
     def __str__(self):
         return f"{self.client_name}"
 
+    @property
+    def kind(self):
+        """'company' or 'yatt' (a sole trader); a Client_Person is 'person'. The icons follow from it."""
+        return 'yatt' if self.pinfl_number_if_yatt else 'company'
+
 class Client_Person(models.Model): 
+    kind = 'person'  # see Client_company.kind
+
     client_name = models.CharField(max_length=255, blank=True, null=True)
     address = models.CharField(max_length=255, blank=True, null=True)
     tin_number = models.CharField(max_length=50, unique=True, blank=True, null=True)
@@ -70,5 +77,20 @@ class UserProfile(models.Model):
 
     def __str__(self):
         return f"{self.user.username} : {self.role}"
-    
 
+
+class DidoxSettings(models.Model):
+    """One row: the Didox account and what users/didox.py remembers about it. Off until the admin turns it on."""
+    PK = 1
+
+    enabled = models.BooleanField(default=False)
+    partner_token = models.TextField(blank=True)
+    login = models.CharField(max_length=14, blank=True)
+    password = models.CharField(max_length=255, blank=True)
+    last_error = models.CharField(max_length=255, blank=True)
+
+    user_token = models.TextField(blank=True)
+    user_token_until = models.DateTimeField(null=True)
+    retry_at = models.DateTimeField(null=True)  # no login before this time
+    banks = models.JSONField(default=dict)      # MFO: name
+    banks_at = models.DateTimeField(null=True)

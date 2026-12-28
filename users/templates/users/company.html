@@ -1,11 +1,12 @@
 {% extends "users/layout.html" %}
 {% load ui %}
-{% block title %}Yuridik shaxslar{% endblock %}
-{% block heading %}Yuridik shaxslar{% endblock %}
+{% block title %}Yuridik shaxs va YATT{% endblock %}
+{% block here %}Yuridik shaxs va YATT{% endblock %}
+{% block heading %}Yuridik shaxs va YATT{% endblock %}
 {% block actions %}
-<span data-live>{% if page.paginator.count %}<a class="btn btn-good" href="{% querystring export='xlsx' page=None %}" data-download="Excel fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Excelga yuklab olish</a>{% endif %}</span>
-<a class="btn btn-primary" href="{% url 'users:create_client_company' %}"><i class="bi bi-person-plus" aria-hidden="true"></i>Yuridik shaxs</a>
-<a class="btn btn-primary" href="{% url 'users:create_client_yatt' %}"><i class="bi bi-person-plus" aria-hidden="true"></i>YATT</a>
+<span data-live>{% if page.paginator.count %}<a class="btn btn-good" href="{% querystring export='xlsx' page=None %}" data-download="Excel fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Excelga yuklash</a>{% endif %}</span>
+<a class="btn btn-primary" href="{% url 'users:create_client_company' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Yuridik shaxs</a>
+<a class="btn btn-primary" href="{% url 'users:create_client_yatt' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>YATT</a>
 {% endblock %}
 {% block content %}
 {% include "users/_client_filter.html" with placeholder="Nomi, INN, JSHSHIR yoki telefon" list_url="users:client_company" %}
@@ -16,7 +17,7 @@
     <tbody>
       {% for client in page %}
       <tr data-href="{% url 'users:edit_client_company' client.pk %}">
-        <td class="main-cell"><a href="{% url 'users:edit_client_company' client.pk %}">{{ client.client_name|default:"Nomi kiritilmagan" }}</a>{% if client.pinfl_number_if_yatt %} <span class="tag">YATT</span>{% endif %}<small>{{ client.address|default_if_none:'' }}</small></td>
+        <td class="main-cell with-kind">{% client_kind client %}<a href="{% url 'users:edit_client_company' client.pk %}">{{ client.client_name|default:"Nomi kiritilmagan" }}</a>{% if client.pinfl_number_if_yatt %} <span class="tag">YATT</span>{% endif %}<small>{{ client.address|default_if_none:'' }}</small></td>
         <td class="hide-sm">{{ client.head_of_company|default_if_none:'' }}</td>
         <td class="num" data-label="INN">{{ client.tin_number|default_if_none:'' }}</td>
         <td class="num nowrap" data-label="Telefon">{{ client.phone_number|default_if_none:'' }}</td>

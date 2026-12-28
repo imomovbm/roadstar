@@ -1,7 +1,7 @@
 {% extends "users/layout.html" %}
 {% load ui %}
 {% block title %}{{ department.department_name|default:"Yangi tashkilot" }}{% endblock %}
-{% block crumbs %}<li><a href="{% url 'users:departments' %}">Tashkilotlar</a></li>{% endblock %}
+{% block crumbs %}<li><a href="{% url 'users:departments' %}">Bizning tashkilotlar</a></li>{% endblock %}
 {% block heading %}{{ department.department_name|default:"Yangi tashkilot" }}{% endblock %}
 {% block content %}
 <form method="post" class="card narrow" action="{% url 'users:save_department' %}" data-client-lookup="department" data-validate data-guard>
@@ -54,10 +54,10 @@
 
   <div class="form-foot">
     <button type="submit" class="btn btn-primary">Saqlash</button>
-    <button type="button" class="btn btn-edit" id="edit-btn" disabled>Tahrirlash</button>
-    <a class="btn btn-link" href="{% url 'users:departments' %}">Bekor qilish</a>
+    <button type="button" class="btn btn-edit" id="edit-btn" disabled>Qo'lda o'zgartirish</button>
+    <a class="btn btn-link" href="{% url 'users:departments' %}">Ortga</a>
   </div>
 </form>
 {% endblock %}
 {% block scripts %}<script src="{% asset 'roadstar/js/client-lookup.js' %}"></script>{% endblock %}
-{% block here %}{% if department %}Ma'lumotlarini tahrirlash{% else %}Tashkilot qo'shish{% endif %}{% endblock %}
+{% block here %}{% if department %}Ma'lumotlarini o'zgartirish{% else %}Yangi tashkilot{% endif %}{% endblock %}

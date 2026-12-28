@@ -160,6 +160,7 @@ a { text-underline-offset: .18em; }
 .side-link[aria-current] .bi:not([class*="i-"]) { color: var(--sign); }
 .side-link .i-red { color: #dc3545; } .side-link .i-yellow { color: #f0ad00; } .side-link .i-green { color: #198754; }
 .side-link .i-blue { color: #0d6efd; } .side-link .i-cyan { color: #0bb5d6; }
+.group-label { margin: 0; color: var(--ink-3); font-size: .8rem; font-weight: 600; }
 .side-title { margin: 1rem .9rem .4rem; color: var(--ink-3); font-size: .75rem; font-weight: 600; }
 
 .org-badge { flex: 0 1 auto; min-width: 0; max-width: 17rem; padding: .22rem .65rem; border-radius: .3rem; background: #4154f1; color: #fff; font-size: .75rem; font-weight: 700; line-height: 1.35;
@@ -289,6 +290,7 @@ a { text-underline-offset: .18em; }
 .state .bi { font-size: .8em; }
 .state-open, .state-pending, .state-sending { background: var(--wait-wash); color: var(--wait); }
 .state-closed, .state-sent { background: var(--good-wash); color: var(--good); }
+.state-off { background: var(--surface-2); color: var(--ink-2); }
 .state-canceled, .state-failed { background: var(--bad-wash); color: var(--bad); }
 .tag { display: inline-block; flex: none; white-space: nowrap; font-weight: 400; padding: .05rem .45rem; border: 1px solid var(--line-strong); border-radius: .3rem; font-size: .75rem; color: var(--ink-2); }
 
@@ -404,6 +406,18 @@ a.plate:hover { color: #2f40d0; background: #eceffe; }
 .data .main-cell { font-weight: 500; overflow-wrap: anywhere; min-width: 11rem; }
 .data .main-cell a { color: inherit; text-decoration: none; }
 .data .main-cell a:hover { color: var(--sign); text-decoration: underline; }
+/* who the client is: a company, a sole trader (YATT) or a natural person */
+.kind { display: inline-grid; place-items: center; flex: none; width: 1.9rem; height: 1.9rem; border-radius: .4rem; font-size: 1rem; line-height: 1; }
+.kind-company { background: #e4ecfd; color: #2b4fc4; } .kind-yatt { background: #ffeeda; color: #a34f00; } .kind-person { background: #dff3e8; color: #14713f; }
+[data-bs-theme="dark"] .kind-company { background: #24336b; color: #a9b9ff; } [data-bs-theme="dark"] .kind-yatt { background: #4a3216; color: #ffc078; } [data-bs-theme="dark"] .kind-person { background: #17402f; color: #7fdcab; }
+.with-kind { position: relative; }
+.with-kind > .kind { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
+.data .with-kind { padding-left: 3.45rem; }
+.data .with-kind > .kind { left: 1rem; }
+.option.with-kind, .ts-dropdown .with-kind { padding-left: 3rem; } .ts-dropdown .with-kind > .kind { left: .6rem; }
+h1 > .kind { width: 2.4rem; height: 2.4rem; margin-right: .65rem; font-size: 1.25rem; vertical-align: middle; }
+.search-hit.is-company .bi { color: #2b4fc4; } .search-hit.is-yatt .bi { color: #c26100; } .search-hit.is-person .bi { color: #198754; }
+[data-bs-theme="dark"] .search-hit.is-company .bi { color: #a9b9ff; } [data-bs-theme="dark"] .search-hit.is-yatt .bi { color: #ffc078; } [data-bs-theme="dark"] .search-hit.is-person .bi { color: #7fdcab; }
 .data .main-cell small { display: block; font-weight: 400; color: var(--ink-3); }
 .data tfoot td { background: var(--surface-2); font-weight: 600; }
 .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 1.25rem; border-top: 1px solid var(--line); color: var(--ink-2); font-size: .875rem; }
@@ -678,6 +692,7 @@ a.tile:hover { color: var(--ink); box-shadow: 0 .4rem 1.9rem rgb(1 41 112 / .18)
   .data tbody tr:last-child { border-bottom: 0; }
   .data td, .data .end { display: block; padding: 0; border: 0; text-align: left; }
   .data td.main-cell { flex: 1 0 100%; order: -1; }
+  .data .with-kind { padding-left: 2.6rem; } .data .with-kind > .kind { left: 0; }
   .data td.late { order: 1; }
   .data td.end { order: 2; }
   .data td.end:last-child { margin-left: auto; }
