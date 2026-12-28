@@ -261,6 +261,9 @@ top right.
   department starts from 1 on 1 January without a yearly job or a manual change. A contract deleted on the site keeps
   its number. To correct the numbers, change `code` of the department's latest contract in `/admin-panel/`: the next
   contract continues from it.
+- **Department of a contract:** the one that was chosen when it was created. Editing the contract while another
+  department is chosen changes neither its department nor its number. To move a contract, copy it while the right
+  department is chosen, and delete the old one.
 - **Product number 1:** the product with id 1 is left out of the contract page, PDF and Word file. In a
   new database, make the first product a placeholder.
 - **Access:** every logged-in user can choose any department. The role in a profile limits one

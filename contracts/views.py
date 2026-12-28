@@ -118,10 +118,19 @@ SAVE_ERROR = gettext_lazy(
     "yoki maydonlardan biri noto'g'ri to'ldirilgan."
 )
 
+OTHER_DEPARTMENT = gettext_lazy(
+    "Shartnoma hali tuzilmadi: bu forma ochilgandan keyin boshqa tashkilot tanlangan. "
+    "Endi shartnoma %(name)s nomidan tuziladi. To'g'ri bo'lsa, “Shartnoma tuzish” tugmasini yana bosing."
+)
+
 
 def _create_contract_view(request, kind):
     profile = request.profile
     if request.method == 'POST':
+        # The department can be changed in another tab while the form is open. Never create for one the form did not show.
+        if request.POST.get('department', str(profile.department_id)) != str(profile.department_id):
+            messages.error(request, OTHER_DEPARTMENT % {'name': profile.department.department_name})
+            return redirect(request.path)
         try:
             contract = create_contract(request.user, profile.department, request.POST, kind)
         except (IntegrityError, DataError):
