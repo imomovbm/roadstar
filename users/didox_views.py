@@ -1,14 +1,13 @@
 """The page where the top admin turns Didox on and off. The saved secrets are never sent to the browser."""
 from django import forms
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
 from django.utils.translation import gettext_lazy as _
 
 from roadstar_project.language import translate_stored
 from . import didox
-from .models import DidoxSettings, UserProfile
+from .decorators import superadmin_required
+from .models import DidoxSettings
 
 
 class DidoxForm(forms.ModelForm):
@@ -47,12 +46,8 @@ class DidoxForm(forms.ModelForm):
         return login
 
 
-@login_required
+@superadmin_required
 def settings_page(request):
-    profile = UserProfile.objects.filter(user=request.user).first()
-    if not (request.user.is_superuser or (profile and profile.role == 'superadmin')):
-        raise PermissionDenied
-
     current = DidoxSettings.objects.filter(pk=DidoxSettings.PK).first() or DidoxSettings(pk=DidoxSettings.PK)
     form = DidoxForm(instance=current)
     if request.method == 'POST' and request.POST.get('action') == 'off':
@@ -65,7 +60,7 @@ def settings_page(request):
             _turn_on(request, form)
             return redirect('users:didox')
         current = DidoxSettings.objects.filter(pk=current.pk).first() or DidoxSettings()
-    return render(request, 'users/didox.html', {'form': form, 'didox': current, 'profile': profile})
+    return render(request, 'users/didox.html', {'form': form, 'didox': current})
 
 
 def _turn_on(request, form):
