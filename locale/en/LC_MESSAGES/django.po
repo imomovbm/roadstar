@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 01:51+0500\n"
+"POT-Creation-Date: 2026-12-29 02:04+0500\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -441,8 +441,8 @@ msgstr "Edit by hand"
 msgid "Mahsulotlar"
 msgstr "Products"
 
-msgid "Narx QQS bilan kiritiladi."
-msgstr "Enter the price with VAT."
+msgid "Narx QQS bilan kiritiladi. Izoh ixtiyoriy: u faqat shu shartnomada, mahsulot nomidan keyin yoziladi."
+msgstr "Enter the price with VAT. The note is optional: it is printed only in this contract, after the product name."
 
 msgid "Narxi, so'm"
 msgstr "Price, UZS"
@@ -498,6 +498,12 @@ msgstr "Remove the product"
 
 msgid "Olib tashlash"
 msgstr "Remove"
+
+msgid "Izoh"
+msgstr "Note"
+
+msgid "Izoh: rangi, yili, VIN raqami…"
+msgstr "Note: colour, year, VIN…"
 
 msgid "Yopish"
 msgstr "Close"

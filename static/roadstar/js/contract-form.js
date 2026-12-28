@@ -61,6 +61,7 @@
     prepare(row);
     if (values) {
       row.querySelector('.amount-input').value = values.amount;
+      row.querySelector('.note-input').value = values.note || '';
       setCost(row, values.cost);
     }
     refresh();
@@ -100,9 +101,9 @@
   });
   container.addEventListener('input', refresh);
   container.addEventListener('change', refresh);
-  // Enter in a price or amount adds the next product instead of sending the form.
+  // Enter in a price, an amount or a note adds the next product instead of sending the form.
   container.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' || !event.target.matches('.cost-input, .amount-input')) return;
+    if (event.key !== 'Enter' || !event.target.matches('.cost-input, .amount-input, .note-input')) return;
     event.preventDefault();
     if (event.target.closest('.item-row') === rows().at(-1)) document.getElementById('add-item').click();
   });
@@ -152,7 +153,7 @@
 
   /* ---- Draft: the server answers an error with an empty form, so put the values back ---- */
   const DRAFT = `rs-draft:${form.getAttribute('action')}`;
-  const skipped = ['csrfmiddlewaretoken', 'department', 'product[]', 'cost[]', 'amount[]'];
+  const skipped = ['csrfmiddlewaretoken', 'department', 'product[]', 'cost[]', 'amount[]', 'note[]'];
 
   function saveDraft() {
     const data = new FormData(form);
@@ -161,6 +162,7 @@
       id: row.querySelector('.product-select').value,
       cost: row.querySelector('.cost-input').value,
       amount: row.querySelector('.amount-input').value,
+      note: row.querySelector('.note-input').value,
     }));
     try { sessionStorage.setItem(DRAFT, JSON.stringify({ fields, items })); } catch { /* storage is off */ }
   }

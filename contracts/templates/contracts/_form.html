@@ -67,7 +67,7 @@
 
       <section class="form-section">
         <h2>{% translate "Mahsulotlar" %}</h2>
-        <p class="lead-text">{% translate "Narx QQS bilan kiritiladi." %}</p>
+        <p class="lead-text">{% translate "Narx QQS bilan kiritiladi. Izoh ixtiyoriy: u faqat shu shartnomada, mahsulot nomidan keyin yoziladi." %}</p>
         <div class="item-head" aria-hidden="true"><span>№</span><span>{% translate "Mahsulot" %}</span><span>{% translate "Narxi, so'm" %}</span><span>{% translate "Soni" %}</span><span>{% translate "Jami, so'm" %}</span><span></span></div>
         <div id="item-container">
           {% for row in rows %}{% include "contracts/_item_row.html" with number=forloop.counter %}{% endfor %}

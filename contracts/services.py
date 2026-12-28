@@ -15,6 +15,7 @@ COMPANY_FIELDS = [
     'client_name', 'address', 'account_number', 'bank_address',
     'mfo', 'phone_number', 'email', 'head_of_company',
 ]
+NOTE_LENGTH = ContractItem._meta.get_field('note').max_length
 
 
 def _text(post, name):
@@ -38,11 +39,11 @@ def parse_decimal(value):
 
 
 def parse_items(post):
-    """Return ([(product_id, cost, amount)], total) from the submitted rows."""
+    """Return ([{item_id, cost, amount, note}], total) from the submitted rows."""
     rows, total = [], Decimal(0)
-    for pid, cost_text, amount_text in zip(
-        post.getlist('product[]'), post.getlist('cost[]'), post.getlist('amount[]')
-    ):
+    products = post.getlist('product[]')
+    notes = post.getlist('note[]') or [''] * len(products)  # a form opened before the update has no notes
+    for pid, cost_text, amount_text, note in zip(products, post.getlist('cost[]'), post.getlist('amount[]'), notes):
         if not pid.isdigit():
             continue
         cost = parse_decimal(cost_text)
@@ -50,16 +51,13 @@ def parse_items(post):
             amount = int(re.sub(r'\s', '', amount_text))
         except ValueError:
             amount = 0
-        rows.append((int(pid), cost, amount))
+        rows.append({'item_id': int(pid), 'cost': cost, 'amount': amount, 'note': ' '.join(note.split())[:NOTE_LENGTH]})
         total += cost * amount
     return rows, total
 
 
 def _save_items(contract, rows):
-    ContractItem.objects.bulk_create([
-        ContractItem(contract=contract, item_id=pid, cost=cost, amount=amount)
-        for pid, cost, amount in rows
-    ])
+    ContractItem.objects.bulk_create([ContractItem(contract=contract, **row) for row in rows])
 
 
 def upcoming_number(department, year):

@@ -75,6 +75,11 @@ class ContractNew(models.Model):
             self.public_token = str(uuid.uuid4())
         super().save(*args, **kwargs)
 
+    def make_public(self):
+        """The QR code and the client's link. Leaves updated_at alone: it is the date of a cancellation."""
+        self.is_public = True
+        self.save(update_fields=['is_public', 'public_token'])
+
     def get_client(self):
         return self.client_company or self.client_person
     

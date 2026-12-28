@@ -160,7 +160,7 @@ def _product_options(products):
 
 
 def _item_rows(contract):
-    return [{'id': ci.item_id, 'name': ci.item.item_name, 'cost': ci.cost, 'amount': ci.amount}
+    return [{'id': ci.item_id, 'name': ci.item.item_name, 'cost': ci.cost, 'amount': ci.amount, 'note': ci.note}
             for ci in contract.contract_items.select_related('item').order_by('pk')]
 
 
@@ -481,8 +481,7 @@ def cancel_contract(request, pk):
 @login_required
 def make_public_contract(request, pk):
     contract = _contract(request, pk)
-    contract.is_public = True
-    contract.save()
+    contract.make_public()
     messages.info(request, _("%(code)s-shartnoma uchun QR kod yaratildi. PDF va Word tayyor.") % {'code': contract.code})
     return redirect('contracts:detail', pk=contract.pk)
 # You can also use messages.warning, messages.info, or messages.error.
@@ -608,8 +607,7 @@ def public_agreement_pdf_view(request, token, num):
 def make_public_agreement(request, pk, num):
     contract = _contract(request, pk)
     if not contract.is_public:
-        contract.is_public = True
-        contract.save()
+        contract.make_public()
 
     additional = get_object_or_404(Agreement, contract=contract, pk=num, deleted=False)
     additional.is_public = True
