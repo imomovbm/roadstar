@@ -44,7 +44,7 @@ Remove this section when everything is done.
 | Contract page | See which stage the contract has reached, edit its text, make additional agreements, mark the contract as signed, cancel or delete it, download PDF and Word, and see whether each message was sent. |
 | Yuridik shaxs va YATT, Jismoniy shaxslar | Keep the client lists, search them, download them to Excel and start a contract from a client's page. |
 | Bizning tashkilotlar | Keep the departments that sell. Each has its own bank details and its own contract numbers, which start from 1 every year. |
-| Mahsulotlar | Keep the products, their units and default prices. An archived product is not offered in new contracts, and old contracts keep it. The picture of a product is chosen from its name and is only a picture. |
+| Mahsulotlar | Keep the products, their units and default prices. An archived product is not offered in new contracts, and old contracts keep it. The site picks the picture of a product from its name, and you can choose another one on the product form. It is only a picture and does not appear in contracts. |
 | Qarzdorlar | Read an Excel file and list the contracts with a debt or advance of 1,000,000 or more. Both `.xls` and `.xlsx` work. It does not send SMS yet. |
 
 How client details are filled in today:
@@ -234,10 +234,11 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `static/roadstar/js/client-lookup.js` | Fills the client fields on all forms |
 | `static/roadstar/js/points.js` | Adds, removes and moves the points of a contract, and follows their numbers |
 | `static/roadstar/js/editor.js` | The formatting buttons above the text |
-| `static/roadstar/js/road-chart.js` | The 3D chart on the home page. It uses `vendor/three/`, a small build of three.js. Without 3D support the page shows plain columns |
+| `static/roadstar/js/city-chart.js` | The 3D city on the home page: a tower for every month and lorries on the streets. It uses `vendor/three/`, a small build of three.js |
+| `static/roadstar/js/home-chart.js` | The switch between the city and the line graph, and the line graph itself. Without 3D support the page shows plain columns instead of the city |
 | `static/roadstar/js/gate-truck.js` | The 3D lorry on the sign-in page. The form works without it |
-| `static/roadstar/js/lorries.js` | The 3D lorry models used by the two files above and by `models.js` |
-| `products/kinds.py` | Guesses from a product's name which picture it gets: a tipper, a tanker, a tyre. Add a word to its list when a product shows the wrong one |
+| `static/roadstar/js/lorries.js` | The 3D lorry models used by `city-chart.js`, `gate-truck.js` and `models.js` |
+| `products/kinds.py` | Guesses from a product's name which picture it gets: a tipper, a tanker, a tyre. The product form can also set the picture by hand. When many products show the wrong one, add a word to the list in this file |
 | `static/roadstar/img/things/`, `css/things.css` | The small pictures of products and organisations, and how they move |
 | `static/roadstar/js/showroom.js`, `js/models.js` | The 3D model beside the product form. Without 3D support the page shows the flat picture |
 | `static/roadstar/js/street.js`, `js/department-form.js` | The street of organisations and the building beside the organisation form |
