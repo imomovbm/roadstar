@@ -158,6 +158,7 @@ class AgreementStateTests(AgreementTestCase):
         self.assertNotContains(self.client.get(url), 'class="stamp"')
         ContractNew.objects.update(canceled=True)
         self.assertContains(self.client.get(url), 'class="stamp"')
+        self.assertIn('ШАРТНОМА БЕКОР ҚИЛИНГАН', self.pdf(self.contract, 'agreement_pdf', self.last().pk))
 
     def test_home_page_does_not_count_the_placeholder(self):
         self.agree(**{**SAME, 'amount[]': ['3', '1']})
