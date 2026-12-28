@@ -242,11 +242,12 @@ class Room {
     if (old) old.body.scale.setScalar(Math.max(0.001, 1 - this.ease(Math.min(1, model.age * 2))));
     this.table.rotation.y = this.angle;
     this.floor.scale.set(this.grow, 1, this.grow);
+    const high = model.high || 0;
     // the whole table fits, with some air above it
     const half = Math.tan((this.camera.fov * Math.PI) / 360);
-    const far = Math.max((this.grow * 1.1) / (half * this.camera.aspect), (this.grow * 0.62 + 0.18) / half) + this.grow * 0.35;
-    this.camera.position.set(0, 0.26 + far * 0.3, far * 0.954);
-    this.camera.lookAt(0, 0.26, 0);
+    const far = Math.max((this.grow * 1.1) / (half * this.camera.aspect), (this.grow * 0.62 + 0.18 + high) / half) + this.grow * 0.35;
+    this.camera.position.set(0, 0.26 + high + far * 0.3, far * 0.954);
+    this.camera.lookAt(0, 0.26 + high, 0);
     this.renderer.render(this.scene, this.camera);
   }
 
