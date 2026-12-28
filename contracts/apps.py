@@ -1,4 +1,5 @@
 from django.apps import AppConfig
+from django.core.signals import request_finished
 
 
 class ContractsConfig(AppConfig):
@@ -7,3 +8,5 @@ class ContractsConfig(AppConfig):
 
     def ready(self):
         from . import checks  # noqa: F401  (registers the checks)
+        from .notifications import check_queue
+        request_finished.connect(check_queue, dispatch_uid='contracts.notifications')
