@@ -4,6 +4,7 @@
 {% block title %}{{ department.department_name|default:_("Yangi tashkilot") }}{% endblock %}
 {% block crumbs %}<li><a href="{% url 'users:departments' %}">{% translate "Bizning tashkilotlar" %}</a></li>{% endblock %}
 {% block heading %}{{ department.department_name|default:_("Yangi tashkilot") }}{% endblock %}
+{% block actions %}{% if department %}<a class="btn btn-quiet" href="{% url 'contracts:template' department.pk %}"><i class="bi bi-file-earmark-text" aria-hidden="true"></i>{% translate "Shartnoma shabloni" %}</a>{% endif %}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{% asset 'roadstar/css/things.css' %}">{% endblock %}
 {% block content %}
 <div class="with-aside">

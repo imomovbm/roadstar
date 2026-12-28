@@ -113,7 +113,7 @@ function drawLines() {
   columns.forEach((column, i) => {
     const month = months[i];
     const points = document.createElement('span');
-    points.className = 'points';
+    points.className = 'dots';
     points.setAttribute('aria-hidden', 'true');
     points.innerHTML = `${SERIES.map((name) => `<i class="k-${name}" style="bottom:${share(month[name])}%"></i>`).join('')}<em class="num" style="bottom:${share(month.total)}%">${window.RS.money(month.total)}</em>`;
     column.append(points);

@@ -25,8 +25,8 @@ from reportlab.platypus import Paragraph
 
 from contracts import activity
 from contracts.activity import SECRET, TRACKED
-from contracts.models import ActivityLog, Agreement, AgreementContext, ContractNew, Notification
-from contracts.sections import contract_sections, version
+from contracts.models import ActivityLog, Agreement, AgreementContext, ContractNew, ContractTemplate, Notification
+from contracts.sections import contract_sections, standard_sections, version
 from contracts.tests import Fixtures
 from products.models import Mahsulot
 from roadstar_project.language import translate_stored
@@ -239,6 +239,7 @@ class TranslatedPagesTests(TestCase):
         cls.foreign = ContractNew.objects.create(partner=cls.other, code='5', client_company=cls.company)
         for item in (cls.opened, cls.closed, cls.cancelled, cls.draft):
             item.contract_items.create(item=cls.product, amount=2, cost=560_000 * int(item.code))
+        ContractTemplate.objects.create(department=cls.other, sections=[{'header': 'Я', 'std': 2, 'clauses': [{'text': 'матн', 'std': '2.1'}]}])
         cls.agreement = Agreement.objects.create(contract=cls.opened, code=1, is_public=True)
         AgreementContext.objects.create(agreement_num=cls.agreement, paragraph_number='2', paragraph_text='матн')
         cls.agreement_draft = Agreement.objects.create(contract=cls.opened, code=2)
@@ -252,7 +253,7 @@ class TranslatedPagesTests(TestCase):
             pk=DidoxSettings.PK, enabled=True, last_error="Didox javob bermadi. Keyinroq qayta urinib ko'ring.")
         # every kind of entry in the log, with every field
         for model, _name in activity.KINDS.values():
-            names = [*TRACKED[model], *(TRACKED[UserProfile] if model is User else [])]
+            names = [*TRACKED.get(model, ()), *(TRACKED[UserProfile] if model is User else [])]
             for event, _title in ActivityLog.EVENT_CHOICES:
                 ActivityLog.objects.create(
                     author=cls.user, event=event, label='Имя', object_id=1,
@@ -289,6 +290,7 @@ class TranslatedPagesTests(TestCase):
             ('users:edit_department', [self.department.pk]), ('users:edit_client_company', [self.company.pk]),
             ('users:edit_client_company', [self.yatt.pk]), ('users:edit_client_person', [self.person.pk]),
             ('contracts:context', [pk]), ('contracts:context', [self.draft.pk]),
+            ('contracts:template', [self.department.pk]), ('contracts:template', [self.other.pk]),
             ('contracts:additional', [pk, self.agreement.pk]), ('contracts:additional', [pk, self.agreement_draft.pk]),
             ('contracts:edit_contract_company', [pk]), ('contracts:edit_contract_yatt', [self.closed.pk]),
             ('contracts:edit_contract_person', [self.draft.pk]), ('contracts:edit_contract_company', [self.foreign.pk]),
@@ -298,6 +300,7 @@ class TranslatedPagesTests(TestCase):
         ):
             yield reverse(name, args=args)
         yield reverse('contracts:create_contract_company') + f'?copy={pk}'
+        yield reverse('contracts:template', args=[self.department.pk]) + f'?from={self.other.pk}'
         yield reverse('users:index') + '?scope=all'
         for name in ('users:client_company', 'users:client_person', 'contracts:index', 'products:index',
                      'users:activity', 'contracts:messages'):
@@ -330,6 +333,7 @@ class TranslatedPagesTests(TestCase):
     def test_messages_after_an_action(self):
         empty = {}
         opened, draft = (reverse('contracts:context', args=[item.pk]) for item in (self.opened, self.draft))
+        template = reverse('contracts:template', args=[self.department.pk])
         point = {'text': 'матн', 'std': None}
         sections = lambda *rows: {'sections': json.dumps([{'header': header, 'clauses': clauses} for header, clauses in rows])}
         steps = [
@@ -338,6 +342,8 @@ class TranslatedPagesTests(TestCase):
             (opened, sections(('Я', [{'text': ' '}]))), (opened, sections(('Я', [point] * 101))),
             (opened, sections(*[('Я', [point])] * 61)), (opened, sections(('Я', [point]))),
             (draft, {**sections(('Я', [point])), 'version': version(contract_sections(self.draft))}),
+            (template, sections()), (template, sections(('Я', [point]))),
+            (template, {**sections(('Я', [point])), 'version': version(standard_sections())}),
             (reverse('contracts:add_additional', args=[self.opened.pk]), empty),
             (reverse('contracts:add_additional', args=[self.opened.pk]), {'items[]': ['2-1', '3-2']}),
             (reverse('contracts:save_additional', args=[self.opened.pk]), empty),

@@ -14,7 +14,7 @@
   {# Pages only an administrator needs are in the menu under the user's name (header.html) #}
   <ul class="side-nav">
     <li><a class="side-link" href="{% url 'users:index' %}" {% if app == 'users' and page == 'index' %}aria-current="page"{% endif %}><i class="bi bi-grid" aria-hidden="true"></i><span>{% translate "Bosh sahifa" %}</span></a></li>
-    <li><a class="side-link" href="{% url 'contracts:index' %}" {% if app == 'contracts' %}aria-current="page"{% endif %}><i class="bi bi-menu-button-wide i-red" aria-hidden="true"></i><span>{% translate "Shartnomalar" %}</span></a></li>
+    <li><a class="side-link" href="{% url 'contracts:index' %}" {% if app == 'contracts' and page != 'template' %}aria-current="page"{% endif %}><i class="bi bi-menu-button-wide i-red" aria-hidden="true"></i><span>{% translate "Shartnomalar" %}</span></a></li>
     <li><a class="side-link" href="{% url 'sms_gate:index' %}" {% if app == 'sms_gate' %}aria-current="page"{% endif %}><i class="bi bi-cash-coin i-blue" aria-hidden="true"></i><span>{% translate "Qarzdorlar" %}</span></a></li>
 
     <li class="side-title">{% translate "Mijozlar" %}</li>
@@ -23,7 +23,7 @@
 
     <li class="side-title">{% translate "Ma'lumotlar" %}</li>
     <li><a class="side-link" href="{% url 'products:index' %}" {% if app == 'products' %}aria-current="page"{% endif %}><i class="bi bi-bag-check i-cyan" aria-hidden="true"></i><span>{% translate "Mahsulotlar" %}</span></a></li>
-    <li><a class="side-link" href="{% url 'users:departments' %}" {% if page|in_list:"departments,create_department,edit_department" %}aria-current="page"{% endif %}><i class="bi bi-building" aria-hidden="true"></i><span>{% translate "Bizning tashkilotlar" %}</span></a></li>
+    <li><a class="side-link" href="{% url 'users:departments' %}" {% if page|in_list:"departments,create_department,edit_department,template" %}aria-current="page"{% endif %}><i class="bi bi-building" aria-hidden="true"></i><span>{% translate "Bizning tashkilotlar" %}</span></a></li>
   </ul>
 </nav>
 {% endwith %}

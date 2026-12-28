@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:37+0500\n"
+"POT-Creation-Date: 2026-12-29 01:51+0500\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -144,6 +144,9 @@ msgstr "Товар"
 
 msgid "Foydalanuvchi"
 msgstr "Пользователь"
+
+msgid "Shartnoma shabloni"
+msgstr "Шаблон договора"
 
 msgid "Tayyor band"
 msgstr "Готовый пункт"
@@ -290,6 +293,9 @@ msgstr "В разделе %(number)s слишком много пунктов."
 #, python-format
 msgid "%(number)s-band bo'sh. Matn yozing yoki bandni o'chiring."
 msgstr "Пункт %(number)s пуст. Напишите текст или удалите пункт."
+
+msgid "Siz yozayotganda bu matnni boshqa xodim ham o'zgartirdi. Quyida sizning matningiz. Saqlasangiz, ularning o'zgarishlari o'rniga shu yoziladi."
+msgstr "Пока вы писали, этот текст изменил другой сотрудник. Ниже ваш вариант. Если вы сохраните его, он заменит те изменения."
 
 msgid "Mijozga yetib bormagan xabarlar"
 msgstr "Сообщения, которые не дошли до клиента"
@@ -551,9 +557,6 @@ msgstr "Добавить пункт ниже"
 msgid "Tayyor bandlarga saqlash"
 msgstr "Сохранить в готовые пункты"
 
-msgid "Standart matnga qaytarish"
-msgstr "Вернуть стандартный текст"
-
 #, python-format
 msgid "%(number)s-bo'lim sarlavhasi"
 msgstr "Заголовок раздела %(number)s"
@@ -635,6 +638,10 @@ msgstr "Соглашение %(code)s"
 #, python-format
 msgid "%(code)s-shartnoma matni"
 msgstr "Текст договора %(code)s"
+
+#, python-format
+msgid "Bu yerda faqat shu shartnoma o'zgaradi. Hamma yangi shartnomalar matni <a href=\"%(template_url)s\">%(name)s shablonida</a>."
+msgstr "Здесь меняется только этот договор. Текст всех новых договоров — в <a href=\"%(template_url)s\">шаблоне %(name)s</a>."
 
 msgid "Bu shartnomaning qo'shimcha kelishuvi bor. Kelishuvda bandlar raqami bilan yozilgan, shuning uchun bandlar tartibini o'zgartirmaganingiz ma'qul."
 msgstr "У этого договора есть дополнительное соглашение. Пункты в нём указаны по номерам, поэтому порядок пунктов лучше не менять."
@@ -873,6 +880,22 @@ msgstr "Сообщений пока нет"
 msgid "Shartnoma tuzilganda mijozga yuborilgan email va SMS shu yerda ko'rinadi."
 msgstr "Здесь видны email и SMS, отправленные клиентам по договорам."
 
+msgid "Bizning tashkilotlar"
+msgstr "Наши организации"
+
+msgid "Nomi kiritilmagan"
+msgstr "Название не указано"
+
+msgid "Boshqa tashkilotdan ko'chirish"
+msgstr "Скопировать из другой организации"
+
+#, python-format
+msgid "<b>%(name)s</b> nomidan tuziladigan yangi shartnomalar shu matn bilan boshlanadi. Oldin tuzilgan shartnomalar o'zgarmaydi."
+msgstr "С этого текста начинаются новые договоры организации <b>%(name)s</b>. Ранее созданные договоры не меняются."
+
+msgid "Mahsulotlar jadvali. U har bir shartnomada o'zi yoziladi."
+msgstr "Таблица товаров. В каждом договоре она заполняется автоматически."
+
 msgid "shartnomalar"
 msgstr "dogovory"
 
@@ -921,11 +944,21 @@ msgstr "Сообщение поставлено в очередь и скоро 
 msgid "%(code)s-shartnoma ochiq emas, matnini o'zgartirib bo'lmaydi."
 msgstr "Договор %(code)s не открыт, его текст нельзя изменить."
 
-msgid "Siz yozayotganda bu matnni boshqa xodim ham o'zgartirdi. Quyida sizning matningiz. Saqlasangiz, ularning o'zgarishlari o'rniga shu yoziladi."
-msgstr "Пока вы писали, этот текст изменил другой сотрудник. Ниже ваш вариант. Если вы сохраните его, он заменит те изменения."
-
 msgid "Shartnoma matni saqlandi."
 msgstr "Текст договора сохранён."
+
+msgid "Shablonga qaytarish"
+msgstr "Вернуть текст шаблона"
+
+msgid "Shablon saqlandi. Endi yangi shartnomalar shu matn bilan tuziladi."
+msgstr "Шаблон сохранён. Теперь новые договоры создаются с этим текстом."
+
+#, python-format
+msgid "Quyida %(name)s shabloni. Tekshirib, “Saqlash” tugmasini bosing."
+msgstr "Ниже шаблон организации %(name)s. Проверьте его и нажмите «Сохранить»."
+
+msgid "Boshlang'ich matnga qaytarish"
+msgstr "Вернуть исходный текст"
 
 msgid "Band bo'sh."
 msgstr "Пункт пуст."
@@ -1498,9 +1531,6 @@ msgstr "Период"
 msgid "Tashkilotlar ko'chasi"
 msgstr "Улица организаций"
 
-msgid "Nomi kiritilmagan"
-msgstr "Название не указано"
-
 msgid "hozirgi"
 msgstr "текущая"
 
@@ -1540,9 +1570,6 @@ msgstr "Юрлица и ИП"
 
 msgid "Yangi tashkilot"
 msgstr "Новая организация"
-
-msgid "Bizning tashkilotlar"
-msgstr "Наши организации"
 
 msgid "Rekvizitlar"
 msgstr "Реквизиты"
@@ -1625,6 +1652,10 @@ msgstr "Настроена"
 
 msgid "Sozlanmagan"
 msgstr "Не настроена"
+
+#, python-format
+msgid "%(name)s: shartnoma shabloni"
+msgstr "%(name)s: шаблон договора"
 
 msgid "Shartnomalar tashkilot nomidan tuziladi, shuning uchun avval uni qo'shing."
 msgstr "Договоры создаются от имени организации, поэтому сначала добавьте её."

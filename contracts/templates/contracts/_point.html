@@ -1,4 +1,4 @@
-{# One point of the contract in the points editor. Parameter: clause, or nothing for a new one #}
+{# One point of the contract in the points editor. Parameters: clause, or nothing for a new one, and put_back, the words of the button that brings its first text back #}
 {% load custom_filters i18n %}{% get_current_language as LANGUAGE_CODE %}
 <div class="point" data-point data-std="{{ clause.std|default_if_none:'' }}">
   <span class="point-no" aria-hidden="true">{{ clause.number }}.</span>
@@ -12,7 +12,7 @@
       <ul class="dropdown-menu dropdown-menu-end">
         <li><button type="button" class="dropdown-item" data-do="add-below"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Pastiga band qo'shish" %}</button></li>
         <li><button type="button" class="dropdown-item" data-do="keep"><i class="bi bi-bookmark-plus" aria-hidden="true"></i>{% translate "Tayyor bandlarga saqlash" %}</button></li>
-        <li data-if-changed hidden><button type="button" class="dropdown-item" data-do="standard"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>{% translate "Standart matnga qaytarish" %}</button></li>
+        <li data-if-changed hidden><button type="button" class="dropdown-item" data-do="standard"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>{{ put_back }}</button></li>
       </ul>
     </div>
   </div>

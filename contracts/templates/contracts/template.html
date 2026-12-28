@@ -1,0 +1,23 @@
+{# The contract template of an organisation, in the points editor #}
+{% extends "contracts/context.html" %}
+{% load i18n %}
+{% block title %}{% translate "Shartnoma shabloni" %}: {{ department.department_name }}{% endblock %}
+{% block crumbs %}
+<li><a href="{% url 'users:departments' %}">{% translate "Bizning tashkilotlar" %}</a></li>
+<li><a href="{{ back_url }}">{{ department.department_name|default:_("Nomi kiritilmagan") }}</a></li>
+{% endblock %}
+{% block heading %}{% translate "Shartnoma shabloni" %}{% endblock %}
+{% block actions %}
+{% if others %}
+<div class="dropdown">
+  <button type="button" class="btn btn-quiet" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-files" aria-hidden="true"></i>{% translate "Boshqa tashkilotdan ko'chirish" %}</button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    {% for other in others %}<li><a class="dropdown-item" href="?from={{ other.pk }}">{{ other.department_name|default:_("Nomi kiritilmagan") }}</a></li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+{{ block.super }}
+{% endblock %}
+{% block notice %}<p class="points-note">{% blocktranslate with name=department.department_name %}<b>{{ name }}</b> nomidan tuziladigan yangi shartnomalar shu matn bilan boshlanadi. Oldin tuzilgan shartnomalar o'zgarmaydi.{% endblocktranslate %}</p>{% endblock %}
+{% block goods %}{% translate "Mahsulotlar jadvali. U har bir shartnomada o'zi yoziladi." %}{% endblock %}
+{% block here %}{% translate "Shartnoma shabloni" %}{% endblock %}
