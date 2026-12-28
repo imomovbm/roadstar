@@ -19,20 +19,21 @@ from users.listing import paginate, period_presets, requested_period, xlsx_respo
 from users.models import Client_company, Client_Person, Department, UserProfile
 from . import activity
 from .clauses import clean_clause, plain_text, simplify_html
+from .goods import contract_columns, contract_lines, goods_table
 from .message_views import page_before
 from .models import (
-    Agreement, AgreementContext, ContractItem, ContractNew, ContractTemplate, Notification, SavedClause,
+    Agreement, AgreementContext, ContractNew, ContractTemplate, Notification, SavedClause,
 )
 from .notifications import notify_contract_status, resend
+from .paper import parties
 from .sections import (
     SectionsError, contract_sections, last_number, numbered_sections, plain_sections, read_posted, read_for_saving,
     standard_for_editor, standard_sections, template_sections, version, with_keys,
 )
 from .services import create_contract, update_contract
 from .utils import (
-    generate_agreement_pdf, generate_contract_canceled_pdf,
-    generate_contract_docx, generate_contract_pdf,
-    get_qr_agreement_base64, get_qr_image_base64,
+    PLACE, SUBJECT, SUBJECT_CLAUSES, agreement_qr_url, contract_qr_url, generate_agreement_pdf,
+    generate_contract_canceled_pdf, generate_contract_docx, generate_contract_pdf, intro_text, qr_base64, total_text,
 )
 
 
@@ -159,7 +160,7 @@ def _product_options(products):
 
 
 def _item_rows(contract):
-    return [{'id': ci.item_id, 'name': ci.item.item_name, 'cost': ci.cost, 'amount': ci.amount}
+    return [{'id': ci.item_id, 'name': ci.item.item_name, 'cost': ci.cost, 'amount': ci.amount, 'note': ci.note}
             for ci in contract.contract_items.select_related('item').order_by('pk')]
 
 
@@ -260,16 +261,6 @@ def contract_detail(request, pk):
     # print(ContractNew.objects.filter(pk=pk))
         # Only fetch contracts that are not deleted
     contract = _contract(request, pk, deleted=False)
-    sections = contract_sections(contract)
-    sales = ContractItem.objects.filter(
-        deleted=False,
-        contract_id=contract.pk
-    ).exclude(item='1').select_related('item')
-
-    qr = None
-    if contract.is_public and contract.public_token:
-        qr = get_qr_image_base64(contract.pk)
-
     notifications = list(contract.notifications.select_related('read_by').order_by('pk'))
     client_kind = 'person' if contract.client_person else 'company'
     if contract.client_company and contract.client_company.pinfl_number_if_yatt:
@@ -284,21 +275,24 @@ def contract_detail(request, pk):
         "client_kind": client_kind,
         "profile": profile,
         "sees_log": is_superadmin(request.user),
-        "contract": contract,
-        "sales": sales,
-        "sections": sections,
-        "last": last_number(sections),
-        "qr": qr,
+        **_paper_context(contract, contract_sections(contract)),
+        "qr": qr_base64(contract_qr_url(contract)),
     })
 
 
-def _paper(request, contract, sections, sales=None):
+def _paper_context(contract, sections, lines=None):
+    """What _paper.html needs. The texts and the table are the ones of the PDF and the Word file."""
+    table = goods_table(contract_lines(contract) if lines is None else lines, contract_columns(contract))
+    return {
+        "contract": contract, "sections": sections, "last": last_number(sections),
+        "place": PLACE, "intro": intro_text(contract), "subject": SUBJECT, "subject_clauses": SUBJECT_CLAUSES,
+        "table": table, "total": total_text(table), "sides": parties(contract),
+    }
+
+
+def _paper(request, contract, sections, lines=None):
     """The contract as the client gets it, with the given text."""
-    if sales is None:
-        sales = ContractItem.objects.filter(deleted=False, contract=contract).exclude(item='1').select_related('item')
-    return render(request, "contracts/_paper.html", {
-        "contract": contract, "sales": sales, "sections": sections, "last": last_number(sections),
-    })
+    return render(request, "contracts/_paper.html", _paper_context(contract, sections, lines))
 
 
 def _points_editor(request, template, current, standard, typed=None, **context):
@@ -418,7 +412,7 @@ def preview_template(request, pk):
     contract = ContractNew(code='___', partner=department, summ=0, client_company=Client_company(
         client_name=blank, address=blank, tin_number=blank, account_number=blank, bank_address=blank, mfo=blank,
         phone_number=blank, head_of_company=blank))
-    return _paper(request, contract, numbered_sections(posted), sales=[])
+    return _paper(request, contract, numbered_sections(posted), lines=[])
 
 
 def _saved_clause(clause):
@@ -487,8 +481,7 @@ def cancel_contract(request, pk):
 @login_required
 def make_public_contract(request, pk):
     contract = _contract(request, pk)
-    contract.is_public = True
-    contract.save()
+    contract.make_public()
     messages.info(request, _("%(code)s-shartnoma uchun QR kod yaratildi. PDF va Word tayyor.") % {'code': contract.code})
     return redirect('contracts:detail', pk=contract.pk)
 # You can also use messages.warning, messages.info, or messages.error.
@@ -586,16 +579,13 @@ def additional_view(request, pk, num):
     additional = get_object_or_404(Agreement, contract=contract, pk=num, deleted=False)
     context_of_additional = AgreementContext.objects.filter(agreement_num=additional, deleted=False)
 
-    qr = None
-    if contract.public_token and additional.is_public:
-        qr = get_qr_agreement_base64(contract.pk, additional.pk)
-
     return render(request, "contracts/additional_agreement.html", {
         "profile": profile,
         "contract": contract,
         "additional": additional,
         "context": context_of_additional,
-        "qr": qr
+        "sides": parties(contract),
+        "qr": qr_base64(agreement_qr_url(contract, additional)),
     })
 
 @login_required
@@ -617,8 +607,7 @@ def public_agreement_pdf_view(request, token, num):
 def make_public_agreement(request, pk, num):
     contract = _contract(request, pk)
     if not contract.is_public:
-        contract.is_public = True
-        contract.save()
+        contract.make_public()
 
     additional = get_object_or_404(Agreement, contract=contract, pk=num, deleted=False)
     additional.is_public = True

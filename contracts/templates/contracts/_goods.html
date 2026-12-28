@@ -1,0 +1,20 @@
+{# The table of products: `table` from goods.py, drawn like in the PDF and the Word file. #}
+<div class="scroll">
+  <table class="goods">
+    <thead>
+      <tr>{% for column in table.columns %}<th>{{ column.title }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for row in table.rows %}
+      <tr>{% for cell in row %}<td class="is-{{ cell.column.data }} to-{{ cell.column.align }}">{{ cell.text }}</td>{% endfor %}</tr>
+      {% empty %}
+      <tr><td colspan="{{ table.columns|length }}">Харидлар мавжуд эмас</td></tr>
+      {% endfor %}
+    </tbody>
+    {% if table.totals %}
+    <tfoot>
+      <tr>{% for cell in table.totals %}<th class="to-{{ cell.column.align }}">{{ cell.text }}</th>{% endfor %}</tr>
+    </tfoot>
+    {% endif %}
+  </table>
+</div>

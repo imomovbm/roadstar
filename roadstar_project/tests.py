@@ -36,7 +36,7 @@ from users.models import Client_company, Client_Person, Department, DidoxSetting
 SAME = {
     'roadstar', 'uz', 'ru', 'road', 'star', 'sms', 'pdf', 'word', 'excel', 'xls', 'xlsx', 'qr', 'email', 'mail', 'gmail',
     'com', 'firma', 'google', 'didox', 'soliq', 'tasnif', 'ctrl', 'esc', 'aa', 'ab', 'ism', 'o', 'zbekcha', 'english', 'eskiz',
-    'ikpu', 'http', 'testserver', 'b', 'i', 'u', 'z', 'y', 'm', 'h', 'n', 'a', 'j', 'k', 'd',  # d as in 3D
+    'ikpu', 'vin', 'http', 'testserver', 'b', 'i', 'u', 'z', 'y', 'm', 'h', 'n', 'a', 'j', 'k', 'd',  # d as in 3D
 }
 TEXT_ATTRIBUTES = {
     'title', 'aria-label', 'placeholder', 'alt', 'data-label', 'data-error', 'data-download', 'data-placeholder',
@@ -481,7 +481,7 @@ class ClientTextsTests(Fixtures, TestCase):
         calls, pages, files = [], [], []
         for language in ('uz', 'ru', 'en'):
             speak(self.client, language)
-            with patch('contracts.utils.Paragraph', side_effect=Paragraph) as paragraph:
+            with patch('contracts.paper.Paragraph', side_effect=Paragraph) as paragraph:
                 self.client.get(reverse('contracts:pdf', args=[contract.public_token]))
                 calls.append([call.args[0] for call in paragraph.call_args_list])
             page = self.detail(contract).content.decode()

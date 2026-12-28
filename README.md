@@ -78,7 +78,11 @@ alignment. The page, the PDF and the Word file show the same result. Text pasted
 formats and loses its fonts and colours.
 
 PDF and Word downloads open once the contract has a QR code. The code links to the PDF, which anyone
-with the link can open without logging in.
+with the link can open without logging in. Both files have the same text and table, and are named after the number of
+the contract and the client: `12 BUXORO AGRO MCHJ.pdf`. After a cancellation the PDF says that the contract is cancelled.
+
+Every product on the contract form has an optional note, **Izoh**, for example a colour or a VIN. It is printed right
+after the name of the product in the table of this contract, and nowhere else.
 
 ### Contract templates
 
@@ -227,7 +231,9 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `contracts/notifications.py` | The e-mail and SMS queue, and what the bell shows |
 | `contracts/message_views.py` | The message history and the "mark as read" ticks |
 | `contracts/activity.py`, `users/activity_views.py` | The log of who did what, and its page |
-| `contracts/utils.py` | PDF, Word and QR code files, default clause texts |
+| `contracts/utils.py` | What each document says, QR codes, default clause texts |
+| `contracts/paper.py` | How a document is drawn. `PdfPaper` and `WordPaper` have the same methods, so one description gives both files |
+| `contracts/goods.py` | The table of products: its lines, columns and totals, for the page, the PDF and the Word file |
 | `contracts/sections.py` | The sections and points of a contract and of the templates |
 | `contracts/clauses.py` | Reads the text from the clause editor and writes it to the page, the PDF and the Word file |
 | `users/` | Login, staff profiles, departments, clients, soliq.uz lookup, dashboard |
