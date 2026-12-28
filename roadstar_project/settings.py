@@ -175,21 +175,6 @@ ESKIZ_PASSWORD = config("ESKIZ_PASSWORD", default="")
 # Company lookup at my3.soliq.uz
 SOLIQ_API_KEY = config("SOLIQ_API_KEY", default="")
 
-# Bank details from Didox (users/didox.py). Optional: leave all three empty to do without.
-DIDOX_PARTNER_TOKEN = config("DIDOX_PARTNER_TOKEN", default="")
-DIDOX_LOGIN = config("DIDOX_LOGIN", default="")  # INN or JSHSHIR
-DIDOX_PASSWORD = config("DIDOX_PASSWORD", default="")
-DIDOX_URL = config("DIDOX_URL", default="https://api-partners.didox.uz").rstrip('/')
-
-CACHES = {
-    'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'},
-    # On disk, so that all processes share it and it survives a restart.
-    'shared': {
-        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
-        'LOCATION': BASE_DIR / 'tmp' / 'cache',
-    },
-}
-
 # Bootstrap calls the red alert "danger", Django calls it "error".
 MESSAGE_TAGS = {message_constants.ERROR: 'danger'}
 

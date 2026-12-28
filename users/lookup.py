@@ -1,6 +1,6 @@
 """Finds a client's details at soliq.uz and Didox together, as our form fields."""
 import logging
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as NotInTime
+from concurrent.futures import ThreadPoolExecutor
 
 from django.db.models import Count
 
@@ -8,8 +8,6 @@ from . import didox, soliq
 from .models import Client_company, Department
 
 logger = logging.getLogger(__name__)
-
-DIDOX_SECONDS = 10   # how long a found client may wait for the bank details
 
 
 class LookupFailed(Exception):
@@ -26,30 +24,29 @@ def find(kind, number, passport=''):
     kind is 'company' (number is the INN), 'yatt' or 'person' (number is the JSHSHIR).
     soliq.uz needs a passport for the last two, Didox does not.
     """
-    ask_soliq = kind == 'company' or bool(passport)
-    if not ask_soliq and not didox.is_configured():
+    ask_soliq, account = kind == 'company' or bool(passport), didox.account()
+    if not ask_soliq and not account:
         raise LookupFailed("Pasport seriya va raqamini kiriting", 400, need_passport=True)
 
-    pool = ThreadPoolExecutor(max_workers=1)
-    job = pool.submit(didox.lookup, number) if didox.is_configured() else None
+    # soliq.uz is asked in a second thread, because only Didox needs the database.
+    pool, job = ThreadPoolExecutor(max_workers=1), None
+    if ask_soliq:
+        job = pool.submit(soliq.lookup_company, number) if kind == 'company' else (
+            pool.submit(soliq.lookup_entrepreneur, number, passport))
     pool.shutdown(wait=False)
 
-    failure, from_soliq = LookupFailed("Ma'lumot topilmadi", 404), {}
-    if ask_soliq:
+    failure, from_soliq, from_didox = LookupFailed("Ma'lumot topilmadi", 404), {}, {}
+    if account:
         try:
-            from_soliq = soliq.lookup_company(number) if kind == 'company' else (
-                soliq.lookup_entrepreneur(number, passport))
-        except soliq.SoliqError as error:
-            failure = LookupFailed(str(error), error.status)
-
-    from_didox = {}
+            from_didox = didox.lookup(account, number) or {}
+        except didox.DidoxError as error:
+            logger.warning("Didox lookup: %s", error)
+            failure = LookupFailed("Didox xizmati javob bermadi", 502)
     if job:
         try:
-            from_didox = job.result(timeout=DIDOX_SECONDS) or {}
-        except (didox.DidoxError, NotInTime, OSError) as error:  # OSError: the cache folder
-            logger.warning("Didox lookup: %s", str(error) or "no answer in time")
-            if not ask_soliq:
-                failure = LookupFailed("Didox xizmati javob bermadi", 502)
+            from_soliq = job.result()
+        except soliq.SoliqError as error:
+            failure = LookupFailed(str(error), error.status)
 
     if not from_soliq and not from_didox:
         raise failure
@@ -83,4 +80,8 @@ def saved_bank_name(mfo):
 
 
 def bank_name(mfo):
-    return saved_bank_name(mfo) or didox.bank_name(mfo)
+    bank = saved_bank_name(mfo)
+    if bank or not mfo:
+        return bank
+    account = didox.account()
+    return didox.bank_name(account, mfo) if account else ''

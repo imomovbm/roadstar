@@ -190,6 +190,7 @@
   async function lookup(automatic) {
     if (running) return;
     const wanted = number();
+    const usedPassport = passport();
     if (!wanted) {
       if (!automatic) notify(config.ask, 'danger');
       return;
@@ -235,7 +236,9 @@
       running = false;
       if (fetchButton) fetchButton.disabled = false;
       if (spinner) spinner.style.display = 'none';
-      if (number() !== wanted) lookupWhenComplete();
+      // Something was typed during the search: search again if it is complete.
+      const newPassport = passport() !== usedPassport && PASSPORT.test(passport());
+      if (number() !== wanted || newPassport) lookupWhenComplete();
     }
   }
 

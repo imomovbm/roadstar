@@ -46,27 +46,18 @@ its `.env`. Otherwise the copy also sends the waiting messages to real clients.
 
 ## Bank details from Didox (optional)
 
-With a Didox partner token the forms also fill in the bank account, MFO and bank name of a new client.
+Nothing has to be done for this. The site works without Didox, and it is off after an update.
 
-1. Ask the Didox account manager for a partner token: https://t.me/Didox_account or +998 50 122 05 18.
-2. Add three lines to `.env`. The login is the INN or JSHSHIR of your Didox account, with the
-   password chosen when it was registered:
+If you get a partner token from Didox (https://t.me/Didox_account or +998 50 122 05 18), log in as the top
+admin, open **Didox sozlamalari** in the menu, and enter the token with the INN or JSHSHIR and the password of
+your Didox account. The forms then also fill in the bank account, MFO and bank name of a new client.
 
-   ```
-   DIDOX_PARTNER_TOKEN=...
-   DIDOX_LOGIN=...
-   DIDOX_PASSWORD=...
-   ```
+Didox blocks an account for 10 minutes after 3 wrong passwords in a minute, for 24 hours after 10, and for good
+after 25. So the site sends a password once. If Didox refuses it, Didox is turned off and the password has to be
+typed again.
 
-3. Restart the application, then run `python manage.py didox_check 123456789` (any INN) as the user that
-   runs the site. It must print `Login: OK` and the names of the returned fields. The values are hidden.
-
-**Do not repeat a refused login.** Didox blocks an account for 10 minutes after 3 wrong passwords in a
-minute, for 24 hours after 10, and for good after 25. The site sends a refused password only once, and
-tries again after `.env` changes. `didox_check` sends it every time you run it.
-
-The site keeps the Didox login in `tmp/cache/`, so it must be able to write to that folder. If it cannot, it
-does not log in, and the rest of the form is filled as before.
+`python manage.py didox_check 123456789` (any INN) lists the names of the fields that Didox returns. The values
+are hidden.
 
 ## What soliq.uz returns
 
