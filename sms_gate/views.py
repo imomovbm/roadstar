@@ -66,7 +66,7 @@ def send_sms(request):
     if request.method == 'POST':
         file = request.FILES.get('excel_file')
         if file is None:
-            messages.error(request, "Excel faylni tanlang.")
+            messages.error(request, "Avval Excel faylni tanlang.")
         else:
             try:
                 clients = find_balances(read_rows(file))
@@ -80,5 +80,5 @@ def send_sms(request):
                     'total_debt': sum(c['debt'] for c in clients),
                     'total_advance': sum(c['advance'] for c in clients),
                 }
-                messages.success(request, f"{len(clients)} ta mijoz topildi. SMS hali yuborilmadi.")
+                messages.success(request, f"{len(clients)} ta mijoz topildi.")
     return render(request, "sms_gate/sms.html", context)

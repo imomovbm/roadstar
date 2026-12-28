@@ -12,9 +12,9 @@
 {% block content %}
 {% if not contract %}
 <nav class="seg mb-3" aria-label="Mijoz turi">
-  <a href="{% url 'contracts:create_contract_company' %}" {% if kind == 'company' %}aria-current="page"{% endif %}>Yuridik shaxs</a>
-  <a href="{% url 'contracts:create_contract_yatt' %}" {% if kind == 'yatt' %}aria-current="page"{% endif %}>YATT</a>
-  <a href="{% url 'contracts:create_contract_person' %}" {% if kind == 'person' %}aria-current="page"{% endif %}>Jismoniy shaxs</a>
+  <a href="{% url 'contracts:create_contract_company' %}" {% if kind == 'company' %}aria-current="page"{% endif %}><i class="bi bi-building" aria-hidden="true"></i>Yuridik shaxs</a>
+  <a href="{% url 'contracts:create_contract_yatt' %}" {% if kind == 'yatt' %}aria-current="page"{% endif %}><i class="bi bi-shop" aria-hidden="true"></i>YATT</a>
+  <a href="{% url 'contracts:create_contract_person' %}" {% if kind == 'person' %}aria-current="page"{% endif %}><i class="bi bi-person" aria-hidden="true"></i>Jismoniy shaxs</a>
 </nav>
 {% endif %}
 {% if copied_from %}
@@ -36,13 +36,13 @@
       <section class="form-section">
         <h2>Mijoz</h2>
         {% if contract %}
-        <p class="lead-text">Shartnomadagi rekvizitlar mijozning o'z sahifasidan olinadi.</p>
+        <p class="lead-text">Shartnomaga mijozning o'z sahifasidagi ma'lumotlar yoziladi.</p>
         <div class="client-card">
           <div>
             <b id="chosen-name">{{ contract.get_client_name }}</b>
             <div class="muted small" id="chosen-text">{% if contract.get_tin_number %}INN {{ contract.get_tin_number }}{% if contract.get_phone_number %}, {% endif %}{% endif %}{{ contract.get_phone_number|default_if_none:'' }}</div>
           </div>
-          <a class="btn btn-quiet btn-sm" id="chosen-link" href="{% if contract.client_person %}{% url 'users:edit_client_person' contract.client_person_id %}{% elif contract.client_company %}{% url 'users:edit_client_company' contract.client_company_id %}{% endif %}"><i class="bi bi-pencil" aria-hidden="true"></i>Rekvizitlar</a>
+          <a class="btn btn-quiet btn-sm" id="chosen-link" href="{% if contract.client_person %}{% url 'users:edit_client_person' contract.client_person_id %}{% elif contract.client_company %}{% url 'users:edit_client_company' contract.client_company_id %}{% endif %}"><i class="bi bi-pencil" aria-hidden="true"></i>Mijoz ma'lumotlari</a>
         </div>
         <div class="mt-3" data-field>
           <label class="form-label" for="client-search">Boshqa mijozga almashtirish</label>
@@ -50,14 +50,14 @@
             data-client-url="{% if kind == 'person' %}{% url 'users:edit_client_person' 0 %}{% else %}{% url 'users:edit_client_company' 0 %}{% endif %}" placeholder="Nomi, INN yoki telefon"></select>
         </div>
         {% else %}
-        <p class="lead-text">Avval shartnoma tuzgan mijozni toping yoki yangi mijoz ma'lumotlarini kiriting.</p>
+        <p class="lead-text">Saqlangan mijozni tanlang yoki yangi mijoz ma'lumotlarini kiriting.</p>
         <div class="mb-3" data-field>
-          <label class="form-label" for="client-search">Tizimdagi mijozni topish</label>
+          <label class="form-label" for="client-search">Saqlangan mijozni qidirish</label>
           <select id="client-search" aria-label="Mijozni qidirish" data-url="{% url 'users:client_options' %}" data-options="{{ kind }}" placeholder="Nomi, INN, JSHSHIR yoki telefon"></select>
         </div>
         <div class="row g-3">
           {% block client_fields %}{% endblock %}
-          <div class="col-12"><button type="button" class="btn btn-edit btn-sm" id="edit-btn">Tahrirlash</button></div>
+          <div class="col-12"><button type="button" class="btn btn-edit btn-sm" id="edit-btn">Qo'lda o'zgartirish</button></div>
         </div>
         <input type="hidden" id="verified" name="verified" value="{% if client.verified or person.verified %}true{% endif %}">
         {% endif %}
@@ -91,11 +91,11 @@
           {% if not contract %}
           <label class="switch-card mb-3">
             <input class="form-check-input" type="checkbox" name="is_public" value="true" checked>
-            <span>QR kod yaratish<small>PDF yuklash va mijozga SMS'dagi havola uchun kerak.</small></span>
+            <span>QR kod yaratish<small>PDF, Word va mijozga boradigan SMS havolasi uchun kerak.</small></span>
           </label>
           {% endif %}
-          <button type="submit" class="btn btn-primary btn-block">{% if contract %}Saqlash{% else %}Shartnoma yaratish{% endif %}</button>
-          {% if contract %}<a class="btn btn-link btn-block" href="{% url 'contracts:detail' contract.pk %}">Bekor qilish</a>
+          <button type="submit" class="btn btn-primary btn-block">{% if contract %}Saqlash{% else %}Shartnoma tuzish{% endif %}</button>
+          {% if contract %}<a class="btn btn-link btn-block" href="{% url 'contracts:detail' contract.pk %}">Ortga</a>
           {% else %}<button type="button" class="btn btn-link btn-block" id="clear-form">Formani tozalash</button>{% endif %}
         </div>
       </div>
@@ -112,4 +112,4 @@
 <script src="{% asset 'roadstar/js/contract-form.js' %}"></script>
 {% if not contract %}<script src="{% asset 'roadstar/js/client-lookup.js' %}"></script>{% endif %}
 {% endblock %}
-{% block here %}{% if contract %}Rekvizitlarini o'zgartirish{% else %}Shartnoma tuzish{% endif %}{% endblock %}
+{% block here %}{% if contract %}Mijoz va mahsulotlar{% else %}Yangi shartnoma{% endif %}{% endblock %}

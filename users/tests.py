@@ -112,6 +112,18 @@ class PagesTests(TestCase):
         self.assertEqual(names(verified_status='false'), ['Beta'])
         self.assertEqual(self.client.get(url, {'export': 'xlsx'}).content[:2], b'PK')
 
+    def test_every_kind_of_client_has_its_own_icon(self):
+        Client_company.objects.create(client_name='Savdo A', tin_number='111111111')
+        Client_company.objects.create(client_name='Savdo B', pinfl_number_if_yatt='12345678901234')
+        Client_Person.objects.create(client_name='Savdo C', pinfl='22345678901234')
+        page = self.client.get(reverse('users:client_company'))
+        self.assertContains(page, 'class="kind kind-company"', 1)
+        self.assertContains(page, 'class="kind kind-yatt"', 1)
+        self.assertContains(self.client.get(reverse('users:client_person')), 'class="kind kind-person"', 1)
+        found = self.client.get(reverse('users:global_search'), {'q': 'savdo'}).json()['results']
+        self.assertEqual([(row['title'], row['icon']) for row in found],
+                         [('Savdo A', 'building'), ('Savdo B', 'shop'), ('Savdo C', 'person')])
+
     def test_client_picker_separates_company_and_yatt(self):
         Client_company.objects.create(client_name='Savdo A', tin_number='111111111')
         Client_company.objects.create(client_name='Savdo B', pinfl_number_if_yatt='12345678901234')

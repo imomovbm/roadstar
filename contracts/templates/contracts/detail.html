@@ -12,7 +12,7 @@
 <div class="contract-head">
   <span class="plate plate-lg" aria-hidden="true"><i>№</i><b>{{ contract.code }}</b></span>
   <div>
-    <h1><span class="visually-hidden">Shartnoma {{ contract.code }}: </span>{% if contract.client_person %}<a class="text-reset text-decoration-none" href="{% url 'users:edit_client_person' contract.client_person_id %}">{{ contract.get_client_name }}</a>{% elif contract.client_company %}<a class="text-reset text-decoration-none" href="{% url 'users:edit_client_company' contract.client_company_id %}">{{ contract.get_client_name }}</a>{% else %}Mijoz ko'rsatilmagan{% endif %}</h1>
+    <h1>{% client_kind contract.get_client %}<span class="visually-hidden">Shartnoma {{ contract.code }}: </span>{% if contract.client_person %}<a class="text-reset text-decoration-none" href="{% url 'users:edit_client_person' contract.client_person_id %}">{{ contract.get_client_name }}</a>{% elif contract.client_company %}<a class="text-reset text-decoration-none" href="{% url 'users:edit_client_company' contract.client_company_id %}">{{ contract.get_client_name }}</a>{% else %}Mijoz ko'rsatilmagan{% endif %}</h1>
     {% include "contracts/_status.html" %}
   </div>
   <div class="sum num">{{ contract.summ|money }}<small>so'm, QQS bilan</small></div>
@@ -22,7 +22,7 @@
   <li class="is-done"><b>Tuzildi</b>{{ contract.created_date|date:"d.m.Y" }}{% if contract.author %}, {{ contract.author.get_full_name|default:contract.author.username }}{% endif %}</li>
   <li class="{% if contract.is_public %}is-done{% endif %}"><b>QR kod</b>{% if contract.is_public %}PDF va havola tayyor{% else %}Hali yaratilmagan{% endif %}</li>
   <li class="{% if messages_failed %}is-bad{% elif messages_sent %}is-done{% endif %}"><b>Mijozga xabar</b>{% if messages_failed %}Yuborilmadi{% elif messages_sent %}Yuborildi{% elif notifications %}Navbatda{% else %}Xabar yo'q{% endif %}</li>
-  <li class="{% if contract.canceled %}is-bad{% elif contract.done_deal %}is-done{% endif %}"><b>{% if contract.canceled %}Bekor qilindi{% else %}Yopildi{% endif %}</b>{% if contract.canceled or contract.done_deal %}{{ contract.updated_at|date:"d.m.Y" }}{% else %}Imzolanishi kutilmoqda{% endif %}</li>
+  <li class="{% if contract.canceled %}is-bad{% elif contract.done_deal %}is-done{% endif %}"><b>{% if contract.canceled %}Bekor qilindi{% elif contract.done_deal %}Yopildi{% else %}Yopish{% endif %}</b>{% if contract.canceled or contract.done_deal %}{{ contract.updated_at|date:"d.m.Y" }}{% else %}Imzo kutilmoqda{% endif %}</li>
   {% include "contracts/_truck.html" only %}
 </ol>
 
@@ -36,8 +36,8 @@
         <a class="btn btn-bad" href="{% url 'contracts:canceled_pdf' contract.public_token %}" data-download="PDF tayyorlanmoqda…"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>Bekor qilish bayonnomasi, PDF</a>
         {% else %}
         <a class="btn btn-bad" href="{% url 'contracts:pdf' contract.public_token %}" data-download="PDF tayyorlanmoqda…"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>PDF yuklash</a>
-        <a class="btn btn-primary" href="{% url 'contracts:docx' contract.public_token %}" data-download="Word fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-word" aria-hidden="true"></i>Word (DOCX) yuklash</a>
-        <button type="button" class="btn btn-quiet" data-copy="{{ request.scheme }}://{{ request.get_host }}{% url 'contracts:public_contract_pdf' contract.public_token %}"><i class="bi bi-link-45deg" aria-hidden="true"></i>Mijoz uchun havola</button>
+        <a class="btn btn-primary" href="{% url 'contracts:docx' contract.public_token %}" data-download="Word fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-word" aria-hidden="true"></i>Word yuklash</a>
+        <button type="button" class="btn btn-quiet" data-copy="{{ request.scheme }}://{{ request.get_host }}{% url 'contracts:public_contract_pdf' contract.public_token %}"><i class="bi bi-link-45deg" aria-hidden="true"></i>Havolani nusxalash</button>
         {% endif %}
       {% else %}
         <form action="{% url 'contracts:public_contract' contract.pk %}" method="get">
@@ -49,23 +49,25 @@
 
       {% if contract.status == 'open' %}
       <hr>
-      <a class="btn btn-primary" href="{% if contract.client_person %}{% url 'contracts:edit_contract_person' contract.pk %}{% else %}{% url 'contracts:edit_contract_company' contract.pk %}{% endif %}"><i class="bi bi-pencil-square" aria-hidden="true"></i>Rekvizitlarini o'zgartirish</a>
-      <a class="btn btn-edit" href="{% url 'contracts:context' contract.pk %}"><i class="bi bi-list-check" aria-hidden="true"></i>Bandlarini o'zgartirish</a>
-      <button type="button" class="btn btn-grey" data-bs-toggle="modal" data-bs-target="#additional"><i class="bi bi-plus-lg" aria-hidden="true"></i>Qo'shimcha kelishuv</button>
-      <form action="{% url 'contracts:close' contract.pk %}" method="post" data-confirm="Shartnoma yopilgach, uni o'zgartirib yoki o'chirib bo'lmaydi. Mijozga email xabar yuboriladi." data-confirm-title="{{ contract.code }}-shartnoma imzolandimi?" data-confirm-button="Shartnomani yopish" data-confirm-tone="good">
+      <p class="group-label">O'zgartirish</p>
+      <a class="btn btn-primary" href="{% if contract.client_person %}{% url 'contracts:edit_contract_person' contract.pk %}{% else %}{% url 'contracts:edit_contract_company' contract.pk %}{% endif %}"><i class="bi bi-pencil-square" aria-hidden="true"></i>Mijoz va mahsulotlar</a>
+      <a class="btn btn-edit" href="{% url 'contracts:context' contract.pk %}"><i class="bi bi-list-check" aria-hidden="true"></i>Shartnoma matni</a>
+      <hr>
+      <button type="button" class="btn btn-grey" data-bs-toggle="modal" data-bs-target="#additional"><i class="bi bi-plus-lg" aria-hidden="true"></i>Qo'shimcha kelishuv tuzish</button>
+      <form action="{% url 'contracts:close' contract.pk %}" method="post" data-confirm="Yopilgan shartnomani o'zgartirib ham, o'chirib ham bo'lmaydi. Mijozga email yuboriladi." data-confirm-title="{{ contract.code }}-shartnoma imzolandimi?" data-confirm-button="Shartnomani yopish" data-confirm-tone="good">
         {% csrf_token %}
         <button type="submit" class="btn btn-good btn-block"><i class="bi bi-check2-all" aria-hidden="true"></i>Shartnomani yopish</button>
       </form>
       {% endif %}
       <hr>
-      <a class="btn btn-quiet" href="{% if client_kind == 'person' %}{% url 'contracts:create_contract_person' %}{% elif client_kind == 'yatt' %}{% url 'contracts:create_contract_yatt' %}{% else %}{% url 'contracts:create_contract_company' %}{% endif %}?copy={{ contract.pk }}"><i class="bi bi-copy" aria-hidden="true"></i>Shu asosda yangi shartnoma</a>
+      <a class="btn btn-quiet" href="{% if client_kind == 'person' %}{% url 'contracts:create_contract_person' %}{% elif client_kind == 'yatt' %}{% url 'contracts:create_contract_yatt' %}{% else %}{% url 'contracts:create_contract_company' %}{% endif %}?copy={{ contract.pk }}"><i class="bi bi-copy" aria-hidden="true"></i>Shartnomadan nusxa olish</a>
       {% if contract.status == 'open' %}
-      <form action="{% url 'contracts:delete' contract.pk %}" method="post" data-confirm="Shartnoma ro'yxatdan o'chadi." data-confirm-title="{{ contract.code }}-shartnomani o'chirasizmi?" data-confirm-button="O'chirish" data-confirm-tone="danger">
+      <form action="{% url 'contracts:delete' contract.pk %}" method="post" data-confirm="Shartnoma ro'yxatdan olib tashlanadi." data-confirm-title="{{ contract.code }}-shartnomani o'chirasizmi?" data-confirm-button="O'chirish" data-confirm-tone="danger">
         {% csrf_token %}
-        <button type="submit" class="btn btn-bad btn-block"><i class="bi bi-trash" aria-hidden="true"></i>O'chirish</button>
+        <button type="submit" class="btn btn-bad btn-block"><i class="bi bi-trash" aria-hidden="true"></i>Shartnomani o'chirish</button>
       </form>
       {% elif contract.status == 'closed' %}
-      <form action="{% url 'contracts:cancel' contract.pk %}" method="post" data-confirm="Buni ortga qaytarib bo'lmaydi. Mijozga email xabar yuboriladi." data-confirm-title="{{ contract.code }}-shartnomani bekor qilasizmi?" data-confirm-button="Bekor qilish" data-confirm-tone="danger">
+      <form action="{% url 'contracts:cancel' contract.pk %}" method="post" data-confirm="Bekor qilingan shartnomani qayta ochib bo'lmaydi. Mijozga email yuboriladi." data-confirm-title="{{ contract.code }}-shartnomani bekor qilasizmi?" data-confirm-button="Shartnomani bekor qilish" data-confirm-tone="danger">
         {% csrf_token %}
         <button type="submit" class="btn btn-bad btn-block"><i class="bi bi-x-circle" aria-hidden="true"></i>Shartnomani bekor qilish</button>
       </form>

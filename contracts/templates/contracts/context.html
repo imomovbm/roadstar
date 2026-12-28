@@ -1,14 +1,14 @@
 {% extends "users/layout.html" %}
 {% load custom_filters %}
-{% block title %}{{ contract.code }}-shartnoma bandlari{% endblock %}
+{% block title %}{{ contract.code }}-shartnoma matni{% endblock %}
 {% block crumbs %}
 <li><a href="{% url 'contracts:index' %}">Shartnomalar</a></li>
 <li><a href="{% url 'contracts:detail' contract.pk %}">№ {{ contract.code }}</a></li>
 {% endblock %}
-{% block heading %}Shartnoma bandlari{% endblock %}
+{% block heading %}Shartnoma matni{% endblock %}
 {% block actions %}
-<a href="{% url 'contracts:new_context' contract.pk %}" class="btn btn-quiet"><i class="bi bi-plus-lg" aria-hidden="true"></i>Yangi band</a>
-<a href="{% url 'contracts:detail' contract.pk %}" class="btn btn-primary">Tayyor</a>
+<a href="{% url 'contracts:new_context' contract.pk %}" class="btn btn-quiet"><i class="bi bi-plus-lg" aria-hidden="true"></i>Band qo'shish</a>
+<a href="{% url 'contracts:detail' contract.pk %}" class="btn btn-primary">Shartnomaga qaytish</a>
 {% endblock %}
 {% block content %}
 <article class="paper" lang="uz-Cyrl">
@@ -22,4 +22,4 @@
   {% endfor %}
 </article>
 {% endblock %}
-{% block here %}Bandlari{% endblock %}
+{% block here %}Matni{% endblock %}

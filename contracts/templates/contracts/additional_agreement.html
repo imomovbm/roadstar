@@ -30,7 +30,7 @@
     <div class="card"><div class="card-body action-list">
       {% if additional.is_public and contract.public_token %}
       <a class="btn btn-primary" href="{% url 'contracts:agreement_pdf' contract.public_token additional.pk %}" data-download="PDF tayyorlanmoqda…"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>PDF yuklash</a>
-      <button type="button" class="btn btn-quiet" data-copy="{{ request.scheme }}://{{ request.get_host }}{% url 'contracts:public_agreement_pdf_view' contract.public_token additional.pk %}"><i class="bi bi-link-45deg" aria-hidden="true"></i>Mijoz uchun havola</button>
+      <button type="button" class="btn btn-quiet" data-copy="{{ request.scheme }}://{{ request.get_host }}{% url 'contracts:public_agreement_pdf_view' contract.public_token additional.pk %}"><i class="bi bi-link-45deg" aria-hidden="true"></i>Havolani nusxalash</button>
       {% else %}
       <form action="{% url 'contracts:public_agreement' contract.pk additional.pk %}" method="get">
         <button type="submit" class="btn btn-primary btn-block"><i class="bi bi-qr-code" aria-hidden="true"></i>QR kod yaratish</button>

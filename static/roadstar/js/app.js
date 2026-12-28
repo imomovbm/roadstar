@@ -130,11 +130,11 @@
   function problem(field) {
     const v = field.validity;
     if (v.valid) return '';
-    if (v.valueMissing) return field.tagName === 'SELECT' ? 'Ro‘yxatdan tanlang' : 'Bu maydonni to‘ldiring';
-    if (v.typeMismatch && field.type === 'email') return 'Email noto‘g‘ri. Masalan: ism@mail.uz';
-    if (v.patternMismatch) return field.dataset.error || field.title || 'Format noto‘g‘ri';
+    if (v.valueMissing) return field.tagName === 'SELECT' ? "Ro'yxatdan tanlang" : "Bu maydonni to'ldiring";
+    if (v.typeMismatch && field.type === 'email') return "Email noto'g'ri. Masalan: ism@mail.uz";
+    if (v.patternMismatch) return field.dataset.error || field.title || "Format noto'g'ri";
     if (v.customError) return field.validationMessage;
-    return 'Qiymat noto‘g‘ri';
+    return "Qiymat noto'g'ri";
   }
   function showProblem(field) {
     const text = problem(field);
@@ -245,9 +245,9 @@
     if (!button) return;
     try {
       await navigator.clipboard.writeText(button.dataset.copy);
-      toast('Nusxa olindi.', 'success');
+      toast('Havola nusxalandi. Uni mijozga yuborishingiz mumkin.', 'success');
     } catch {
-      prompt('Nusxa oling:', button.dataset.copy);
+      prompt('Havolani nusxalang:', button.dataset.copy);
     }
   });
   document.addEventListener('click', (event) => {
@@ -256,7 +256,7 @@
     const input = $('input', button.parentElement);
     const show = input.type === 'password';
     input.type = show ? 'text' : 'password';
-    button.ariaLabel = show ? 'Parolni yashirish' : 'Parolni ko‘rsatish';
+    button.ariaLabel = show ? 'Parolni yashirish' : "Parolni ko'rsatish";
     button.firstElementChild.className = `bi bi-eye${show ? '-slash' : ''}`;
   });
   /* ---- Filters above a list: <form data-live-list> reloads every [data-live] part while typing ---- */
@@ -344,10 +344,10 @@
           list.append(el('div', { className: 'search-group', textContent: group }));
         }
         const text = el('span', {}, el('b', { textContent: result.title }), el('small', { textContent: result.text }));
-        const hit = el('a', { className: 'search-hit', href: result.url, id: `hit-${index}`, role: 'option' }, icon(result.icon), text, el('small', { textContent: result.note }));
+        const hit = el('a', { className: `search-hit${result.kind ? ` is-${result.kind}` : ''}`, href: result.url, id: `hit-${index}`, role: 'option' }, icon(result.icon), text, el('small', { textContent: result.note }));
         list.append(hit);
       });
-      if (!results.length) list.append(el('div', { className: 'search-empty', textContent: `“${query}” bo‘yicha hech narsa topilmadi.` }));
+      if (!results.length) list.append(el('div', { className: 'search-empty', textContent: `“${query}” bo'yicha hech narsa topilmadi.` }));
       list.hidden = false;
       active = -1;
       input.setAttribute('aria-expanded', 'true');

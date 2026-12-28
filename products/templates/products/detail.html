@@ -26,14 +26,14 @@
         </select>
         {% endwith %}
       </div>
-      {% include "users/fields/_input.html" with id="code" label="Milliy katalogdagi identifikatsiya kodi va nomi" value=product.code maxlength="255" hint="Yagona elektron milliy katalog (MXIK)." only %}
-      {% include "users/fields/_input.html" with id="cypher_code" label="Tovar yoki xizmat shtrix kodi" value=product.cypher_code maxlength="255" only %}
+      {% include "users/fields/_input.html" with id="code" label="MXIK kodi va nomi" value=product.code maxlength="255" hint="Yagona elektron milliy katalogdagi (tasnif.soliq.uz) kod." only %}
+      {% include "users/fields/_input.html" with id="cypher_code" label="Shtrix kod" value=product.cypher_code maxlength="255" only %}
     </div>
   </div>
   <div class="form-foot">
     <button type="submit" class="btn btn-primary">Saqlash</button>
-    <a class="btn btn-link" href="{% url 'products:index' %}">Bekor qilish</a>
+    <a class="btn btn-link" href="{% url 'products:index' %}">Ortga</a>
   </div>
 </form>
 {% endblock %}
-{% block here %}{% if product %}Ma'lumotlarini tahrirlash{% else %}Mahsulot qo'shish{% endif %}{% endblock %}
+{% block here %}{% if product %}Ma'lumotlarini o'zgartirish{% else %}Yangi mahsulot{% endif %}{% endblock %}
