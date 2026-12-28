@@ -11,8 +11,6 @@ from reportlab.platypus import (
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
 from reportlab.lib.units import mm
 from reportlab.lib import colors
-from django.utils.html import strip_tags
-from django.utils.safestring import mark_safe
 from io import BytesIO
 from .models import ContractNew, ContractItem, ContractContext, Agreement, AgreementContext
 from django.shortcuts import get_object_or_404
@@ -22,11 +20,11 @@ from reportlab.platypus import Image
 import qrcode
 import base64
 import re
-from django.core.mail import EmailMessage, get_connection
-import requests
-import time
-import hashlib
-from eskiz_sms import EskizSMS
+import threading
+from functools import wraps
+from html import escape, unescape
+from html.parser import HTMLParser
+from django.utils.http import content_disposition_header
 
 def clean_html_text(text):
     if text:
@@ -41,56 +39,93 @@ def clean_html_text(text):
         text = text.replace('<br>', '<br/>')
     return text
 
-def send_sms_ibnux(phone, message):
-    eskiz = EskizSMS(email="magiccodeuz@gmail.com", password="0Hnwo2nRZzvjGF8d9wi5fWNYsV4kUgkeU55G3sMC")
-    eskiz.send_sms(phone, message=message, from_whom='4546', callback_url=None)
+class _ContractHTML(HTMLParser):
+    """
+    Reduce editor HTML to <b> and <br/>, always balanced, text escaped.
+    ReportLab raises on any other markup, which used to break the PDF.
+    """
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.out = []
+        self.bold = 0
 
-def send_custom_email(subject, message, recipient_list, sender_email, sender_password):
-    connection = get_connection(
-        host='smtp.gmail.com',
-        port=587,
-        username=sender_email,
-        password=sender_password,
-        use_tls=True
-    )
+    def handle_starttag(self, tag, attrs):
+        if tag in ('b', 'strong'):
+            if not self.bold:
+                self.out.append('<b>')
+            self.bold += 1
+        elif tag == 'br':
+            self.out.append('<br/>')
 
-    email = EmailMessage(
-        subject=subject,
-        body=message,
-        from_email=sender_email,
-        to=recipient_list,
-        connection=connection
-    )
-    email.send()
+    def handle_endtag(self, tag):
+        if tag in ('b', 'strong') and self.bold:
+            self.bold -= 1
+            if not self.bold:
+                self.out.append('</b>')
+        elif tag in ('div', 'p'):
+            self.out.append('<br/>')
 
-def send_custom_email_with_attachment(subject, body, recipient_list, sender_email, sender_password, pdf_file, filename):
-    connection = get_connection(
-        host='smtp.gmail.com',
-        port=587,
-        username=sender_email,
-        password=sender_password,
-        use_tls=True
-    )
+    def handle_data(self, data):
+        self.out.append(escape(data, quote=False))
 
-    email = EmailMessage(
-        subject=subject,
-        body=body,
-        from_email=sender_email,
-        to=recipient_list,
-        connection=connection
-    )
 
-    email.attach(filename, pdf_file.getvalue(), "application/pdf")
-    email.send(fail_silently=False)
+def simplify_html(html):
+    parser = _ContractHTML()
+    parser.feed(html or '')
+    parser.close()
+    if parser.bold:
+        parser.out.append('</b>')
+    return ''.join(parser.out)
 
 
 def clean_paragraph_for_pdf(html):
-    # Convert <b> to ReportLab font tag
-    html = re.sub(r'<b>', "<font name='TimesNewRomanBold'>", html)
-    html = re.sub(r'</b>', "</font>", html)
-    # Normalize <br> to <br/> (self-closing)
-    html = html.replace('<br>', '<br/>')
-    return html
+    """Contract text as ReportLab markup."""
+    return (
+        simplify_html(html)
+        .replace('<b>', "<font name='TimesNewRomanBold'>")
+        .replace('</b>', '</font>')
+    )
+
+
+def end_line(text):
+    """Clauses are joined into one block; an edited clause has lost its final break."""
+    return text if text.endswith('<br/>') else text + '<br/>'
+
+
+def esc(value):
+    """A database value placed inside ReportLab markup."""
+    return '' if value is None else escape(str(value), quote=False)
+
+
+# ReportLab parses every paragraph with one shared parser object, so two PDFs
+# must not be built at the same time in one process (web request + background).
+_pdf_lock = threading.RLock()
+
+
+def one_pdf_at_a_time(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        with _pdf_lock:
+            return func(*args, **kwargs)
+    return wrapper
+
+
+def register_fonts():
+    """Parse the large TTF files once per process, not once per PDF."""
+    registered = pdfmetrics.getRegisteredFontNames()
+    for name, filename in (('TimesNewRoman', 'TIMES.TTF'), ('TimesNewRomanBold', 'TIMESBD.TTF')):
+        if name not in registered:
+            path = os.path.join(settings.BASE_DIR, 'static', 'fonts', filename)
+            pdfmetrics.registerFont(TTFont(name, path))
+
+
+def file_response(content, content_type, filename):
+    """Download response whose file name survives Cyrillic letters and quotes."""
+    response = HttpResponse(content, content_type=content_type)
+    filename = re.sub(r'[\r\n]+', ' ', filename)
+    response['Content-Disposition'] = content_disposition_header(True, filename)
+    return response
+
 
 def get_qr_image_base64(pk):
     contract = get_object_or_404(ContractNew, pk=pk, is_public=True, deleted=False)
@@ -209,11 +244,14 @@ def num_to_uz_cyrillic_text(value):
 
     parts = []
     num_str = str(num).zfill(12)
-    billions = num_str[:-9]
+    trillions = num_str[:-12]
+    billions = num_str[-12:-9]
     millions = num_str[-9:-6]
     thousands = num_str[-6:-3]
     rest = num_str[-3:]
 
+    if trillions and int(trillions) > 0:
+        parts.append(read_class(trillions) + " триллион")
     if int(billions) > 0:
         parts.append(read_class(billions) + " миллиард")
     if int(millions) > 0:
@@ -243,13 +281,11 @@ def spaced_float(value, decimals=2):
     except (ValueError, TypeError):
         return value
 
+@one_pdf_at_a_time
 def generate_contract_pdf(pk):
     contract = get_object_or_404(ContractNew, pk=pk, deleted=False)
 
-    font_path = os.path.join(settings.BASE_DIR, 'static', 'fonts', 'TIMES.TTF')
-    pdfmetrics.registerFont(TTFont('TimesNewRoman', font_path))
-    font_path = os.path.join(settings.BASE_DIR, 'static', 'fonts', 'TIMESBD.TTF')
-    pdfmetrics.registerFont(TTFont('TimesNewRomanBold', font_path))
+    register_fonts()
 
 
 
@@ -291,7 +327,7 @@ def generate_contract_pdf(pk):
 
     # Title
     elements.append(Paragraph(f"ОЛДИ-СОТДИ ШАРТНОМАСИ", styles['CenterBold']))
-    elements.append(Paragraph(f"Шартнома №{contract.code}", styles['CenterBold']))
+    elements.append(Paragraph(f"Шартнома №{esc(contract.code)}", styles['CenterBold']))
     elements.append(Spacer(1, 12))
 
     date = Paragraph(f"Бухоро ш.", styles['LeftBold'])
@@ -320,12 +356,12 @@ def generate_contract_pdf(pk):
 
 
     elements.append(Paragraph(
-        f"<font name='TimesNewRomanBold'>{contract.partner.department_name}</font> "
+        f"<font name='TimesNewRomanBold'>{esc(contract.partner.department_name)}</font> "
         f"(бундан буён - “Бажарувчи” деб аталади) номидан ҳаракат қилувчи директор "
-        f"<font name='TimesNewRomanBold'>{contract.partner.head_of_company}</font>, бир томондан, ва "
-        f"<font name='TimesNewRomanBold'>{contract.get_client_name()}</font> "
+        f"<font name='TimesNewRomanBold'>{esc(contract.partner.head_of_company)}</font>, бир томондан, ва "
+        f"<font name='TimesNewRomanBold'>{esc(contract.get_client_name())}</font> "
         f"(бундан буён – “Буюртмачи” деб аталади) номидан ҳаракат қилувчи директор "
-        f"<font name='TimesNewRomanBold'>{contract.get_head_of_company()}</font>, иккинчи томондан,"
+        f"<font name='TimesNewRomanBold'>{esc(contract.get_head_of_company())}</font>, иккинчи томондан,"
         f"биргаликда “Тарафлар”, алоҳида эса “Тараф” деб аталувчилар мазкур шартномани қуйидагилар ҳақида туздилар:",
         styles['Justify']
     ))
@@ -366,9 +402,9 @@ def generate_contract_pdf(pk):
             olchov = "Litr"       
         table_data.append([
             Paragraph(str(i), styles['TinyCentered']),
-            Paragraph(s.item.item_name, styles['TinyCentered']),
-            Paragraph(s.item.code or "", styles['TinyCentered']),
-            Paragraph(s.item.cypher_code or "", styles['TinyCentered']),
+            Paragraph(esc(s.item.item_name), styles['TinyCentered']),
+            Paragraph(esc(s.item.code), styles['TinyCentered']),
+            Paragraph(esc(s.item.cypher_code), styles['TinyCentered']),
             Paragraph(olchov, styles['TinyCentered']),
             Paragraph(spaced_float(s.amount), styles['TinyCentered']),
             Paragraph(spaced_float(s.cost), styles['TinyCentered']),
@@ -444,12 +480,12 @@ def generate_contract_pdf(pk):
         for subkey, default_text in defaults['text'].items():
             sub_text = context_dict.get((num, 'text', subkey), default_text)
             # Clean for PDF, add to list
-            subparagraphs.append(f"{num}.{subkey}. {clean_paragraph_for_pdf(sub_text)}")
+            subparagraphs.append(f"{num}.{subkey}. {end_line(clean_paragraph_for_pdf(sub_text))}")
         # Join all subparagraphs into one body
         body = "".join(subparagraphs)
 
         # Build PDF elements
-        elements.append(Paragraph(f"<font name='TimesNewRomanBold'>{num}. {header}</font>", styles['CenterBold']))
+        elements.append(Paragraph(f"<font name='TimesNewRomanBold'>{num}. {clean_paragraph_for_pdf(header)}</font>", styles['CenterBold']))
         elements.append(Paragraph(body, styles['Justify']))
         elements.append(Spacer(1, 6))
     
@@ -462,34 +498,34 @@ def generate_contract_pdf(pk):
     
     # Footer Table
     seller_info = [
-        Paragraph(f"<font name='TimesNewRomanBold'>{contract.partner.department_name}</font>", styles['CenteredBold']),
-        Paragraph(f"<font name='TimesNewRomanBold'>Адрес:</font> {contract.partner.address}", styles['Justify']),
-        Paragraph(f"<font name='TimesNewRomanBold'>ИНН:</font> {contract.partner.tin_number}", styles['Justify']),
-        Paragraph(f"<font name='TimesNewRomanBold'>Хисоб рақам:</font> {contract.partner.account_number}", styles['Justify']),
-        Paragraph(f"<font name='TimesNewRomanBold'>Банк:</font> {contract.partner.bank_address}", styles['Justify']),
-        Paragraph(f"<font name='TimesNewRomanBold'>МФО:</font> {contract.partner.mfo}", styles['Justify']),
-        Paragraph(f"<font name='TimesNewRomanBold'>Тел:</font> {contract.partner.phone_number}", styles['Justify']),
+        Paragraph(f"<font name='TimesNewRomanBold'>{esc(contract.partner.department_name)}</font>", styles['CenteredBold']),
+        Paragraph(f"<font name='TimesNewRomanBold'>Адрес:</font> {esc(contract.partner.address)}", styles['Justify']),
+        Paragraph(f"<font name='TimesNewRomanBold'>ИНН:</font> {esc(contract.partner.tin_number)}", styles['Justify']),
+        Paragraph(f"<font name='TimesNewRomanBold'>Хисоб рақам:</font> {esc(contract.partner.account_number)}", styles['Justify']),
+        Paragraph(f"<font name='TimesNewRomanBold'>Банк:</font> {esc(contract.partner.bank_address)}", styles['Justify']),
+        Paragraph(f"<font name='TimesNewRomanBold'>МФО:</font> {esc(contract.partner.mfo)}", styles['Justify']),
+        Paragraph(f"<font name='TimesNewRomanBold'>Тел:</font> {esc(contract.partner.phone_number)}", styles['Justify']),
     ]
 
 
     if contract.client_company:
         buyer_info = [
-            Paragraph(f"<font name='TimesNewRomanBold'>{contract.get_client_name()}</font>", styles['CenteredBold']),
-            Paragraph(f"<font name='TimesNewRomanBold'>Адрес:</font> {contract.client_company.address}", styles['Justify']),
-            Paragraph(f"<font name='TimesNewRomanBold'>Хисоб рақам:</font> {contract.client_company.account_number}", styles['Justify']),
-            Paragraph(f"<font name='TimesNewRomanBold'>Банк:</font> {contract.client_company.bank_address}", styles['Justify']),
-            Paragraph(f"<font name='TimesNewRomanBold'>МФО:</font> {contract.client_company.mfo}", styles['Justify']),
-            Paragraph(f"<font name='TimesNewRomanBold'>ИНН:</font> {contract.get_tin_number()}", styles['Justify']),
-            Paragraph(f"<font name='TimesNewRomanBold'>Тел:</font> {contract.get_phone_number()}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>{esc(contract.get_client_name())}</font>", styles['CenteredBold']),
+            Paragraph(f"<font name='TimesNewRomanBold'>Адрес:</font> {esc(contract.client_company.address)}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>Хисоб рақам:</font> {esc(contract.client_company.account_number)}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>Банк:</font> {esc(contract.client_company.bank_address)}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>МФО:</font> {esc(contract.client_company.mfo)}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>ИНН:</font> {esc(contract.get_tin_number())}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>Тел:</font> {esc(contract.get_phone_number())}", styles['Justify']),
         ]
     else:
         buyer_info = [
-            Paragraph(f"<font name='TimesNewRomanBold'>{contract.get_client_name()}</font>", styles['CenteredBold']),
-            Paragraph(f"<font name='TimesNewRomanBold'>Адрес:</font> {contract.client_person.address}", styles['Justify']),
-            Paragraph(f"<font name='TimesNewRomanBold'>ЖШШИР:</font> {contract.client_person.pinfl}", styles['Justify']),
-            Paragraph(f"<font name='TimesNewRomanBold'>Паспорт серия:</font> {contract.client_person.passport_number}", styles['Justify']),
-            Paragraph(f"<font name='TimesNewRomanBold'>ИНН:</font> {contract.get_tin_number()}", styles['Justify']),
-            Paragraph(f"<font name='TimesNewRomanBold'>Тел:</font> {contract.get_phone_number()}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>{esc(contract.get_client_name())}</font>", styles['CenteredBold']),
+            Paragraph(f"<font name='TimesNewRomanBold'>Адрес:</font> {esc(contract.client_person.address)}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>ЖШШИР:</font> {esc(contract.client_person.pinfl)}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>Паспорт серия:</font> {esc(contract.client_person.passport_number)}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>ИНН:</font> {esc(contract.get_tin_number())}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>Тел:</font> {esc(contract.get_phone_number())}", styles['Justify']),
         ]
 
     seller_cell = []
@@ -511,8 +547,8 @@ def generate_contract_pdf(pk):
             buyer_cell
         ],
         [
-            Paragraph(f"<font name='TimesNewRomanBold'>{contract.partner.head_of_company}</font>", styles['CenterBold']),
-            Paragraph(f"<font name='TimesNewRomanBold'>{contract.get_head_of_company()}</font>", styles['CenterBold']),
+            Paragraph(f"<font name='TimesNewRomanBold'>{esc(contract.partner.head_of_company)}</font>", styles['CenterBold']),
+            Paragraph(f"<font name='TimesNewRomanBold'>{esc(contract.get_head_of_company())}</font>", styles['CenterBold']),
         ],
     ], colWidths=[220, 220])
 
@@ -534,26 +570,21 @@ def generate_contract_pdf(pk):
 
     doc.build(elements)
 
-    buffer.seek(0)
-    response = HttpResponse(buffer, content_type='application/pdf')
-    response['Content-Disposition'] = f'attachment; filename="{contract.code}_{contract.created_date}.pdf"'
-     #If you want it to open in browser, use:
-     #  response['Content-Disposition'] = f'inline; filename="contract_{contract.code}.pdf"'
-
-    return response
+    return file_response(
+        buffer.getvalue(), 'application/pdf',
+        f"{contract.code}_{contract.created_date}.pdf",
+    )
 
 
 
 
 
 
+@one_pdf_at_a_time
 def generate_contract_canceled_pdf(pk):
     contract = get_object_or_404(ContractNew, pk=pk, deleted=False)
 
-    font_path = os.path.join(settings.BASE_DIR, 'static', 'fonts', 'TIMES.TTF')
-    pdfmetrics.registerFont(TTFont('TimesNewRoman', font_path))
-    font_path = os.path.join(settings.BASE_DIR, 'static', 'fonts', 'TIMESBD.TTF')
-    pdfmetrics.registerFont(TTFont('TimesNewRomanBold', font_path))
+    register_fonts()
 
     buffer = BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=A4, leftMargin=25*mm, rightMargin=25*mm, topMargin=20*mm, bottomMargin=20*mm)
@@ -578,7 +609,7 @@ def generate_contract_canceled_pdf(pk):
     elements = []
 
     # Title
-    elements.append(Paragraph(f"{contract.code} - ШАРТНОМАНИ БЕКОР ҚИЛИШ  КЕЛИШУВ БАЁННОМАСИ", styles['CenterBold']))
+    elements.append(Paragraph(f"{esc(contract.code)} - ШАРТНОМАНИ БЕКОР ҚИЛИШ  КЕЛИШУВ БАЁННОМАСИ", styles['CenterBold']))
     elements.append(Spacer(1, 12))
 
     date = Paragraph(f"{contract.updated_at.strftime('%Y-%m-%d')}", styles['LeftBold'])
@@ -608,11 +639,11 @@ def generate_contract_canceled_pdf(pk):
 
     elements.append(Paragraph(
         f"{contract.created_date.strftime('%Y-%m-%d')} даги "
-        f"<font name='TimesNewRomanBold'>{contract.code}</font> - сонли олди-сотди шартномаси бўйича томонлар "
-        f"<font name='TimesNewRomanBold'>«Сотувчи»</font> деб номланувчи <font name='TimesNewRomanBold'>{contract.partner.department_name}</font> низомига асосан иш юритувчи "
-        f"<font name='TimesNewRomanBold'>директор {contract.partner.head_of_company}</font> бир томондан  "
-        f"<font name='TimesNewRomanBold'>«Сотиб олувчи» {contract.get_client_name()}</font> низомига асосан иш юритувчи "
-        f"<font name='TimesNewRomanBold'>{contract.get_head_of_company()}</font> иккинчи томондан шартномани бекор қилишга келишувга келдилар.",
+        f"<font name='TimesNewRomanBold'>{esc(contract.code)}</font> - сонли олди-сотди шартномаси бўйича томонлар "
+        f"<font name='TimesNewRomanBold'>«Сотувчи»</font> деб номланувчи <font name='TimesNewRomanBold'>{esc(contract.partner.department_name)}</font> низомига асосан иш юритувчи "
+        f"<font name='TimesNewRomanBold'>директор {esc(contract.partner.head_of_company)}</font> бир томондан  "
+        f"<font name='TimesNewRomanBold'>«Сотиб олувчи» {esc(contract.get_client_name())}</font> низомига асосан иш юритувчи "
+        f"<font name='TimesNewRomanBold'>{esc(contract.get_head_of_company())}</font> иккинчи томондан шартномани бекор қилишга келишувга келдилар.",
         styles['Justify']
     ))
     elements.append(Spacer(1, 12))
@@ -620,15 +651,15 @@ def generate_contract_canceled_pdf(pk):
         f"Кўчирилган аванс пулини <font name='TimesNewRomanBold'>«Сотиб олувчи»</font>нинг қуйидаги хисоб рақамига кўчирилади:",
         styles['Justify']
     ))
-    if contract.client_type == "company":
+    if contract.client_type() == "company":
         elements.append(Spacer(1, 8))
-        elements.append(Paragraph(f"<font name='TimesNewRomanBold'>{contract.get_client_name()}</font>", styles['Justify']))
-        elements.append(Paragraph(f"Х/Р: {contract.get_client().account_number}", styles['Justify']))
-        elements.append(Paragraph(f"МФО: {contract.get_client().mfo}", styles['Justify']))
-        elements.append(Paragraph(f"ИНН: {contract.get_client().tin_number}", styles['Justify']))
+        elements.append(Paragraph(f"<font name='TimesNewRomanBold'>{esc(contract.get_client_name())}</font>", styles['Justify']))
+        elements.append(Paragraph(f"Х/Р: {esc(contract.get_client().account_number)}", styles['Justify']))
+        elements.append(Paragraph(f"МФО: {esc(contract.get_client().mfo)}", styles['Justify']))
+        elements.append(Paragraph(f"ИНН: {esc(contract.get_client().tin_number)}", styles['Justify']))
     else:
         elements.append(Spacer(1, 8))
-        elements.append(Paragraph(f"<font name='TimesNewRomanBold'>{contract.get_client_name()}</font>", styles['Justify']))
+        elements.append(Paragraph(f"<font name='TimesNewRomanBold'>{esc(contract.get_client_name())}</font>", styles['Justify']))
 
     elements.append(Spacer(1, 8))
     
@@ -648,8 +679,8 @@ def generate_contract_canceled_pdf(pk):
             
         ],
         [
-            Paragraph(f"<font name='TimesNewRomanBold'>{contract.partner.head_of_company}</font>", styles['CenterBold']),
-            Paragraph(f"<font name='TimesNewRomanBold'>{contract.get_head_of_company()}</font>", styles['CenterBold']),
+            Paragraph(f"<font name='TimesNewRomanBold'>{esc(contract.partner.head_of_company)}</font>", styles['CenterBold']),
+            Paragraph(f"<font name='TimesNewRomanBold'>{esc(contract.get_head_of_company())}</font>", styles['CenterBold']),
         ],
     ], colWidths=[220, 220])
 
@@ -670,13 +701,10 @@ def generate_contract_canceled_pdf(pk):
 
     doc.build(elements)
 
-    buffer.seek(0)
-    response = HttpResponse(buffer, content_type='application/pdf')
-    response['Content-Disposition'] = f'attachment; filename="{contract.get_client_name()}_{contract.code}.pdf"'
-     #If you want it to open in browser, use:
-     #  response['Content-Disposition'] = f'inline; filename="contract_{contract.code}.pdf"'
-
-    return response
+    return file_response(
+        buffer.getvalue(), 'application/pdf',
+        f"{contract.get_client_name()}_{contract.code}.pdf",
+    )
 
 
 def get_qr_agreement_base64(pk, num):
@@ -700,15 +728,13 @@ def get_qr_agreement(pk, num):
     return Image(buffer, width=80, height=80)
 
 
+@one_pdf_at_a_time
 def generate_agreement_pdf(pk, num):
     contract = get_object_or_404(ContractNew, pk=pk, deleted=False)
     additional = Agreement.objects.filter(contract=contract, pk=num, deleted=False).first()
     context = AgreementContext.objects.filter(agreement_num=additional, deleted=False)
     
-    font_path = os.path.join(settings.BASE_DIR, 'static', 'fonts', 'TIMES.TTF')
-    pdfmetrics.registerFont(TTFont('TimesNewRoman', font_path))
-    font_path = os.path.join(settings.BASE_DIR, 'static', 'fonts', 'TIMESBD.TTF')
-    pdfmetrics.registerFont(TTFont('TimesNewRomanBold', font_path))
+    register_fonts()
 
     buffer = BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=A4, leftMargin=25*mm, rightMargin=25*mm, topMargin=20*mm, bottomMargin=20*mm)
@@ -733,7 +759,7 @@ def generate_agreement_pdf(pk, num):
     elements = []
 
     # Title
-    elements.append(Paragraph(f"{ contract.created_date.strftime('%d-%m-%Y') } ЙИЛДАГИ №{contract.code} ШАРТНОМАГА", styles['CenterBold']))
+    elements.append(Paragraph(f"{ contract.created_date.strftime('%d-%m-%Y') } ЙИЛДАГИ №{esc(contract.code)} ШАРТНОМАГА", styles['CenterBold']))
     elements.append(Paragraph(f"ҚЎШИМЧА КЕЛИШУВ №{ additional.code }", styles['CenterBold']))
     elements.append(Spacer(1, 12))
 
@@ -761,11 +787,11 @@ def generate_agreement_pdf(pk, num):
     elements.append(Spacer(1, 10))
 
     elements.append(Paragraph(
-        f"<font name='TimesNewRomanBold'>{ contract.partner.department_name }</font> (кейинги ўринларда «Сотувчи» деб номланади) номидан Устав асосида фаолият юритувчи директор "
-        f"<font name='TimesNewRomanBold'>{ contract.partner.head_of_company }</font> бир тарафдан ва "
-        f"<font name='TimesNewRomanBold'>{ contract.get_client_name() }</font> "
+        f"<font name='TimesNewRomanBold'>{esc(contract.partner.department_name)}</font> (кейинги ўринларда «Сотувчи» деб номланади) номидан Устав асосида фаолият юритувчи директор "
+        f"<font name='TimesNewRomanBold'>{esc(contract.partner.head_of_company)}</font> бир тарафдан ва "
+        f"<font name='TimesNewRomanBold'>{esc(contract.get_client_name())}</font> "
         f"(кейинги ўринларда «Сотиб олувчи» деб номланади) устав асосида фаолият юритувчи раҳбар "
-        f"<font name='TimesNewRomanBold'>{ contract.get_head_of_company() }</font> иккинчи тарафдан, мазкур қўшимча келишувни қуйидагилар хақида туздилар: ",
+        f"<font name='TimesNewRomanBold'>{esc(contract.get_head_of_company())}</font> иккинчи тарафдан, мазкур қўшимча келишувни қуйидагилар хақида туздилар: ",
         styles['Justify']
     ))
     elements.append(Spacer(1, 10))
@@ -779,7 +805,7 @@ def generate_agreement_pdf(pk, num):
     elements.append(Paragraph(
             f"<font name='TimesNewRomanBold'>Мазкур қўшичмча келишув</font> "
             f"{contract.created_date.strftime('%Y-%m-%d')} йилдаги "
-            f"{contract.code} шартноманинг {subs} пунктларига ва реквизитларига "
+            f"{esc(contract.code)} шартноманинг {subs} пунктларига ва реквизитларига "
             f"ўзгартириш киритиш тўғрисида тузилди.",
         styles['Justify']
     ))
@@ -800,34 +826,34 @@ def generate_agreement_pdf(pk, num):
     
     # Footer Table
     seller_info = [
-        Paragraph(f"<font name='TimesNewRomanBold'>{contract.partner.department_name}</font>", styles['CenteredBold']),
-        Paragraph(f"<font name='TimesNewRomanBold'>Адрес:</font> {contract.partner.address}", styles['Justify']),
-        Paragraph(f"<font name='TimesNewRomanBold'>ИНН:</font> {contract.partner.tin_number}", styles['Justify']),
-        Paragraph(f"<font name='TimesNewRomanBold'>Хисоб рақам:</font> {contract.partner.account_number}", styles['Justify']),
-        Paragraph(f"<font name='TimesNewRomanBold'>Банк:</font> {contract.partner.bank_address}", styles['Justify']),
-        Paragraph(f"<font name='TimesNewRomanBold'>МФО:</font> {contract.partner.mfo}", styles['Justify']),
-        Paragraph(f"<font name='TimesNewRomanBold'>Тел:</font> {contract.partner.phone_number}", styles['Justify']),
+        Paragraph(f"<font name='TimesNewRomanBold'>{esc(contract.partner.department_name)}</font>", styles['CenteredBold']),
+        Paragraph(f"<font name='TimesNewRomanBold'>Адрес:</font> {esc(contract.partner.address)}", styles['Justify']),
+        Paragraph(f"<font name='TimesNewRomanBold'>ИНН:</font> {esc(contract.partner.tin_number)}", styles['Justify']),
+        Paragraph(f"<font name='TimesNewRomanBold'>Хисоб рақам:</font> {esc(contract.partner.account_number)}", styles['Justify']),
+        Paragraph(f"<font name='TimesNewRomanBold'>Банк:</font> {esc(contract.partner.bank_address)}", styles['Justify']),
+        Paragraph(f"<font name='TimesNewRomanBold'>МФО:</font> {esc(contract.partner.mfo)}", styles['Justify']),
+        Paragraph(f"<font name='TimesNewRomanBold'>Тел:</font> {esc(contract.partner.phone_number)}", styles['Justify']),
     ]
 
 
     if contract.client_company:
         buyer_info = [
-            Paragraph(f"<font name='TimesNewRomanBold'>{contract.get_client_name()}</font>", styles['CenteredBold']),
-            Paragraph(f"<font name='TimesNewRomanBold'>Адрес:</font> {contract.client_company.address}", styles['Justify']),
-            Paragraph(f"<font name='TimesNewRomanBold'>Хисоб рақам:</font> {contract.client_company.account_number}", styles['Justify']),
-            Paragraph(f"<font name='TimesNewRomanBold'>Банк:</font> {contract.client_company.bank_address}", styles['Justify']),
-            Paragraph(f"<font name='TimesNewRomanBold'>МФО:</font> {contract.client_company.mfo}", styles['Justify']),
-            Paragraph(f"<font name='TimesNewRomanBold'>ИНН:</font> {contract.get_tin_number()}", styles['Justify']),
-            Paragraph(f"<font name='TimesNewRomanBold'>Тел:</font> {contract.get_phone_number()}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>{esc(contract.get_client_name())}</font>", styles['CenteredBold']),
+            Paragraph(f"<font name='TimesNewRomanBold'>Адрес:</font> {esc(contract.client_company.address)}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>Хисоб рақам:</font> {esc(contract.client_company.account_number)}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>Банк:</font> {esc(contract.client_company.bank_address)}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>МФО:</font> {esc(contract.client_company.mfo)}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>ИНН:</font> {esc(contract.get_tin_number())}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>Тел:</font> {esc(contract.get_phone_number())}", styles['Justify']),
         ]
     else:
         buyer_info = [
-            Paragraph(f"<font name='TimesNewRomanBold'>{contract.get_client_name()}</font>", styles['CenteredBold']),
-            Paragraph(f"<font name='TimesNewRomanBold'>Адрес:</font> {contract.client_person.address}", styles['Justify']),
-            Paragraph(f"<font name='TimesNewRomanBold'>ЖШШИР:</font> {contract.client_person.pinfl}", styles['Justify']),
-            Paragraph(f"<font name='TimesNewRomanBold'>Паспорт серия:</font> {contract.client_person.passport_number}", styles['Justify']),
-            Paragraph(f"<font name='TimesNewRomanBold'>ИНН:</font> {contract.get_tin_number()}", styles['Justify']),
-            Paragraph(f"<font name='TimesNewRomanBold'>Тел:</font> {contract.get_phone_number()}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>{esc(contract.get_client_name())}</font>", styles['CenteredBold']),
+            Paragraph(f"<font name='TimesNewRomanBold'>Адрес:</font> {esc(contract.client_person.address)}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>ЖШШИР:</font> {esc(contract.client_person.pinfl)}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>Паспорт серия:</font> {esc(contract.client_person.passport_number)}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>ИНН:</font> {esc(contract.get_tin_number())}", styles['Justify']),
+            Paragraph(f"<font name='TimesNewRomanBold'>Тел:</font> {esc(contract.get_phone_number())}", styles['Justify']),
         ]
 
     seller_cell = []
@@ -850,8 +876,8 @@ def generate_agreement_pdf(pk, num):
             buyer_cell
         ],
         [
-            Paragraph(f"<font name='TimesNewRomanBold'>{contract.partner.head_of_company}</font>", styles['CenterBold']),
-            Paragraph(f"<font name='TimesNewRomanBold'>{contract.get_head_of_company()}</font>", styles['CenterBold']),
+            Paragraph(f"<font name='TimesNewRomanBold'>{esc(contract.partner.head_of_company)}</font>", styles['CenterBold']),
+            Paragraph(f"<font name='TimesNewRomanBold'>{esc(contract.get_head_of_company())}</font>", styles['CenterBold']),
         ],
     ], colWidths=[220, 220])
 
@@ -874,13 +900,10 @@ def generate_agreement_pdf(pk, num):
 
     doc.build(elements)
 
-    buffer.seek(0)
-    response = HttpResponse(buffer, content_type='application/pdf')
-    response['Content-Disposition'] = f'attachment; filename="{contract.get_client_name()}_{contract.code}_{additional.pk}.pdf"'
-     #If you want it to open in browser, use:
-     #  response['Content-Disposition'] = f'inline; filename="contract_{contract.code}.pdf"'
-
-    return response
+    return file_response(
+        buffer.getvalue(), 'application/pdf',
+        f"{contract.get_client_name()}_{contract.code}_{additional.pk}.pdf",
+    )
 
 
 
@@ -897,8 +920,7 @@ def populate_paragraph_from_html(paragraph, html_text):
     :param paragraph: The python-docx paragraph object to populate.
     :param html_text: The string containing the text with simple HTML tags.
     """
-    # Sanitize the input to be a string
-    html_text = html_text or ''
+    html_text = simplify_html(html_text)
 
     # Split the entire text by the <br/> tag to handle line breaks
     segments = html_text.split('<br/>')
@@ -921,10 +943,10 @@ def populate_paragraph_from_html(paragraph, html_text):
             if part.startswith('<b>') and part.endswith('</b>'):
                 # If the part is a <b> tag, strip the tags and add a bold run
                 content = part[3:-4]  # Remove <b> and </b>
-                paragraph.add_run(content).bold = True
+                paragraph.add_run(unescape(content)).bold = True
             else:
                 # Otherwise, add a normal run
-                paragraph.add_run(part)
+                paragraph.add_run(unescape(part))
 
 
 
@@ -1067,7 +1089,7 @@ def generate_contract_docx(pk):
         subparagraphs = []
         for subkey, default_text in defaults['text'].items():
             sub_text = context_dict.get((num, 'text', subkey), default_text)
-            subparagraphs.append(f"{num}.{subkey}. {sub_text}")
+            subparagraphs.append(f"{num}.{subkey}. {end_line(simplify_html(sub_text))}")
         body = "".join(subparagraphs)
 
         p_header = document.add_paragraph()
@@ -1146,11 +1168,8 @@ def generate_contract_docx(pk):
     # --- 8. Save to buffer and return response ---
     buffer = BytesIO()
     document.save(buffer)
-    buffer.seek(0)
-
-    response = HttpResponse(
+    return file_response(
         buffer.getvalue(),
-        content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        f"{contract.get_client_name()}_{contract.code}.docx",
     )
-    response['Content-Disposition'] = f'attachment; filename="{contract.get_client_name()}_{contract.code}.docx"'
-    return response

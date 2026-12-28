@@ -26,7 +26,7 @@ class Department(models.Model):
 class Client_company(models.Model): 
     client_name = models.CharField(max_length=255, blank=True, null=True)
     address = models.CharField(max_length=255, blank=True, null=True)
-    tin_number = models.CharField(max_length=50, unique=True)
+    tin_number = models.CharField(max_length=50, unique=True, blank=True, null=True)
     pinfl_number_if_yatt = models.CharField(max_length=14, null=True, blank=True,)
     passport_series_number_if_yatt = models.CharField(max_length=10, null=True, blank=True)
     account_number = models.CharField(max_length=50, blank=True, null=True)
@@ -45,7 +45,7 @@ class Client_company(models.Model):
 class Client_Person(models.Model): 
     client_name = models.CharField(max_length=255, blank=True, null=True)
     address = models.CharField(max_length=255, blank=True, null=True)
-    tin_number = models.CharField(max_length=50, unique=True)
+    tin_number = models.CharField(max_length=50, unique=True, blank=True, null=True)
     pinfl = models.CharField(max_length=50, unique=True)
     passport_number = models.CharField(max_length=255, blank=True, null=True)
     phone_number = models.CharField(max_length=30, blank=True, null=True)

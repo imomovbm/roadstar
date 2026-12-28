@@ -7,6 +7,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericForeignKey
     
 from django.contrib.postgres.fields import ArrayField
+from django.utils import timezone
 
 
 def default_paragraph_numbers():
@@ -74,9 +75,9 @@ class ContractNew(models.Model):
     
     def get_tin_number(self):
         if self.client_company:
-            return self.client_company.tin_number
+            return self.client_company.tin_number or ''
         elif self.client_person:
-            return self.client_person.tin_number
+            return self.client_person.tin_number or ''
         return None
     
     def get_head_of_company(self):
@@ -150,3 +151,41 @@ class ActivityLog(models.Model):
 
     def __str__(self):
         return f"{self.content_object} {self.event} by {self.author.username}"
+
+
+class Notification(models.Model):
+    """An e-mail or SMS waiting to be sent, or already sent. See notifications.py."""
+    EMAIL = 'email'
+    SMS = 'sms'
+    CHANNEL_CHOICES = [(EMAIL, 'Email'), (SMS, 'SMS')]
+
+    PENDING = 'pending'
+    SENDING = 'sending'
+    SENT = 'sent'
+    FAILED = 'failed'
+    STATUS_CHOICES = [
+        (PENDING, 'navbatda'),
+        (SENDING, 'yuborilmoqda'),
+        (SENT, 'yuborildi'),
+        (FAILED, 'yuborilmadi'),
+    ]
+
+    contract = models.ForeignKey(ContractNew, on_delete=models.CASCADE, related_name="notifications")
+    channel = models.CharField(max_length=10, choices=CHANNEL_CHOICES)
+    recipient = models.CharField(max_length=254)
+    subject = models.CharField(max_length=255, blank=True)
+    body = models.TextField()
+    attach_pdf = models.BooleanField(default=False)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=PENDING)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(default=timezone.now)
+    locked_at = models.DateTimeField(blank=True, null=True)
+    last_error = models.CharField(max_length=500, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    sent_at = models.DateTimeField(blank=True, null=True)
+
+    class Meta:
+        indexes = [models.Index(fields=['status', 'next_attempt_at'], name='notification_due_idx')]
+
+    def __str__(self):
+        return f"{self.get_channel_display()} {self.recipient}: {self.get_status_display()}"
