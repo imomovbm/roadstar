@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
 from pathlib import Path
+import hashlib
 import os
 import sys
 from decouple import config
@@ -50,11 +51,12 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
-    'django.contrib.staticfiles',
+    'roadstar_project.apps.StaticFiles',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'roadstar_project.requests.CompressPagesMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'roadstar_project.language.language_middleware',
     'django.middleware.common.CommonMiddleware',
@@ -111,6 +113,15 @@ DATABASES = {
 
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
+
+# Checking a password is slow on purpose, so that nobody can try millions of them. Scrypt is as safe as Django's usual
+# way and takes less of the web process's time. A saved password is moved to the first of these at the next sign-in.
+PASSWORD_HASHERS = [
+    'django.contrib.auth.hashers.ScryptPasswordHasher',
+    'django.contrib.auth.hashers.PBKDF2PasswordHasher',
+]
+if not hasattr(hashlib, 'scrypt'):  # a Python that was built without it
+    PASSWORD_HASHERS.reverse()
 
 AUTH_PASSWORD_VALIDATORS = [
     {

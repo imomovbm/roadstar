@@ -261,6 +261,8 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `sms_gate/` | The Excel page |
 | `roadstar_project/` | Settings and main URLs |
 | `roadstar_project/language.py` | The chosen language, and the texts for the scripts |
+| `roadstar_project/requests.py` | Compresses the pages, and leads back to a form after the login |
+| `roadstar_project/warmup.py` | What a new web process prepares before its first visitor |
 | `locale/` | The Russian and English texts |
 | `static/fonts/` | Fonts for the PDF files |
 | `static/roadstar/` | The design of the site: `css/app.css`, and `js/app.js` for all pages |
@@ -282,8 +284,21 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `static/roadstar/img/logo.svg` | The Road Star logo |
 | `users/templates/users/layout.html` | The frame of every page: menu, search, messages |
 | `users/panel.py`, `forms.py`, `panel_urls.py` | The admin panel. A new page of it adds its tab to `users/templates/users/panel/_tabs.html` |
-| `users/listing.py` | Paging, date filters and Excel export of the lists |
+| `users/listing.py`, `xlsx.py` | Paging, date filters and Excel export of the lists |
+| `users/saving.py` | Saves a form, or says what is wrong with it instead of an error page |
 | `passenger_wsgi.py`, `tmp/restart.txt` | Start and restart the application under Passenger |
+
+## Speed
+
+- **Scripts, styles and icons** stay in the browser for a year. Write `{% asset 'roadstar/js/app.js' %}` in a template: it adds a
+  number to the address that changes with the file, so nobody sees an old one. `static/roadstar/.htaccess` gives Apache the
+  rules, and `collectstatic` copies it with the files.
+- **Lists** count their rows once: give the number to `paginate(..., count=...)`. Leave out what a list does not show,
+  above all the text of the contracts: `.defer('sections')`.
+- **Excel files** are written by `users/xlsx.py`, because openpyxl needs about ten times as long.
+- **Messages** to clients are sent after the page is answered (`contracts/notifications.py`).
+
+Slow for a reason: checking a password, and the questions to soliq.uz and Didox, which take as long as those sites need.
 
 ## Admin panel
 

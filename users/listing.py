@@ -8,16 +8,21 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.utils.http import content_disposition_header
 from django.utils.translation import gettext as _
-from openpyxl import Workbook
-from openpyxl.cell import WriteOnlyCell
-from openpyxl.styles import Font
+
+from .xlsx import write_xlsx
 
 PAGE_SIZE = 25
 
 
-def paginate(request, queryset, per_page=PAGE_SIZE):
-    """The requested page; a wrong or too large number gives the nearest real one."""
-    page = Paginator(queryset, per_page).get_page(request.GET.get('page'))
+def paginate(request, queryset, per_page=PAGE_SIZE, count=None):
+    """
+    The requested page; a wrong or too large number gives the nearest real one.
+    `count`: how many rows there are, if the page has counted them already.
+    """
+    paginator = Paginator(queryset, per_page)
+    if count is not None:
+        paginator.count = count
+    page = paginator.get_page(request.GET.get('page'))
     page.numbers = list(page.paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1))
     return page
 
@@ -60,29 +65,8 @@ def period_presets():
 
 
 def xlsx_response(filename, headers, rows, widths=()):
-    """Excel file built row by row, so a long list does not fill the memory."""
-    book = Workbook(write_only=True)
-    sheet = book.create_sheet(_('Ro\'yxat'))
-    sheet.freeze_panes = 'A2'
-    for index, width in enumerate(widths):
-        sheet.column_dimensions[chr(ord('A') + index)].width = width
-
-    def cell(value, bold=False):
-        result = WriteOnlyCell(sheet, value=value)
-        if isinstance(value, str):
-            result.data_type = 's'  # a client name that starts with "=" is text, not a formula
-        if bold:
-            result.font = Font(bold=True)
-        elif isinstance(value, int):
-            result.number_format = '#,##0'
-        return result
-
-    sheet.append([cell(header, bold=True) for header in headers])
-    for row in rows:
-        sheet.append([cell(value) for value in row])
-
     response = HttpResponse(
+        write_xlsx(_('Ro\'yxat'), headers, rows, widths),
         content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
     response['Content-Disposition'] = content_disposition_header(True, filename)
-    book.save(response)
     return response

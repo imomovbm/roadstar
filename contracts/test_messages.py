@@ -154,10 +154,10 @@ class MessageTests(Fixtures, TestCase):
     def test_queries_do_not_grow_with_the_list(self):
         url = reverse('contracts:messages')
         self.message()
-        with self.assertNumQueries(7):
+        with self.assertNumQueries(6):
             self.client.get(url)
         for number in range(10):
             message = self.message(self.contract_of(self.department, str(20 + number)))
             self.tick(message)
-        with self.assertNumQueries(7):
+        with self.assertNumQueries(6):
             self.client.get(url)

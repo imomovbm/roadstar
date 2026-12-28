@@ -60,6 +60,14 @@ the application folder, with the virtualenv active, in this order.
 5. **Look at the site.** The pages have the new design. A wrong address, such as `/abc/`, shows `Sahifa topilmadi` and
    no code.
 
+   If the pages have no colours and pictures, the server does not accept the file that tells browsers to keep the
+   design. Delete `staticfiles/roadstar/.htaccess`. The site works without it, only a little slower. If all is well, this
+   command prints `immutable`:
+
+   ```
+   curl -sI "https://roadstar.uz/static/roadstar/js/app.js?v=1" | grep -i cache-control
+   ```
+
 6. **Check the e-mail of every organisation:** **Bizning tashkilotlar**, open the organisation, **Email yuborish**. It needs a
    Gmail address and its app password. Only a superuser or a SuperAdmin sees these fields.
 

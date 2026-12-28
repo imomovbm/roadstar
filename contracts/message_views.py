@@ -46,10 +46,11 @@ def index(request):
         rows = rows.filter(TABS[status][0])
     else:
         status = 'all'
-    rows = rows.select_related('contract__client_company', 'contract__client_person', 'read_by').defer('contract__sections').order_by('-pk')
+    rows = rows.select_related('contract__client_company', 'contract__client_person', 'read_by').defer(
+        'contract__sections', 'contract__columns').order_by('-pk')
 
     return render(request, 'contracts/messages.html', {
-        'page': paginate(request, rows),
+        'page': paginate(request, rows, count=counts[status]),
         'query': query,
         'status': status,
         'tabs': [('all', _('Barchasi'), counts['all'], 'envelope')] + [

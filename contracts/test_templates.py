@@ -184,4 +184,4 @@ class TemplateTests(Fixtures, TestCase):
     def test_lists_do_not_load_the_long_texts(self):
         self.create()
         page = self.client.get(reverse('contracts:index'))
-        self.assertEqual(page.context['page'].object_list[0].get_deferred_fields(), {'sections'})
+        self.assertEqual(page.context['page'].object_list[0].get_deferred_fields(), {'sections', 'columns'})

@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 from products.models import Mahsulot
 from users.decorators import department_required, departments_of, is_superadmin, may_open
 from users.listing import paginate, period_presets, requested_period, xlsx_response
-from users.models import Client_company, Client_Person, Department, UserProfile
+from users.models import Client_company, Client_Person, Department
 from users.saving import page_before
 from . import activity
 from .agreements import PLACEHOLDER, may_change
@@ -55,13 +55,19 @@ def _contract(request, pk, lock=False, **conditions):
     return contract
 
 
-def _client_number(contract):
-    """INN, or JSHSHIR for a client without INN."""
-    if contract.client_company:
-        return contract.client_company.tin_number or contract.client_company.pinfl_number_if_yatt or ''
-    if contract.client_person:
-        return contract.client_person.tin_number or contract.client_person.pinfl or ''
-    return ''
+def _export_rows(contracts):
+    """The rows of the Excel file. Without model objects, which a list of thousands makes slow."""
+    labels = {status: str(label) for status, label in ContractNew.STATUS_LABELS.items()}
+    fields = ['client_name', 'tin_number', 'phone_number']
+    rows = contracts.values_list(
+        'code', 'created_date', 'done_deal', 'canceled', ContractNew.CURRENT_SUMM, 'manager', 'author__username', 'partner__department_name',
+        'client_company', *[f'client_company__{field}' for field in fields + ['pinfl_number_if_yatt']],
+        *[f'client_person__{field}' for field in fields + ['pinfl']])
+    for (code, day, done_deal, canceled, summ, manager, author, seller, company, *client) in rows.iterator():
+        name, tin, phone, pinfl = client[:4] if company else client[4:]
+        summ = summ or 0
+        yield (code, day, labels[ContractNew.status_of(done_deal, canceled)], name, tin or pinfl, phone,
+               summ, round(summ / 112 * 12), manager, author, seller)
 
 
 @department_required
@@ -81,34 +87,35 @@ def index(request):
         contracts = contracts.filter(Q(*[(f'{field}__icontains', word) for field in CONTRACT_SEARCH], _connector=Q.OR))
 
     filters = ContractNew.STATUS_FILTERS
-    counts = contracts.aggregate(all=Count('id'), **{key: Count('id', filter=q) for key, q in filters.items()})
+    totals = contracts.aggregate(  # the numbers on the tabs and their sums at once
+        all_count=Count('id'), all_summ=Sum(ContractNew.CURRENT_SUMM),
+        **{f'{key}_count': Count('id', filter=q) for key, q in filters.items()},
+        **{f'{key}_summ': Sum(ContractNew.CURRENT_SUMM, filter=q) for key, q in filters.items()})
     status = request.GET.get('contract_status')
     if status in filters:
         contracts = contracts.filter(filters[status])
     else:
         status = 'all'
-    contracts = contracts.select_related(
-        'author', 'partner', 'client_company', 'client_person', 'goods_agreement').defer('sections').order_by('-id')
+    contracts = contracts.order_by('-id')
 
     if request.GET.get('export') == 'xlsx':
         return xlsx_response(
             '%s-%s.xlsx' % (_('shartnomalar'), timezone.localdate()),
             [_('Raqami'), _('Sana'), _('Holati'), _('Mijoz'), _('INN / JSHSHIR'), _('Telefon'), _("Summa (so'm)"), _("shundan QQS 12% (so'm)"),
              _('Menejer'), _('Muallif'), _('Sotuvchi')],
-            ([c.code, c.created_date, str(c.status_label), c.get_client_name(), _client_number(c), c.get_phone_number(),
-              c.current_summ or 0, round((c.current_summ or 0) / 112 * 12), c.manager, c.author.username if c.author else '',
-              c.partner.department_name] for c in contracts.iterator()),
+            _export_rows(contracts),
             [10, 12, 15, 40, 17, 18, 18, 20, 20, 16, 30],
         )
 
     return render(request, "contracts/index.html", {
         "profile": request.profile,
-        "page": paginate(request, contracts),
-        "summ": contracts.order_by().aggregate(total=Sum(ContractNew.CURRENT_SUMM))['total'],
+        "page": paginate(request, contracts.select_related(
+            'author', 'client_company', 'client_person', 'goods_agreement').defer('sections', 'columns'), count=totals[f'{status}_count']),
+        "summ": totals[f'{status}_summ'],
         "query": query,
         "status": status,
-        "tabs": [('all', _('Barchasi'), counts['all'], 'files')] + [
-            (key, label, counts[key], icon) for key, (label, icon) in STATUS_TABS.items()],
+        "tabs": [('all', _('Barchasi'), totals['all_count'], 'files')] + [
+            (key, label, totals[f'{key}_count'], icon) for key, (label, icon) in STATUS_TABS.items()],
         "start": start,
         "end": end,
         "presets": period_presets(),
@@ -276,10 +283,6 @@ def resend_notification(request, pk):
 
 @login_required
 def contract_detail(request, pk):
-    
-    profile = UserProfile.objects.select_related('user').get(user=request.user)
-    # print(ContractNew.objects.filter(pk=pk))
-        # Only fetch contracts that are not deleted
     contract = _contract(request, pk, deleted=False)
     notifications = list(contract.notifications.select_related('read_by').order_by('pk'))
     client_kind = 'person' if contract.client_person else 'company'
@@ -294,7 +297,6 @@ def contract_detail(request, pk):
         "agreements": contract.agreement.filter(deleted=False).order_by('pk'),
         "may_agree": may_change(contract),
         "client_kind": client_kind,
-        "profile": profile,
         "sees_log": is_superadmin(request.user),
         **_paper_context(contract, contract_sections(contract)),
         "qr": qr_base64(contract_qr_url(contract)),

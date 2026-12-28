@@ -1,6 +1,7 @@
 """Small helpers shared by every page template."""
 import hashlib
 from functools import lru_cache
+from pathlib import Path
 
 from django import template
 from django.conf import settings
@@ -23,7 +24,10 @@ NBSP = '\u00a0'
 
 
 def _content_hash(path):
-    found = finders.find(path)
+    # Browsers keep a file for a year under its address, so the number must be the one of the file that Apache
+    # really sends: the collected copy, even if somebody forgot `collectstatic` after an update.
+    collected = Path(settings.STATIC_ROOT, path)
+    found = collected if collected.is_file() and not settings.DEBUG else finders.find(path)
     if not found:
         return ''
     with open(found, 'rb') as file:

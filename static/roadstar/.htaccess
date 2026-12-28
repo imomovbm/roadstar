@@ -1,0 +1,13 @@
+# How long browsers keep the design of the site. `collectstatic` copies this file to staticfiles/roadstar/.
+# Pages name every file with ?v= and a number that changes when the file changes (the "asset" tag in
+# users/templatetags/ui.py), so such an address can be kept for a year and nobody ever sees an old file.
+<IfModule mod_headers.c>
+  # The fonts are named in the css files, without a number.
+  Header set Cache-Control "public, max-age=2592000" "expr=%{REQUEST_STATUS} in {'200', '206', '304'}"
+  Header set Cache-Control "public, max-age=31536000, immutable" "expr=%{REQUEST_STATUS} in {'200', '206', '304'} && %{QUERY_STRING} =~ /^v=/"
+</IfModule>
+<IfModule mod_deflate.c>
+  <IfModule mod_filter.c>
+    AddOutputFilterByType DEFLATE text/css text/javascript application/javascript image/svg+xml
+  </IfModule>
+</IfModule>

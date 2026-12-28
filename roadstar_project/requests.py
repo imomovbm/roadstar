@@ -1,10 +1,20 @@
-"""Requests that a normal visit can lead to, and that must not end on an error page."""
+"""Smaller pages, and requests that a normal visit can lead to and that must not end on an error page."""
 from urllib.parse import urlencode
 
 from django.conf import settings
 from django.http import HttpResponseBadRequest
+from django.middleware.gzip import GZipMiddleware
 
 from users.saving import page_before
+
+
+class CompressPagesMiddleware(GZipMiddleware):
+    """Pages and scripts travel about five times smaller. PDF, Word and Excel files are compressed already."""
+
+    def process_response(self, request, response):
+        if response.get('Content-Type', '').startswith(('text/', 'application/json')):
+            return super().process_response(request, response)
+        return response
 
 
 class OddRequestsMiddleware:

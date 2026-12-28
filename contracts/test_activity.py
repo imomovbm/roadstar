@@ -179,7 +179,7 @@ class ActivityTests(Fixtures, TestCase):
         self.client.logout()
         self.log()
         with override_settings(PASSWORD_HASHERS=[
-                'django.contrib.auth.hashers.ScryptPasswordHasher', 'django.contrib.auth.hashers.PBKDF2PasswordHasher']):
+                'django.contrib.auth.hashers.PBKDF2PasswordHasher', 'django.contrib.auth.hashers.ScryptPasswordHasher']):
             before = User.objects.get(pk=self.user.pk).password
             self.client.post(reverse('users:login'), {'username': 'operator', 'password': 'pass'})
         self.assertNotEqual(User.objects.get(pk=self.user.pk).password, before)

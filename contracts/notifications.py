@@ -160,8 +160,8 @@ def bell(department_id):
     """{'rows': the latest ones, 'count': how many in all, 'now': the time of this list}"""
     now = timezone.now()
     unread = Notification.objects.filter(Notification.UNREAD, contract__partner_id=department_id)
-    rows = list(unread.select_related(
-        'contract__client_company', 'contract__client_person').order_by('-pk')[:BELL_SIZE]) if department_id else []
+    rows = list(unread.select_related('contract__client_company', 'contract__client_person').defer(
+        'body', 'contract__sections', 'contract__columns').order_by('-pk')[:BELL_SIZE]) if department_id else []
     return {'rows': rows, 'count': len(rows) if len(rows) < BELL_SIZE else unread.count(), 'now': now}
 
 

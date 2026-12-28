@@ -82,10 +82,9 @@ def index(request):
         row['look'] = row['month'].month % 6  # a month keeps the colour of its tower, and neighbours differ
         row['last_day'] = (row['month'] + timedelta(days=31)).replace(day=1) - timedelta(days=1)
 
-    top_products = sorted(goods_sold(contracts.filter(canceled=False, created_date__gte=months[0])),
-                          key=lambda row: row['summ'], reverse=True)[:5]
-    everything = goods_sold(contracts.filter(canceled=False))
-    sold = {'pieces': sum(row['pieces'] for row in everything), 'kinds': len(set().union(*(row['items'] for row in everything)))}
+    goods = goods_sold(shown, since=months[0])
+    sold = {'pieces': sum(row['all_pieces'] for row in goods), 'kinds': len(set().union(*(row['items'] for row in goods)))}
+    top_products = sorted((row for row in goods if row['recent']), key=lambda row: row['summ'], reverse=True)[:5]
     best = max((row['summ'] for row in top_products), default=0) or 1
     for row in top_products:
         row['width'] = round(row['summ'] / best * 100, 1)
@@ -282,7 +281,7 @@ def _client_list(request, model, contracts_name, template, export_columns):
     clients = clients.annotate(contract_count=Count(
         contracts_name, filter=Q(**{f'{contracts_name}__deleted': False})))
     return render(request, template, {
-        "page": paginate(request, clients),
+        "page": paginate(request, clients, count=counts[verified]),
         "query": query,
         "verified_status": verified,
         "tabs": [('all', _('Barchasi'), counts['all']), ('true', pgettext("ko'plik", 'Tekshirilgan'), counts['true']),
@@ -290,29 +289,28 @@ def _client_list(request, model, contracts_name, template, export_columns):
     })
 
 
-def _yes_no(value):
-    return _('Ha') if value else _("Yo'q")
-
-
 @login_required
 def client_person(request):
+    verified = {True: _('Ha'), False: _("Yo'q")}
     return _client_list(request, Client_Person, 'contracts_as_person', "users/person.html", (
         [_('F.I.O'), _('JSHSHIR'), _('INN'), _('Pasport'), _('Telefon'), 'Email', _('Manzil'), _('Tekshirilgan')],
         [38, 18, 14, 14, 18, 28, 44, 14],
         lambda p: [p.client_name, p.pinfl, p.tin_number, p.passport_number, p.phone_number, p.email,
-                   p.address, _yes_no(p.verified)],
+                   p.address, verified[p.verified]],
     ))
 
 
 @login_required
 def client_company(request):
+    verified = {True: _('Ha'), False: _("Yo'q")}
+    kinds = {'yatt': _('YATT'), 'company': _('Yuridik shaxs')}
     return _client_list(request, Client_company, 'contracts_as_company', "users/company.html", (
         [_('Nomi'), _('Turi'), _('INN'), _('JSHSHIR (YATT)'), _('Direktor'), _('Telefon'), 'Email', _('Hisob raqami'), _('MFO'),
          _('Bank'), _('Manzil'), _('Tekshirilgan')],
         [40, 14, 14, 18, 32, 18, 28, 26, 9, 34, 44, 14],
-        lambda c: [c.client_name, _('YATT') if c.kind == 'yatt' else _('Yuridik shaxs'), c.tin_number,
+        lambda c: [c.client_name, kinds[c.kind], c.tin_number,
                    c.pinfl_number_if_yatt, c.head_of_company, c.phone_number, c.email, c.account_number, c.mfo,
-                   c.bank_address, c.address, _yes_no(c.verified)],
+                   c.bank_address, c.address, verified[c.verified]],
     ))
 
 

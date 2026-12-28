@@ -28,7 +28,7 @@ def index(request):
 
     return render(request, "products/index.html", {
         "profile": request.profile,
-        "page": paginate(request, products),
+        "page": paginate(request, products, count=counts['archived' if archived else 'active']),
         "query": query,
         "status": 'archived' if archived else 'active',
         "tabs": [('active', _('Sotuvda'), counts['active']), ('archived', _('Arxiv'), counts['archived'])],
