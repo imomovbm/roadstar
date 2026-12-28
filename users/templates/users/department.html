@@ -8,7 +8,7 @@
 {% block content %}
 <div class="card">
   {% if department %}
-  <table class="data">
+  <table class="data data-wide">
     <thead><tr><th>{% translate "Nomi" %}</th><th>{% translate "INN" %}</th><th>{% translate "Hisob raqami, MFO" %}</th><th>{% translate "Telefon" %}</th><th>{% translate "Email yuborish" %}</th><th class="end">{% translate "Shartnomalar" %}</th><th><span class="visually-hidden">{% translate "O'zgartirish" %}</span></th></tr></thead>
     <tbody>
       {% for d in department %}
