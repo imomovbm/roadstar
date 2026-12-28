@@ -54,7 +54,7 @@ TRACKED = {
     Department: {
         'department_name': _("Nomi"), 'address': _("Manzil"), 'tin_number': _("INN"), 'phone_number': _("Telefon"),
         'head_of_company': _("Direktor"), 'category': _("Turi"), **BANK,
-        'email': "Email", 'app_password': _("Gmail ilova paroli"),
+        'email': "Email", 'app_password': _("Gmail ilova paroli"), 'next_number': _("Keyingi shartnoma raqami"),
     },
     User: {
         'username': _("Login"), 'first_name': _("Ism"), 'last_name': _("Familiya"), 'email': "Email", 'password': _("Parol"),
@@ -65,6 +65,7 @@ TRACKED = {
     DidoxSettings: {
         'enabled': _("Yoqilgan"), 'login': _("Login"), 'partner_token': _("Hamkor tokeni"), 'password': _("Parol")},
 }
+EVERYWHERE = 'all'  # the "departments" of a user who is not limited to some of them
 SECRET = {'password', 'app_password', 'partner_token'}  # logged as changed, without the value
 
 # A flag that is switched on or off is an event of its own.
@@ -348,7 +349,7 @@ def _name(entry, field):
     if kind == 'point':
         return (gettext("%(number)s-band") if '.' in number else gettext("%(number)s-bo'lim")) % {'number': number}
     return _names(entry).get(field) or {
-        'goods': _("Mahsulot"), 'text': _("Shartnoma matni"),
+        'goods': _("Mahsulot"), 'text': _("Shartnoma matni"), 'departments': _("Tashkilotlari"),
         'sms': 'SMS', 'email': 'Email',
     }.get(field, field)
 
@@ -357,6 +358,7 @@ CHOICES = {
     'role': dict(UserProfile.ROLE_CHOICES),
     'category': dict(Department.DEPARTMENT_CATEGORY),
     'measurement': {'1': _("Dona"), '2': _("Litr")},
+    'departments': {EVERYWHERE: _("Barcha tashkilotlar")},
     'picture': {kind.slug: kind.name for kind in PICTURES},
 }
 
@@ -377,6 +379,9 @@ def _url(obj):
         return None if obj.deleted or obj.contract.deleted else reverse('contracts:additional', args=[obj.contract_id, obj.pk])
     pages = {Client_company: 'users:edit_client_company', Client_Person: 'users:edit_client_person',
              Mahsulot: 'products:edit', Department: 'users:edit_department'}
+    if isinstance(obj, User):
+        # Only another superuser may open the page of a superuser.
+        return None if obj.is_superuser else reverse('panel:edit_user', args=[obj.pk])
     if type(obj) in pages:
         return reverse(pages[type(obj)], args=[obj.pk])
     return reverse('users:didox') if isinstance(obj, DidoxSettings) else None

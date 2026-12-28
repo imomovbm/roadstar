@@ -38,18 +38,9 @@
         <li><a class="dropdown-item" href="{% url 'users:choose_department' %}"><i class="bi bi-building" aria-hidden="true"></i>{% translate "Tashkilotni almashtirish" %}</a></li>
         <li class="d-sm-none"><button type="button" class="dropdown-item" data-theme-toggle><i class="bi bi-circle-half" aria-hidden="true"></i>{% translate "Yorug' yoki qorong'i ko'rinish" %}</button></li>
         <li class="d-sm-none">{% include "users/_languages.html" with look="row" %}</li>
-        {% if request.user.is_superuser or request.user.is_staff or profile.role == 'superadmin' %}
-        <li><hr class="dropdown-divider"></li>
-        {% if request.user.is_superuser %}
-        <li><a class="dropdown-item" href="{% url 'users:create_user' %}"><i class="bi bi-person-plus" aria-hidden="true"></i>{% translate "Yangi foydalanuvchi" %}</a></li>
-        {% endif %}
         {% if request.user.is_superuser or profile.role == 'superadmin' %}
-        <li><a class="dropdown-item" href="{% url 'users:activity' %}"><i class="bi bi-clock-history" aria-hidden="true"></i>{% translate "Harakatlar tarixi" %}</a></li>
-        <li><a class="dropdown-item" href="{% url 'users:didox' %}"><i class="bi bi-bank" aria-hidden="true"></i>{% translate "Didox sozlamalari" %}</a></li>
-        {% endif %}
-        {% if request.user.is_staff %}
-        <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear" aria-hidden="true"></i>{% translate "Admin panel" %}</a></li>
-        {% endif %}
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="{% url 'panel:users' %}"><i class="bi bi-gear" aria-hidden="true"></i>{% translate "Boshqaruv paneli" %}</a></li>
         {% endif %}
         <li><hr class="dropdown-divider"></li>
         <li><a class="dropdown-item" href="{% url 'users:logout' %}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>{% translate "Chiqish" %}</a></li>

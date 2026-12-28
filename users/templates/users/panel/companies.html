@@ -1,0 +1,36 @@
+{% extends "users/layout.html" %}
+{% load i18n ui %}
+{% block title %}{% translate "Tashkilotlar" %}{% endblock %}
+{% block crumbs %}<li><a href="{% url 'panel:users' %}">{% translate "Boshqaruv paneli" %}</a></li>{% endblock %}
+{% block heading %}{% translate "Boshqaruv paneli" %}{% endblock %}
+{% block here %}{% translate "Tashkilotlar" %}{% endblock %}
+{% block actions %}<a class="btn btn-primary" href="{% url 'users:create_department' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Yangi tashkilot" %}</a>{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% asset 'roadstar/css/things.css' %}">{% endblock %}
+{% block content %}
+{% include "users/panel/_tabs.html" %}
+<div class="card">
+  {% if departments %}
+  <table class="data">
+    <thead><tr><th>{% translate "Tashkilot" %}</th><th>{% translate "Biriktirilgan foydalanuvchilar" %}</th><th class="end">{% blocktranslate %}{{ year }}-yil shartnomalari{% endblocktranslate %}</th><th>{% translate "Keyingi raqam" %}</th></tr></thead>
+    <tbody>
+      {% for d in departments %}
+      <tr>
+        <td class="main-cell with-pic">{% department_kind d %}<a href="{% url 'users:edit_department' d.pk %}">{{ d.department_name|default:_("Nomi kiritilmagan") }}</a><small>{% translate "INN" %} {{ d.tin_number }}</small></td>
+        <td class="wrap-any" data-label="{% translate "Biriktirilgan foydalanuvchilar" %}">
+          <div class="people">
+            {% for person in d.people %}<a class="person-chip" href="{% url 'panel:edit_user' person.pk %}"><span class="avatar" aria-hidden="true">{{ person|initials }}</span>{{ person.get_full_name|default:person.username }}</a>{% endfor %}
+            <a class="person-chip person-add" href="{% url 'panel:create_user' %}?department={{ d.pk }}"><i class="bi bi-person-plus" aria-hidden="true"></i>{% translate "Yangi" %}<span class="visually-hidden">: {{ d.department_name }}</span></a>
+          </div></td>
+        <td class="end num" data-label="{% blocktranslate %}{{ year }}-yil shartnomalari{% endblocktranslate %}">{{ d.contract_count|money }}</td>
+        <td class="nowrap" data-label="{% translate "Keyingi raqam" %}"><span class="plate"><i>№</i><b>{{ d.upcoming }}</b></span>
+          <a class="btn btn-primary btn-sm btn-square ms-1" href="{% url 'panel:contract_number' d.pk %}" title="{% translate "Raqamni o'zgartirish" %}" aria-label="{% blocktranslate with name=d.department_name %}{{ name }}: keyingi shartnoma raqamini o'zgartirish{% endblocktranslate %}"><i class="bi bi-pencil-square" aria-hidden="true"></i></a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if everywhere %}<p class="table-note">{% blocktranslate with total=everywhere %}Bulardan tashqari barcha tashkilotlarda ishlay oladigan foydalanuvchilar: {{ total }}.{% endblocktranslate %} <a href="{% url 'panel:users' %}">{% translate "Ro'yxatni ko'rish" %}</a></p>{% endif %}
+  {% else %}
+  <div class="empty"><span class="pic pic-big is-awake">{% thing 'salon' %}</span><h3>{% translate "Hali tashkilot yo'q" %}</h3><p>{% translate "Shartnomalar tashkilot nomidan tuziladi, shuning uchun avval uni qo'shing." %}</p><a class="btn btn-primary" href="{% url 'users:create_department' %}">{% translate "Yangi tashkilot" %}</a></div>
+  {% endif %}
+</div>
+{% endblock %}

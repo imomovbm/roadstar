@@ -1,0 +1,53 @@
+{% extends "users/layout.html" %}
+{% load i18n ui %}
+{% block title %}{% translate "Boshqaruv paneli" %}{% endblock %}
+{% block heading %}{% translate "Boshqaruv paneli" %}{% endblock %}
+{% block here %}{% translate "Boshqaruv paneli" %}{% endblock %}
+{% block actions %}<a class="btn btn-primary" href="{% url 'panel:create_user' %}"><i class="bi bi-person-plus" aria-hidden="true"></i>{% translate "Yangi foydalanuvchi" %}</a>{% endblock %}
+{% block content %}
+{% include "users/panel/_tabs.html" %}
+<div class="card filters">
+  <nav class="seg" data-live aria-label="{% translate "Holati bo'yicha" %}">
+    {% for key, label, count in tabs %}
+    <a href="{% querystring status=key page=None %}" {% if key == status %}aria-current="true"{% endif %}>{{ label }} <small>{{ count|money }}</small></a>
+    {% endfor %}
+  </nav>
+  <form class="toolbar" method="get" data-live-list>
+    {% if status != 'all' %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+    <select class="form-select w-auto" name="department" aria-label="{% translate "Tashkilot" %}">
+      <option value="">{% translate "Barcha tashkilotlar" %}</option>
+      {% for d in departments %}<option value="{{ d.pk }}" {% if d.pk == department.pk %}selected{% endif %}>{{ d.department_name|default:_("Nomi kiritilmagan") }}</option>{% endfor %}
+    </select>
+    <div class="search">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input type="search" name="q" value="{{ query }}" placeholder="{% translate "Ism, login yoki telefon" %}" aria-label="{% translate "Foydalanuvchilardan qidirish" %}">
+    </div>
+    <noscript><button class="btn btn-primary">{% translate "Qidirish" %}</button></noscript>
+  </form>
+</div>
+<div class="card" data-live>
+  {% if page.object_list %}
+  <table class="data">
+    <thead><tr><th>{% translate "Foydalanuvchi" %}</th><th>{% translate "Roli" %}</th><th>{% translate "Tashkilotlari" %}</th><th>{% translate "Oxirgi kirish" %}</th><th>{% translate "Holati" %}</th></tr></thead>
+    <tbody>
+      {% for person in page %}
+      {% with profile=person.userprofile %}
+      {% if request.user.is_superuser or not person.is_superuser %}<tr data-href="{% url 'panel:edit_user' person.pk %}">{% else %}<tr>{% endif %}
+        <td class="main-cell with-avatar"><span class="avatar" aria-hidden="true">{{ person|initials }}</span>
+          {% if request.user.is_superuser or not person.is_superuser %}<a href="{% url 'panel:edit_user' person.pk %}">{{ person.get_full_name|default:person.username }}</a>{% else %}{{ person.get_full_name|default:person.username }}{% endif %}{% if person == request.user %} <span class="tag">{% translate "siz" %}</span>{% endif %}
+          <small>{{ person.username }}</small></td>
+        <td data-label="{% translate "Roli" %}">{% if person.is_superuser %}{% translate "SuperAdmin" %}{% else %}{{ profile.get_role_display|default:_("Tanlanmagan") }}{% endif %}</td>
+        <td class="wrap-any" data-label="{% translate "Tashkilotlari" %}">{% if person.is_superuser or profile.role == 'superadmin' %}{% translate "Barchasi" %}{% elif profile %}{% for d in profile.departments.all %}{{ d.department_name|default:_("Nomi kiritilmagan") }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "Barchasi" %}{% endfor %}{% endif %}</td>
+        <td class="num nowrap" data-label="{% translate "Oxirgi kirish" %}">{% if person.last_login %}{{ person.last_login|date:"d.m.Y H:i" }}{% else %}{% translate "hali kirmagan" %}{% endif %}</td>
+        <td>{% include "users/panel/_state.html" %}</td>
+      </tr>
+      {% endwith %}
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "users/_pager.html" %}
+  {% else %}
+  <div class="empty"><i class="bi bi-people" aria-hidden="true"></i><h3>{% translate "Hech kim topilmadi" %}</h3><p>{% translate "Qidiruvni o'zgartirib ko'ring." %}</p><a class="btn btn-quiet" href="{% url 'panel:users' %}">{% translate "Barchasini ko'rsatish" %}</a></div>
+  {% endif %}
+</div>
+{% endblock %}

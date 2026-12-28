@@ -61,20 +61,42 @@ def _save_items(contract, rows):
     ])
 
 
-def next_contract_code(department, year):
-    """
-    The number after the department's latest contract of this year. A new year
-    has no contracts yet, so every department starts from 1 again by itself.
-    Call it inside a transaction: the department row is locked until commit, so
-    two people creating a contract at the same moment cannot get the same number.
-    """
-    Department.objects.select_for_update(no_key=True).get(pk=department.pk)
+def upcoming_number(department, year):
+    """The number that the department's next contract of this year gets."""
+    if department.next_number and department.next_number_year == year:
+        return department.next_number
     last_code = (
         ContractNew.objects.filter(partner=department, created_date__year=year)
         .order_by('-pk').values_list('code', flat=True).first()
     )
-    digits = re.match(r'\d+', last_code or '')
-    return str(int(digits.group()) + 1 if digits else 1)
+    return leading_number(last_code) + 1
+
+
+def leading_number(code):
+    """12 for '12' and '12-A', 0 without a number."""
+    digits = re.match(r'\d+', code or '')
+    return int(digits.group()) if digits else 0
+
+
+def next_contract_code(department, year):
+    """
+    The number after the department's latest contract of this year. A new year
+    has no contracts yet, so every department starts from 1 again by itself.
+    A number set in the admin panel comes first, once.
+    Call it inside a transaction: the department row is locked until commit, so
+    two people creating a contract at the same moment cannot get the same number.
+    """
+    department = Department.objects.select_for_update(no_key=True).get(pk=department.pk)
+    number = upcoming_number(department, year)
+    if department.next_number:
+        Department.objects.filter(pk=department.pk).update(next_number=None, next_number_year=None)
+    return str(number)
+
+
+def last_used_number(department, year):
+    """The highest number of this year's contracts, without the deleted ones. 0 when there are none."""
+    codes = ContractNew.objects.filter(partner=department, created_date__year=year, deleted=False)
+    return max((leading_number(code) for code in codes.values_list('code', flat=True)), default=0)
 
 
 def save_company_client(post, is_yatt=False):

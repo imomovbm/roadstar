@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:34+0500\n"
+"POT-Creation-Date: 2026-12-28 23:37+0500\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -94,6 +94,9 @@ msgstr "Archive"
 msgid "Gmail ilova paroli"
 msgstr "Gmail app password"
 
+msgid "Keyingi shartnoma raqami"
+msgstr "Number of the next contract"
+
 msgid "Login"
 msgstr "Username"
 
@@ -159,11 +162,17 @@ msgstr "Section %(number)s"
 msgid "Shartnoma matni"
 msgstr "Contract text"
 
+msgid "Tashkilotlari"
+msgstr "Organisations"
+
 msgid "Dona"
 msgstr "Piece"
 
 msgid "Litr"
 msgstr "Litre"
+
+msgid "Barcha tashkilotlar"
+msgstr "All organisations"
 
 msgid "Ha"
 msgstr "Yes"
@@ -1208,9 +1217,6 @@ msgstr "What"
 msgid "Barcha ma'lumotlar"
 msgstr "All data"
 
-msgid "Barcha tashkilotlar"
-msgstr "All organisations"
-
 msgid "Didox hozircha kutishni so'ragan. Birozdan keyin qayta urinib ko'ring."
 msgstr "Didox has asked to wait. Try again in a little while."
 
@@ -1257,17 +1263,57 @@ msgstr "Didox is off. The keys are kept."
 msgid "Didox yoqildi. Yangi mijozlarning bank rekvizitlari o'zi to'ladi."
 msgstr "Didox is on. The bank details of new clients now fill themselves in."
 
-msgid "Kirganda o'zi tanlaydi"
-msgstr "They choose at sign-in"
+msgid "Hamma tashkilotlar va shu panel: foydalanuvchilar, email va Didox sozlamalari."
+msgstr "All organisations and this panel: users, e-mail and Didox settings."
 
-msgid "Lotin harflari, raqamlar va @ . + - _ belgilari."
-msgstr "Latin letters, digits and @ . + - _"
+msgid "Shartnomalar, mijozlar, mahsulotlar va tashkilot rekvizitlari."
+msgstr "Contracts, clients, products and the organisation's details."
+
+msgid "Hozircha huquqlari “Filial” bilan bir xil."
+msgstr "For now it has the same rights as “Branch”."
+
+msgid "Parol kamida 8 ta belgidan iborat bo'lsin."
+msgstr "The password must have at least 8 characters."
+
+msgid "Bu parol juda oddiy, uni topish oson."
+msgstr "This password is too simple and easy to guess."
+
+msgid "Parolda raqamdan tashqari harf ham bo'lsin."
+msgstr "The password needs letters as well as digits."
+
+msgid "Parol loginga yoki ismga juda o'xshash."
+msgstr "The password is too similar to the login or the name."
+
+msgid "Yangi parol"
+msgstr "New password"
+
+msgid "Faqat tanlanganlari"
+msgstr "Only the chosen ones"
+
+msgid "Harflar, raqamlar va @ . + - _ belgilari."
+msgstr "Letters, digits and the characters @ . + - _."
 
 msgid "Bu login band. Boshqasini tanlang."
 msgstr "This username is taken. Choose another one."
 
-msgid "Faqat lotin harflari, raqamlar va @ . + - _ belgilari mumkin."
-msgstr "Only Latin letters, digits and @ . + - _ are allowed."
+msgid "Faqat harflar, raqamlar va @ . + - _ belgilari mumkin."
+msgstr "Only letters, digits and the characters @ . + - _ are allowed."
+
+msgid "Email noto'g'ri. Masalan: ism@mail.uz"
+msgstr "This email is wrong. Example: ism@mail.uz"
+
+msgid "Kamida bitta tashkilotni tanlang."
+msgstr "Choose at least one organisation."
+
+msgid "Butun son yozing."
+msgstr "Enter a whole number."
+
+msgid "Raqam juda katta."
+msgstr "The number is too large."
+
+#, python-format
+msgid "Shu yil %(last)s-shartnoma bor. Undan katta raqam yozing."
+msgstr "There is already contract No. %(last)s this year. Enter a larger number."
 
 msgid "Bugun"
 msgstr "Today"
@@ -1307,6 +1353,30 @@ msgstr "Branch"
 
 msgid "Moder"
 msgstr "Moderator"
+
+msgctxt "ko'plik"
+msgid "Faol"
+msgstr "Active"
+
+msgctxt "ko'plik"
+msgid "Bloklangan"
+msgstr "Blocked"
+
+#, python-format
+msgid "%(name)s: o'zgarishlar saqlandi."
+msgstr "%(name)s: changes saved."
+
+#, python-format
+msgid "%(name)s yana saytga kira oladi."
+msgstr "%(name)s can sign in again."
+
+#, python-format
+msgid "%(name)s bloklandi va saytdan chiqarildi."
+msgstr "%(name)s is blocked and signed out."
+
+#, python-format
+msgid "%(name)s: keyingi shartnoma raqami %(number)s."
+msgstr "%(name)s: the next contract gets number %(number)s."
 
 msgid "Soliq xizmati sozlanmagan"
 msgstr "The tax service is not set up"
@@ -1444,6 +1514,9 @@ msgstr "Not verified"
 msgid "Harakatlar tarixi"
 msgstr "Activity log"
 
+msgid "Boshqaruv paneli"
+msgstr "Admin panel"
+
 msgid "Shartnoma raqami, nomi yoki xodim"
 msgstr "Contract number, name or staff member"
 
@@ -1535,17 +1608,14 @@ msgstr "New contracts are made in the name of this organisation. You can switch 
 msgid "Nomsiz tashkilot"
 msgstr "Unnamed organisation"
 
+msgid "Hali tashkilot yo'q"
+msgstr "No organisations yet"
+
 msgid "Hali tashkilot yo'q. Administratordan tashkilot qo'shishni so'rang."
 msgstr "There are no organisations yet. Ask the administrator to add one."
 
 msgid "Boshqa foydalanuvchi sifatida kirish"
 msgstr "Sign in as another user"
-
-msgid "Yangi foydalanuvchi"
-msgstr "New user"
-
-msgid "Foydalanuvchi qo'shish"
-msgstr "Add the user"
 
 msgid "Hisob raqami, MFO"
 msgstr "Account number, MFO"
@@ -1555,9 +1625,6 @@ msgstr "Set up"
 
 msgid "Sozlanmagan"
 msgstr "Not set up"
-
-msgid "Hali tashkilot yo'q"
-msgstr "No organisations yet"
 
 msgid "Shartnomalar tashkilot nomidan tuziladi, shuning uchun avval uni qo'shing."
 msgstr "Contracts are made in the name of an organisation, so add one first."
@@ -1674,9 +1741,6 @@ msgstr "User menu"
 msgid "Shaxsiy kabinet"
 msgstr "My profile"
 
-msgid "Admin panel"
-msgstr "Admin panel"
-
 msgid "Chiqish"
 msgstr "Sign out"
 
@@ -1790,6 +1854,179 @@ msgstr "Remember me for 2 weeks"
 msgid "Kirish"
 msgstr "Sign in"
 
+msgid "Parolni unutdingizmi? Administrator sizga yangisini beradi."
+msgstr "Forgot your password? Your administrator will give you a new one."
+
+msgid "O'ylab topish"
+msgstr "Generate"
+
+msgid "Bloklangan"
+msgstr "Blocked"
+
+msgid "Foydalanuvchilar"
+msgstr "Users"
+
+msgid "Tashkilotlar"
+msgstr "Organisations"
+
+msgid "Biriktirilgan foydalanuvchilar"
+msgstr "Assigned users"
+
+#, python-format
+msgid "%(year)s-yil shartnomalari"
+msgstr "Contracts of %(year)s"
+
+msgid "Keyingi raqam"
+msgstr "Next number"
+
+msgid "Yangi"
+msgstr "New"
+
+msgid "Raqamni o'zgartirish"
+msgstr "Change the number"
+
+#, python-format
+msgid "%(name)s: keyingi shartnoma raqamini o'zgartirish"
+msgstr "%(name)s: change the number of the next contract"
+
+#, python-format
+msgid "Bulardan tashqari barcha tashkilotlarda ishlay oladigan foydalanuvchilar: %(total)s."
+msgstr "Besides them, users who can work in all organisations: %(total)s."
+
+msgid "Ro'yxatni ko'rish"
+msgstr "See the list"
+
+msgid "Login va parol"
+msgstr "Login and password"
+
+msgid "Yangi foydalanuvchi qo'shildi."
+msgstr "The new user has been added."
+
+msgid "Parol almashtirildi. Eskisi endi ishlamaydi."
+msgstr "The password is changed. The old one no longer works."
+
+msgid "Buni foydalanuvchiga bering. Parol faqat hozir ko'rinadi: saytda u shifrlab saqlanadi va keyin uni hech kim ko'ra olmaydi."
+msgstr "Give this to the user. The password is shown only now: the site keeps it encrypted and nobody can see it later."
+
+msgid "Sayt"
+msgstr "Website"
+
+msgid "Login va parol nusxalandi."
+msgstr "Login and password copied."
+
+msgid "Nusxalash"
+msgstr "Copy"
+
+msgid "Foydalanuvchilar ro'yxati"
+msgstr "List of users"
+
+#, python-format
+msgid "%(year)s-yildagi eng katta raqam: <b>%(last)s</b>."
+msgstr "The highest number of %(year)s: <b>%(last)s</b>."
+
+#, python-format
+msgid "%(year)s-yilda hali shartnoma yo'q."
+msgstr "There are no contracts in %(year)s yet."
+
+msgid "Raqamlar o'zi davom etadi va har yili 1 dan boshlanadi. Bu yerda faqat tartib buzilganda o'zgartiring, masalan sinov shartnomasini o'chirgandan keyin."
+msgstr "The numbers continue by themselves and start from 1 every year. Change this only when the order is broken, for example after deleting a test contract."
+
+msgid "Tuzilgan shartnomalarning raqami o'zgarmaydi."
+msgstr "The numbers of existing contracts do not change."
+
+msgid "Yangi foydalanuvchi"
+msgstr "New user"
+
+msgid "Bu foydalanuvchi bloklangan va saytga kira olmaydi. Uning shartnomalari saqlanib turibdi."
+msgstr "This user is blocked and cannot sign in. Their contracts are kept."
+
+msgid "Ma'lumotlari"
+msgstr "Details"
+
+msgid "Saytga kirish"
+msgstr "Signing in"
+
+msgid "SuperAdmin. O'z rolingizni o'zingiz o'zgartira olmaysiz, shunda panel egasiz qolmaydi."
+msgstr "SuperAdmin. You cannot change your own role, so that the panel always has an owner."
+
+msgid "Bosh administrator. Unga har doim hamma narsa ochiq."
+msgstr "Main administrator. Everything is always open to them."
+
+msgid "Foydalanuvchi faqat shu tashkilotlarning shartnomalari va rekvizitlarini ko'radi. Mijozlar va mahsulotlar hammaga umumiy."
+msgstr "The user sees the contracts and details of these organisations only. Clients and products are shared by everyone."
+
+msgid "Keyin qo'shiladiganlari ham."
+msgstr "Also the ones added later."
+
+msgid "Quyidagi ro'yxatdan belgilang."
+msgstr "Tick them in the list below."
+
+msgid "Foydalanuvchi qo'shish"
+msgstr "Add the user"
+
+msgid "Yangi parol berish"
+msgstr "Give a new password"
+
+msgid "Foydalanuvchi parolini unutganda. Eski parolni ko'rib bo'lmaydi, chunki u shifrlab saqlanadi. Yangisi eskisini o'chiradi va foydalanuvchini hamma qurilmalardan chiqaradi."
+msgstr "For a user who forgot their password. The old one cannot be shown, because it is kept encrypted. The new one replaces it and signs the user out on all devices."
+
+msgid "Parolni almashtirish"
+msgstr "Change the password"
+
+msgid "Tanlanmagan"
+msgstr "Not chosen"
+
+msgid "Tanlagan tashkiloti"
+msgstr "Chosen organisation"
+
+msgid "Oxirgi kirish"
+msgstr "Last sign-in"
+
+msgid "hali kirmagan"
+msgstr "never"
+
+msgid "Ro'yxatdan o'tgan"
+msgstr "Registered"
+
+msgid "Tuzgan shartnomalari"
+msgstr "Contracts created"
+
+msgid "Harakatlari"
+msgstr "Their activity"
+
+msgid "O'z parolimni almashtirish"
+msgstr "Change my own password"
+
+msgid "Foydalanuvchi saytdan darhol chiqariladi va qayta kira olmaydi. Shartnomalari joyida qoladi. Keyin istalgan payt blokdan chiqarish mumkin."
+msgstr "The user is signed out at once and cannot sign in again. Their contracts stay. You can unblock them at any time."
+
+msgid "Foydalanuvchini bloklaysizmi?"
+msgstr "Block this user?"
+
+msgid "Bloklash"
+msgstr "Block"
+
+msgid "Blokdan chiqarish"
+msgstr "Unblock"
+
+msgid "Ism, login yoki telefon"
+msgstr "Name, login or phone"
+
+msgid "Foydalanuvchilardan qidirish"
+msgstr "Search the users"
+
+msgid "siz"
+msgstr "you"
+
+msgid "Hech kim topilmadi"
+msgstr "Nobody found"
+
+msgid "Qidiruvni o'zgartirib ko'ring."
+msgstr "Try a different search."
+
+msgid "Barchasini ko'rsatish"
+msgstr "Show everyone"
+
 msgid "F.I.O, JSHSHIR, pasport yoki telefon"
 msgstr "Name, PINFL, passport or phone"
 
@@ -1798,9 +2035,6 @@ msgstr "No name"
 
 msgid "Asosiy menyu"
 msgstr "Main menu"
-
-msgid "Tanlanmagan"
-msgstr "Not chosen"
 
 msgid "Mijozlar"
 msgstr "Clients"
@@ -1811,12 +2045,6 @@ msgstr "Lists"
 msgid "Almashtirish"
 msgstr "Switch"
 
-msgid "Oxirgi kirish"
-msgstr "Last sign-in"
-
-msgid "Ro'yxatdan o'tgan"
-msgstr "Registered"
-
 msgid "Foydalanuvchi ma'lumotlari"
 msgstr "User details"
 
@@ -1825,9 +2053,6 @@ msgstr "Change the password"
 
 msgid "Joriy parol"
 msgstr "Current password"
-
-msgid "Yangi parol"
-msgstr "New password"
 
 msgid "Yangi parol yana bir marta"
 msgstr "New password again"
@@ -1846,9 +2071,6 @@ msgstr "Wrong username or password"
 
 msgid "Iltimos, tashkilotni tanlang."
 msgstr "Choose an organisation."
-
-msgid "Yangi foydalanuvchi qo'shildi."
-msgstr "The new user has been added."
 
 msgid "Bu profilni o'zgartirishga ruxsatingiz yo'q."
 msgstr "You do not have permission to change this profile."

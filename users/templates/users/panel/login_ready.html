@@ -1,0 +1,26 @@
+{% extends "users/layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "Login va parol" %}{% endblock %}
+{% block crumbs %}<li><a href="{% url 'panel:users' %}">{% translate "Boshqaruv paneli" %}</a></li>{% endblock %}
+{% block heading %}{% translate "Login va parol" %}{% endblock %}
+{% block here %}{{ person.username }}{% endblock %}
+{% block content %}
+{% url 'users:login' as login_path %}
+{% with site=request.scheme|add:"://"|add:request.get_host %}
+<div class="card narrow">
+  <div class="card-body">
+    <div class="alert alert-success"><i class="bi bi-check-circle-fill" aria-hidden="true"></i><div>{% if created %}{% translate "Yangi foydalanuvchi qo'shildi." %}{% else %}{% translate "Parol almashtirildi. Eskisi endi ishlamaydi." %}{% endif %}</div></div>
+    <p>{% translate "Buni foydalanuvchiga bering. Parol faqat hozir ko'rinadi: saytda u shifrlab saqlanadi va keyin uni hech kim ko'ra olmaydi." %}</p>
+    <dl class="facts login-facts">
+      <dt>{% translate "Sayt" %}</dt><dd>{{ site }}</dd>
+      <dt>{% translate "Login" %}</dt><dd translate="no"><code>{{ person.username }}</code></dd>
+      <dt>{% translate "Parol" %}</dt><dd translate="no"><code>{{ password }}</code></dd>
+    </dl>
+  </div>
+  <div class="form-foot">
+    <button type="button" class="btn btn-primary" data-copy="{{ site }}{{ login_path }}&#10;{% translate "Login" %}: {{ person.username }}&#10;{% translate "Parol" %}: {{ password }}" data-copied="{% translate "Login va parol nusxalandi." %}"><i class="bi bi-clipboard" aria-hidden="true"></i>{% translate "Nusxalash" %}</button>
+    <a class="btn btn-quiet" href="{% url 'panel:users' %}">{% translate "Foydalanuvchilar ro'yxati" %}</a>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

@@ -14,6 +14,7 @@ Russian and English.
 - [E-mail and SMS](#e-mail-and-sms)
 - [Languages](#languages)
 - [Project structure](#project-structure)
+- [Admin panel](#admin-panel)
 - [Things to know before changing the code](#things-to-know-before-changing-the-code)
 
 ## Server steps still to do
@@ -45,7 +46,7 @@ Remove this section when everything is done.
 | Bizning tashkilotlar | Keep the departments that sell. Each has its own bank details and its own contract numbers, which start from 1 every year. |
 | Mahsulotlar | Keep the products, their units and default prices. An archived product is not offered in new contracts, and old contracts keep it. The site picks the picture of a product from its name, and you can choose another one on the product form. It is only a picture and does not appear in contracts. |
 | Bell, Xabarlar tarixi | The bell counts the e-mails and SMS that did not reach a client. Two ticks mark one, or all, as read, for example when the client gets the contract on paper. The mark is for the whole department. **Xabarlar tarixi** (message history) lists every message of the chosen department with its text, time, error and who marked it. |
-| Harakatlar tarixi | Only for SuperAdmin and superusers, in the menu under their name: who created, changed or deleted what, and when, with the old and the new value. Filters by person, action, kind, department and date. The button **O'zgarishlar tarixi** on a contract shows its own history. |
+| Harakatlar tarixi | Only for SuperAdmin and superusers, in the [admin panel](#admin-panel): who created, changed or deleted what, and when, with the old and the new value. Filters by person, action, kind, department and date. The button **O'zgarishlar tarixi** on a contract shows its own history. |
 | Qarzdorlar | Read an Excel file and list the contracts with a debt or advance of 1,000,000 or more. Both `.xls` and `.xlsx` work. It does not send SMS yet. |
 
 How client details are filled in today:
@@ -69,8 +70,8 @@ A warning appears if soliq.uz does not list the company as active. `users/lookup
 sources, `users/soliq.py` and `users/didox.py` pick the fields. `python manage.py soliq_fields INN` and
 `python manage.py didox_check INN` list what each of them returns.
 
-Didox is off until the top admin (a superuser or a SuperAdmin profile) turns it on under **Didox sozlamalari**
-(`/users/didox`, in the menu under the user's name), which needs a partner token from Didox. While it is off, nothing is sent to Didox and everything
+Didox is off until an administrator (a superuser or a SuperAdmin profile) turns it on in the admin panel
+(**Boshqaruv paneli**, **Didox**), which needs a partner token from Didox. While it is off, nothing is sent to Didox and everything
 works without it. While it is on, the site sends it the INN or JSHSHIR that staff type. It was built from the
 Didox documentation and has not been tried with a real token yet.
 
@@ -127,7 +128,7 @@ You need Python 3.10 or newer and PostgreSQL.
    python manage.py runserver
    ```
 
-5. In a new database, open `/admin-panel/` first and add a department. Then log in on the site and choose it.
+5. Log in. In a new database the site first asks you to add a department (tashkilot). Then choose it.
 
 The design is in `static/roadstar/` and needs no internet connection: Bootstrap, icons and fonts are stored
 there too. The older `static/assets/` on the server is no longer used by any page. DEPLOY.md says when it can be deleted.
@@ -176,7 +177,7 @@ stopped the site because nobody uses it, that happens at the next visit to any p
 | `.env faylida ESKIZ_EMAIL va ESKIZ_PASSWORD yo'q` | The Eskiz keys are missing from `.env`. |
 | `Soliq xizmati sozlanmagan` | `SOLIQ_API_KEY` is missing from `.env`. |
 | `Soliq xizmati kalitni qabul qilmadi` | soliq.uz refused `SOLIQ_API_KEY`. Check that the new key is in `.env`. |
-| Bank details are not filled in for new clients | Open **Didox sozlamalari**. It shows whether Didox is on and why it last refused. |
+| Bank details are not filled in for new clients | Open **Boshqaruv paneli**, **Didox**. It shows whether Didox is on and why it last refused. |
 | `Soliq xizmati javob bermadi` | soliq.uz is not answering. Type the details by hand or try again later. |
 | A page has no styling or its buttons do nothing | `collectstatic` was not run after the update. |
 | Messages stay at `navbatda` (queued) after refreshing the page | The message is waiting for its next retry, or `NOTIFICATIONS_BACKGROUND` is `False`. |
@@ -249,11 +250,30 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `static/roadstar/js/road-truck.js` | The lorry on the contract page |
 | `static/roadstar/img/logo.svg` | The Road Star logo |
 | `users/templates/users/layout.html` | The frame of every page: menu, search, messages |
+| `users/panel.py`, `forms.py`, `panel_urls.py` | The admin panel. A new page of it adds its tab to `users/templates/users/panel/_tabs.html` |
 | `users/listing.py` | Paging, date filters and Excel export of the lists |
 | `passenger_wsgi.py`, `tmp/restart.txt` | Start and restart the application under Passenger |
 
-Superusers find **Yangi foydalanuvchi** (add a staff member) and **Admin panel** in the menu under their name, at the
-top right.
+## Admin panel
+
+**Boshqaruv paneli** is in the menu under the name of a superuser or a SuperAdmin, at the top right (`/admin-panel/`).
+Django's own admin is not installed, so nobody can change the data past the rules of the site.
+
+| Tab | What it does |
+|---|---|
+| **Foydalanuvchilar** | Add a person, change their login, role and organisations, give them a new password, block and unblock them |
+| **Tashkilotlar** | Who works in which organisation, and the number that the next contract gets |
+| **Didox** | Turn the lookup of bank details on or off |
+| **Harakatlar tarixi** | Who created, changed or deleted what, and when. The page of a person links to what that person did |
+
+- **Passwords:** the site keeps only a hash, so an old password cannot be shown. A new one is shown once, right after it
+  is set, and signs the person out everywhere. When no administrator can sign in, run
+  `python manage.py changepassword LOGIN` on the server.
+- **Organisations of a person:** all of them, or a list. Somebody with a list cannot choose, open or change the
+  contracts and the details of other organisations. Clients and products are shared by everyone.
+- **Roles:** SuperAdmin has the panel, the e-mail settings of the organisations and all organisations. Filial and Moder have the same rights.
+- **Leaving staff:** block them. Users are not deleted, because contracts and the log keep their author.
+- **Superusers** (`createsuperuser`) are like SuperAdmin, and only another superuser can change them.
 
 ## Things to know before changing the code
 
@@ -264,16 +284,15 @@ top right.
   `contracts/utils.py` and in the SMS link in `contracts/notifications.py`. Change all of them together.
 - **Contract numbers:** a new contract gets the number after its department's latest contract of the same year, so every
   department starts from 1 on 1 January without a yearly job or a manual change. A contract deleted on the site keeps
-  its number. To correct the numbers, change `code` of the department's latest contract in `/admin-panel/`: the next
-  contract continues from it.
+  its number. To correct the numbers, set the next one in the admin panel under **Tashkilotlar**. It must be higher than every
+  number of this year that is in use.
 - **Department of a contract:** the one that was chosen when it was created. Editing the contract while another
   department is chosen changes neither its department nor its number. To move a contract, copy it while the right
   department is chosen, and delete the old one.
 - **Product number 1:** the product with id 1 is left out of the contract page, PDF and Word file. In a
   new database, make the first product a placeholder.
-- **Access:** every logged-in user can choose any department. Only SuperAdmin and superusers can change a
-  department's e-mail and app password, open the Didox settings and see the activity log. Use
-  `superadmin_required` or `is_superadmin` from `users/decorators.py` for such a page.
+- **Access:** see [Admin panel](#admin-panel). A new view that opens a contract by its id must use `_contract()` in
+  `contracts/views.py`, and one that opens a department `profile.allowed_departments()`. Otherwise it ignores the organisations a person is limited to.
 - **Activity log:** it fills itself. `contracts/activity.py` listens to `.save()`, `.create()` and `.delete()` of the
   models and fields in its `TRACKED` list, so add a new field there. `.update()`, `bulk_create()` and many-to-many
   fields are not seen: call `activity.record()` beside them. Passwords and tokens are logged as changed, without the value.

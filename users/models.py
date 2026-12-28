@@ -18,6 +18,10 @@ class Department(models.Model):
         ('2', _('Avtoehtiyot qismlari')),
     ]
     category = models.CharField(max_length=20, choices=DEPARTMENT_CATEGORY)
+    # Set in the admin panel to correct the contract numbers. The next contract of that year takes the number
+    # and empties both fields, see next_contract_code().
+    next_number = models.PositiveIntegerField(blank=True, null=True)
+    next_number_year = models.PositiveSmallIntegerField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     def __str__(self):
@@ -73,8 +77,20 @@ class UserProfile(models.Model):
     ]
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES)
-    department = models.ForeignKey(Department, on_delete=models.CASCADE, null=True, blank=True)
+    department = models.ForeignKey(Department, on_delete=models.CASCADE, null=True, blank=True)  # the chosen one
+    # The organisations this person may work in, set in the admin panel. Empty: all of them.
+    departments = models.ManyToManyField(Department, blank=True, related_name='limited_staff')
     phone = models.CharField(max_length=30, blank=True, null=True)
+
+    def department_ids(self):
+        """The ids of the organisations this person may open, or None for all of them."""
+        if self.role == 'superadmin' or self.user.is_superuser:
+            return None
+        return set(self.departments.values_list('pk', flat=True)) or None
+
+    def allowed_departments(self):
+        ids = self.department_ids()
+        return Department.objects.all() if ids is None else Department.objects.filter(pk__in=ids)
 
     def __str__(self):
         return f"{self.user.username} : {self.role}"

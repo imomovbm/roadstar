@@ -18,7 +18,6 @@ from .models import UserProfile, Client_company, Client_Person, Department
 from contracts.activity import describe
 from contracts.models import ContractNew, ContractItem, ActivityLog
 from products.models import Mahsulot
-from .forms import CustomUserForm
 from . import lookup
 from django.http import JsonResponse
 from django.core.exceptions import PermissionDenied
@@ -41,9 +40,10 @@ def index(request):
     """Dashboard: the selected department, or every department with ?scope=all."""
     profile = request.profile
     everyone = request.GET.get('scope') == 'all'
+    shown = profile.department_ids() if everyone else [profile.department_id]  # None: every department
     contracts = ContractNew.objects.filter(deleted=False)
-    if not everyone:
-        contracts = contracts.filter(partner=profile.department)
+    if shown is not None:
+        contracts = contracts.filter(partner__in=shown)
 
     months = _last_months(6)
     this_month = Q(created_date__gte=months[-1])
@@ -95,8 +95,8 @@ def index(request):
 
     sees_log = is_superadmin(request.user)
     logs = ActivityLog.objects.filter(event__in=['create', 'edit', 'delete', 'close', 'cancel', 'restore', 'archive'])
-    if not everyone:
-        logs = logs.filter(department=profile.department)
+    if shown is not None:
+        logs = logs.filter(department__in=shown)
     logs = describe(logs.select_related('author', 'content_type').order_by('-pk')[:8]) if sees_log else []
 
     return render(request, "users/index.html", {
@@ -155,14 +155,14 @@ def choose_department(request):
     if request.method == 'POST':
         pk = request.POST.get('department')
         if pk:
-            profile.department = get_object_or_404(Department, pk=pk)
+            profile.department = get_object_or_404(profile.allowed_departments(), pk=pk)
             profile.save()
             return redirect('users:index')
         error = _("Iltimos, tashkilotni tanlang.")
 
     return render(request, "users/choose_department.html", {
         "profile": profile,
-        "departments": Department.objects.order_by('department_name'),
+        "departments": profile.allowed_departments().order_by('department_name'),
         "error": error,
     })
 
@@ -173,22 +173,6 @@ def user_profile(request):
     return render(request, "users/users-profile.html", {
         "profile": profile
     })
-
-@login_required
-def create_user_view(request):
-    if not request.user.is_superuser:
-        raise PermissionDenied
-    if request.method == 'POST':
-        form = CustomUserForm(request.POST)
-        if form.is_valid():
-            form.save()
-            messages.success(request, _("Yangi foydalanuvchi qo'shildi."))
-            return redirect('users:index')
-    else:
-        form = CustomUserForm()
-    return render(request, 'users/create_user.html', {'form': form})
-
-
 
 @login_required
 def save_profile(request):
@@ -636,18 +620,21 @@ def check_person(request):
 def departments(request):
 
     profile = UserProfile.objects.select_related('user').get(user=request.user)
-    department = Department.objects.annotate(
+    department = profile.allowed_departments().annotate(
         contract_count=Count('contractnew', filter=Q(contractnew__deleted=False))).order_by('-id')
 
     return render(request, "users/department.html", {
         "profile": profile,
-        "department": department
+        "department": department,
+        "can_create": profile.department_ids() is None,
     })
 
 @login_required
 def create_department(request):
 
     profile = get_object_or_404(UserProfile, user=request.user)
+    if profile.department_ids() is not None:
+        raise PermissionDenied
     return render(request, "users/add_department.html", {
         "profile": profile,
         "can_edit_mail": is_superadmin(request.user),
@@ -656,12 +643,15 @@ def create_department(request):
 @login_required
 def save_department(request):
     if request.method == "POST":
+        profile = get_object_or_404(UserProfile, user=request.user)
         department_id = request.POST.get("department_id")
         tin = request.POST.get("tin_number")
 
         if department_id:
-            department = get_object_or_404(Department, pk=department_id)
+            department = get_object_or_404(profile.allowed_departments(), pk=department_id)
             created = False
+        elif profile.department_ids() is not None:  # the panel limits this person to some organisations
+            raise PermissionDenied
         else:
             department, created = Department.objects.get_or_create(tin_number=tin)
 
@@ -692,8 +682,7 @@ def save_department(request):
 @login_required
 def edit_department(request, pk):
     profile = UserProfile.objects.select_related('user').get(user=request.user)
-    department = get_object_or_404(Department, pk=pk)
-    # Order and limit
+    department = get_object_or_404(profile.allowed_departments(), pk=pk)
 
     return render(request, "users/add_department.html", {
         "profile": profile,

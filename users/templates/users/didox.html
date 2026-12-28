@@ -3,7 +3,9 @@
 {% block title %}{% translate "Didox sozlamalari" %}{% endblock %}
 {% block heading %}{% translate "Didox sozlamalari" %}{% endblock %}
 {% block here %}{% translate "Didox sozlamalari" %}{% endblock %}
+{% block crumbs %}<li><a href="{% url 'panel:users' %}">{% translate "Boshqaruv paneli" %}</a></li>{% endblock %}
 {% block content %}
+{% include "users/panel/_tabs.html" %}
 <form method="post" class="card narrow" autocomplete="off" data-guard>
   {% csrf_token %}
   <div class="card-body">

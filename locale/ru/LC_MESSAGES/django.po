@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:34+0500\n"
+"POT-Creation-Date: 2026-12-28 23:37+0500\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -94,6 +94,9 @@ msgstr "Архив"
 msgid "Gmail ilova paroli"
 msgstr "Пароль приложения Gmail"
 
+msgid "Keyingi shartnoma raqami"
+msgstr "Номер следующего договора"
+
 msgid "Login"
 msgstr "Логин"
 
@@ -159,11 +162,17 @@ msgstr "Раздел %(number)s"
 msgid "Shartnoma matni"
 msgstr "Текст договора"
 
+msgid "Tashkilotlari"
+msgstr "Организации"
+
 msgid "Dona"
 msgstr "Штука"
 
 msgid "Litr"
 msgstr "Литр"
+
+msgid "Barcha tashkilotlar"
+msgstr "Все организации"
 
 msgid "Ha"
 msgstr "Да"
@@ -1208,9 +1217,6 @@ msgstr "Что"
 msgid "Barcha ma'lumotlar"
 msgstr "Все данные"
 
-msgid "Barcha tashkilotlar"
-msgstr "Все организации"
-
 msgid "Didox hozircha kutishni so'ragan. Birozdan keyin qayta urinib ko'ring."
 msgstr "Didox просит подождать. Попробуйте ещё раз немного позже."
 
@@ -1257,17 +1263,57 @@ msgstr "Didox выключен. Ключи сохранены."
 msgid "Didox yoqildi. Yangi mijozlarning bank rekvizitlari o'zi to'ladi."
 msgstr "Didox включён. Банковские реквизиты новых клиентов заполнятся сами."
 
-msgid "Kirganda o'zi tanlaydi"
-msgstr "Выберет сам при входе"
+msgid "Hamma tashkilotlar va shu panel: foydalanuvchilar, email va Didox sozlamalari."
+msgstr "Все организации и эта панель: пользователи, настройки почты и Didox."
 
-msgid "Lotin harflari, raqamlar va @ . + - _ belgilari."
-msgstr "Латинские буквы, цифры и символы @ . + - _"
+msgid "Shartnomalar, mijozlar, mahsulotlar va tashkilot rekvizitlari."
+msgstr "Договоры, клиенты, товары и реквизиты организации."
+
+msgid "Hozircha huquqlari “Filial” bilan bir xil."
+msgstr "Пока права такие же, как у роли «Филиал»."
+
+msgid "Parol kamida 8 ta belgidan iborat bo'lsin."
+msgstr "Пароль должен содержать не менее 8 символов."
+
+msgid "Bu parol juda oddiy, uni topish oson."
+msgstr "Этот пароль слишком простой, его легко подобрать."
+
+msgid "Parolda raqamdan tashqari harf ham bo'lsin."
+msgstr "В пароле должны быть не только цифры, но и буквы."
+
+msgid "Parol loginga yoki ismga juda o'xshash."
+msgstr "Пароль слишком похож на логин или имя."
+
+msgid "Yangi parol"
+msgstr "Новый пароль"
+
+msgid "Faqat tanlanganlari"
+msgstr "Только выбранные"
+
+msgid "Harflar, raqamlar va @ . + - _ belgilari."
+msgstr "Буквы, цифры и символы @ . + - _."
 
 msgid "Bu login band. Boshqasini tanlang."
 msgstr "Этот логин занят. Выберите другой."
 
-msgid "Faqat lotin harflari, raqamlar va @ . + - _ belgilari mumkin."
-msgstr "Можно использовать только латинские буквы, цифры и символы @ . + - _"
+msgid "Faqat harflar, raqamlar va @ . + - _ belgilari mumkin."
+msgstr "Можно использовать только буквы, цифры и символы @ . + - _."
+
+msgid "Email noto'g'ri. Masalan: ism@mail.uz"
+msgstr "Неверный email. Пример: ism@mail.uz"
+
+msgid "Kamida bitta tashkilotni tanlang."
+msgstr "Выберите хотя бы одну организацию."
+
+msgid "Butun son yozing."
+msgstr "Введите целое число."
+
+msgid "Raqam juda katta."
+msgstr "Слишком большой номер."
+
+#, python-format
+msgid "Shu yil %(last)s-shartnoma bor. Undan katta raqam yozing."
+msgstr "В этом году уже есть договор № %(last)s. Введите номер больше."
 
 msgid "Bugun"
 msgstr "Сегодня"
@@ -1307,6 +1353,30 @@ msgstr "Филиал"
 
 msgid "Moder"
 msgstr "Модератор"
+
+msgctxt "ko'plik"
+msgid "Faol"
+msgstr "Активные"
+
+msgctxt "ko'plik"
+msgid "Bloklangan"
+msgstr "Заблокированные"
+
+#, python-format
+msgid "%(name)s: o'zgarishlar saqlandi."
+msgstr "%(name)s: изменения сохранены."
+
+#, python-format
+msgid "%(name)s yana saytga kira oladi."
+msgstr "%(name)s снова может входить на сайт."
+
+#, python-format
+msgid "%(name)s bloklandi va saytdan chiqarildi."
+msgstr "%(name)s: вход заблокирован, сеансы завершены."
+
+#, python-format
+msgid "%(name)s: keyingi shartnoma raqami %(number)s."
+msgstr "%(name)s: номер следующего договора %(number)s."
 
 msgid "Soliq xizmati sozlanmagan"
 msgstr "Налоговый сервис не настроен"
@@ -1444,6 +1514,9 @@ msgstr "Не проверен"
 msgid "Harakatlar tarixi"
 msgstr "Журнал действий"
 
+msgid "Boshqaruv paneli"
+msgstr "Панель управления"
+
 msgid "Shartnoma raqami, nomi yoki xodim"
 msgstr "Номер договора, название или сотрудник"
 
@@ -1535,17 +1608,14 @@ msgstr "Новые договоры создаются от имени этой 
 msgid "Nomsiz tashkilot"
 msgstr "Организация без названия"
 
+msgid "Hali tashkilot yo'q"
+msgstr "Организаций пока нет"
+
 msgid "Hali tashkilot yo'q. Administratordan tashkilot qo'shishni so'rang."
 msgstr "Организаций пока нет. Попросите администратора добавить организацию."
 
 msgid "Boshqa foydalanuvchi sifatida kirish"
 msgstr "Войти как другой пользователь"
-
-msgid "Yangi foydalanuvchi"
-msgstr "Новый пользователь"
-
-msgid "Foydalanuvchi qo'shish"
-msgstr "Добавить пользователя"
 
 msgid "Hisob raqami, MFO"
 msgstr "Расчётный счёт, МФО"
@@ -1555,9 +1625,6 @@ msgstr "Настроена"
 
 msgid "Sozlanmagan"
 msgstr "Не настроена"
-
-msgid "Hali tashkilot yo'q"
-msgstr "Организаций пока нет"
 
 msgid "Shartnomalar tashkilot nomidan tuziladi, shuning uchun avval uni qo'shing."
 msgstr "Договоры создаются от имени организации, поэтому сначала добавьте её."
@@ -1674,9 +1741,6 @@ msgstr "Меню пользователя"
 msgid "Shaxsiy kabinet"
 msgstr "Личный кабинет"
 
-msgid "Admin panel"
-msgstr "Панель администратора"
-
 msgid "Chiqish"
 msgstr "Выйти"
 
@@ -1790,6 +1854,179 @@ msgstr "Запомнить меня на 2 недели"
 msgid "Kirish"
 msgstr "Войти"
 
+msgid "Parolni unutdingizmi? Administrator sizga yangisini beradi."
+msgstr "Забыли пароль? Администратор выдаст вам новый."
+
+msgid "O'ylab topish"
+msgstr "Придумать"
+
+msgid "Bloklangan"
+msgstr "Заблокирован"
+
+msgid "Foydalanuvchilar"
+msgstr "Пользователи"
+
+msgid "Tashkilotlar"
+msgstr "Организации"
+
+msgid "Biriktirilgan foydalanuvchilar"
+msgstr "Закреплённые пользователи"
+
+#, python-format
+msgid "%(year)s-yil shartnomalari"
+msgstr "Договоры %(year)s года"
+
+msgid "Keyingi raqam"
+msgstr "Следующий номер"
+
+msgid "Yangi"
+msgstr "Добавить"
+
+msgid "Raqamni o'zgartirish"
+msgstr "Изменить номер"
+
+#, python-format
+msgid "%(name)s: keyingi shartnoma raqamini o'zgartirish"
+msgstr "%(name)s: изменить номер следующего договора"
+
+#, python-format
+msgid "Bulardan tashqari barcha tashkilotlarda ishlay oladigan foydalanuvchilar: %(total)s."
+msgstr "Кроме них, пользователей с доступом ко всем организациям: %(total)s."
+
+msgid "Ro'yxatni ko'rish"
+msgstr "Открыть список"
+
+msgid "Login va parol"
+msgstr "Логин и пароль"
+
+msgid "Yangi foydalanuvchi qo'shildi."
+msgstr "Новый пользователь добавлен."
+
+msgid "Parol almashtirildi. Eskisi endi ishlamaydi."
+msgstr "Пароль изменён. Старый больше не действует."
+
+msgid "Buni foydalanuvchiga bering. Parol faqat hozir ko'rinadi: saytda u shifrlab saqlanadi va keyin uni hech kim ko'ra olmaydi."
+msgstr "Передайте это пользователю. Пароль виден только сейчас: на сайте он хранится в зашифрованном виде, и потом его никто не сможет увидеть."
+
+msgid "Sayt"
+msgstr "Сайт"
+
+msgid "Login va parol nusxalandi."
+msgstr "Логин и пароль скопированы."
+
+msgid "Nusxalash"
+msgstr "Скопировать"
+
+msgid "Foydalanuvchilar ro'yxati"
+msgstr "Список пользователей"
+
+#, python-format
+msgid "%(year)s-yildagi eng katta raqam: <b>%(last)s</b>."
+msgstr "Самый большой номер %(year)s года: <b>%(last)s</b>."
+
+#, python-format
+msgid "%(year)s-yilda hali shartnoma yo'q."
+msgstr "В %(year)s году договоров ещё нет."
+
+msgid "Raqamlar o'zi davom etadi va har yili 1 dan boshlanadi. Bu yerda faqat tartib buzilganda o'zgartiring, masalan sinov shartnomasini o'chirgandan keyin."
+msgstr "Номера продолжаются сами и каждый год начинаются с 1. Меняйте здесь, только если порядок нарушен, например после удаления пробного договора."
+
+msgid "Tuzilgan shartnomalarning raqami o'zgarmaydi."
+msgstr "Номера уже созданных договоров не изменятся."
+
+msgid "Yangi foydalanuvchi"
+msgstr "Новый пользователь"
+
+msgid "Bu foydalanuvchi bloklangan va saytga kira olmaydi. Uning shartnomalari saqlanib turibdi."
+msgstr "Этот пользователь заблокирован и не может войти на сайт. Его договоры сохранены."
+
+msgid "Ma'lumotlari"
+msgstr "Данные"
+
+msgid "Saytga kirish"
+msgstr "Вход на сайт"
+
+msgid "SuperAdmin. O'z rolingizni o'zingiz o'zgartira olmaysiz, shunda panel egasiz qolmaydi."
+msgstr "Суперадмин. Свою роль нельзя изменить самому, чтобы панель не осталась без владельца."
+
+msgid "Bosh administrator. Unga har doim hamma narsa ochiq."
+msgstr "Главный администратор. Ему всегда доступно всё."
+
+msgid "Foydalanuvchi faqat shu tashkilotlarning shartnomalari va rekvizitlarini ko'radi. Mijozlar va mahsulotlar hammaga umumiy."
+msgstr "Пользователь видит договоры и реквизиты только этих организаций. Клиенты и товары общие для всех."
+
+msgid "Keyin qo'shiladiganlari ham."
+msgstr "И те, что добавятся позже."
+
+msgid "Quyidagi ro'yxatdan belgilang."
+msgstr "Отметьте их в списке ниже."
+
+msgid "Foydalanuvchi qo'shish"
+msgstr "Добавить пользователя"
+
+msgid "Yangi parol berish"
+msgstr "Выдать новый пароль"
+
+msgid "Foydalanuvchi parolini unutganda. Eski parolni ko'rib bo'lmaydi, chunki u shifrlab saqlanadi. Yangisi eskisini o'chiradi va foydalanuvchini hamma qurilmalardan chiqaradi."
+msgstr "Если пользователь забыл пароль. Старый пароль посмотреть нельзя: он хранится в зашифрованном виде. Новый заменит его и завершит сеансы пользователя на всех устройствах."
+
+msgid "Parolni almashtirish"
+msgstr "Сменить пароль"
+
+msgid "Tanlanmagan"
+msgstr "Не выбрана"
+
+msgid "Tanlagan tashkiloti"
+msgstr "Выбранная организация"
+
+msgid "Oxirgi kirish"
+msgstr "Последний вход"
+
+msgid "hali kirmagan"
+msgstr "ещё не входил(а)"
+
+msgid "Ro'yxatdan o'tgan"
+msgstr "Регистрация"
+
+msgid "Tuzgan shartnomalari"
+msgstr "Создано договоров"
+
+msgid "Harakatlari"
+msgstr "Действия пользователя"
+
+msgid "O'z parolimni almashtirish"
+msgstr "Сменить свой пароль"
+
+msgid "Foydalanuvchi saytdan darhol chiqariladi va qayta kira olmaydi. Shartnomalari joyida qoladi. Keyin istalgan payt blokdan chiqarish mumkin."
+msgstr "Сеанс пользователя сразу завершится, и войти снова он не сможет. Его договоры останутся. Разблокировать можно в любой момент."
+
+msgid "Foydalanuvchini bloklaysizmi?"
+msgstr "Заблокировать пользователя?"
+
+msgid "Bloklash"
+msgstr "Заблокировать"
+
+msgid "Blokdan chiqarish"
+msgstr "Разблокировать"
+
+msgid "Ism, login yoki telefon"
+msgstr "Имя, логин или телефон"
+
+msgid "Foydalanuvchilardan qidirish"
+msgstr "Поиск среди пользователей"
+
+msgid "siz"
+msgstr "вы"
+
+msgid "Hech kim topilmadi"
+msgstr "Никто не найден"
+
+msgid "Qidiruvni o'zgartirib ko'ring."
+msgstr "Попробуйте изменить поиск."
+
+msgid "Barchasini ko'rsatish"
+msgstr "Показать всех"
+
 msgid "F.I.O, JSHSHIR, pasport yoki telefon"
 msgstr "Ф. И. О., ПИНФЛ, паспорт или телефон"
 
@@ -1798,9 +2035,6 @@ msgstr "Имя не указано"
 
 msgid "Asosiy menyu"
 msgstr "Главное меню"
-
-msgid "Tanlanmagan"
-msgstr "Не выбрана"
 
 msgid "Mijozlar"
 msgstr "Клиенты"
@@ -1811,12 +2045,6 @@ msgstr "Справочники"
 msgid "Almashtirish"
 msgstr "Сменить"
 
-msgid "Oxirgi kirish"
-msgstr "Последний вход"
-
-msgid "Ro'yxatdan o'tgan"
-msgstr "Регистрация"
-
 msgid "Foydalanuvchi ma'lumotlari"
 msgstr "Данные пользователя"
 
@@ -1825,9 +2053,6 @@ msgstr "Сменить пароль"
 
 msgid "Joriy parol"
 msgstr "Текущий пароль"
-
-msgid "Yangi parol"
-msgstr "Новый пароль"
 
 msgid "Yangi parol yana bir marta"
 msgstr "Новый пароль ещё раз"
@@ -1846,9 +2071,6 @@ msgstr "Неверный логин или пароль"
 
 msgid "Iltimos, tashkilotni tanlang."
 msgstr "Выберите организацию."
-
-msgid "Yangi foydalanuvchi qo'shildi."
-msgstr "Новый пользователь добавлен."
 
 msgid "Bu profilni o'zgartirishga ruxsatingiz yo'q."
 msgstr "У вас нет прав на изменение этого профиля."

@@ -1,0 +1,115 @@
+{% extends "users/layout.html" %}
+{% load i18n ui %}
+{% block title %}{% if person %}{{ person.username }}{% else %}{% translate "Yangi foydalanuvchi" %}{% endif %}{% endblock %}
+{% block crumbs %}<li><a href="{% url 'panel:users' %}">{% translate "Boshqaruv paneli" %}</a></li>{% endblock %}
+{% block heading %}{% if person %}{{ person.get_full_name|default:person.username }}{% else %}{% translate "Yangi foydalanuvchi" %}{% endif %}{% endblock %}
+{% block here %}{% if person %}{{ person.username }}{% else %}{% translate "Yangi foydalanuvchi" %}{% endif %}{% endblock %}
+{% block content %}
+{% if person and not person.is_active %}
+<div class="alert alert-warning" role="alert"><i class="bi bi-lock-fill" aria-hidden="true"></i><div>{% translate "Bu foydalanuvchi bloklangan va saytga kira olmaydi. Uning shartnomalari saqlanib turibdi." %}</div></div>
+{% endif %}
+<div class="{% if person %}with-aside{% else %}narrow{% endif %}">
+  <div class="stack">
+    <form class="card staff-form" method="post" data-validate data-guard>
+      {% csrf_token %}
+      <section class="form-section">
+        <h2>{% translate "Ma'lumotlari" %}</h2>
+        <div class="row g-3">
+          {% include "users/panel/_field.html" with field=form.first_name %}
+          {% include "users/panel/_field.html" with field=form.last_name %}
+          {% include "users/panel/_field.html" with field=form.phone %}
+          {% include "users/panel/_field.html" with field=form.email %}
+        </div>
+      </section>
+      <section class="form-section">
+        <h2>{% translate "Saytga kirish" %}</h2>
+        <div class="row g-3">
+          {% include "users/panel/_field.html" with field=form.username %}
+          {% if form.password %}<div class="col-md-6" data-field>{% include "users/panel/_password.html" with field=form.password %}</div>{% endif %}
+        </div>
+      </section>
+      {% if form.fixed_role %}
+      <section class="form-section">
+        <h2>{% translate "Roli" %}</h2>
+        <p class="lead-text mb-0">{% if person == request.user %}{% translate "SuperAdmin. O'z rolingizni o'zingiz o'zgartira olmaysiz, shunda panel egasiz qolmaydi." %}{% else %}{% translate "Bosh administrator. Unga har doim hamma narsa ochiq." %}{% endif %}</p>
+      </section>
+      {% else %}
+      <section class="form-section" data-field>
+        <h2>{% translate "Roli" %}</h2>
+        <div class="choice-list">
+          {% for value, name, text in form.roles %}
+          <label class="switch-card"><input class="form-check-input" type="radio" name="role" value="{{ value }}" {% if form.role.value == value %}checked{% endif %} required><span><b>{{ name }}</b><small>{{ text }}</small></span></label>
+          {% endfor %}
+        </div>
+        {% if form.role.errors %}<div class="invalid-feedback d-block">{{ form.role.errors|join:" " }}</div>{% endif %}
+      </section>
+      <section class="form-section staff-scope">
+        <h2>{% translate "Tashkilotlari" %}</h2>
+        <p class="lead-text">{% translate "Foydalanuvchi faqat shu tashkilotlarning shartnomalari va rekvizitlarini ko'radi. Mijozlar va mahsulotlar hammaga umumiy." %}</p>
+        <div class="choice-list choice-pair">
+          <label class="switch-card"><input class="form-check-input" type="radio" name="scope" value="all" {% if form.scope.value != 'some' %}checked{% endif %}><span><b>{% translate "Barcha tashkilotlar" %}</b><small>{% translate "Keyin qo'shiladiganlari ham." %}</small></span></label>
+          <label class="switch-card"><input class="form-check-input" type="radio" name="scope" value="some" {% if form.scope.value == 'some' %}checked{% endif %}><span><b>{% translate "Faqat tanlanganlari" %}</b><small>{% translate "Quyidagi ro'yxatdan belgilang." %}</small></span></label>
+        </div>
+        <fieldset class="staff-departments">
+          <legend class="visually-hidden">{% translate "Tashkilotlari" %}</legend>
+          {% for department, ticked in form.shown_departments %}
+          <label class="form-check"><input class="form-check-input" type="checkbox" name="departments" value="{{ department.pk }}" {% if ticked %}checked{% endif %}><span class="form-check-label">{{ department.department_name|default:_("Nomi kiritilmagan") }} <small class="muted">{{ department.get_category_display }}</small></span></label>
+          {% endfor %}
+          {% if form.departments.errors %}<div class="invalid-feedback d-block">{{ form.departments.errors|join:" " }}</div>{% endif %}
+        </fieldset>
+      </section>
+      {% endif %}
+      <div class="form-foot">
+        <button type="submit" class="btn btn-primary">{% if person %}{% translate "Saqlash" %}{% else %}{% translate "Foydalanuvchi qo'shish" %}{% endif %}</button>
+        <a class="btn btn-link" href="{% url 'panel:users' %}">{% translate "Ortga" %}</a>
+      </div>
+    </form>
+
+    {% if person and person != request.user %}
+    <form class="card" method="post" action="{% url 'panel:set_password' person.pk %}" id="parol" data-validate>
+      {% csrf_token %}
+      <input type="text" name="login" value="{{ person.username }}" autocomplete="username" hidden>
+      <section class="form-section">
+        <h2>{% translate "Yangi parol berish" %}</h2>
+        <p class="lead-text">{% translate "Foydalanuvchi parolini unutganda. Eski parolni ko'rib bo'lmaydi, chunki u shifrlab saqlanadi. Yangisi eskisini o'chiradi va foydalanuvchini hamma qurilmalardan chiqaradi." %}</p>
+        <div data-field>{% include "users/panel/_password.html" with field=password_form.password %}</div>
+      </section>
+      <div class="form-foot"><button type="submit" class="btn btn-edit">{% translate "Parolni almashtirish" %}</button></div>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if person %}
+  <aside class="aside">
+    <section class="card"><div class="card-body">
+      <div class="person-card"><span class="avatar avatar-lg" aria-hidden="true">{{ person|initials }}</span>
+        <div><b>{{ person.get_full_name|default:person.username }}</b><div class="muted">{% if person.is_superuser %}{% translate "SuperAdmin" %}{% else %}{{ person.userprofile.get_role_display|default:_("Tanlanmagan") }}{% endif %}</div></div></div>
+      <dl class="facts staff-facts">
+        <dt>{% translate "Holati" %}</dt><dd>{% include "users/panel/_state.html" %}</dd>
+        <dt>{% translate "Tanlagan tashkiloti" %}</dt><dd>{{ person.userprofile.department.department_name|default:_("Tanlanmagan") }}</dd>
+        <dt>{% translate "Oxirgi kirish" %}</dt><dd class="num">{% if person.last_login %}{{ person.last_login|date:"d.m.Y H:i" }}{% else %}{% translate "hali kirmagan" %}{% endif %}</dd>
+        <dt>{% translate "Ro'yxatdan o'tgan" %}</dt><dd class="num">{{ person.date_joined|date:"d.m.Y" }}</dd>
+        <dt>{% translate "Tuzgan shartnomalari" %}</dt><dd class="num">{{ contract_count|money }}</dd>
+      </dl>
+    </div>
+    <div class="form-foot staff-actions">
+      <a class="btn btn-quiet btn-block" href="{% url 'users:activity' %}?user={{ person.pk }}"><i class="bi bi-clock-history" aria-hidden="true"></i>{% translate "Harakatlari" %}</a>
+      {% if person == request.user %}
+      <a class="btn btn-quiet btn-block" href="{% url 'users:user_profile' %}"><i class="bi bi-key" aria-hidden="true"></i>{% translate "O'z parolimni almashtirish" %}</a>
+      {% elif person.is_active %}
+      <form class="btn-block" method="post" action="{% url 'panel:set_active' person.pk %}" data-confirm="{% translate "Foydalanuvchi saytdan darhol chiqariladi va qayta kira olmaydi. Shartnomalari joyida qoladi. Keyin istalgan payt blokdan chiqarish mumkin." %}" data-confirm-title="{% translate "Foydalanuvchini bloklaysizmi?" %}" data-confirm-button="{% translate "Bloklash" %}" data-confirm-tone="danger">
+        {% csrf_token %}<input type="hidden" name="active" value="0">
+        <button type="submit" class="btn btn-bad btn-block"><i class="bi bi-lock" aria-hidden="true"></i>{% translate "Bloklash" %}</button>
+      </form>
+      {% else %}
+      <form class="btn-block" method="post" action="{% url 'panel:set_active' person.pk %}">
+        {% csrf_token %}<input type="hidden" name="active" value="1">
+        <button type="submit" class="btn btn-good btn-block"><i class="bi bi-unlock" aria-hidden="true"></i>{% translate "Blokdan chiqarish" %}</button>
+      </form>
+      {% endif %}
+    </div></section>
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% asset 'roadstar/js/panel.js' %}"></script>{% endblock %}

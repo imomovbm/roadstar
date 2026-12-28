@@ -144,9 +144,11 @@ class ActivityTests(Fixtures, TestCase):
         self.client.post(reverse('users:save_password'), {
             'id': admin.pk, 'password': 'x', 'newpassword': 'maxfiy', 'renewpassword': 'maxfiy'})
         self.assertEqual(self.log(), [('edit', 'root', [['password', None, None]])])
-        self.client.post(reverse('users:create_user'), {
-            'username': 'yangi', 'password': 'maxfiy', 'role': 'moder', 'department': self.department.pk})
+        self.client.post(reverse('panel:create_user'), {'username': 'yangi', 'password': 'maxfiy-7xp4', 'role': 'moder', 'scope': 'all'})
+        person = User.objects.get(username='yangi')
         self.assertNotIn('maxfiy', json.dumps(self.log()))
+        self.client.post(reverse('panel:set_password', args=[person.pk]), {'password': 'maxfiy-9kt2'})
+        self.assertEqual(self.log(), [('edit', 'yangi', [['password', None, None]])])
         account = DidoxSettings.objects.create(pk=1, partner_token='maxfiy', password='maxfiy', login='300000000', enabled=True)
         account.delete()
         self.assertNotIn('maxfiy', json.dumps(self.log()))
@@ -154,12 +156,13 @@ class ActivityTests(Fixtures, TestCase):
     def test_new_user_is_one_entry_with_role_and_organisation(self):
         self.client.force_login(User.objects.create_superuser('root', password='x'))
         self.log()
-        self.client.post(reverse('users:create_user'), {
-            'username': 'yangi', 'password': 'p', 'role': 'moder', 'department': self.department.pk})
+        self.client.post(reverse('panel:create_user'), {
+            'username': 'yangi', 'password': 'kamt-7xp4', 'role': 'moder', 'scope': 'some', 'departments': [self.department.pk]})
         entry = ActivityLog.objects.get()
         self.assertEqual((entry.event, entry.label, entry.department), ('create', 'yangi', self.department))
         self.assertEqual({row[0]: row[2] for row in entry.changes},
-                         {'username': 'yangi', 'is_active': True, 'role': 'moder', 'department': '"ROADSTAR" MCHJ'})
+                         {'username': 'yangi', 'is_active': True, 'role': 'moder', 'department': '"ROADSTAR" MCHJ',
+                          'departments': '"ROADSTAR" MCHJ'})
 
     def test_sign_in_is_logged_but_switching_the_organisation_is_not(self):
         self.client.logout()

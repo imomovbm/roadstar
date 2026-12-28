@@ -4,7 +4,9 @@
 {% block title %}{% translate "Harakatlar tarixi" %}{% endblock %}
 {% block heading %}{% translate "Harakatlar tarixi" %}{% endblock %}
 {% block here %}{% translate "Harakatlar tarixi" %}{% endblock %}
+{% block crumbs %}<li><a href="{% url 'panel:users' %}">{% translate "Boshqaruv paneli" %}</a></li>{% endblock %}
 {% block content %}
+{% include "users/panel/_tabs.html" %}
 <div class="card filters filters-tall">
 <form class="toolbar" method="get" data-live-list>
   {% if chosen.object %}<input type="hidden" name="object" value="{{ chosen.object }}">{% endif %}
