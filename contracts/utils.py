@@ -6,8 +6,9 @@ from functools import wraps
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
-from .goods import contract_columns, contract_lines, goods_table, number
-from .models import Agreement, AgreementContext, ContractNew
+from .agreements import agreement_goods, agreement_points, goods_before
+from .goods import Line, contract_columns, contract_lines, goods_table, number
+from .models import Agreement, ContractNew
 from .paper import PdfPaper, WordPaper, document_name, esc, parties, qr_png
 from .sections import contract_sections, last_number
 
@@ -254,31 +255,88 @@ def generate_contract_canceled_pdf(pk):
     return paper.response(document_name(contract, paper.extension, suffix='(bekor qilish)'))
 
 
-@one_pdf_at_a_time
-def generate_agreement_pdf(pk, num):
+def agreement_text(contract, agreement):
+    """Everything that an additional agreement says, for its page, its PDF and its Word file."""
+    seller = contract.partner
+    points = agreement_points(agreement)
+    changed = []
+    text = {
+        "title": [f"{_day(contract.created_date)} ЙИЛДАГИ №{contract.code} ШАРТНОМАГА", f"ҚЎШИМЧА КЕЛИШУВ №{agreement.code}"],
+        "date": _day(agreement.created_date),
+        "place": "Бухоро шахар",
+        "intro": (
+            f"<b>{esc(seller and seller.department_name)}</b> (кейинги ўринларда «Сотувчи» деб номланади) номидан Устав асосида фаолият юритувчи директор "
+            f"<b>{esc(seller and seller.head_of_company)}</b> бир тарафдан ва <b>{esc(contract.get_client_name())}</b> "
+            f"(кейинги ўринларда «Сотиб олувчи» деб номланади){_acts_through(contract, 'устав асосида фаолият юритувчи раҳбар')} "
+            "иккинчи тарафдан, мазкур қўшимча келишувни қуйидагилар хақида туздилар:"
+        ),
+        "heading": "1. ШАРТНОМА МАЗМУНИ.",
+        "points": points,
+    }
+    if agreement.changes_goods:
+        columns = contract_columns(contract)
+        before = goods_table([Line.of(row) for row in goods_before(contract, agreement)], columns)
+        table = goods_table([Line.of(row) for row in agreement_goods(agreement)], columns)
+        changed.append("1-жадвалига (маҳсулотлар рўйхати, миқдори ва нархи)")
+        text |= {
+            "goods_intro": "Шартноманинг 1-бўлимидаги 1-жадвал қуйидаги таҳрирда баён этилсин:",
+            "table": table,
+            "total": total_text(table),
+            "sum_change": "" if before.total == table.total else (
+                f"Шартноманинг умумий суммаси {number(before.total)} сўмдан <b>{number(table.total)}</b> сўмга ўзгартирилсин."),
+            "points_intro": "Шартноманинг қуйидаги пунктлари янги таҳрирда баён этилсин:" if points else "",
+            "closing": (
+                "Шартноманинг мазкур қўшимча келишув билан ўзгартирилмаган шартлари ўз кучида қолади.<br/>"
+                "Мазкур қўшимча келишув шартноманинг ажралмас қисми ҳисобланади, икки томон имзолаган кундан бошлаб кучга киради "
+                "ва бир хил юридик кучга эга бўлган икки нусхада тузилди."
+            ),
+        }
+    if points or not changed:
+        numbers = esc(', '.join(point or '' for point, _text in points))
+        changed.append(f"{numbers} пунктларига" + ("" if changed else " ва реквизитларига"))
+    text["subject"] = (
+        f"<b>Мазкур қўшимча келишув</b> {_day(contract.created_date)} йилдаги {esc(contract.code)} шартноманинг "
+        f"{' ва '.join(changed)} ўзгартириш киритиш тўғрисида тузилди."
+    )
+    return text
+
+
+def _write_agreement(kind, pk, num):
     contract = get_object_or_404(ContractNew, pk=pk, deleted=False)
     agreement = get_object_or_404(Agreement, contract=contract, pk=num, deleted=False)
-    clauses = [(clause.paragraph_number, clause.paragraph_text)
-               for clause in AgreementContext.objects.filter(agreement_num=agreement, deleted=False).order_by('pk')]
-    seller = contract.partner
+    seller, text = contract.partner, agreement_text(contract, agreement)
     name = f"Шартнома №{contract.code}, қўшимча келишув №{agreement.code}"
-    paper = PdfPaper(name, seller and seller.department_name, footer=name, size=11, margin=25)
-    paper.title(f"{_day(contract.created_date)} ЙИЛДАГИ №{contract.code} ШАРТНОМАГА", f"ҚЎШИМЧА КЕЛИШУВ №{agreement.code}")
-    paper.between(_day(agreement.created_date), "Бухоро шахар")
-    paper.text(
-        f"<b>{esc(seller and seller.department_name)}</b> (кейинги ўринларда «Сотувчи» деб номланади) номидан Устав асосида фаолият юритувчи директор "
-        f"<b>{esc(seller and seller.head_of_company)}</b> бир тарафдан ва <b>{esc(contract.get_client_name())}</b> "
-        f"(кейинги ўринларда «Сотиб олувчи» деб номланади){_acts_through(contract, 'устав асосида фаолият юритувчи раҳбар')} "
-        "иккинчи тарафдан, мазкур қўшимча келишувни қуйидагилар хақида туздилар:"
-    )
-    paper.heading("1. ШАРТНОМА МАЗМУНИ.")
-    paper.text(
-        f"<b>Мазкур қўшимча келишув</b> {_day(contract.created_date)} йилдаги {esc(contract.code)} шартноманинг "
-        f"{esc(', '.join(point or '' for point, _text in clauses))} пунктларига ва реквизитларига ўзгартириш киритиш тўғрисида тузилди."
-    )
-    if clauses:
-        paper.clauses(clauses)
-    else:
+    # the product table needs the width of the page, like in the contract
+    paper = kind(name, seller and seller.department_name, footer=name,
+                 **({'size': 10, 'margin': 12} if agreement.changes_goods else {'size': 11, 'margin': 25}))
+    paper.title(*text["title"])
+    paper.between(text["date"], text["place"])
+    paper.text(text["intro"])
+    paper.heading(text["heading"])
+    paper.text(text["subject"])
+    if agreement.changes_goods:
+        paper.text(text["goods_intro"])
+        paper.text("1-жадвал", align='right')
+        paper.goods(text["table"])
+        paper.text(text["total"], align='center')
+        if text["sum_change"]:
+            paper.text(text["sum_change"])
+        if text["points_intro"]:
+            paper.text(text["points_intro"])
+    if text["points"]:
+        paper.clauses(text["points"])
+    elif not agreement.changes_goods:
         paper.text("...")
+    if agreement.changes_goods:
+        paper.text(text["closing"])
     paper.parties(parties(contract), "ТОМОНЛАРНИНГ ЮРИДИК МАНЗИЛИ ВА РЕКВИЗИТЛАРИ", agreement_qr_url(contract, agreement))
     return paper.response(document_name(contract, paper.extension, part=agreement.code))
+
+
+@one_pdf_at_a_time
+def generate_agreement_pdf(pk, num):
+    return _write_agreement(PdfPaper, pk, num)
+
+
+def generate_agreement_docx(pk, num):
+    return _write_agreement(WordPaper, pk, num)

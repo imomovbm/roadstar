@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 02:43+0500\n"
+"POT-Creation-Date: 2026-12-29 02:44+0500\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -195,6 +195,36 @@ msgstr "%(count)s more"
 
 msgid "Tafsilotlar"
 msgstr "Details"
+
+#, python-format
+msgid "%(code)s-shartnoma bekor qilingan, unga qo'shimcha kelishuv tuzib bo'lmaydi."
+msgstr "Contract %(code)s is cancelled, so it cannot get an additional agreement."
+
+msgid "Faqat oxirgi kelishuvni o'zgartirish mumkin."
+msgstr "Only the last agreement can be changed."
+
+msgid "Qo'shimcha kelishuv saqlandi."
+msgstr "The additional agreement has been saved."
+
+#, python-format
+msgid "%(code)s-kelishuv o'chirildi."
+msgstr "Agreement %(code)s has been deleted."
+
+#, python-format
+msgid "%(code)s-kelishuv uchun QR kod yaratildi. PDF va Word tayyor."
+msgstr "The QR code for agreement %(code)s is ready, and so are the PDF and Word files."
+
+msgid "Ushbu shartnoma ommaviy ko‘rinishda emas."
+msgstr "This contract is not public."
+
+msgid "Tanlangan mahsulot topilmadi. Sahifani yangilab, qayta urinib ko'ring."
+msgstr "The chosen product was not found. Refresh the page and try again."
+
+msgid "Hech narsa o'zgarmadi. Mahsulotlar jadvalini o'zgartiring yoki kamida bitta bandni tanlang."
+msgstr "Nothing has changed. Change the product table or choose at least one clause."
+
+msgid "Faqat oxirgi kelishuvni o'chirish mumkin."
+msgstr "Only the last agreement can be deleted."
 
 msgid "Tartib raqami"
 msgstr "Row number"
@@ -447,6 +477,10 @@ msgstr "New contract"
 msgid "Shartnomalar"
 msgstr "Contracts"
 
+#, python-format
+msgid "Mahsulotlar <a href=\"%(agreement_url)s\">%(code)s-kelishuvda</a> o'zgartirilgan. Bu yerda shartnomaning asl jadvali o'zgaradi, kelishuvdagi jadval o'zgarmaydi."
+msgstr "The products were changed in <a href=\"%(agreement_url)s\">agreement %(code)s</a>. Here you change the contract's own table; the table in the agreement stays as it is."
+
 msgid "Mijoz turi"
 msgstr "Client type"
 
@@ -493,18 +527,6 @@ msgstr "Products"
 msgid "Narx QQS bilan kiritiladi. Izoh ixtiyoriy: u faqat shu shartnomada, mahsulot nomidan keyin yoziladi."
 msgstr "Enter the price with VAT. The note is optional: it is printed only in this contract, after the product name."
 
-msgid "Narxi, so'm"
-msgstr "Price, UZS"
-
-msgid "Soni"
-msgstr "Quantity"
-
-msgid "Jami, so'm"
-msgstr "Total, UZS"
-
-msgid "Mahsulot qo'shish"
-msgstr "Add a product"
-
 msgid "Shartnoma summasi"
 msgstr "Contract total"
 
@@ -539,8 +561,14 @@ msgstr "Clear the form"
 msgid "Mijoz va mahsulotlar"
 msgstr "Client and products"
 
+msgid "Narxi, so'm"
+msgstr "Price, UZS"
+
 msgid "Kamida 1"
 msgstr "At least 1"
+
+msgid "Soni"
+msgstr "Quantity"
 
 msgid "Mahsulotni olib tashlash"
 msgstr "Remove the product"
@@ -553,6 +581,12 @@ msgstr "Note"
 
 msgid "Izoh: rangi, yili, VIN raqami…"
 msgstr "Note: colour, year, VIN…"
+
+msgid "Jami, so'm"
+msgstr "Total, UZS"
+
+msgid "Mahsulot qo'shish"
+msgstr "Add a product"
 
 msgid "Yopish"
 msgstr "Close"
@@ -674,21 +708,100 @@ msgstr "Preparing the PDF…"
 msgid "PDF yuklash"
 msgstr "Download PDF"
 
+msgid "Word fayl tayyorlanmoqda…"
+msgstr "Preparing the Word file…"
+
+msgid "Word yuklash"
+msgstr "Download Word"
+
 msgid "Havolani nusxalash"
 msgstr "Copy the link"
 
-msgid "PDF va mijoz uchun havola QR kod yaratilgandan keyin ochiladi."
-msgstr "The PDF and the client's link become available once the QR code is created."
+msgid "PDF, Word va mijoz uchun havola QR kod yaratilgandan keyin ochiladi."
+msgstr "PDF, Word and the client's link become available once the QR code is created."
 
 msgid "Chop etish"
 msgstr "Print"
 
+msgid "Kelishuvni o'zgartirish"
+msgstr "Edit agreement"
+
+msgid "Kelishuv ro'yxatdan olib tashlanadi va shartnoma undan oldingi holatiga qaytadi."
+msgstr "The agreement is removed from the list, and the contract goes back to how it was before it."
+
+#, python-format
+msgid "%(code)s-kelishuvni o'chirasizmi?"
+msgstr "Delete agreement %(code)s?"
+
+msgid "Kelishuvni o'chirish"
+msgstr "Delete agreement"
+
 msgid "Shartnomaga qaytish"
 msgstr "Back to the contract"
+
+msgid "Nima o'zgardi"
+msgstr "What has changed"
+
+msgid "Qo'shildi"
+msgstr "Added"
+
+msgid "Olib tashlandi"
+msgstr "Removed"
 
 #, python-format
 msgid "%(code)s-kelishuv"
 msgstr "Agreement %(code)s"
+
+#, python-format
+msgid "%(code)s-kelishuvni o'zgartirish"
+msgstr "Edit agreement %(code)s"
+
+msgid "Yangi qo'shimcha kelishuv"
+msgstr "New additional agreement"
+
+msgid "Faqat o'zgargan joylar kelishuvga yoziladi. Asl shartnoma o'zgarmaydi."
+msgstr "Only what you change goes into the agreement. The original contract stays the same."
+
+msgid "Mahsulotlar jadvali"
+msgstr "Product table"
+
+msgid "O'zgarmagan, kelishuvga kirmaydi"
+msgstr "Unchanged, not in the agreement"
+
+msgid "O'zgardi, kelishuvga kiradi"
+msgstr "Changed, goes into the agreement"
+
+msgid "Hozir amaldagi jadval. Mahsulotni, sonini yoki narxini o'zgartiring, qatorni qo'shing yoki olib tashlang. Narx QQS bilan kiritiladi."
+msgstr "The table in force now. Change a product, its quantity or its price, add a row or remove one. Prices include VAT."
+
+msgid "Jadvalni avvalgi holiga qaytarish"
+msgstr "Put the table back as it was"
+
+msgid "Bandlar matni"
+msgstr "Text of the clauses"
+
+msgid "O'zgaradigan bandni belgilang va yangi matnini yozing. Kerak bo'lmasa, hech birini belgilamang."
+msgstr "Tick the clause that changes and write its new text. If none changes, leave them all unticked."
+
+msgctxt "summa"
+msgid "Avvalgi"
+msgstr "Before"
+
+msgid "Farqi"
+msgstr "Difference"
+
+msgctxt "summa"
+msgid "Yangi"
+msgstr "New"
+
+msgid "Kelishuvni saqlash"
+msgstr "Save the agreement"
+
+msgid "O'zgartirish"
+msgstr "Edit"
+
+msgid "Yangi kelishuv"
+msgstr "New agreement"
 
 #, python-format
 msgid "%(code)s-shartnoma matni"
@@ -726,18 +839,6 @@ msgstr "Search the ready-made clauses"
 msgid "Matni"
 msgstr "Text"
 
-msgid "Yangi qo'shimcha kelishuv"
-msgstr "New additional agreement"
-
-msgid "Har bir bandning yangi matnini yozing. Asl shartnoma o'zgarmaydi."
-msgstr "Write the new text of each clause. The original contract does not change."
-
-msgid "Kelishuvni saqlash"
-msgstr "Save the agreement"
-
-msgid "Yangi kelishuv"
-msgstr "New agreement"
-
 msgid "Sahifa yo'li"
 msgstr "Breadcrumbs"
 
@@ -746,6 +847,10 @@ msgstr "Home"
 
 msgid "so'm, QQS bilan"
 msgstr "UZS, VAT included"
+
+#, python-format
+msgid "%(code)s-kelishuv bo'yicha, shartnomada %(summ)s"
+msgstr "by agreement %(code)s, %(summ)s in the contract"
 
 msgid "Shartnoma bosqichlari"
 msgstr "Contract stages"
@@ -784,20 +889,12 @@ msgstr "Closing"
 msgid "Imzo kutilmoqda"
 msgstr "Waiting for signature"
 
+#, python-format
+msgid "Mahsulotlar jadvali <a href=\"%(agreement_url)s\">%(code)s-kelishuvda</a> o'zgartirilgan. Quyida shartnomaning asl matni."
+msgstr "The product table was changed in <a href=\"%(agreement_url)s\">agreement %(code)s</a>. Below is the original text of the contract."
+
 msgid "Bekor qilish bayonnomasi, PDF"
 msgstr "Cancellation record, PDF"
-
-msgid "Word fayl tayyorlanmoqda…"
-msgstr "Preparing the Word file…"
-
-msgid "Word yuklash"
-msgstr "Download Word"
-
-msgid "PDF, Word va mijoz uchun havola QR kod yaratilgandan keyin ochiladi."
-msgstr "PDF, Word and the client's link become available once the QR code is created."
-
-msgid "O'zgartirish"
-msgstr "Edit"
 
 msgid "Qo'shimcha kelishuv tuzish"
 msgstr "New additional agreement"
@@ -841,17 +938,12 @@ msgstr "History of changes"
 msgid "Qo'shimcha kelishuvlar"
 msgstr "Additional agreements"
 
+#, python-format
+msgid "%(summ)s so'm"
+msgstr "%(summ)s UZS"
+
 msgid "Mijozga xabarlar"
 msgstr "Messages to the client"
-
-msgid "Qaysi bandlar o'zgaradi?"
-msgstr "Which clauses change?"
-
-msgid "Tanlangan bandlar matnini keyingi sahifada o'zgartirasiz."
-msgstr "You edit the text of the chosen clauses on the next page."
-
-msgid "Davom etish"
-msgstr "Continue"
 
 msgid "Excel fayl tayyorlanmoqda…"
 msgstr "Preparing the Excel file…"
@@ -882,6 +974,9 @@ msgstr "Status"
 
 msgid "Summa, so'm"
 msgstr "Amount, UZS"
+
+msgid "kelishuv bilan"
+msgstr "with an agreement"
 
 #, python-format
 msgid "Jami %(total)s ta shartnoma"
@@ -1045,22 +1140,6 @@ msgstr "Contract %(code)s has been cancelled."
 #, python-format
 msgid "%(code)s-shartnoma uchun QR kod yaratildi. PDF va Word tayyor."
 msgstr "The QR code for contract %(code)s has been created. PDF and Word are ready."
-
-msgid "Ushbu shartnoma ommaviy ko‘rinishda emas."
-msgstr "This contract is not public."
-
-msgid "Qo'shimcha kelishuv uchun kamida bitta bandni tanlang."
-msgstr "Choose at least one clause for the additional agreement."
-
-msgid "Kelishuv saqlanmadi: bandlar matni bo'sh."
-msgstr "The agreement was not saved: the clauses are empty."
-
-msgid "Qo'shimcha kelishuv saqlandi."
-msgstr "The additional agreement has been saved."
-
-#, python-format
-msgid "%(code)s-kelishuv uchun QR kod yaratildi. PDF tayyor."
-msgstr "The QR code for agreement %(code)s has been created. The PDF is ready."
 
 msgid "Xizmat"
 msgstr "Service"
@@ -1529,10 +1608,6 @@ msgstr "The client's contracts"
 #, python-format
 msgid "%(total)s ta"
 msgstr "%(total)s"
-
-#, python-format
-msgid "%(summ)s so'm"
-msgstr "%(summ)s UZS"
 
 msgid "Barcha shartnomalari"
 msgstr "All contracts of the client"

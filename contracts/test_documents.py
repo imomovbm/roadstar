@@ -43,8 +43,11 @@ class DocumentTestCase(Fixtures, TestCase):
             self.file(name, contract.public_token, *args)
         return [plain(call.args[0]) for call in paragraph.call_args_list]
 
+    def document(self, name, *args):
+        return Document(BytesIO(self.file(name, *args).content))
+
     def word(self, contract):
-        return Document(BytesIO(self.file('docx', contract.public_token).content))
+        return self.document('docx', contract.public_token)
 
     def word_rows(self, contract):
         return [[plain(cell.text) for cell in row.cells] for row in self.word(contract).tables[0].rows]

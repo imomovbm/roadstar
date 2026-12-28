@@ -6,7 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import IntegrityError, transaction
 from django.db.models.functions import TruncMonth
-from django.db.models import Count, F, Q, Sum
+from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404, render, redirect
 from django.urls import reverse
 from django.utils import timezone
@@ -16,7 +16,8 @@ from .listing import paginate, xlsx_response
 from .templatetags.ui import CLIENT_KINDS
 from .models import UserProfile, Client_company, Client_Person, Department
 from contracts.activity import describe
-from contracts.models import ContractNew, ContractItem, ActivityLog
+from contracts.agreements import goods_sold
+from contracts.models import ContractNew, ActivityLog
 from products.models import Mahsulot
 from . import lookup
 from django.http import JsonResponse
@@ -53,12 +54,12 @@ def index(request):
     totals = contracts.aggregate(
         count=Count('id'),
         month_count=Count('id', filter=this_month),
-        month_summ=Sum('summ', filter=this_month & Q(canceled=False)),
+        month_summ=Sum(ContractNew.CURRENT_SUMM, filter=this_month & Q(canceled=False)),
         last_month_count=Count('id', filter=last_month),
         open_count=Count('id', filter=status[ContractNew.OPEN]),
-        open_summ=Sum('summ', filter=status[ContractNew.OPEN]),
+        open_summ=Sum(ContractNew.CURRENT_SUMM, filter=status[ContractNew.OPEN]),
         closed_count=Count('id', filter=closed),
-        closed_summ=Sum('summ', filter=closed),
+        closed_summ=Sum(ContractNew.CURRENT_SUMM, filter=closed),
         # Company and person ids come from different tables, so count them apart.
         companies=Count('client_company', distinct=True, filter=closed),
         persons=Count('client_person', distinct=True, filter=closed),
@@ -68,7 +69,7 @@ def index(request):
         row['month']: row for row in
         contracts.filter(created_date__gte=months[0])
         .annotate(month=TruncMonth('created_date')).values('month')
-        .annotate(summ=Sum('summ', filter=Q(canceled=False)),
+        .annotate(summ=Sum(ContractNew.CURRENT_SUMM, filter=Q(canceled=False)),
                   **{name: Count('id', filter=condition) for name, condition in status.items()})
     }
     empty = {'summ': 0, **{name: 0 for name in status}}
@@ -80,18 +81,13 @@ def index(request):
         row['look'] = row['month'].month % 6  # a month keeps the colour of its tower, and neighbours differ
         row['last_day'] = (row['month'] + timedelta(days=31)).replace(day=1) - timedelta(days=1)
 
-    top_products = list(
-        ContractItem.objects
-        .filter(deleted=False, contract__in=contracts.filter(canceled=False, created_date__gte=months[0]))
-        .values(name=F('item__item_name'))
-        .annotate(pieces=Sum('amount'), summ=Sum(F('cost') * F('amount')))
-        .order_by(F('summ').desc(nulls_last=True))[:5]
-    )
-    sold = ContractItem.objects.filter(deleted=False, contract__in=contracts.filter(canceled=False)).aggregate(
-        pieces=Sum('amount'), kinds=Count('item', distinct=True))
-    best = max((row['summ'] or 0 for row in top_products), default=0) or 1
+    top_products = sorted(goods_sold(contracts.filter(canceled=False, created_date__gte=months[0])),
+                          key=lambda row: row['summ'], reverse=True)[:5]
+    everything = goods_sold(contracts.filter(canceled=False))
+    sold = {'pieces': sum(row['pieces'] for row in everything), 'kinds': len(set().union(*(row['items'] for row in everything)))}
+    best = max((row['summ'] for row in top_products), default=0) or 1
     for row in top_products:
-        row['width'] = round((row['summ'] or 0) / best * 100, 1)
+        row['width'] = round(row['summ'] / best * 100, 1)
 
     sees_log = is_superadmin(request.user)
     logs = ActivityLog.objects.filter(event__in=['create', 'edit', 'delete', 'close', 'cancel', 'restore', 'archive'])
@@ -108,7 +104,7 @@ def index(request):
         "monthly": monthly,
         "tallest": tallest,
         "top_products": top_products,
-        "recent": contracts.select_related('client_company', 'client_person', 'partner').defer('sections').order_by('-id')[:8],
+        "recent": contracts.select_related('client_company', 'client_person', 'partner', 'goods_agreement').defer('sections').order_by('-id')[:8],
         "sees_log": sees_log,
         "logs": logs,
     })
@@ -453,7 +449,7 @@ def save_client_person(request):
 def edit_client_person(request, pk):
     profile = get_object_or_404(UserProfile, user=request.user)
     person = get_object_or_404(Client_Person, pk=pk)
-    contracts = ContractNew.objects.filter(client_person=person, partner=profile.department, deleted=False).defer('sections').prefetch_related('agreement').order_by('-id')
+    contracts = ContractNew.objects.filter(client_person=person, partner=profile.department, deleted=False).select_related('goods_agreement').defer('sections').prefetch_related('agreement').order_by('-id')
 
     return render(request, "users/add_person.html", {
         "profile": profile,
@@ -523,7 +519,7 @@ def save_client_company(request):
 def edit_client_company(request, pk):
     profile = get_object_or_404(UserProfile, user=request.user)
     client = get_object_or_404(Client_company, pk=pk)
-    contracts = ContractNew.objects.filter(client_company=client, partner=profile.department, deleted=False).defer('sections').prefetch_related('agreement').order_by('-id')
+    contracts = ContractNew.objects.filter(client_company=client, partner=profile.department, deleted=False).select_related('goods_agreement').defer('sections').prefetch_related('agreement').order_by('-id')
     template = "users/add_yatt.html" if client.pinfl_number_if_yatt else "users/add_company.html"
     return render(request, template, {
         "profile": profile,

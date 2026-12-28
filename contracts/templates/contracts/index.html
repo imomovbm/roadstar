@@ -48,7 +48,7 @@
         <td class="num nowrap hide-sm">{{ contract.get_phone_number|default_if_none:'' }}</td>
         <td class="num nowrap">{{ contract.created_date|date:"d.m.Y" }}</td>
         <td>{% include "contracts/_status.html" %}</td>
-        <td class="end num nowrap"><b>{{ contract.summ|money }}</b></td>
+        <td class="end num nowrap"><b>{{ contract.current_summ|money }}</b>{% if contract.goods_agreement %}<small class="d-block muted">{% translate "kelishuv bilan" %}</small>{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>

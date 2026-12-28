@@ -17,7 +17,7 @@
     <h1>{% client_kind contract.get_client %}<span class="visually-hidden">{% blocktranslate with code=contract.code %}Shartnoma {{ code }}{% endblocktranslate %}: </span>{% if contract.client_person %}<a class="text-reset text-decoration-none" href="{% url 'users:edit_client_person' contract.client_person_id %}">{{ contract.get_client_name }}</a>{% elif contract.client_company %}<a class="text-reset text-decoration-none" href="{% url 'users:edit_client_company' contract.client_company_id %}">{{ contract.get_client_name }}</a>{% else %}{% translate "Mijoz ko'rsatilmagan" %}{% endif %}</h1>
     {% include "contracts/_status.html" %}
   </div>
-  <div class="sum num">{{ contract.summ|money }}<small>{% translate "so'm, QQS bilan" %}</small></div>
+  <div class="sum num">{{ contract.current_summ|money }}<small>{% translate "so'm, QQS bilan" %}</small>{% if contract.goods_agreement %}<small>{% blocktranslate with code=contract.goods_agreement.code summ=contract.summ|money %}{{ code }}-kelishuv bo'yicha, shartnomada {{ summ }}{% endblocktranslate %}</small>{% endif %}</div>
 </div>
 
 <ol class="road" aria-label="{% translate "Shartnoma bosqichlari" %}">
@@ -29,7 +29,12 @@
 </ol>
 
 <div class="with-aside">
-  {% include "contracts/_paper.html" %}
+  <div>
+    {% if contract.goods_agreement %}
+    <div class="alert alert-info"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><div>{% url 'contracts:additional' contract.pk contract.goods_agreement_id as agreement_url %}{% blocktranslate with code=contract.goods_agreement.code %}Mahsulotlar jadvali <a href="{{ agreement_url }}">{{ code }}-kelishuvda</a> o'zgartirilgan. Quyida shartnomaning asl matni.{% endblocktranslate %}</div></div>
+    {% endif %}
+    {% include "contracts/_paper.html" %}
+  </div>
 
   <div class="aside contract-aside">
     <div class="card"><div class="card-body action-list">
@@ -54,8 +59,12 @@
       <p class="group-label">{% translate "O'zgartirish" %}</p>
       <a class="btn btn-primary" href="{% if contract.client_person %}{% url 'contracts:edit_contract_person' contract.pk %}{% else %}{% url 'contracts:edit_contract_company' contract.pk %}{% endif %}"><i class="bi bi-pencil-square" aria-hidden="true"></i>{% translate "Mijoz va mahsulotlar" %}</a>
       <a class="btn btn-edit" href="{% url 'contracts:context' contract.pk %}"><i class="bi bi-list-check" aria-hidden="true"></i>{% translate "Shartnoma matni" %}</a>
+      {% endif %}
+      {% if may_agree %}
       <hr>
-      <button type="button" class="btn btn-grey" data-bs-toggle="modal" data-bs-target="#additional"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Qo'shimcha kelishuv tuzish" %}</button>
+      <a class="btn btn-grey" href="{% url 'contracts:add_additional' contract.pk %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Qo'shimcha kelishuv tuzish" %}</a>
+      {% endif %}
+      {% if contract.status == 'open' %}
       <form action="{% url 'contracts:close' contract.pk %}" method="post" data-confirm="{% translate "Yopilgan shartnomani o'zgartirib ham, o'chirib ham bo'lmaydi. Mijozga email yuboriladi." %}" data-confirm-title="{% blocktranslate with code=contract.code %}{{ code }}-shartnoma imzolandimi?{% endblocktranslate %}" data-confirm-button="{% translate "Shartnomani yopish" %}" data-confirm-tone="good">
         {% csrf_token %}
         <button type="submit" class="btn btn-good btn-block"><i class="bi bi-check2-all" aria-hidden="true"></i>{% translate "Shartnomani yopish" %}</button>
@@ -84,7 +93,7 @@
       <div class="card-head"><h2>{% translate "Qo'shimcha kelishuvlar" %}</h2></div>
       <div class="card-body action-list">
         {% for ag in agreements %}
-        <a class="btn btn-quiet" href="{% url 'contracts:additional' contract.pk ag.pk %}"><i class="bi bi-file-earmark-text" aria-hidden="true"></i>{% blocktranslate with code=ag.code %}{{ code }}-kelishuv{% endblocktranslate %}<span class="ms-auto muted small">{{ ag.created_date|date:"d.m.Y" }}</span></a>
+        <a class="btn btn-quiet" href="{% url 'contracts:additional' contract.pk ag.pk %}"><i class="bi bi-file-earmark-text" aria-hidden="true"></i>{% blocktranslate with code=ag.code %}{{ code }}-kelishuv{% endblocktranslate %}<span class="ms-auto muted small text-end">{{ ag.created_date|date:"d.m.Y" }}{% if ag.changes_goods %}<br>{% blocktranslate with summ=ag.summ|short_money %}{{ summ }} so'm{% endblocktranslate %}{% endif %}</span></a>
         {% endfor %}
       </div>
     </div>
@@ -111,48 +120,6 @@
     {% endif %}
   </div>
 </div>
-
-{% if contract.status == 'open' %}
-<div class="modal fade" id="additional" tabindex="-1" aria-labelledby="additional-title" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-scrollable modal-lg">
-    <form class="modal-content" action="{% url 'contracts:add_additional' contract.pk %}" method="post" id="additional-form">
-      {% csrf_token %}
-      <div class="modal-header">
-        <h2 class="modal-title fs-5" id="additional-title">{% translate "Qaysi bandlar o'zgaradi?" %}</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate "Yopish" %}"></button>
-      </div>
-      <div class="modal-body">
-        <p class="muted">{% translate "Tanlangan bandlar matnini keyingi sahifada o'zgartirasiz." %}</p>
-        {% load custom_filters %}
-        {% for section in sections %}
-        <h3 class="fs-6 mt-3" lang="uz-Cyrl">{{ section.number }}. {{ section.header|default_if_none:'' }}</h3>
-        {% for clause in section.clauses %}
-        <label class="clause-pick">
-          <input class="form-check-input" type="checkbox" name="items[]" value="{{ section.number }}-{{ clause.key }}">
-          <b>{{ clause.number }}</b>
-          <span lang="uz-Cyrl">{{ clause.text|clause_words }}</span>
-        </label>
-        {% endfor %}
-        {% endfor %}
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-quiet" data-bs-dismiss="modal">{% translate "Ortga" %}</button>
-        <button type="submit" class="btn btn-primary" id="additional-next" disabled>{% translate "Davom etish" %}</button>
-      </div>
-    </form>
-  </div>
-</div>
-{% endif %}
 {% endblock %}
 {% block scripts %}<script src="{% asset 'roadstar/js/road-truck.js' %}" defer></script>
-{% if contract.status == 'open' %}
-<script>
-  (function () {
-    const form = document.getElementById('additional-form');
-    form.addEventListener('change', () => {
-      document.getElementById('additional-next').disabled = !form.querySelector('input:checked');
-    });
-  })();
-</script>
-{% endif %}
 {% endblock %}

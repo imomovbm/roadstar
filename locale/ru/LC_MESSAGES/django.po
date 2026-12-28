@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 02:43+0500\n"
+"POT-Creation-Date: 2026-12-29 02:44+0500\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -195,6 +195,36 @@ msgstr "Ещё %(count)s"
 
 msgid "Tafsilotlar"
 msgstr "Подробности"
+
+#, python-format
+msgid "%(code)s-shartnoma bekor qilingan, unga qo'shimcha kelishuv tuzib bo'lmaydi."
+msgstr "Договор %(code)s отменён, дополнительное соглашение к нему составить нельзя."
+
+msgid "Faqat oxirgi kelishuvni o'zgartirish mumkin."
+msgstr "Изменить можно только последнее соглашение."
+
+msgid "Qo'shimcha kelishuv saqlandi."
+msgstr "Дополнительное соглашение сохранено."
+
+#, python-format
+msgid "%(code)s-kelishuv o'chirildi."
+msgstr "Соглашение %(code)s удалено."
+
+#, python-format
+msgid "%(code)s-kelishuv uchun QR kod yaratildi. PDF va Word tayyor."
+msgstr "QR-код для соглашения %(code)s создан. PDF и Word готовы."
+
+msgid "Ushbu shartnoma ommaviy ko‘rinishda emas."
+msgstr "Этот договор не опубликован."
+
+msgid "Tanlangan mahsulot topilmadi. Sahifani yangilab, qayta urinib ko'ring."
+msgstr "Выбранный товар не найден. Обновите страницу и попробуйте ещё раз."
+
+msgid "Hech narsa o'zgarmadi. Mahsulotlar jadvalini o'zgartiring yoki kamida bitta bandni tanlang."
+msgstr "Ничего не изменилось. Измените таблицу товаров или выберите хотя бы один пункт."
+
+msgid "Faqat oxirgi kelishuvni o'chirish mumkin."
+msgstr "Удалить можно только последнее соглашение."
 
 msgid "Tartib raqami"
 msgstr "Порядковый номер"
@@ -447,6 +477,10 @@ msgstr "Новый договор"
 msgid "Shartnomalar"
 msgstr "Договоры"
 
+#, python-format
+msgid "Mahsulotlar <a href=\"%(agreement_url)s\">%(code)s-kelishuvda</a> o'zgartirilgan. Bu yerda shartnomaning asl jadvali o'zgaradi, kelishuvdagi jadval o'zgarmaydi."
+msgstr "Товары изменены в <a href=\"%(agreement_url)s\">соглашении %(code)s</a>. Здесь меняется исходная таблица договора, таблица в соглашении останется прежней."
+
 msgid "Mijoz turi"
 msgstr "Тип клиента"
 
@@ -493,18 +527,6 @@ msgstr "Товары"
 msgid "Narx QQS bilan kiritiladi. Izoh ixtiyoriy: u faqat shu shartnomada, mahsulot nomidan keyin yoziladi."
 msgstr "Цена указывается с НДС. Примечание необязательно: оно печатается только в этом договоре, после названия товара."
 
-msgid "Narxi, so'm"
-msgstr "Цена, сум"
-
-msgid "Soni"
-msgstr "Количество"
-
-msgid "Jami, so'm"
-msgstr "Итого, сум"
-
-msgid "Mahsulot qo'shish"
-msgstr "Добавить товар"
-
 msgid "Shartnoma summasi"
 msgstr "Сумма договора"
 
@@ -539,8 +561,14 @@ msgstr "Очистить форму"
 msgid "Mijoz va mahsulotlar"
 msgstr "Клиент и товары"
 
+msgid "Narxi, so'm"
+msgstr "Цена, сум"
+
 msgid "Kamida 1"
 msgstr "Не меньше 1"
+
+msgid "Soni"
+msgstr "Количество"
 
 msgid "Mahsulotni olib tashlash"
 msgstr "Убрать товар"
@@ -553,6 +581,12 @@ msgstr "Примечание"
 
 msgid "Izoh: rangi, yili, VIN raqami…"
 msgstr "Примечание: цвет, год, VIN…"
+
+msgid "Jami, so'm"
+msgstr "Итого, сум"
+
+msgid "Mahsulot qo'shish"
+msgstr "Добавить товар"
 
 msgid "Yopish"
 msgstr "Закрыть"
@@ -674,21 +708,100 @@ msgstr "PDF готовится…"
 msgid "PDF yuklash"
 msgstr "Скачать PDF"
 
+msgid "Word fayl tayyorlanmoqda…"
+msgstr "Файл Word готовится…"
+
+msgid "Word yuklash"
+msgstr "Скачать Word"
+
 msgid "Havolani nusxalash"
 msgstr "Скопировать ссылку"
 
-msgid "PDF va mijoz uchun havola QR kod yaratilgandan keyin ochiladi."
-msgstr "PDF и ссылка для клиента появятся после создания QR-кода."
+msgid "PDF, Word va mijoz uchun havola QR kod yaratilgandan keyin ochiladi."
+msgstr "PDF, Word и ссылка для клиента появятся после создания QR-кода."
 
 msgid "Chop etish"
 msgstr "Печать"
 
+msgid "Kelishuvni o'zgartirish"
+msgstr "Изменить соглашение"
+
+msgid "Kelishuv ro'yxatdan olib tashlanadi va shartnoma undan oldingi holatiga qaytadi."
+msgstr "Соглашение исчезнет из списка, и договор вернётся к состоянию до него."
+
+#, python-format
+msgid "%(code)s-kelishuvni o'chirasizmi?"
+msgstr "Удалить соглашение %(code)s?"
+
+msgid "Kelishuvni o'chirish"
+msgstr "Удалить соглашение"
+
 msgid "Shartnomaga qaytish"
 msgstr "Вернуться к договору"
+
+msgid "Nima o'zgardi"
+msgstr "Что изменилось"
+
+msgid "Qo'shildi"
+msgstr "Добавлено"
+
+msgid "Olib tashlandi"
+msgstr "Убрано"
 
 #, python-format
 msgid "%(code)s-kelishuv"
 msgstr "Соглашение %(code)s"
+
+#, python-format
+msgid "%(code)s-kelishuvni o'zgartirish"
+msgstr "Изменить соглашение %(code)s"
+
+msgid "Yangi qo'shimcha kelishuv"
+msgstr "Новое дополнительное соглашение"
+
+msgid "Faqat o'zgargan joylar kelishuvga yoziladi. Asl shartnoma o'zgarmaydi."
+msgstr "В соглашение попадёт только то, что изменилось. Исходный договор не изменится."
+
+msgid "Mahsulotlar jadvali"
+msgstr "Таблица товаров"
+
+msgid "O'zgarmagan, kelishuvga kirmaydi"
+msgstr "Без изменений, в соглашение не войдёт"
+
+msgid "O'zgardi, kelishuvga kiradi"
+msgstr "Изменена, войдёт в соглашение"
+
+msgid "Hozir amaldagi jadval. Mahsulotni, sonini yoki narxini o'zgartiring, qatorni qo'shing yoki olib tashlang. Narx QQS bilan kiritiladi."
+msgstr "Таблица, которая действует сейчас. Измените товар, количество или цену, добавьте или уберите строку. Цена указывается с НДС."
+
+msgid "Jadvalni avvalgi holiga qaytarish"
+msgstr "Вернуть таблицу как была"
+
+msgid "Bandlar matni"
+msgstr "Текст пунктов"
+
+msgid "O'zgaradigan bandni belgilang va yangi matnini yozing. Kerak bo'lmasa, hech birini belgilamang."
+msgstr "Отметьте пункт, который меняется, и напишите его новый текст. Если менять не нужно, ничего не отмечайте."
+
+msgctxt "summa"
+msgid "Avvalgi"
+msgstr "Прежняя"
+
+msgid "Farqi"
+msgstr "Разница"
+
+msgctxt "summa"
+msgid "Yangi"
+msgstr "Новая"
+
+msgid "Kelishuvni saqlash"
+msgstr "Сохранить соглашение"
+
+msgid "O'zgartirish"
+msgstr "Изменить"
+
+msgid "Yangi kelishuv"
+msgstr "Новое соглашение"
 
 #, python-format
 msgid "%(code)s-shartnoma matni"
@@ -726,18 +839,6 @@ msgstr "Поиск по готовым пунктам"
 msgid "Matni"
 msgstr "Текст"
 
-msgid "Yangi qo'shimcha kelishuv"
-msgstr "Новое дополнительное соглашение"
-
-msgid "Har bir bandning yangi matnini yozing. Asl shartnoma o'zgarmaydi."
-msgstr "Напишите новый текст каждого пункта. Исходный договор не изменится."
-
-msgid "Kelishuvni saqlash"
-msgstr "Сохранить соглашение"
-
-msgid "Yangi kelishuv"
-msgstr "Новое соглашение"
-
 msgid "Sahifa yo'li"
 msgstr "Путь к странице"
 
@@ -746,6 +847,10 @@ msgstr "Главная"
 
 msgid "so'm, QQS bilan"
 msgstr "сум, с НДС"
+
+#, python-format
+msgid "%(code)s-kelishuv bo'yicha, shartnomada %(summ)s"
+msgstr "по соглашению %(code)s, в договоре %(summ)s"
 
 msgid "Shartnoma bosqichlari"
 msgstr "Этапы договора"
@@ -784,20 +889,12 @@ msgstr "Закрытие"
 msgid "Imzo kutilmoqda"
 msgstr "Ожидается подпись"
 
+#, python-format
+msgid "Mahsulotlar jadvali <a href=\"%(agreement_url)s\">%(code)s-kelishuvda</a> o'zgartirilgan. Quyida shartnomaning asl matni."
+msgstr "Таблица товаров изменена в <a href=\"%(agreement_url)s\">соглашении %(code)s</a>. Ниже исходный текст договора."
+
 msgid "Bekor qilish bayonnomasi, PDF"
 msgstr "Протокол отмены, PDF"
-
-msgid "Word fayl tayyorlanmoqda…"
-msgstr "Файл Word готовится…"
-
-msgid "Word yuklash"
-msgstr "Скачать Word"
-
-msgid "PDF, Word va mijoz uchun havola QR kod yaratilgandan keyin ochiladi."
-msgstr "PDF, Word и ссылка для клиента появятся после создания QR-кода."
-
-msgid "O'zgartirish"
-msgstr "Изменить"
 
 msgid "Qo'shimcha kelishuv tuzish"
 msgstr "Дополнительное соглашение"
@@ -841,17 +938,12 @@ msgstr "История изменений"
 msgid "Qo'shimcha kelishuvlar"
 msgstr "Дополнительные соглашения"
 
+#, python-format
+msgid "%(summ)s so'm"
+msgstr "%(summ)s сум"
+
 msgid "Mijozga xabarlar"
 msgstr "Сообщения клиенту"
-
-msgid "Qaysi bandlar o'zgaradi?"
-msgstr "Какие пункты меняются?"
-
-msgid "Tanlangan bandlar matnini keyingi sahifada o'zgartirasiz."
-msgstr "Текст выбранных пунктов вы измените на следующей странице."
-
-msgid "Davom etish"
-msgstr "Продолжить"
 
 msgid "Excel fayl tayyorlanmoqda…"
 msgstr "Файл Excel готовится…"
@@ -882,6 +974,9 @@ msgstr "Статус"
 
 msgid "Summa, so'm"
 msgstr "Сумма, сум"
+
+msgid "kelishuv bilan"
+msgstr "с учётом соглашения"
 
 #, python-format
 msgid "Jami %(total)s ta shartnoma"
@@ -1045,22 +1140,6 @@ msgstr "Договор %(code)s отменён."
 #, python-format
 msgid "%(code)s-shartnoma uchun QR kod yaratildi. PDF va Word tayyor."
 msgstr "QR-код для договора %(code)s создан. PDF и Word готовы."
-
-msgid "Ushbu shartnoma ommaviy ko‘rinishda emas."
-msgstr "Этот договор не опубликован."
-
-msgid "Qo'shimcha kelishuv uchun kamida bitta bandni tanlang."
-msgstr "Выберите хотя бы один пункт для дополнительного соглашения."
-
-msgid "Kelishuv saqlanmadi: bandlar matni bo'sh."
-msgstr "Соглашение не сохранено: текст пунктов пуст."
-
-msgid "Qo'shimcha kelishuv saqlandi."
-msgstr "Дополнительное соглашение сохранено."
-
-#, python-format
-msgid "%(code)s-kelishuv uchun QR kod yaratildi. PDF tayyor."
-msgstr "QR-код для соглашения %(code)s создан. PDF готов."
 
 msgid "Xizmat"
 msgstr "Услуга"
@@ -1529,10 +1608,6 @@ msgstr "Договоры клиента"
 #, python-format
 msgid "%(total)s ta"
 msgstr "%(total)s"
-
-#, python-format
-msgid "%(summ)s so'm"
-msgstr "%(summ)s сум"
 
 msgid "Barcha shartnomalari"
 msgstr "Все договоры клиента"

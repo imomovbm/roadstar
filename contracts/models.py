@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from django.db import models
+from django.db.models.functions import Coalesce
 from users.models import Client_company, Client_Person, Department
 from products.models import Mahsulot
 import uuid
@@ -49,6 +50,12 @@ class ContractNew(models.Model):
         null=True, blank=True, related_name='contracts_as_person'
     )
 
+    # The additional agreement whose product table is in force. None: the contract's own table is. Set by agreements.py.
+    goods_agreement = models.ForeignKey('Agreement', on_delete=models.SET_NULL, null=True, blank=True, editable=False, related_name='+')
+    # What lists and totals count: the sum after additional agreements. `summ` stays the sum of the signed contract.
+    # To count the signed sum again, use F('summ') here and return self.summ from current_summ.
+    CURRENT_SUMM = Coalesce('goods_agreement__summ', 'summ')
+
     # One contract is in exactly one of these states. The lists, the counters
     # and the badge all use them, so the numbers always agree.
     CANCELED, CLOSED, OPEN = 'canceled', 'closed', 'open'
@@ -67,6 +74,11 @@ class ContractNew(models.Model):
         if self.canceled:
             return self.CANCELED
         return self.CLOSED if self.done_deal else self.OPEN
+
+    @property
+    def current_summ(self):
+        """The sum in force. Lists that show it need select_related('goods_agreement')."""
+        return self.goods_agreement.summ if self.goods_agreement else self.summ
 
     @property
     def status_label(self):
@@ -162,6 +174,12 @@ class Agreement(models.Model):
     created_date = models.DateField(auto_now_add=True)
     is_public = models.BooleanField(default=False)
     deleted = models.BooleanField(default=False)
+    # Only when it changes the product table (AgreementItem): the new sum of the contract.
+    summ = models.BigIntegerField(blank=True, null=True)
+
+    @property
+    def changes_goods(self):
+        return self.summ is not None
 
     def __str__(self):
         return f"{self.pk}"
@@ -194,6 +212,14 @@ class ContractItem(ProductLine):
 
     def __str__(self):
         return f"{self.item.item_name} in {self.contract.pk}"
+
+
+class AgreementItem(ProductLine):
+    """A row of the product table that an additional agreement puts in the place of the contract's one."""
+    agreement = models.ForeignKey(Agreement, on_delete=models.CASCADE, related_name="items")
+
+    def __str__(self):
+        return f"{self.item.item_name} in agreement {self.agreement_id}"
 
 
 class ActivityLog(models.Model):

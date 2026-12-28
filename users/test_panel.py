@@ -229,7 +229,7 @@ class LimitTests(PanelCase):
         self.assertEqual(self.client.get(reverse('contracts:detail', args=[self.own.pk])).status_code, 200)
         for name in ('detail', 'context', 'edit_contract_company', 'edit_contract_person', 'public_contract', 'add_additional'):
             self.assertEqual(self.client.get(reverse(f'contracts:{name}', args=[self.foreign.pk])).status_code, 404, name)
-        for name in ('close', 'cancel', 'delete', 'save_additional', 'preview_context'):
+        for name in ('close', 'cancel', 'delete', 'add_additional', 'preview_context'):
             self.assertEqual(self.client.post(reverse(f'contracts:{name}', args=[self.foreign.pk])).status_code, 404, name)
         note = self.foreign.notifications.create(channel='sms', recipient='1', body='x', status='failed')
         self.assertEqual(self.client.post(reverse('contracts:resend_notification', args=[note.pk])).status_code, 404)

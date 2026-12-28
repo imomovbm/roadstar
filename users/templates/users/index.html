@@ -109,7 +109,7 @@
             <td class="main-cell with-kind">{% client_kind contract.get_client %}{{ contract.get_client_name|default:_("Mijoz ko'rsatilmagan") }}{% if everyone %}<small>{{ contract.partner.department_name }}</small>{% endif %}</td>
             <td class="num nowrap">{{ contract.created_date|date:"d.m.Y" }}</td>
             <td>{% include "contracts/_status.html" %}</td>
-            <td class="end num nowrap"><b>{{ contract.summ|money }}</b></td>
+            <td class="end num nowrap"><b>{{ contract.current_summ|money }}</b></td>
           </tr>
           {% endfor %}
         </tbody>

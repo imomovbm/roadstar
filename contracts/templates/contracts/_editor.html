@@ -1,6 +1,10 @@
-{# One text of an additional agreement (js/editor.js). Parameters: key (the end of the field name), number, text #}
+{# One point on the form of an additional agreement (js/agreement-form.js): a tick, and its text once it is ticked. Parameter: point #}
 {% load custom_filters i18n %}
-<div class="mb-3">
-  <div class="form-label" id="label-{{ key }}">{% blocktranslate %}{{ number }}-band matni{% endblocktranslate %}</div>
-  <div class="editor-text editor-box" data-name="text_{{ key }}" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="label-{{ key }}" lang="uz-Cyrl" data-placeholder="{% translate "Matnni kiriting" %}">{{ text|clause }}</div>
+<div class="clause-change">
+  <label class="clause-pick">
+    <input class="form-check-input" type="checkbox" aria-controls="text-{{ point.key }}"{% if point.on %} checked{% endif %}>
+    <b>{{ point.number }}</b>
+    <span lang="uz-Cyrl">{{ point.text|clause_words }}</span>
+  </label>
+  <div class="editor-text editor-box" id="text-{{ point.key }}" data-field-name="text_{{ point.key }}"{% if point.on %} data-name="text_{{ point.key }}"{% else %} hidden{% endif %} contenteditable="true" role="textbox" aria-multiline="true" aria-label="{% blocktranslate with number=point.number %}{{ number }}-band matni{% endblocktranslate %}" lang="uz-Cyrl" data-placeholder="{% translate "Matnni kiriting" %}">{{ point.text|clause }}</div>
 </div>

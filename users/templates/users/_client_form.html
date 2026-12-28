@@ -42,11 +42,11 @@
           {% for contract in contracts|slice:":10" %}
           <li class="dot-{{ contract.status }}">
             <time datetime="{{ contract.created_date|date:'c' }}">{{ contract.created_date|date:"d.m.y" }}</time>
-            <div><a href="{% url 'contracts:detail' contract.pk %}">№ {{ contract.code }}</a>, {% blocktranslate with summ=contract.summ|short_money %}{{ summ }} so'm{% endblocktranslate %}
+            <div><a href="{% url 'contracts:detail' contract.pk %}">№ {{ contract.code }}</a>, {% blocktranslate with summ=contract.current_summ|short_money %}{{ summ }} so'm{% endblocktranslate %}
             <div class="small muted">{{ contract.status_label }}</div>
-            {% for add in contract.agreement.all %}
+            {% for add in contract.agreement.all %}{% if not add.deleted %}
             <div class="small"><a href="{% url 'contracts:additional' contract.pk add.pk %}">{% blocktranslate with code=add.code %}{{ code }}-kelishuv{% endblocktranslate %}</a> <span class="muted">{{ add.created_date|date:"d.m.Y" }}</span></div>
-            {% endfor %}</div>
+            {% endif %}{% endfor %}</div>
           </li>
           {% endfor %}
         </ul>

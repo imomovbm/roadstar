@@ -102,7 +102,7 @@ class ActivityTests(Fixtures, TestCase):
     def test_agreement(self):
         contract = self.create()
         self.log()
-        self.client.post(reverse('contracts:save_additional', args=[contract.pk]), {'text_2_1': '<b>Yangi</b> band'})
+        self.client.post(reverse('contracts:add_additional', args=[contract.pk]), {'text_2_1': '<b>Yangi</b> band'})
         self.assertEqual(self.log(), [('create', self.label('1 / 1'), [['point 2.1', None, 'Yangi band']])])
         agreement = contract.agreement.get()
         self.client.get(reverse('contracts:public_agreement', args=[contract.pk, agreement.pk]))

@@ -56,6 +56,10 @@ def parse_items(post):
     return rows, total
 
 
+def _goods(contract):
+    return contract.contract_items.select_related('item').order_by('pk')
+
+
 def _save_items(contract, rows):
     ContractItem.objects.bulk_create([ContractItem(contract=contract, **row) for row in rows])
 
@@ -185,7 +189,7 @@ def create_contract(user, department, post, kind):
             **client,
         )
         _save_items(contract, rows)
-        activity.record(contract, changes=activity.goods_changes([], activity.goods(contract)))
+        activity.record(contract, changes=activity.goods_changes([], activity.goods(_goods(contract))))
         notify_contract_created(contract)
     return contract
 
@@ -203,10 +207,10 @@ def update_contract(department, contract, post, kind):
             contract.partner = department
         contract.summ = total
         contract.save()
-        before = activity.goods(contract)
+        before = activity.goods(_goods(contract))
         contract.contract_items.all().delete()
         _save_items(contract, rows)
-        changes = activity.goods_changes(before, activity.goods(contract))
+        changes = activity.goods_changes(before, activity.goods(_goods(contract)))
         if changes:
             activity.record(contract, changes=changes)
     return contract

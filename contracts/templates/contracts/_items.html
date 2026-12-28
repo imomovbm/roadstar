@@ -1,0 +1,9 @@
+{# The product rows of a contract or an additional agreement (js/contract-form.js): `rows`, and `products` to choose from #}
+{% load i18n %}
+<div class="item-head" aria-hidden="true"><span>№</span><span>{% translate "Mahsulot" %}</span><span>{% translate "Narxi, so'm" %}</span><span>{% translate "Soni" %}</span><span>{% translate "Jami, so'm" %}</span><span></span></div>
+<div id="item-container">
+  {% for row in rows %}{% include "contracts/_item_row.html" with number=forloop.counter %}{% endfor %}
+</div>
+<button type="button" class="btn btn-quiet btn-sm mt-2" id="add-item"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Mahsulot qo'shish" %}</button>
+<template id="item-template">{% include "contracts/_item_row.html" with row=None number="" %}</template>
+{{ products|json_script:"products-data" }}

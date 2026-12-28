@@ -1,7 +1,7 @@
 from django.urls import path
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect
-from . import message_views, views
+from . import agreement_views, message_views, views
 
 app_name = "contracts"
 
@@ -19,9 +19,10 @@ urlpatterns = [
     # Addresses of the older pages, for bookmarks
     path("context/<int:pk>/change/<int:num>/", lambda request, pk, num: redirect("contracts:context", pk)),
     path("context/new/<int:pk>/", lambda request, pk: redirect("contracts:context", pk)),
-    path("additional/<int:pk>/<int:num>/", login_required(views.additional_view), name="additional"),
-    path("add-additional/<int:pk>/", login_required(views.add_additional_view), name="add_additional"),
-    path("save-additional/<int:pk>/", login_required(views.save_additional_view), name="save_additional"),
+    path("additional/<int:pk>/<int:num>/", agreement_views.show_agreement, name="additional"),
+    path("add-additional/<int:pk>/", agreement_views.edit_agreement, name="add_additional"),
+    path("additional/<int:pk>/<int:num>/edit/", agreement_views.edit_agreement, name="edit_additional"),
+    path("additional/<int:pk>/<int:num>/delete/", agreement_views.remove_agreement, name="delete_additional"),
 
     path("delete/<int:pk>/", login_required(views.delete_contract), name="delete"), 
     path("close/<int:pk>/", login_required(views.close_contract), name="close"),   
@@ -41,14 +42,15 @@ urlpatterns = [
     path("notifications/<int:pk>/resend/", login_required(views.resend_notification), name="resend_notification"),
 
     path("public/<int:pk>/", login_required(views.make_public_contract), name="public_contract"),
-    path("public/<int:pk>/agreement/<int:num>", login_required(views.make_public_agreement), name="public_agreement"),
+    path("public/<int:pk>/agreement/<int:num>", agreement_views.make_public_agreement, name="public_agreement"),
     
     path("pdf/<uuid:token>/", login_required(views.contract_pdf_view), name="pdf"),
     path("docx/<uuid:token>/", login_required(views.contract_docx_view), name="docx"),
     path("public-pdf/<uuid:token>/", views.public_contract_pdf_view, name="public_contract_pdf"),
 
-    path("pdf/<uuid:token>/agreement/<int:num>/", login_required(views.agreement_pdf_view), name="agreement_pdf"),   
-    path("public-pdf/<uuid:token>/agreement/<int:num>/", views.public_agreement_pdf_view, name="public_agreement_pdf_view"),
+    path("pdf/<uuid:token>/agreement/<int:num>/", agreement_views.agreement_pdf_view, name="agreement_pdf"),
+    path("docx/<uuid:token>/agreement/<int:num>/", agreement_views.agreement_docx_view, name="agreement_docx"),
+    path("public-pdf/<uuid:token>/agreement/<int:num>/", agreement_views.public_agreement_pdf_view, name="public_agreement_pdf_view"),
     
     path("canceled-pdf/<uuid:token>/", views.contract_canceled_pdf_view, name="canceled_pdf"),
 ]
