@@ -1,4 +1,5 @@
 {% extends "users/layout.html" %}
+{% load ui %}
 {% load custom_filters %}
 {% block title %}Qo'shimcha kelishuv{% endblock %}
 {% block crumbs %}
@@ -21,3 +22,5 @@
   </div>
 </form>
 {% endblock %}
+{% block here %}Yangi kelishuv{% endblock %}
+{% block scripts %}<script src="{% asset 'roadstar/js/editor.js' %}" defer></script>{% endblock %}

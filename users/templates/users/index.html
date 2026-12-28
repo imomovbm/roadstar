@@ -1,41 +1,40 @@
 {% extends "users/layout.html" %}
 {% load ui %}
 {% block title %}Bosh sahifa{% endblock %}
-{% block page_head %}
-<div class="page-head">
-  <div>
-    <h1>{% if everyone %}Barcha tashkilotlar{% else %}{{ profile.department.department_name }}{% endif %}</h1>
-  </div>
-  <div class="page-actions">
-    <nav class="seg" aria-label="Qaysi tashkilot">
-      <a href="{% url 'users:index' %}" {% if not everyone %}aria-current="true"{% endif %}>Tanlangan tashkilot</a>
-      <a href="{% url 'users:index' %}?scope=all" {% if everyone %}aria-current="true"{% endif %}>Barchasi</a>
-    </nav>
-  </div>
+{% block heading %}Bosh sahifa{% endblock %}
+{% block here %}{% if everyone %}Barcha tashkilotlar{% else %}{{ profile.department.department_name }}{% endif %}{% endblock %}
+{% block actions %}
+<nav class="seg seg-soft" aria-label="Qaysi tashkilot">
+  <a href="{% url 'users:index' %}" {% if not everyone %}aria-current="true"{% endif %}>Tanlangan tashkilot</a>
+  <a href="{% url 'users:index' %}?scope=all" {% if everyone %}aria-current="true"{% endif %}>Barchasi</a>
+</nav>
+<div class="dropdown">
+  <button type="button" class="btn btn-primary" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-plus-lg" aria-hidden="true"></i>Yangi shartnoma</button>
+  <ul class="dropdown-menu dropdown-menu-end">{% include "contracts/_new_contract_links.html" %}</ul>
 </div>
 {% endblock %}
 
 {% block content %}
 <div class="tiles">
-  <{% if everyone %}div{% else %}a href="{% url 'contracts:index' %}?from={% now 'Y-m-01' %}"{% endif %} class="tile">
-    <span>Shu oydagi shartnomalar</span>
-    <strong class="num">{{ totals.month_count|money }}</strong>
-    <small>O'tgan oyda {{ totals.last_month_count|money }} ta</small>
+  <{% if everyone %}div{% else %}a href="{% url 'contracts:index' %}"{% endif %} class="tile tile-blue">
+    <h2>Shartnoma <span class="sub">| umumiy</span></h2>
+    <div><i class="bi bi-cart" aria-hidden="true"></i>
+      <div><strong class="num">{{ totals.count|money }}</strong><small><b>{{ totals.closed_count|money }} ta</b> yopildi, {{ totals.open_count|money }} ta yopilmadi</small></div></div>
   </{% if everyone %}div{% else %}a{% endif %}>
-  <div class="tile" title="{{ totals.month_summ|money }} so'm">
-    <span>Shu oydagi summa, so'm</span>
-    <strong class="num">{{ totals.month_summ|short_money }}</strong>
-    <small>Bekor qilinganlarsiz</small>
-  </div>
-  <{% if everyone %}div{% else %}a href="{% url 'contracts:index' %}?contract_status=open"{% endif %} class="tile" title="{{ totals.open_summ|money }} so'm">
-    <span>Ochiq shartnomalar</span>
-    <strong class="num">{{ totals.open_count|money }}</strong>
-    <small>{{ totals.open_summ|short_money }} so'mlik</small>
-  </{% if everyone %}div{% else %}a{% endif %}>
-  <{% if everyone %}div{% else %}a href="{% url 'contracts:index' %}?contract_status=closed"{% endif %} class="tile" title="{{ totals.closed_summ|money }} so'm">
-    <span>Yopilgan shartnomalar</span>
-    <strong class="num">{{ totals.closed_count|money }}</strong>
-    <small>{{ totals.closed_summ|short_money }} so'm, {{ customers|money }} ta mijoz</small>
+  <a href="{% url 'products:index' %}" class="tile tile-green">
+    <h2>Mahsulotlar <span class="sub">| sotilgan</span></h2>
+    <div><i class="bi bi-bag-check" aria-hidden="true"></i>
+      <div><strong class="num">{{ sold.pieces|money }}</strong><small><b>{{ sold.kinds|money }}</b> turdagi</small></div></div>
+  </a>
+  <a href="{% url 'users:client_company' %}" class="tile tile-orange">
+    <h2>Xaridor <span class="sub">| shu paytgacha</span></h2>
+    <div><i class="bi bi-people" aria-hidden="true"></i>
+      <div><strong class="num">{{ customers|money }}</strong><small>shartnomasi yopilgan xaridorlar</small></div></div>
+  </a>
+  <{% if everyone %}div{% else %}a href="{% url 'contracts:index' %}?from={% now 'Y-m-01' %}"{% endif %} class="tile tile-yellow" title="{{ totals.month_summ|money }} so'm">
+    <h2>Summa <span class="sub">| shu oyda</span></h2>
+    <div><i class="bi bi-cash-stack" aria-hidden="true"></i>
+      <div><strong class="num">{{ totals.month_summ|short_money }}</strong><small><b>{{ totals.month_count|money }} ta</b> shartnoma, o'tgan oyda {{ totals.last_month_count|money }} ta</small></div></div>
   </{% if everyone %}div{% else %}a{% endif %}>
 </div>
 
@@ -43,37 +42,43 @@
   <div class="stack">
     <section class="card">
       <div class="card-head">
-        <h2>So'nggi 6 oydagi shartnomalar</h2>
-        <ul class="legend"><li class="k-closed">Yopilgan</li><li class="k-open">Ochiq</li><li class="k-canceled">Bekor qilingan</li></ul>
+        <h2>Umumiy <span class="sub">| so'nggi 6 oydagi shartnomalar</span></h2>
+        <ul class="legend"><li class="k-closed">Yopildi</li><li class="k-open">Yopilmadi</li><li class="k-canceled">Bekor qilingan</li></ul>
       </div>
       <div class="card-body">
-        <div class="columns">
-          {% for row in monthly %}
-          <button type="button" class="column" aria-label="{{ row.month|date:'F Y' }}: {{ row.closed }} yopilgan, {{ row.open }} ochiq, {{ row.canceled }} bekor qilingan, {{ row.summ|money }} so'm">
-            <span class="column-stack" style="height: {{ row.height|stringformat:'.1f' }}%; animation-delay: {{ forloop.counter0 }}0ms">
-              {% if row.closed %}<i class="k-closed" style="flex: {{ row.closed }}"></i>{% endif %}
-              {% if row.open %}<i class="k-open" style="flex: {{ row.open }}"></i>{% endif %}
-              {% if row.canceled %}<i class="k-canceled" style="flex: {{ row.canceled }}"></i>{% endif %}
-              {% if row.total %}<em class="num">{{ row.total }}</em>{% endif %}
-            </span>
-            <span class="tip" aria-hidden="true">
-              <b>{{ row.month|date:"F Y" }}</b>
-              <span class="k-closed">Yopilgan <strong>{{ row.closed }}</strong></span>
-              <span class="k-open">Ochiq <strong>{{ row.open }}</strong></span>
-              <span class="k-canceled">Bekor qilingan <strong>{{ row.canceled }}</strong></span>
-              {{ row.summ|short_money }} so'm
-            </span>
-          </button>
-          {% endfor %}
+        {# Plain columns first. road-chart.js replaces them with the 3D road when the browser can draw it. #}
+        <div class="road-chart" id="road-chart" data-three="{% asset 'roadstar/vendor/three/three.slim.min.js' %}" data-logo="{% asset 'roadstar/img/logo.svg' %}">
+          <canvas aria-hidden="true"></canvas>
+          <div class="columns">
+            {% for row in monthly %}
+            <a class="column" {% if not everyone %}href="{% url 'contracts:index' %}?from={{ row.month|date:'Y-m-d' }}&amp;to={{ row.last_day|date:'Y-m-d' }}"{% else %}tabindex="0"{% endif %}
+              data-closed="{{ row.closed }}" data-open="{{ row.open }}" data-canceled="{{ row.canceled }}"
+              aria-label="{{ row.month|date:'F Y' }}: {{ row.closed }} yopildi, {{ row.open }} yopilmadi, {{ row.canceled }} bekor qilingan, {{ row.summ|money }} so'm">
+              <span class="column-stack" style="height: {{ row.height|stringformat:'.1f' }}%; animation-delay: {{ forloop.counter0 }}0ms">
+                {% if row.closed %}<i class="k-closed" style="flex: {{ row.closed }}"></i>{% endif %}
+                {% if row.open %}<i class="k-open" style="flex: {{ row.open }}"></i>{% endif %}
+                {% if row.canceled %}<i class="k-canceled" style="flex: {{ row.canceled }}"></i>{% endif %}
+                {% if row.total %}<em class="num">{{ row.total }}</em>{% endif %}
+              </span>
+              <span class="tip" aria-hidden="true">
+                <b>{{ row.month|date:"F Y" }}</b>
+                <span class="k-closed">Yopildi <strong>{{ row.closed }}</strong></span>
+                <span class="k-open">Yopilmadi <strong>{{ row.open }}</strong></span>
+                <span class="k-canceled">Bekor qilingan <strong>{{ row.canceled }}</strong></span>
+                {{ row.summ|short_money }} so'm
+              </span>
+            </a>
+            {% endfor %}
+          </div>
+          <div class="column-names" aria-hidden="true">{% for row in monthly %}<span>{{ row.month|date:"M" }}</span>{% endfor %}</div>
         </div>
-        <div class="column-names" aria-hidden="true">{% for row in monthly %}<span>{{ row.month|date:"M" }}</span>{% endfor %}</div>
         <details class="as-table">
           <summary>Jadval ko'rinishida</summary>
           <table class="data">
-            <thead><tr><th>Oy</th><th class="end">Yopilgan</th><th class="end">Ochiq</th><th class="end">Bekor qilingan</th><th class="end">Summa, so'm</th></tr></thead>
+            <thead><tr><th>Oy</th><th class="end">Yopildi</th><th class="end">Yopilmadi</th><th class="end">Bekor qilingan</th><th class="end">Summa, so'm</th></tr></thead>
             <tbody>
               {% for row in monthly %}
-              <tr><td class="main-cell">{{ row.month|date:"F Y" }}</td><td class="end num" data-label="Yopilgan">{{ row.closed }}</td><td class="end num" data-label="Ochiq">{{ row.open }}</td><td class="end num" data-label="Bekor qilingan">{{ row.canceled }}</td><td class="end num" data-label="Summa">{{ row.summ|money }}</td></tr>
+              <tr><td class="main-cell">{{ row.month|date:"F Y" }}</td><td class="end num" data-label="Yopildi">{{ row.closed }}</td><td class="end num" data-label="Yopilmadi">{{ row.open }}</td><td class="end num" data-label="Bekor qilingan">{{ row.canceled }}</td><td class="end num" data-label="Summa">{{ row.summ|money }}</td></tr>
               {% endfor %}
             </tbody>
           </table>
@@ -88,7 +93,7 @@
       </div>
       {% if recent %}
       <table class="data mt-2">
-        <thead><tr><th>Raqami</th><th>Mijoz</th><th>Sana</th><th>Holati</th><th class="end">Summa, so'm</th></tr></thead>
+        <thead><tr><th>Raqami</th><th>Sotib oluvchi</th><th>Yaratilgan vaqt</th><th>Status</th><th class="end">Summa, so'm</th></tr></thead>
         <tbody>
           {% for contract in recent %}
           <tr data-href="{% url 'contracts:detail' contract.pk %}">
@@ -109,12 +114,24 @@
 
   <div class="aside">
     <section class="card">
-      <div class="card-head"><h2>Yangi shartnoma</h2></div>
-      <div class="card-body quick-links"><ul>{% include "contracts/_new_contract_links.html" %}</ul></div>
+      <div class="card-head"><h2>So'nggi faoliyat</h2></div>
+      <div class="card-body">
+        {% if logs %}
+        <ul class="timeline">
+          {% for log in logs %}
+          <li class="dot-{{ log.event }}">
+            <time datetime="{{ log.created_at|date:'c' }}" title="{{ log.created_at|date:'d.m.Y H:i' }}">{{ log.created_at|date:"d.m.y" }}</time>
+            <div>{% if log.contract %}<a href="{% url 'contracts:detail' log.contract.pk %}">{{ log.contract.code }}</a>{% else %}Shartnoma{% endif %} - {{ log.get_event_display }}
+              <div class="small muted">{{ log.author.get_full_name|default:log.author.username }}</div></div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}<p class="muted m-0">Hali harakat yo'q.</p>{% endif %}
+      </div>
     </section>
 
     <section class="card">
-      <div class="card-head"><h2>Ko'p sotilgan mahsulotlar</h2><p>So'nggi 6 oy, summa bo'yicha</p></div>
+      <div class="card-head"><h2>Ko'p sotilgan <span class="sub">| 6 oyda, summa</span></h2></div>
       <div class="card-body">
         {% if top_products %}
         <ol class="bars">
@@ -129,22 +146,7 @@
         {% else %}<p class="muted m-0">Bu davrda sotuv bo'lmagan.</p>{% endif %}
       </div>
     </section>
-
-    <section class="card">
-      <div class="card-head"><h2>So'nggi harakatlar</h2></div>
-      <div class="card-body">
-        {% if logs %}
-        <ul class="timeline">
-          {% for log in logs %}
-          <li class="dot-{{ log.event }}">
-            {% if log.contract %}<a href="{% url 'contracts:detail' log.contract.pk %}">№ {{ log.contract.code }}</a>{% else %}Shartnoma{% endif %} {{ log.get_event_display }}
-            <div class="small muted">{{ log.author.get_full_name|default:log.author.username }}, <time datetime="{{ log.created_at|date:'c' }}">{{ log.created_at|date:"d.m.Y H:i" }}</time></div>
-          </li>
-          {% endfor %}
-        </ul>
-        {% else %}<p class="muted m-0">Hali harakat yo'q.</p>{% endif %}
-      </div>
-    </section>
   </div>
 </div>
 {% endblock %}
+{% block scripts %}<script type="module" src="{% asset 'roadstar/js/road-chart.js' %}"></script>{% endblock %}

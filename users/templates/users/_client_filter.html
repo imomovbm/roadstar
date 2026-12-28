@@ -1,6 +1,7 @@
 {# Tabs and search above a client list. Parameters: placeholder, list_url #}
 {% load ui %}
-<nav class="seg mb-3" data-live aria-label="Tekshirilganligi bo'yicha">
+<div class="card filters">
+<nav class="seg" data-live aria-label="Tekshirilganligi bo'yicha">
   {% for key, label, count in tabs %}
   <a href="{% querystring verified_status=key page=None %}" {% if key == verified_status %}aria-current="true"{% endif %}>{{ label }} <small>{{ count|money }}</small></a>
   {% endfor %}
@@ -12,5 +13,6 @@
     <input type="search" name="q" value="{{ query }}" placeholder="{{ placeholder }}" aria-label="Mijozlardan qidirish">
   </div>
   <noscript><button class="btn btn-primary">Qidirish</button></noscript>
-  <span data-live>{% if query %}<a class="btn btn-link" href="{% url list_url %}">Tozalash</a>{% endif %}</span>
+  <span data-live>{% if query %}<a class="btn btn-quiet" href="{% url list_url %}"><i class="bi bi-trash" aria-hidden="true"></i>Tozalash</a>{% endif %}</span>
 </form>
+</div>

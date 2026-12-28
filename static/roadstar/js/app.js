@@ -44,7 +44,7 @@
     $('p', dialog).textContent = options.text;
     const yes = $('[value="yes"]', dialog);
     yes.textContent = options.button || 'Tasdiqlash';
-    yes.className = `btn ${options.tone === 'danger' ? 'btn-bad-solid' : options.tone === 'good' ? 'btn-good' : 'btn-primary'}`;
+    yes.className = `btn ${options.tone === 'danger' ? 'btn-bad' : options.tone === 'good' ? 'btn-good' : 'btn-primary'}`;
     dialog.returnValue = '';
     dialog.showModal();
     return new Promise((resolve) => {
@@ -297,14 +297,26 @@
     root.dataset.bsTheme = next;
     try { localStorage.setItem('rs-theme', next); } catch { /* private window */ }
   }));
+  // Wide screens hide or show the menu and remember it. On phones it slides over the page.
   const menu = $('.menu-btn');
-  function openMenu(open) {
-    root.classList.toggle('nav-open', open);
-    menu?.setAttribute('aria-expanded', String(open));
-    if (open) $('.sidebar a').focus({ preventScroll: true });
+  const wide = matchMedia('(min-width: 992px)');
+  const menuShown = () => (wide.matches ? !root.classList.contains('menu-closed') : root.classList.contains('nav-open'));
+  function showMenu(show) {
+    if (wide.matches) {
+      root.classList.toggle('menu-closed', !show);
+      try { localStorage.setItem('rs-menu', show ? 'open' : 'closed'); } catch { /* private window */ }
+    } else {
+      root.classList.toggle('nav-open', show);
+      if (show) $('.sidebar a').focus({ preventScroll: true });
+    }
+    menu.setAttribute('aria-expanded', String(show));
   }
-  menu?.addEventListener('click', () => openMenu(true));
-  $('.backdrop')?.addEventListener('click', () => openMenu(false));
+  if (menu) {
+    menu.setAttribute('aria-expanded', String(menuShown()));
+    menu.addEventListener('click', () => showMenu(!menuShown()));
+    wide.addEventListener('change', () => { root.classList.remove('nav-open'); menu.setAttribute('aria-expanded', String(menuShown())); });
+  }
+  $('.backdrop')?.addEventListener('click', () => showMenu(false));
 
   /* ---- Search at the top ---- */
   const search = $('#global-search');
@@ -369,31 +381,13 @@
     document.addEventListener('click', (event) => { if (!search.contains(event.target)) close(); });
   }
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') openMenu(false);
+    if (event.key === 'Escape' && !wide.matches && menuShown()) showMenu(false);
     const typing = event.target.closest?.('input, textarea, select, [contenteditable="true"]');
     if ((event.key === '/' && !typing) || (event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey))) {
       if (!search) return;
       event.preventDefault();
       $('input', search).focus();
     }
-  });
-
-  /* ---- Contract text editor ---- */
-  $$('.editor').forEach((editor) => {
-    const text = $('.editor-text', editor);
-    const value = $('input[type="hidden"]', editor);
-    const bold = $('[data-bold]', editor);
-    bold.addEventListener('mousedown', (event) => event.preventDefault()); // keep the selection
-    bold.addEventListener('click', () => { text.focus(); document.execCommand('bold'); });
-    document.addEventListener('selectionchange', () => {
-      if (text.contains(getSelection().anchorNode)) bold.setAttribute('aria-pressed', document.queryCommandState('bold'));
-    });
-    // Text copied from Word brings its own fonts and tables: keep only the words.
-    text.addEventListener('paste', (event) => {
-      event.preventDefault();
-      document.execCommand('insertText', false, event.clipboardData.getData('text/plain'));
-    });
-    editor.closest('form').addEventListener('formdata', (event) => event.formData.set(value.name, text.innerHTML));
   });
 
   // A contract that was saved no longer needs its draft (see contract-form.js).

@@ -16,12 +16,14 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 from eskiz_sms.exceptions import BadRequest, HTTPError
+from docx import Document
 from openpyxl import load_workbook
 
 from contracts import notifications
+from contracts.clauses import clean_clause, simplify_html
 from contracts.models import ActivityLog, Agreement, ContractContext, ContractNew, Notification
 from contracts.services import create_contract, parse_decimal
-from contracts.utils import num_to_uz_cyrillic_text, simplify_html
+from contracts.utils import num_to_uz_cyrillic_text
 from products.models import Mahsulot
 from users.models import Client_company, Client_Person, Department, UserProfile
 
@@ -596,6 +598,51 @@ class ContractFormTests(Fixtures, TestCase):
             self.assertNotIn('<script>alert(1)', page, name)
             self.assertNotIn('onerror', page, name)
 
+    def test_formatted_clause_on_the_page_in_pdf_and_in_word(self):
+        contract = self.create()
+        page = self.client.get(reverse('contracts:context_text', args=[contract.pk, 2]))
+        self.assertContains(page, 'data-cmd="italic"')
+        texts = {f"text_{c['key']}": c['text'] for c in page.context['paragraph']['clauses']}
+        self.client.post(reverse('contracts:save_context_text'), {
+            'id': contract.pk, 'num': 2, 'header': page.context['paragraph']['header'], **texts, 'text_2': RICH_TEXT,
+        })
+        # only the changed clause is stored
+        saved = ContractContext.objects.get(contract=contract)
+        self.assertEqual((saved.value, saved.paragraph_text), (2, clean_clause(RICH_TEXT)))
+
+        html = self.detail(contract).content.decode()
+        self.assertIn('2.2. Oddiy <b>qalin</b> <i>kursiv</i> <u>chiziq</u> <s>usti</s>', html)
+        self.assertIn('<ol><li>birinchi</li><li>ikkinchi<br/>davomi</li></ol>oxiri', html)
+
+        pdf = self.client.get(reverse('contracts:pdf', args=[contract.public_token]))
+        self.assertTrue(pdf.content.startswith(b'%PDF'))
+        self.assertIn(b'TimesNewRomanPS-ItalicMT', pdf.content)
+        self.assertIn(b'TimesNewRomanPS-BoldItalicMT', pdf.content)
+
+        word = self.client.get(reverse('contracts:docx', args=[contract.public_token]))
+        paragraphs = Document(BytesIO(word.content)).paragraphs
+        lines = [p.text for p in paragraphs]
+        start = lines.index('2.2. Oddiy qalin kursiv chiziq usti ikkalasi m2 H2O')
+        self.assertEqual(lines[start + 1:start + 7], ['•\tbir', '•\tikki', 'markaz', '1.\tbirinchi', '2.\tikkinchi\ndavomi', 'oxiri'])
+        self.assertTrue(lines[start + 7].startswith('2.3. '))
+        runs = {run.text: run for run in paragraphs[start].runs}
+        self.assertTrue(runs['qalin'].bold and runs['kursiv'].italic and runs['chiziq'].underline and runs['usti'].font.strike)
+        self.assertTrue(runs['ikkalasi'].bold and runs['ikkalasi'].italic)
+
+    def test_formatted_agreement(self):
+        contract = self.create()
+        self.client.post(reverse('contracts:save_additional', args=[contract.pk]), {'text_2_1': RICH_TEXT, 'text_3_1': ' <br> '})
+        agreement = Agreement.objects.get(contract=contract)
+        page = self.client.get(reverse('contracts:additional', args=[contract.pk, agreement.pk]))
+        self.assertContains(page, '2.1. Oddiy <b>qalin</b> <i>kursiv</i>')
+        self.assertNotContains(page, '3.1. ')
+
+    def test_steps_of_the_contract_and_the_lorry(self):
+        contract = self.create()
+        page = self.detail(contract)
+        self.assertContains(page, 'class="road-truck" aria-hidden="true"')
+        self.assertContains(page, 'roadstar/js/road-truck.js')
+
     def test_canceled_pdf_opens_for_the_client_only_when_canceled(self):
         contract = self.create()
         url = reverse('contracts:canceled_pdf', args=[contract.public_token])
@@ -605,11 +652,36 @@ class ContractFormTests(Fixtures, TestCase):
         self.assertEqual(self.client.get(url).status_code, 200)
 
 
+RICH_TEXT = (
+    'Oddiy <b>qalin</b> <i>kursiv</i> <u>chiziq</u> <strike>usti</strike> <b><i>ikkalasi</i></b> m<sup>2</sup> H<sub>2</sub>O'
+    '<ul><li>bir</li><li>ikki</li></ul><div style="text-align: center;">markaz</div>'
+    '<ol><li>birinchi</li><li>ikkinchi<br>davomi</li></ol>oxiri'
+)
+
+
 class HelperTests(TestCase):
     def test_parse_decimal(self):
         for text, expected in [('1000', 1000), ('1 000 000', 1000000), ('1,000,000', 1000000),
                                ('1000,50', 0), ('', 0), ('NaN', 0), ('abc', 0)]:
             self.assertEqual(parse_decimal(text), expected, text)
+
+    def test_old_texts_keep_only_bold_and_lines(self):
+        old = 'a <i>b</i> <u>c</u><ul><li>d</li></ul><div style="text-align:center">e</div>f'
+        self.assertEqual(simplify_html(old), 'a b cd<br/>e<br/>f')
+
+    def test_editor_text_is_cleaned(self):
+        self.assertEqual(clean_clause('<div>a <b>b</b></div><div><br></div>'), 'a <b>b</b>')
+        self.assertEqual(clean_clause('a<div>b</div>'), 'a<br/>b')
+        self.assertEqual(clean_clause(' <br> '), '')
+        self.assertEqual(clean_clause(None), '')
+        self.assertEqual(
+            clean_clause('<img src=x onerror=alert(1)><script>alert(1)</script><em onclick="x()">a &lt;b&gt;</em>'),
+            '<!--rich--><i>a &lt;b&gt;</i>')
+
+    def test_rich_text_survives_saving_again(self):
+        once = clean_clause(RICH_TEXT)
+        self.assertEqual(clean_clause(once), once)
+        self.assertEqual(clean_clause(simplify_html(once)), once)
 
     def test_simplify_html(self):
         self.assertEqual(simplify_html('<b>a<b>b</b></b><i>c</i>&nbsp;& <br><strong>d'),

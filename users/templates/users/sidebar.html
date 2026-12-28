@@ -1,44 +1,73 @@
 {% load ui %}
 {% with app=request.resolver_match.app_name page=request.resolver_match.url_name %}
 <nav class="sidebar" id="sidebar" aria-label="Asosiy menyu">
-  <a class="brand" href="{% url 'users:index' %}"><img src="{% asset 'roadstar/img/logo.svg' %}" alt="">Roadstar</a>
+  <a class="org-switch" href="{% url 'users:choose_department' %}">
+    <i class="bi bi-building" aria-hidden="true"></i>
+    <span><small>Tashkilot</small>{{ profile.department.department_name|default:"Tanlanmagan" }}</span>
+  </a>
 
-  <div class="sidebar-new dropdown">
-    <button type="button" class="btn btn-lane" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-plus-lg" aria-hidden="true"></i>Yangi shartnoma</button>
-    <ul class="dropdown-menu w-100">
-      {% include "contracts/_new_contract_links.html" %}
-    </ul>
-  </div>
+  <ul class="side-nav" id="side-nav">
+    <li><a class="side-link" href="{% url 'users:index' %}" {% if app == 'users' and page == 'index' %}aria-current="page"{% endif %}><i class="bi bi-grid" aria-hidden="true"></i><span>Bosh sahifa</span></a></li>
 
-  <ul class="nav-list">
-    <li><a class="nav-item-link" href="{% url 'users:index' %}" {% if app == 'users' and page == 'index' %}aria-current="page"{% endif %}><i class="bi bi-speedometer2" aria-hidden="true"></i>Bosh sahifa</a></li>
-    <li><a class="nav-item-link" href="{% url 'contracts:index' %}" {% if app == 'contracts' %}aria-current="page"{% endif %}><i class="bi bi-file-earmark-text" aria-hidden="true"></i>Shartnomalar</a></li>
-    <li><a class="nav-item-link" href="{% url 'sms_gate:index' %}" {% if app == 'sms_gate' %}aria-current="page"{% endif %}><i class="bi bi-chat-text" aria-hidden="true"></i>SMS yuborish</a></li>
-  </ul>
+    <li>
+      <button type="button" class="side-link{% if app == 'contracts' %} is-here{% endif %}" data-bs-toggle="collapse" data-bs-target="#menu-contracts" aria-controls="menu-contracts" aria-expanded="{% if app == 'contracts' or page == 'index' and app == 'users' %}true{% else %}false{% endif %}"><i class="bi bi-menu-button-wide i-red" aria-hidden="true"></i><span>Shartnomalar</span><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+      <ul id="menu-contracts" class="side-sub collapse{% if app == 'contracts' or page == 'index' and app == 'users' %} show{% endif %}" data-bs-parent="#side-nav">
+        <li><a href="{% url 'contracts:index' %}" {% if app == 'contracts' and page == 'index' %}aria-current="page"{% endif %}>Barcha shartnomalar</a></li>
+        <li><a href="{% url 'contracts:create_contract_company' %}" {% if page == 'create_contract_company' %}aria-current="page"{% endif %}>Shartnoma tuzish (Yuridik shaxs)</a></li>
+        <li><a href="{% url 'contracts:create_contract_yatt' %}" {% if page == 'create_contract_yatt' %}aria-current="page"{% endif %}>Shartnoma tuzish (YATT)</a></li>
+        <li><a href="{% url 'contracts:create_contract_person' %}" {% if page == 'create_contract_person' %}aria-current="page"{% endif %}>Shartnoma tuzish (Jismoniy shaxs)</a></li>
+      </ul>
+    </li>
 
-  <div class="nav-title">Mijozlar</div>
-  <ul class="nav-list">
-    <li><a class="nav-item-link" href="{% url 'users:client_company' %}" {% if page == 'client_company' or page == 'create_client_company' or page == 'edit_client_company' or page == 'create_client_yatt' %}aria-current="page"{% endif %}><i class="bi bi-building" aria-hidden="true"></i>Yuridik shaxs va YATT</a></li>
-    <li><a class="nav-item-link" href="{% url 'users:client_person' %}" {% if page == 'client_person' or page == 'create_client_person' or page == 'edit_client_person' %}aria-current="page"{% endif %}><i class="bi bi-person" aria-hidden="true"></i>Jismoniy shaxslar</a></li>
-  </ul>
+    {% with here=page|in_list:"client_company,create_client_company,edit_client_company,create_client_yatt" %}
+    <li>
+      <button type="button" class="side-link{% if here %} is-here{% endif %}" data-bs-toggle="collapse" data-bs-target="#menu-companies" aria-controls="menu-companies" aria-expanded="{{ here|yesno:'true,false' }}"><i class="bi bi-people i-yellow" aria-hidden="true"></i><span>Yuridik shaxslar</span><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+      <ul id="menu-companies" class="side-sub collapse{% if here %} show{% endif %}" data-bs-parent="#side-nav">
+        <li><a href="{% url 'users:client_company' %}" {% if page == 'client_company' %}aria-current="page"{% endif %}>Yuridik shaxslar</a></li>
+        <li><a href="{% url 'users:create_client_company' %}" {% if page == 'create_client_company' %}aria-current="page"{% endif %}>Yuridik shaxs qo'shish</a></li>
+        <li><a href="{% url 'users:create_client_yatt' %}" {% if page == 'create_client_yatt' %}aria-current="page"{% endif %}>YATT qo'shish</a></li>
+      </ul>
+    </li>
+    {% endwith %}
 
-  <div class="nav-title">Ma'lumotlar</div>
-  <ul class="nav-list">
-    <li><a class="nav-item-link" href="{% url 'products:index' %}" {% if app == 'products' %}aria-current="page"{% endif %}><i class="bi bi-box-seam" aria-hidden="true"></i>Mahsulotlar</a></li>
-    <li><a class="nav-item-link" href="{% url 'users:departments' %}" {% if page == 'departments' or page == 'create_department' or page == 'edit_department' %}aria-current="page"{% endif %}><i class="bi bi-buildings" aria-hidden="true"></i>Tashkilotlar</a></li>
+    {% with here=page|in_list:"client_person,create_client_person,edit_client_person" %}
+    <li>
+      <button type="button" class="side-link{% if here %} is-here{% endif %}" data-bs-toggle="collapse" data-bs-target="#menu-persons" aria-controls="menu-persons" aria-expanded="{{ here|yesno:'true,false' }}"><i class="bi bi-person i-green" aria-hidden="true"></i><span>Jismoniy shaxslar</span><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+      <ul id="menu-persons" class="side-sub collapse{% if here %} show{% endif %}" data-bs-parent="#side-nav">
+        <li><a href="{% url 'users:client_person' %}" {% if page == 'client_person' %}aria-current="page"{% endif %}>Jismoniy shaxslar</a></li>
+        <li><a href="{% url 'users:create_client_person' %}" {% if page == 'create_client_person' %}aria-current="page"{% endif %}>Jismoniy shaxs qo'shish</a></li>
+      </ul>
+    </li>
+    {% endwith %}
+
+    {% with here=page|in_list:"departments,create_department,edit_department" %}
+    <li>
+      <button type="button" class="side-link{% if here %} is-here{% endif %}" data-bs-toggle="collapse" data-bs-target="#menu-departments" aria-controls="menu-departments" aria-expanded="{{ here|yesno:'true,false' }}"><i class="bi bi-building" aria-hidden="true"></i><span>Tashkilotlar</span><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+      <ul id="menu-departments" class="side-sub collapse{% if here %} show{% endif %}" data-bs-parent="#side-nav">
+        <li><a href="{% url 'users:departments' %}" {% if page == 'departments' %}aria-current="page"{% endif %}>Tashkilotlar ro'yxati</a></li>
+        <li><a href="{% url 'users:create_department' %}" {% if page == 'create_department' %}aria-current="page"{% endif %}>Yangi tashkilot qo'shish</a></li>
+      </ul>
+    </li>
+    {% endwith %}
+
+    <li>
+      <button type="button" class="side-link{% if app == 'products' %} is-here{% endif %}" data-bs-toggle="collapse" data-bs-target="#menu-products" aria-controls="menu-products" aria-expanded="{% if app == 'products' %}true{% else %}false{% endif %}"><i class="bi bi-bag-check" aria-hidden="true"></i><span>Mahsulotlar</span><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+      <ul id="menu-products" class="side-sub collapse{% if app == 'products' %} show{% endif %}" data-bs-parent="#side-nav">
+        <li><a href="{% url 'products:index' %}" {% if app == 'products' and page == 'index' %}aria-current="page"{% endif %}>Mahsulotlar ro'yxati</a></li>
+        <li><a href="{% url 'products:create' %}" {% if app == 'products' and page == 'create' %}aria-current="page"{% endif %}>Yangi mahsulot qo'shish</a></li>
+      </ul>
+    </li>
+
+    <li class="side-title">Sahifalar</li>
+    <li><a class="side-link" href="{% url 'sms_gate:index' %}" {% if app == 'sms_gate' %}aria-current="page"{% endif %}><i class="bi bi-envelope-open i-blue" aria-hidden="true"></i><span>SMS yuborish</span></a></li>
+    <li><a class="side-link" href="{% url 'users:user_profile' %}" {% if page == 'user_profile' %}aria-current="page"{% endif %}><i class="bi bi-person i-cyan" aria-hidden="true"></i><span>Shaxsiy kabinet</span></a></li>
     {% if request.user.is_superuser %}
-    <li><a class="nav-item-link" href="{% url 'users:create_user' %}" {% if page == 'create_user' %}aria-current="page"{% endif %}><i class="bi bi-person-plus" aria-hidden="true"></i>Yangi foydalanuvchi</a></li>
+    <li><a class="side-link" href="{% url 'users:create_user' %}" {% if page == 'create_user' %}aria-current="page"{% endif %}><i class="bi bi-person-plus i-green" aria-hidden="true"></i><span>Yangi foydalanuvchi</span></a></li>
     {% endif %}
     {% if request.user.is_staff %}
-    <li><a class="nav-item-link" href="{% url 'admin:index' %}"><i class="bi bi-gear" aria-hidden="true"></i>Admin panel</a></li>
+    <li><a class="side-link" href="{% url 'admin:index' %}"><i class="bi bi-gear" aria-hidden="true"></i><span>Admin panel</span></a></li>
     {% endif %}
+    <li><a class="side-link" href="{% url 'users:logout' %}"><i class="bi bi-box-arrow-in-left i-red" aria-hidden="true"></i><span>Chiqish</span></a></li>
   </ul>
-
-  <div class="sidebar-foot">
-    <a class="org-switch" href="{% url 'users:choose_department' %}">
-      <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
-      <span><small>Tashkilot</small>{{ profile.department.department_name|default:"Tanlanmagan" }}</span>
-    </a>
-  </div>
 </nav>
 {% endwith %}

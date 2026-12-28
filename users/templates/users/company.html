@@ -1,32 +1,28 @@
 {% extends "users/layout.html" %}
 {% load ui %}
-{% block title %}Yuridik shaxslar va YATT{% endblock %}
-{% block heading %}Yuridik shaxslar va YATT{% endblock %}
+{% block title %}Yuridik shaxslar{% endblock %}
+{% block heading %}Yuridik shaxslar{% endblock %}
 {% block actions %}
-<span data-live>{% if page.paginator.count %}<a class="btn btn-quiet" href="{% querystring export='xlsx' page=None %}" data-download="Excel fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Excelga yuklash</a>{% endif %}</span>
-<div class="dropdown">
-  <button type="button" class="btn btn-primary" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-plus-lg" aria-hidden="true"></i>Yangi mijoz</button>
-  <ul class="dropdown-menu dropdown-menu-end">
-    <li><a class="dropdown-item" href="{% url 'users:create_client_company' %}"><i class="bi bi-building" aria-hidden="true"></i><span>Yuridik shaxs<small>INN bo'yicha</small></span></a></li>
-    <li><a class="dropdown-item" href="{% url 'users:create_client_yatt' %}"><i class="bi bi-shop" aria-hidden="true"></i><span>YATT<small>JSHSHIR va pasport bo'yicha</small></span></a></li>
-  </ul>
-</div>
+<span data-live>{% if page.paginator.count %}<a class="btn btn-good" href="{% querystring export='xlsx' page=None %}" data-download="Excel fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Excelga yuklab olish</a>{% endif %}</span>
+<a class="btn btn-primary" href="{% url 'users:create_client_company' %}"><i class="bi bi-person-plus" aria-hidden="true"></i>Yuridik shaxs</a>
+<a class="btn btn-primary" href="{% url 'users:create_client_yatt' %}"><i class="bi bi-person-plus" aria-hidden="true"></i>YATT</a>
 {% endblock %}
 {% block content %}
 {% include "users/_client_filter.html" with placeholder="Nomi, INN, JSHSHIR yoki telefon" list_url="users:client_company" %}
 <div class="card" data-live>
   {% if page.object_list %}
   <table class="data">
-    <thead><tr><th>Mijoz</th><th>INN</th><th>Telefon</th><th>Direktor</th><th>Holati</th><th class="end">Shartnomalar</th></tr></thead>
+    <thead><tr><th>Nomi</th><th>Direktor</th><th>INN</th><th>Telefon</th><th>Holati</th><th class="end">Shartnomalar</th><th><span class="visually-hidden">O'zgartirish</span></th></tr></thead>
     <tbody>
       {% for client in page %}
       <tr data-href="{% url 'users:edit_client_company' client.pk %}">
         <td class="main-cell"><a href="{% url 'users:edit_client_company' client.pk %}">{{ client.client_name|default:"Nomi kiritilmagan" }}</a>{% if client.pinfl_number_if_yatt %} <span class="tag">YATT</span>{% endif %}<small>{{ client.address|default_if_none:'' }}</small></td>
+        <td class="hide-sm">{{ client.head_of_company|default_if_none:'' }}</td>
         <td class="num" data-label="INN">{{ client.tin_number|default_if_none:'' }}</td>
         <td class="num nowrap" data-label="Telefon">{{ client.phone_number|default_if_none:'' }}</td>
-        <td class="hide-sm">{{ client.head_of_company|default_if_none:'' }}</td>
         <td>{% include "users/_verified.html" %}</td>
         <td class="end num" data-label="Shartnomalar">{{ client.contract_count|money }}</td>
+        <td class="end hide-sm"><a class="btn btn-primary btn-sm btn-square" href="{% url 'users:edit_client_company' client.pk %}" aria-label="{{ client.client_name }} ma'lumotlarini o'zgartirish"><i class="bi bi-pencil-square" aria-hidden="true"></i></a></td>
       </tr>
       {% endfor %}
     </tbody>

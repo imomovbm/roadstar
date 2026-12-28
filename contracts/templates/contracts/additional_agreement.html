@@ -18,7 +18,7 @@
     <h3>1.ШАРТНОМА МАЗМУНИ.</h3>
     <p><b>Мазкур қўшимча келишув</b> {{ contract.created_date|date:"d-m-Y" }} йилдаги {{ contract.code }} шартноманинг {% for add in context %}<b>{{ add.paragraph_number }}</b>, {% endfor %}пунктларига ва реквизитларига ўзгартириш киритиш тўғрисида тузилди.</p>
     {% for add in context %}
-    <div class="mb-2"><b>{{ add.paragraph_number }}.</b> {{ add.paragraph_text|clause }}</div>
+    <div class="clause mb-2">{% numbered_clause add.paragraph_text add.paragraph_number %}</div>
     {% empty %}
     <p class="text-center">Hozircha qo'shimcha bandlar mavjud emas.</p>
     {% endfor %}
@@ -43,3 +43,4 @@
   </div>
 </div>
 {% endblock %}
+{% block here %}{{ additional.code }}-kelishuv{% endblock %}

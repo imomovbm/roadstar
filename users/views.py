@@ -48,6 +48,7 @@ def index(request):
     status = ContractNew.STATUS_FILTERS
     closed = status[ContractNew.CLOSED]
     totals = contracts.aggregate(
+        count=Count('id'),
         month_count=Count('id', filter=this_month),
         month_summ=Sum('summ', filter=this_month & Q(canceled=False)),
         last_month_count=Count('id', filter=last_month),
@@ -73,6 +74,7 @@ def index(request):
     for row in monthly:
         row['total'] = sum(row[name] for name in status)
         row['height'] = round(row['total'] / tallest * 100, 1)
+        row['last_day'] = (row['month'] + timedelta(days=31)).replace(day=1) - timedelta(days=1)
 
     top_products = list(
         ContractItem.objects
@@ -81,6 +83,8 @@ def index(request):
         .annotate(pieces=Sum('amount'), summ=Sum(F('cost') * F('amount')))
         .order_by(F('summ').desc(nulls_last=True))[:5]
     )
+    sold = ContractItem.objects.filter(deleted=False, contract__in=contracts.filter(canceled=False)).aggregate(
+        pieces=Sum('amount'), kinds=Count('item', distinct=True))
     best = max((row['summ'] or 0 for row in top_products), default=0) or 1
     for row in top_products:
         row['width'] = round((row['summ'] or 0) / best * 100, 1)
@@ -97,6 +101,7 @@ def index(request):
         "profile": profile,
         "everyone": everyone,
         "totals": totals,
+        "sold": sold,
         "customers": totals['companies'] + totals['persons'],
         "monthly": monthly,
         "tallest": tallest,
@@ -289,7 +294,7 @@ def _client_list(request, model, contracts_name, template, export_columns):
         "page": paginate(request, clients),
         "query": query,
         "verified_status": verified,
-        "tabs": [('all', 'Barchasi', counts['all']), ('true', 'Tekshirilgan', counts['true']),
+        "tabs": [('all', 'Umumiy', counts['all']), ('true', 'Tekshirilgan', counts['true']),
                  ('false', 'Tekshirilmagan', counts['false'])],
     })
 
