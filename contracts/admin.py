@@ -1,9 +1,11 @@
 from django.contrib import admin
+from django.urls import reverse
 from django.utils.html import format_html
 from .models import (
     ContractNew, ContractContext, ContractItem,
-    ActivityLog, Agreement, AgreementContext
+    ActivityLog, Agreement, AgreementContext, Notification
 )
+from .notifications import resend
 
 # ===================
 # HELPER FUNCTIONS & ACTIONS
@@ -65,6 +67,7 @@ class ContractNewAdmin(admin.ModelAdmin):
         "id", "code", "is_public_icon", "summ", "author", "partner", 
         "done_deal", "deleted", "canceled", "client_company", "client_person"
     )
+    list_select_related = ("author", "partner", "client_company", "client_person")
 
 @admin.register(ContractContext)
 class ContractContextAdmin(admin.ModelAdmin):
@@ -78,7 +81,7 @@ class ContractContextAdmin(admin.ModelAdmin):
 class AgreementAdmin(admin.ModelAdmin):
     """Admin for additional agreements on contracts."""
     list_display = ("id", "contract", "deleted", "created_date")
-    search_fields = ("contract__code", "paragraph_number", "paragraph_text")
+    search_fields = ("contract__code", "code")
     list_filter = ("deleted",)
     autocomplete_fields = ["contract"]
 
@@ -86,7 +89,7 @@ class AgreementAdmin(admin.ModelAdmin):
 class AgreementContextAdmin(admin.ModelAdmin):
     """Admin for additional agreements on contracts."""
     list_display = ("id", "agreement_num","paragraph_number", "paragraph_text", "deleted")
-    search_fields = ("agreement__id", "paragraph_number", "paragraph_text")
+    search_fields = ("agreement_num__contract__code", "paragraph_number", "paragraph_text")
     list_filter = ("deleted",)
     autocomplete_fields = ["agreement_num"]
 
@@ -105,9 +108,26 @@ class ContractItemAdmin(admin.ModelAdmin):
     autocomplete_fields = ["contract", "item"]
 
     def contract_link(self, obj):
-        url = f"/admin/contracts/contractnew/{obj.contract.id}/change/"
-        return format_html(f'<a href="{url}">{obj.contract.code}</a>')
+        url = reverse("admin:contracts_contractnew_change", args=[obj.contract_id])
+        return format_html('<a href="{}">{}</a>', url, obj.contract.code)
     contract_link.short_description = "Contract"
 
 # If you want ContractItem in main admin sidebar (not just inline), register separately:
 admin.site.register(ContractItem, ContractItemAdmin)
+
+
+@admin.action(description="Send again")
+def send_again(modeladmin, request, queryset):
+    for notification in queryset.select_related("contract"):
+        resend(notification)
+
+
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    """E-mail and SMS queue."""
+    list_display = ("id", "contract", "channel", "recipient", "status", "attempts", "last_error", "created_at", "sent_at")
+    list_filter = ("status", "channel")
+    search_fields = ("contract__code", "recipient")
+    list_select_related = ("contract",)
+    raw_id_fields = ("contract",)
+    actions = [send_again]

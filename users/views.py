@@ -1,4 +1,8 @@
-from django.contrib.auth import authenticate, login, logout
+import logging
+import re
+
+from django.conf import settings
+from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models.functions import TruncMonth
@@ -11,10 +15,11 @@ from .forms import CustomUserForm
 from datetime import datetime, timedelta
 import requests
 from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
+from django.core.exceptions import PermissionDenied
 from django.contrib.auth import get_user_model
-from django.contrib.auth.hashers import check_password
+
 User = get_user_model()
+logger = logging.getLogger(__name__)
 
 @login_required
 def index(request):
@@ -22,22 +27,17 @@ def index(request):
         return redirect("users:login")  
     profile = get_object_or_404(UserProfile, user=request.user)
 
-    contracts = ContractNew.objects.count()
-    done_deal = ContractNew.objects.filter(done_deal=True).count()
+    done = Q(done_deal=True)
+    totals = ContractNew.objects.aggregate(
+        contracts=Count('id'),
+        closed=Count('id', filter=done),
+        # Company and person ids come from different tables, so count them apart.
+        companies=Count('client_company', distinct=True, filter=done),
+        persons=Count('client_person', distinct=True, filter=done),
+    )
     sold_items = ContractItem.objects.filter(deleted=False).count()
     items = Mahsulot.objects.filter(deleted=False).count()
 
-    # Unique client count from done deals
-    done_clients_company_ids = ContractNew.objects.filter(
-        done_deal=True, client_company__isnull=False
-    ).values_list('client_company_id', flat=True)
-
-    done_clients_person_ids = ContractNew.objects.filter(
-        done_deal=True, client_person__isnull=False
-    ).values_list('client_person_id', flat=True)
-
-    done_customers = len(set(done_clients_company_ids) | set(done_clients_person_ids))
-    
     # calculating 6 months statistics
     six_months_ago = datetime.today().replace(day=1) - timedelta(days=180)
     monthly_stats = (
@@ -53,16 +53,16 @@ def index(request):
         .order_by('month')
     )
 
-    logs = ActivityLog.objects.order_by('-created_at')[:10]  # Latest 10 logs
+    logs = ActivityLog.objects.select_related('content_type').order_by('-created_at')[:10]  # Latest 10 logs
 
 
     return render(request, "users/index.html", {
         "profile": profile,
-        "contracts_count": contracts,
-        "done_deal":done_deal,
+        "contracts_count": totals['contracts'],
+        "done_deal": totals['closed'],
         "items" : items,
         "sold_items" : sold_items,
-        "done_customers": done_customers,
+        "done_customers": totals['companies'] + totals['persons'],
         "monthly_stats" : monthly_stats, 
         "logs": logs
     })   
@@ -128,15 +128,19 @@ def user_profile(request):
         "profile": profile
     })
 
+@login_required
 def create_user_view(request):
+    if not request.user.is_superuser:
+        raise PermissionDenied
     if request.method == 'POST':
         form = CustomUserForm(request.POST)
         if form.is_valid():
             form.save()
-            return redirect('user_list')  # or any other success page
+            messages.success(request, "Yangi foydalanuvchi yaratildi.")
+            return redirect('users:index')
     else:
         form = CustomUserForm()
-    return render(request, 'create_user.html', {'form': form})
+    return render(request, 'users/create_user.html', {'form': form})
 
 
 
@@ -197,9 +201,11 @@ def save_password(request):
         # Set new password
         user.set_password(new_password)
         user.save()
+        update_session_auth_hash(request, user)  # stay logged in
 
         messages.success(request, "Yangi parol muvaffaqiyatli saqlandi.")
-        return redirect("users:user_profile")
+
+    return redirect("users:user_profile")
     
     
 @login_required
@@ -295,7 +301,7 @@ def save_client_person(request):
     if request.method == "POST":
         person_id = request.POST.get("person_id")
         pinfl = request.POST.get("pinfl")  # primary lookup now
-        tin = request.POST.get("tin_number")
+        tin = request.POST.get("tin_number") or None
 
         if person_id:
             # Editing existing person
@@ -327,13 +333,13 @@ def save_client_person(request):
         else:
             messages.info(request, "Fuqaro ma'lumotlari yangilandi.")
 
-        return redirect("users:client_person")
+    return redirect("users:client_person")
     
 @login_required
 def edit_client_person(request, pk):
     profile = get_object_or_404(UserProfile, user=request.user)
     person = get_object_or_404(Client_Person, pk=pk)
-    contracts = ContractNew.objects.filter(client_person=person, partner=profile.department, deleted=False).order_by('-id')
+    contracts = ContractNew.objects.filter(client_person=person, partner=profile.department, deleted=False).prefetch_related('agreement').order_by('-id')
 
     return render(request, "users/add_person.html", {
         "profile": profile,
@@ -348,15 +354,6 @@ def create_client_company(request):
     profile = get_object_or_404(UserProfile, user=request.user)
 
     return render(request, "users/add_company.html", {
-        "profile": profile
-    }) 
-
-@login_required
-def create_client_yatt(request):
-
-    profile = get_object_or_404(UserProfile, user=request.user)
-
-    return render(request, "users/add_yatt.html", {
         "profile": profile
     }) 
 
@@ -397,14 +394,14 @@ def save_client_company(request):
         else:
             messages.info(request, "Mijoz ma'lumotlari yangilandi.")
 
-        return redirect("users:client_company")
+    return redirect("users:client_company")
 
 
 @login_required
 def edit_client_company(request, pk):
     profile = get_object_or_404(UserProfile, user=request.user)
     client = get_object_or_404(Client_company, pk=pk)
-    contracts = ContractNew.objects.filter(client_company=client, partner=profile.department, deleted=False).order_by('-id')
+    contracts = ContractNew.objects.filter(client_company=client, partner=profile.department, deleted=False).prefetch_related('agreement').order_by('-id')
     if client.pinfl_number_if_yatt:
         return render(request, "users/add_yatt.html", {
             "profile": profile,
@@ -417,29 +414,34 @@ def edit_client_company(request, pk):
     "contracts": contracts
     })
 
-@csrf_exempt
+@login_required
 def fetch_company_data(request):
-    pinfl = request.GET.get('pinfl')
-    passport_series = request.GET.get('passport_series', '')
-    tin = request.GET.get('tin')
+    pinfl = request.GET.get('pinfl', '').strip()
+    passport = request.GET.get('passport_series', '').strip()
+    tin = request.GET.get('tin', '').strip()
 
-    if passport_series:
-        passport_seria = passport_series[:2]   # first 2 chars
-        passport_number = passport_series[2:]  # rest
-
-    if pinfl:
-        url = f"https://my3.soliq.uz/api/remote-access-api/entrepreneur/info/{pinfl}?passportSeries={passport_seria}&passportNumber={passport_number}"
-    elif tin:
-        url = f"https://my3.soliq.uz/api/remote-access-api/company/info/{tin}?type=full"
+    api = "https://my3.soliq.uz/api/remote-access-api"
+    if re.fullmatch(r'\d{14}', pinfl) and re.fullmatch(r'[A-Za-z]{2}\d{7}', passport):
+        url = f"{api}/entrepreneur/info/{pinfl}"
+        params = {'passportSeries': passport[:2], 'passportNumber': passport[2:]}
+    elif re.fullmatch(r'\d{9,14}', tin):
+        url = f"{api}/company/info/{tin}"
+        params = {'type': 'full'}
     else:
-        return JsonResponse({'error': 'INN yoki JSHSHIR kiriting'}, status=400)
-    
-    headers = {
-        "X-API-KEY": "6a70e885-3387-49ca-8dd2-54a3242604d7",
-        "Content-Type": "application/json"
-    }
+        return JsonResponse({'error': "INN yoki JSHSHIR va passport to'g'ri kiritilmagan"}, status=400)
 
-    response = requests.get(url, headers=headers)
+    if not settings.SOLIQ_API_KEY:
+        logger.error("SOLIQ_API_KEY is missing from .env")
+        return JsonResponse({'error': "Soliq xizmati sozlanmagan"}, status=503)
+
+    try:
+        response = requests.get(
+            url, params=params, timeout=(5, 15),
+            headers={"X-API-KEY": settings.SOLIQ_API_KEY, "Content-Type": "application/json"},
+        )
+    except requests.RequestException:
+        logger.exception("soliq.uz lookup failed")
+        return JsonResponse({'error': "Soliq xizmati javob bermadi"}, status=502)
 
     try:
         data = response.json()  # ✅ try parsing JSON
@@ -461,11 +463,11 @@ def fetch_company_data(request):
         }, status=response.status_code)
 
 
-@csrf_exempt
+@login_required
 def check_company(request):
     tin = request.GET.get("tin")
-    yatt = request.GET.get("yatt")
-    if not [tin, yatt]:
+    yatt = request.GET.get("yatt") or request.GET.get("pinfl")
+    if not tin and not yatt:
         return JsonResponse({'exists': False}, status=400)
     company = None
     if tin:
@@ -478,6 +480,7 @@ def check_company(request):
             'exists': True, 
             'type': 'Yuridik shaxs', 
             'pinfl_number': company.pinfl_number_if_yatt, 
+            'passport_series': company.passport_series_number_if_yatt,
             'tin_number': company.tin_number, 
             'name': company.client_name, 
             'address': company.address, 
@@ -494,7 +497,7 @@ def check_company(request):
         return JsonResponse({'exists': False}, status=404)
 
 
-@csrf_exempt
+@login_required
 def check_person(request):
     pinfl = request.GET.get("pinfl")
     if not pinfl:
@@ -570,7 +573,7 @@ def save_department(request):
             messages.success(request, "Yangi tashkilot saqlandi.")
         else:
             messages.info(request, "Tashkilot ma'lumotlari yangilandi.")
-        return redirect("users:departments")
+    return redirect("users:departments")
 
 @login_required
 def edit_department(request, pk):

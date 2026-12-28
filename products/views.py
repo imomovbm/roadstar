@@ -1,5 +1,6 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
+from users.decorators import department_required
 from users.models import UserProfile
 from .models import Mahsulot
 from django.shortcuts import get_object_or_404, render, redirect
@@ -7,10 +8,10 @@ from django.contrib import messages
 
 
 # Create your views here.
-@login_required
+@department_required
 def index(request):
     
-    profile = UserProfile.objects.select_related('user').get(user=request.user)
+    profile = request.profile
     category = profile.department.category
     product = Mahsulot.objects.filter(category=category)
     # Order and limit
@@ -58,8 +59,7 @@ def save_product(request):
         else:
             messages.warning(request, "Mahsulot ma'lumotlari yangilandi.")
 
-        return redirect("products:index")
-    # … handle GET or other methods if needed
+    return redirect("products:index")
 
 @login_required
 def edit_product(request, pk):

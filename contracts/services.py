@@ -1,0 +1,188 @@
+"""Contract creation and editing, shared by the company, YATT and person forms."""
+import re
+from decimal import Decimal, InvalidOperation
+
+from django.contrib.contenttypes.models import ContentType
+from django.db import transaction
+
+from users.models import Client_company, Client_Person, Department
+from .models import ActivityLog, ContractItem, ContractNew
+from .notifications import notify_contract_created
+
+COMPANY_FIELDS = [
+    'client_name', 'address', 'account_number', 'bank_address',
+    'mfo', 'phone_number', 'email', 'head_of_company',
+]
+
+
+def _text(post, name):
+    return (post.get(name) or '').strip()
+
+
+def _by_pk(model, pk):
+    return model.objects.filter(pk=pk).first() if pk and pk.isdigit() else None
+
+
+def parse_decimal(value):
+    """'1 000 000' and '1,000,000' are both a million. Unreadable input is 0."""
+    value = re.sub(r'\s', '', value or '')
+    if re.fullmatch(r'\d{1,3}(,\d{3})+(\.\d+)?', value):
+        value = value.replace(',', '')
+    try:
+        number = Decimal(value)
+    except InvalidOperation:
+        return Decimal(0)
+    return number if number.is_finite() else Decimal(0)
+
+
+def parse_items(post):
+    """Return ([(product_id, cost, amount)], total) from the submitted rows."""
+    rows, total = [], Decimal(0)
+    for pid, cost_text, amount_text in zip(
+        post.getlist('product[]'), post.getlist('cost[]'), post.getlist('amount[]')
+    ):
+        if not pid.isdigit():
+            continue
+        cost = parse_decimal(cost_text)
+        try:
+            amount = int(re.sub(r'\s', '', amount_text))
+        except ValueError:
+            amount = 0
+        rows.append((int(pid), cost, amount))
+        total += cost * amount
+    return rows, total
+
+
+def _save_items(contract, rows):
+    ContractItem.objects.bulk_create([
+        ContractItem(contract=contract, item_id=pid, cost=cost, amount=amount)
+        for pid, cost, amount in rows
+    ])
+
+
+def log_activity(user, event, contract):
+    ActivityLog.objects.create(
+        author=user,
+        event=event,
+        content_type=ContentType.objects.get_for_model(ContractNew),
+        object_id=contract.pk,
+    )
+
+
+def next_contract_code(department):
+    """
+    The number after the department's latest contract. Call it inside a
+    transaction: the department row is locked until commit, so two people
+    creating a contract at the same moment cannot get the same number.
+    """
+    Department.objects.select_for_update(no_key=True).get(pk=department.pk)
+    last_code = (
+        ContractNew.objects.filter(partner=department)
+        .order_by('-pk').values_list('code', flat=True).first()
+    )
+    digits = re.match(r'\d+', last_code or '')
+    return str(int(digits.group()) + 1 if digits else 1)
+
+
+def save_company_client(post, is_yatt=False):
+    """Find the company or YATT the form describes and update it, or create it."""
+    tin = _text(post, 'tin_number') or None
+    pinfl = _text(post, 'pinfl_number') if is_yatt else ''
+
+    client = _by_pk(Client_company, post.get('client_id'))
+    if client:
+        # The hidden id can be left over from an earlier lookup. If the number
+        # on the form belongs to someone else, never overwrite this client.
+        if is_yatt and pinfl and client.pinfl_number_if_yatt:
+            same = pinfl == client.pinfl_number_if_yatt
+        else:
+            same = not tin or not client.tin_number or tin == client.tin_number
+        if not same:
+            client = None
+    if client is None and pinfl:
+        client = Client_company.objects.filter(pinfl_number_if_yatt=pinfl).first()
+    if client is None and tin:
+        client = Client_company.objects.filter(tin_number=tin).first()
+    if client is None:
+        client = Client_company()
+
+    for field in COMPANY_FIELDS:
+        setattr(client, field, _text(post, field))
+    client.tin_number = tin
+    client.verified = post.get('verified', 'false').lower() == 'true'
+    if is_yatt:
+        client.pinfl_number_if_yatt = pinfl or client.pinfl_number_if_yatt
+        client.passport_series_number_if_yatt = (
+            _text(post, 'passport_series') or client.passport_series_number_if_yatt
+        )
+    client.save()
+    return client
+
+
+def get_or_create_person_client(post):
+    pinfl = _text(post, 'pinfl_number')
+    tin = _text(post, 'tin_number') or None
+
+    person = _by_pk(Client_Person, post.get('person_id'))
+    if person and pinfl and person.pinfl != pinfl:
+        person = None  # id left over from an earlier lookup
+    if person is None and pinfl:
+        person = Client_Person.objects.filter(pinfl=pinfl).first()
+    if person is None and tin:
+        person = Client_Person.objects.filter(tin_number=tin).first()
+    if person is None:
+        person = Client_Person.objects.create(
+            client_name=_text(post, 'client_name'),
+            address=_text(post, 'address'),
+            tin_number=tin,
+            passport_number=_text(post, 'passport_number'),
+            phone_number=_text(post, 'phone_number'),
+            head_of_company=_text(post, 'head_of_company'),
+            email=_text(post, 'email'),
+            verified=post.get('verified', 'false').lower() == 'true',
+            pinfl=pinfl,
+        )
+    return person
+
+
+def create_contract(user, department, post, kind):
+    """
+    Save the client, contract, items and log entry in one transaction and queue
+    the e-mail and SMS. No network call happens here.
+    """
+    rows, total = parse_items(post)
+    with transaction.atomic():
+        if kind == 'person':
+            client = {'client_person': get_or_create_person_client(post)}
+        else:
+            client = {'client_company': save_company_client(post, is_yatt=kind == 'yatt')}
+        contract = ContractNew.objects.create(
+            author=user,
+            partner=department,
+            manager=_text(post, 'manager'),
+            is_public=post.get('is_public') == 'true',
+            code=next_contract_code(department),
+            summ=total,
+            **client,
+        )
+        _save_items(contract, rows)
+        log_activity(user, 'create', contract)
+        notify_contract_created(contract)
+    return contract
+
+
+def update_contract(user, department, contract, post, kind):
+    rows, total = parse_items(post)
+    with transaction.atomic():
+        if kind == 'person':
+            contract.client_person = _by_pk(Client_Person, post.get('person_id')) or contract.client_person
+        else:
+            contract.client_company = _by_pk(Client_company, post.get('client_id')) or contract.client_company
+        contract.manager = _text(post, 'manager')
+        contract.partner = department
+        contract.summ = total
+        contract.save()
+        contract.contract_items.all().delete()
+        _save_items(contract, rows)
+        log_activity(user, 'edit', contract)
+    return contract

@@ -30,6 +30,8 @@ urlpatterns = [
     path("edit/yatt/<int:pk>/", login_required(views.edit_contract_company), name="edit_contract_yatt"),
     path("edit/person/<int:pk>/", login_required(views.edit_contract_person), name="edit_contract_person"),
 
+    path("notifications/<int:pk>/resend/", login_required(views.resend_notification), name="resend_notification"),
+
     path("public/<int:pk>/", login_required(views.make_public_contract), name="public_contract"),
     path("public/<int:pk>/agreement/<int:num>", login_required(views.make_public_agreement), name="public_agreement"),
     

@@ -1,27 +1,35 @@
-from django.shortcuts import render, redirect, get_object_or_404
-# Create your views here.
-from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_POST
-from users.models import UserProfile, Client_company, Client_Person
-from django.utils.dateparse import parse_date
-from .models import ContractNew, ContractItem, ContractContext, ActivityLog, Agreement, AgreementContext
-from products.models import Mahsulot 
-from django.contrib import messages
 from datetime import timedelta
-from decimal import Decimal
-from django.views.decorators.csrf import csrf_exempt
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db import DataError, IntegrityError
 from django.http import HttpResponse
-from contracts.utils import *
-import re
-from django.contrib.contenttypes.models import ContentType
-from datetime import date
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.dateparse import parse_date
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+
+from products.models import Mahsulot
+from users.decorators import department_required
+from users.models import UserProfile
+from .models import (
+    Agreement, AgreementContext, ContractContext, ContractItem, ContractNew, Notification,
+)
+from .notifications import notify_contract_status, resend
+from .services import create_contract, log_activity, update_contract
+from .utils import (
+    clean_html_text, generate_agreement_pdf, generate_contract_canceled_pdf,
+    generate_contract_docx, generate_contract_pdf, get_default_paragraph_text,
+    get_qr_agreement_base64, get_qr_image_base64,
+)
 
 
-@login_required
+@department_required
 def index(request): 
-
-    profile = UserProfile.objects.select_related('user').get(user=request.user)
-    contracts = ContractNew.objects.filter(deleted=False, partner = profile.department.pk)
+    profile = request.profile
+    contracts = ContractNew.objects.filter(
+        deleted=False, partner=profile.department
+    ).select_related('author', 'partner', 'client_company', 'client_person')
 
     date_range = request.GET.get("date_range")
     if date_range:
@@ -59,619 +67,91 @@ def index(request):
     })
 
 
-@login_required
-def edit_contract_company(request, pk):
-    # 1) Fetch the contract + lookup lists
+CREATE_TEMPLATES = {
+    'company': 'contracts/create_contract_company.html',
+    'yatt': 'contracts/create_contract_yatt.html',
+    'person': 'contracts/create_contract_person.html',
+}
+SAVE_ERROR = (
+    "Ma'lumotlarni saqlab bo'lmadi: INN yoki JSHSHIR boshqa mijozga tegishli "
+    "yoki maydonlardan biri noto'g'ri to'ldirilgan."
+)
+
+
+def _create_contract_view(request, kind):
+    profile = request.profile
+    if request.method == 'POST':
+        try:
+            contract = create_contract(request.user, profile.department, request.POST, kind)
+        except (IntegrityError, DataError):
+            messages.error(request, SAVE_ERROR)
+            return redirect(request.path)
+        return redirect('contracts:detail', pk=contract.pk)
+
+    items = Mahsulot.objects.filter(
+        deleted=False, category=profile.department.category
+    ).order_by('item_name')
+    return render(request, CREATE_TEMPLATES[kind], {"profile": profile, "items": items})
+
+
+def _edit_contract_view(request, pk, kind):
+    profile = request.profile
     contract = get_object_or_404(ContractNew, pk=pk)
-    profile  = UserProfile.objects.select_related('user').get(user=request.user)
-    items    = Mahsulot.objects.filter(deleted=False).order_by('item_name')
-    if contract.done_deal == True:
-        return redirect('contracts:detail', pk=contract.pk)
-    
-    if request.method == "POST":
-        # — resolve client_id just like in create —
-        client_id = request.POST.get('client_id')
-        contract.client_company = Client_company.objects.get(pk=client_id)
-        
-        # — update other simple fields —
-        contract.manager = request.POST.get('manager', "").strip()
-        contract.partner = profile.department
-
-        # — 1) Flush out old items — 
-        contract.contract_items.all().delete()
-
-        # — 2) Recreate items & recompute total —
-        total = Decimal(0)
-        product_ids = request.POST.getlist('product[]')
-        costs       = request.POST.getlist('cost[]')
-        amounts     = request.POST.getlist('amount[]')
-
-        for pid, cost_str, qty_str in zip(product_ids, costs, amounts):
-            try:
-                cost = Decimal(cost_str)
-            except:
-                cost = Decimal(0)
-            try:
-                qty = int(qty_str)
-            except:
-                qty = 0
-
-            total += cost * qty
-
-            ContractItem.objects.create(
-                contract=contract,
-                item_id=pid,
-                cost=cost,
-                amount=qty,
-            )
-
-        # — 3) Save the new sum & contract changes —
-        contract.summ = total
-        contract.save()
-
-        if contract:
-            ActivityLog.objects.create(
-                author=request.user,
-                event='edit',
-                content_type=ContentType.objects.get_for_model(ContractNew),
-                object_id=contract.pk,
-            )   
-
+    if contract.done_deal:
         return redirect('contracts:detail', pk=contract.pk)
 
-    # GET → render the same form, passing in `contract` so the template
-    # can pre-fill all values
-    return render(request, "contracts/create_contract_company.html", {
+    if request.method == 'POST':
+        try:
+            update_contract(request.user, profile.department, contract, request.POST, kind)
+        except (IntegrityError, DataError):
+            messages.error(request, SAVE_ERROR)
+            return redirect(request.path)
+        return redirect('contracts:detail', pk=contract.pk)
+
+    return render(request, CREATE_TEMPLATES[kind], {
         "profile": profile,
         "contract": contract,
         "client": contract.client_company,
-        "items": items,
-    })
-
-
-@login_required
-def edit_contract_person(request, pk):
-    # 1) Fetch the contract + lookup lists
-    contract = get_object_or_404(ContractNew, pk=pk)
-    profile  = UserProfile.objects.select_related('user').get(user=request.user)
-    items    = Mahsulot.objects.filter(deleted=False).order_by('item_name')
-    if contract.done_deal == True:
-        return redirect('contracts:detail', pk=contract.pk)
-    
-    if request.method == "POST":
-        # — resolve client_id just like in create —
-        person_id = request.POST.get('person_id')
-        contract.client_person = Client_Person.objects.get(pk=person_id)
-        
-        # — update other simple fields —
-        contract.manager = request.POST.get('manager', "").strip()
-        contract.partner = profile.department
-
-        # — 1) Flush out old items — 
-        contract.contract_items.all().delete()
-
-        # — 2) Recreate items & recompute total —
-        total = Decimal(0)
-        product_ids = request.POST.getlist('product[]')
-        costs       = request.POST.getlist('cost[]')
-        amounts     = request.POST.getlist('amount[]')
-
-        for pid, cost_str, qty_str in zip(product_ids, costs, amounts):
-            try:
-                cost = Decimal(cost_str)
-            except:
-                cost = Decimal(0)
-            try:
-                qty = int(qty_str)
-            except:
-                qty = 0
-
-            total += cost * qty
-
-            ContractItem.objects.create(
-                contract=contract,
-                item_id=pid,
-                cost=cost,
-                amount=qty,
-            )
-
-        # — 3) Save the new sum & contract changes —
-        contract.summ = total
-        contract.save()
-
-        if contract:
-            ActivityLog.objects.create(
-                author=request.user,
-                event='edit',
-                content_type=ContentType.objects.get_for_model(ContractNew),
-                object_id=contract.pk,
-            )   
-
-        return redirect('contracts:detail', pk=contract.pk)
-
-    # GET → render the same form, passing in `contract` so the template
-    # can pre-fill all values
-    return render(request, "contracts/create_contract_person.html", {
-        "profile": profile,
-        "contract": contract,
         "person": contract.client_person,
-        "items": items,
+        "items": Mahsulot.objects.filter(deleted=False).order_by('item_name'),
     })
 
 
-@login_required
+@department_required
 def create_contract_company(request):
-    profile = UserProfile.objects.select_related('user').get(user=request.user)
-    items = Mahsulot.objects.filter(deleted=False,category=profile.department.category).order_by('item_name')
-
-    if request.method == 'POST':
-        client_id = request.POST.get('client_id')
-        tin_number = request.POST.get('tin_number')
-        verified = request.POST.get('verified', 'false').lower() == 'true'
-
-        client_company = None
-        # 1. Try to get by ID
-        if client_id:
-            try:
-                client_company = Client_company.objects.get(pk=client_id)
-            except Client_company.DoesNotExist:
-                pass
-        # 3. Try to get by TIN
-        if not client_company and tin_number:
-            try:
-                client_company = Client_company.objects.get(tin_number=tin_number)
-            except Client_company.DoesNotExist:
-                pass
-        # 4. If not found, create new
-        if not client_company:
-            client_company = Client_company.objects.create(
-                client_name=request.POST.get('client_name'),
-                address=request.POST.get('address'),
-                tin_number=tin_number,
-                account_number=request.POST.get('account_number'),
-                bank_address=request.POST.get('bank_address'),
-                mfo=request.POST.get('mfo'),
-                phone_number=request.POST.get('phone_number'),
-                email=request.POST.get('email'),
-                head_of_company=request.POST.get('head_of_company'),
-                verified=verified,
-            )
-        else:
-            # If found, update all fields
-            client_company.client_name = request.POST.get('client_name')
-            client_company.address = request.POST.get('address')
-            client_company.tin_number = tin_number
-            client_company.account_number = request.POST.get('account_number')
-            client_company.bank_address = request.POST.get('bank_address')
-            client_company.mfo = request.POST.get('mfo')
-            client_company.phone_number = request.POST.get('phone_number')
-            client_company.email = request.POST.get('email')
-            client_company.head_of_company = request.POST.get('head_of_company')
-            client_company.verified = verified
-            client_company.save()
+    return _create_contract_view(request, 'company')
 
 
-        manager_post = request.POST.get('manager', '').strip()
-        is_public_post = request.POST.get("is_public") == "true"
-
-        # 4) Build the code: "<pk>/<director-initials>"
-        last_contract = ContractNew.objects.filter(partner=profile.department).order_by("-pk").first()
-        last_code_num = int(last_contract.code) if (last_contract and last_contract.code) else 0
-
-        # 3) Create the bare ContractNew (code & summ will be set after)
-        contract = ContractNew.objects.create(
-            author=request.user,
-            partner = profile.department,
-            manager=manager_post,
-            client_company=client_company,
-            is_public = is_public_post,
-            code=str(last_code_num + 1)
-        )
-
-
-        # 5) Process line items & compute total sum
-        total = Decimal(0)
-        product_ids = request.POST.getlist('product[]')
-        costs       = request.POST.getlist('cost[]')
-        amounts     = request.POST.getlist('amount[]')
-
-        for pid, cost_str, qty_str in zip(product_ids, costs, amounts):
-            # parse values safely
-            try:
-                cost = Decimal(cost_str)
-            except:
-                cost = Decimal(0)
-            try:
-                qty = int(qty_str)
-            except:
-                qty = 0
-
-            line_total = cost * qty
-            total += line_total
-
-            # create each ContractItem
-            ContractItem.objects.create(
-                contract=contract,
-                item_id=pid,
-                cost=cost,
-                amount=qty,
-            )
-
-        # 6) Save the aggregate sum and code
-        contract.summ = total
-        contract.save()
-
-        
-        if contract:
-            ActivityLog.objects.create(
-                author=request.user,
-                event='create',
-                content_type=ContentType.objects.get_for_model(ContractNew),
-                object_id=contract.pk,
-            )
-
-        today = date.today()
-        if client_company.email:
-            pdf_file = generate_contract_pdf(contract.pk)  # must return BytesIO
-
-            subject = f"{contract.code} shartnoma"
-            body = (
-                f"Hurmatli tadbirkor {client_company.client_name}, siz va "
-                f"{contract.partner.department_name} bilan {today} da tuzilgan "
-                f"summasi {contract.summ:,} so'm {contract.code} raqamli shartnoma imzolash uchun yuborildi."
-                f"Quyida biz sizga shartnomani ilova qilib yuboryapmiz."
-            ) 
-             
-            send_custom_email_with_attachment(
-                subject=subject,
-                body=body,
-                recipient_list=[client_company.email],
-                sender_email=f"{profile.department.email}",  
-                sender_password=f"{profile.department.app_password}",
-                pdf_file=pdf_file,
-                filename=f"{client_company.client_name}_{contract.code}.pdf"
-            )
-
-        try:
-            link = ''
-            if contract.public_token:
-                link = f"https://roadstar.uz/contracts/public-pdf/{contract.public_token}/"
-
-            if client_company.phone_number:
-                
-
-                # First message: greeting and contract info
-                message = (
-                    f"Hurmatli tadbirkor {client_company.client_name}, siz va "
-                    f"{contract.partner.department_name} bilan {today} da tuzilgan "
-                    f"summasi {contract.summ:,} so'm {contract.code}-raqamli shartnoma imzolash uchun Didox orqali yuborildi. "
-                    f"Shartnomani yuklash: {link}"
-                )
-
-                send_sms_ibnux(client_company.phone_number, message)
-        except:
-            messages.warning(request, "SMS yuborishda xatolik!")
-
-        return redirect('contracts:detail', pk=contract.pk)
-    
-    return render(request, "contracts/create_contract_company.html", {
-    "profile": profile,
-    "items": items,
-    })
-
-@login_required
+@department_required
 def create_contract_yatt(request):
-    profile = UserProfile.objects.select_related('user').get(user=request.user)
-    items = Mahsulot.objects.filter(deleted=False,category=profile.department.category).order_by('item_name')
-
-    if request.method == 'POST':
-        client_id = request.POST.get('client_id')
-        pinfl_number = request.POST.get('pinfl_number')
-        passport_series = request.POST.get('passport_series')
-        tin_number = request.POST.get('tin_number')
-        verified = request.POST.get('verified', 'false').lower() == 'true'
-
-        client_company = None
-        # 1. Try to get by ID
-        if client_id:
-            try:
-                client_company = Client_company.objects.get(pk=client_id)
-            except Client_company.DoesNotExist:
-                pass
-        # 2. Try to get by PINFL
-        if not client_company and pinfl_number:
-            try:
-                client_company = Client_company.objects.get(pinfl_number_if_yatt=pinfl_number)
-            except Client_company.DoesNotExist:
-                pass
-        # 4. If not found, create new
-        if not client_company:
-            client_company = Client_company.objects.create(
-                client_name=request.POST.get('client_name'),
-                address=request.POST.get('address'),
-                tin_number=tin_number,
-                pinfl_number_if_yatt=pinfl_number,
-                passport_series_number_if_yatt=passport_series,
-                account_number=request.POST.get('account_number'),
-                bank_address=request.POST.get('bank_address'),
-                mfo=request.POST.get('mfo'),
-                phone_number=request.POST.get('phone_number'),
-                email=request.POST.get('email'),
-                head_of_company=request.POST.get('head_of_company'),
-                verified=verified,
-            )
-        else:
-            # If found, update all fields
-            client_company.client_name = request.POST.get('client_name')
-            client_company.address = request.POST.get('address')
-            client_company.tin_number = tin_number
-            client_company.pinfl_number_if_yatt = pinfl_number
-            client_company.passport_series_number_if_yatt = passport_series
-            client_company.account_number = request.POST.get('account_number')
-            client_company.bank_address = request.POST.get('bank_address')
-            client_company.mfo = request.POST.get('mfo')
-            client_company.phone_number = request.POST.get('phone_number')
-            client_company.email = request.POST.get('email')
-            client_company.head_of_company = request.POST.get('head_of_company')
-            client_company.verified = verified
-            client_company.save()
+    return _create_contract_view(request, 'yatt')
 
 
-        manager_post = request.POST.get('manager', '').strip()
-        is_public_post = request.POST.get("is_public") == "true"
-
-        # 4) Build the code: "<pk>/<director-initials>"
-        last_contract = ContractNew.objects.filter(partner=profile.department).order_by("-pk").first()
-        last_code_num = int(last_contract.code) if (last_contract and last_contract.code) else 0
-
-        # 3) Create the bare ContractNew (code & summ will be set after)
-        contract = ContractNew.objects.create(
-            author=request.user,
-            partner = profile.department,
-            manager=manager_post,
-            client_company=client_company,
-            is_public = is_public_post,
-            code=str(last_code_num + 1),
-        )
-
-
-        # 5) Process line items & compute total sum
-        total = Decimal(0)
-        product_ids = request.POST.getlist('product[]')
-        costs       = request.POST.getlist('cost[]')
-        amounts     = request.POST.getlist('amount[]')
-
-        for pid, cost_str, qty_str in zip(product_ids, costs, amounts):
-            # parse values safely
-            try:
-                cost = Decimal(cost_str)
-            except:
-                cost = Decimal(0)
-            try:
-                qty = int(qty_str)
-            except:
-                qty = 0
-
-            line_total = cost * qty
-            total += line_total
-
-            # create each ContractItem
-            ContractItem.objects.create(
-                contract=contract,
-                item_id=pid,
-                cost=cost,
-                amount=qty,
-            )
-
-        # 6) Save the aggregate sum and code
-        contract.summ = total
-        contract.save()
-
-        
-        if contract:
-            ActivityLog.objects.create(
-                author=request.user,
-                event='create',
-                content_type=ContentType.objects.get_for_model(ContractNew),
-                object_id=contract.pk,
-            )
-
-        today = date.today()
-        if client_company.email:
-            pdf_file = generate_contract_pdf(contract.pk)  # must return BytesIO
-
-            subject = f"{contract.code} shartnoma"
-            body = (
-                f"Hurmatli tadbirkor {client_company.client_name}, siz va "
-                f"{contract.partner.department_name} bilan {today} da tuzilgan "
-                f"summasi {contract.summ:,} so'm {contract.code} raqamli shartnoma imzolash uchun yuborildi."
-                f"Quyida biz sizga shartnomani ilova qilib yuboryapmiz."
-            ) 
-             
-            send_custom_email_with_attachment(
-                subject=subject,
-                body=body,
-                recipient_list=[client_company.email],
-                sender_email=f"{profile.department.email}",  
-                sender_password=f"{profile.department.app_password}",
-                pdf_file=pdf_file,
-                filename=f"{client_company.client_name}_{contract.code}.pdf"
-            )
-
-        try:
-            link = ''
-            if contract.public_token:
-                link = f"https://roadstar.uz/contracts/public-pdf/{contract.public_token}/"
-
-            if client_company.phone_number:
-                
-
-                # First message: greeting and contract info
-                message = (
-                    f"Hurmatli tadbirkor {client_company.client_name}, siz va "
-                    f"{contract.partner.department_name} bilan {today} da tuzilgan "
-                    f"summasi {contract.summ:,} so'm {contract.code}-raqamli shartnoma imzolash uchun Didox orqali yuborildi. "
-                    f"Shartnomani yuklash: {link}"
-                )
-
-                send_sms_ibnux(client_company.phone_number, message)
-        except:
-            messages.warning(request, "SMS yuborishda xatolik!")
-
-        return redirect('contracts:detail', pk=contract.pk)
-    
-    return render(request, "contracts/create_contract_yatt.html", {
-    "profile": profile,
-    "items": items,
-    })
-
-@login_required
+@department_required
 def create_contract_person(request):
-    profile = UserProfile.objects.select_related('user').get(user=request.user)
-    items = Mahsulot.objects.filter(deleted=False,category=profile.department.category).order_by('item_name')
-
-    if request.method == 'POST':
-        client_id = request.POST.get('person_id')
-        pinfl_number = request.POST.get('pinfl_number')
-        verified = request.POST.get('verified', 'false').lower() == 'true'
-        tin_number=request.POST.get('tin_number')
-        client_person = None
-
-        if client_id:
-            try:
-                client_person = Client_Person.objects.get(pk=client_id)
-            except Client_Person.DoesNotExist:
-                pass
-        
-        if not client_person and pinfl_number:
-            try:
-                client_person = Client_Person.objects.get(pinfl=pinfl_number)
-            except Client_Person.DoesNotExist:
-                pass
-            
-        if not client_person and tin_number:
-            try:
-                client_person = Client_Person.objects.get(tin_number=tin_number)
-            except Client_Person.DoesNotExist:
-                pass   
-        if not client_person:        
-            # 3. Otherwise, create new
-            client_person = Client_Person.objects.create(
-                client_name=request.POST.get('client_name'),
-                address=request.POST.get('address'),
-                tin_number=tin_number,
-                passport_number=request.POST.get('passport_number'),
-                phone_number=request.POST.get('phone_number'),
-                head_of_company=request.POST.get('head_of_company'),
-                email=request.POST.get('email'),
-                verified=verified,
-                pinfl=pinfl_number
-            )
-
-        manager_post = request.POST.get('manager', '').strip()
-        is_public_post = request.POST.get("is_public") == "true"
-
-        # 4) Build the code: "<pk>/<director-initials>"
-        last_contract = ContractNew.objects.filter(partner=profile.department).order_by("-pk").first()
-        last_code_num = int(last_contract.code) if (last_contract and last_contract.code) else 0
-
-        # 3) Create the bare ContractNew (code & summ will be set after)
-        contract = ContractNew.objects.create(
-            author=request.user,
-            partner = profile.department,
-            manager=manager_post,
-            client_person=client_person,
-            is_public = is_public_post,
-            code=str(last_code_num + 1),
-        )
+    return _create_contract_view(request, 'person')
 
 
-        # 5) Process line items & compute total sum
-        total = Decimal(0)
-        product_ids = request.POST.getlist('product[]')
-        costs       = request.POST.getlist('cost[]')
-        amounts     = request.POST.getlist('amount[]')
+@department_required
+def edit_contract_company(request, pk):
+    return _edit_contract_view(request, pk, 'company')
 
-        for pid, cost_str, qty_str in zip(product_ids, costs, amounts):
-            # parse values safely
-            try:
-                cost = Decimal(cost_str)
-            except:
-                cost = Decimal(0)
-            try:
-                qty = int(qty_str)
-            except:
-                qty = 0
 
-            line_total = cost * qty
-            total += line_total
+@department_required
+def edit_contract_person(request, pk):
+    return _edit_contract_view(request, pk, 'person')
 
-            # create each ContractItem
-            ContractItem.objects.create(
-                contract=contract,
-                item_id=pid,
-                cost=cost,
-                amount=qty,
-            )
 
-        # 6) Save the aggregate sum and code
-        contract.summ = total
-        contract.save()
+@require_POST
+def resend_notification(request, pk):
+    notification = get_object_or_404(
+        Notification.objects.select_related('contract'), pk=pk, contract__deleted=False
+    )
+    if notification.status == Notification.FAILED:
+        resend(notification)
+        messages.success(request, "Xabar qayta yuborish uchun navbatga qo'yildi.")
+    return redirect('contracts:detail', pk=notification.contract_id)
 
-        
-        if contract:
-            ActivityLog.objects.create(
-                author=request.user,
-                event='create',
-                content_type=ContentType.objects.get_for_model(ContractNew),
-                object_id=contract.pk,
-            )
-
-        today = date.today()
-        if client_person.email:
-            pdf_file = generate_contract_pdf(contract.pk)  # must return BytesIO
-
-            subject = f"{contract.code} shartnoma"
-            body = (
-                f"Hurmatli tadbirkor {client_person.client_name}, siz va "
-                f"{contract.partner.department_name} bilan {today} da tuzilgan "
-                f"summasi {contract.summ:,} so'm {contract.code} raqamli shartnoma imzolash uchun yuborildi."
-                f"Quyida biz sizga shartnomani ilova qilib yuboryapmiz."
-            ) 
-            
-            send_custom_email_with_attachment(
-                subject=subject,
-                body=body,
-                recipient_list=[client_person.email],
-                sender_email=f"{profile.department.email}",  
-                sender_password=f"{profile.department.app_password}",
-                pdf_file=pdf_file,
-                filename=f"{client_person.client_name}_{contract.code}.pdf"
-            )
-
-        try:
-            link = ''
-            if contract.public_token:
-                link = f"https://roadstar.uz/contracts/public-pdf/{contract.public_token}/"
-            if client_person.phone_number:
-                
-                message = (
-                    f"Hurmatli tadbirkor {client_person.client_name}, " 
-                    f"siz va {contract.partner.department_name} bilan "
-                    f"{today} da tuzilgan summasi {contract.summ:,} so'm "
-                    f"{contract.code}-raqamli shartnoma imzolash uchun Didox orqali yuborildi. "
-                    f"Shartnomani yuklash: {link}"
-                )
-                send_sms_ibnux(client_person.phone_number, message)
-        except:
-            messages.warning(request, "SMS yuborishda xatolik!")
-
-        return redirect('contracts:detail', pk=contract.pk)
-    
-    return render(request, "contracts/create_contract_person.html", {
-    "profile": profile,
-    "items": items,
-    })
 
 @login_required
 def contract_detail(request, pk):
@@ -719,6 +199,7 @@ def contract_detail(request, pk):
 
     last = max(all_paragraph_numbers)+1
     return render(request, "contracts/detail.html", {
+        "notifications": contract.notifications.order_by('pk'),
         "profile": profile,
         "contract": contract,
         "sales": sales,
@@ -919,13 +400,7 @@ def delete_contract(request, pk):
         return redirect('contracts:detail', pk=contract.pk)
     contract.deleted = True
     contract.save()
-    if contract:
-        ActivityLog.objects.create(
-            author=request.user,
-            event='delete',
-            content_type=ContentType.objects.get_for_model(ContractNew),
-            object_id=contract.pk,
-        )
+    log_activity(request.user, 'delete', contract)
     messages.warning(request, f"Shartnoma {contract.code} muvaffaqiyatli o'chirildi.")
     return redirect('contracts:index')
 # You can also use messages.warning, messages.info, or messages.error.
@@ -936,26 +411,13 @@ def delete_contract(request, pk):
 def close_contract(request, pk):
     contract = get_object_or_404(ContractNew, pk=pk)
     if contract.deleted == True:
-        messages.danger(request, f"Shartnoma {contract.code} o'chirilgan!")
-        return redirect('contracts:detail', pk=contract.pk)
+        messages.error(request, f"Shartnoma {contract.code} o'chirilgan!")
+        return redirect('contracts:index')
     contract.done_deal = True
     contract.save()
-    if contract:
-        ActivityLog.objects.create(
-            author=request.user,
-            event='edit',
-            content_type=ContentType.objects.get_for_model(ContractNew),
-            object_id=contract.pk,
-        )
+    log_activity(request.user, 'edit', contract)
     messages.success(request, f"Shartnoma {contract.code} muvaffaqiyatli imzolandi.")
-    if contract.get_client().email:
-        send_custom_email(
-            subject=f'{contract.code} shartnoma',
-            message=f' Hurmatli {contract.get_client().client_name} sizning {contract.partner.department_name} bilan {contract.code} raqamli, {contract.summ} so\'mli shartnomangiz muvaffaqiyatli tasdiqlandi.',
-            recipient_list=[f'{contract.get_client().email}'],
-            sender_email=f"{contract.partner.email}",
-            sender_password=f"{contract.partner.app_password}"
-        )
+    notify_contract_status(contract, "muvaffaqiyatli tasdiqlandi")
     return redirect('contracts:detail', pk=contract.pk)
 # You can also use messages.warning, messages.info, or messages.error.
 
@@ -963,20 +425,13 @@ def close_contract(request, pk):
 def cancel_contract(request, pk):
     contract = get_object_or_404(ContractNew, pk=pk)
     if contract.canceled == True:
-        messages.danger(request, f"Shartnoma {contract.code} o'chirilgan!")
+        messages.error(request, f"Shartnoma {contract.code} allaqachon bekor qilingan!")
         return redirect('contracts:detail', pk=contract.pk)
     contract.canceled = True
     contract.save()
 
     messages.warning(request, f"Shartnoma {contract.code} bekor qilindi.")
-    if contract.get_client().email:
-        send_custom_email(
-            subject=f'{contract.code} shartnoma',
-            message=f' Hurmatli {contract.get_client().client_name} sizning {contract.partner.department_name} bilan {contract.code} raqamli, {contract.summ} so\'mli shartnomangiz bekor qilindi.',
-            recipient_list=[f'{contract.get_client().email}'],
-            sender_email=f"{contract.partner.email}",
-            sender_password=f"{contract.partner.app_password}"
-        )
+    notify_contract_status(contract, "bekor qilindi")
     return redirect('contracts:detail', pk=contract.pk)
 # You can also use messages.warning, messages.info, or messages.error.
 
@@ -986,13 +441,7 @@ def make_public_contract(request, pk):
     contract = get_object_or_404(ContractNew, pk=pk)
     contract.is_public = True
     contract.save()
-    if contract:
-        ActivityLog.objects.create(
-            author=request.user,
-            event='edit',
-            content_type=ContentType.objects.get_for_model(ContractNew),
-            object_id=contract.pk,
-        )
+    log_activity(request.user, 'edit', contract)
     messages.info(request, f"Shartnoma {contract.code} uchun QR kod yaratildi.")
     return redirect('contracts:detail', pk=contract.pk)
 # You can also use messages.warning, messages.info, or messages.error.
@@ -1106,7 +555,7 @@ def save_additional_view(request, pk):
 def additional_view(request, pk, num):
     profile = UserProfile.objects.select_related('user').get(user=request.user)
     contract = get_object_or_404(ContractNew, pk=pk, deleted=False)
-    additional = Agreement.objects.filter(contract=contract, pk=num, deleted=False).first()
+    additional = get_object_or_404(Agreement, contract=contract, pk=num, deleted=False)
     context_of_additional = AgreementContext.objects.filter(agreement_num=additional, deleted=False)
 
     qr = None
@@ -1124,13 +573,13 @@ def additional_view(request, pk, num):
 @login_required
 def agreement_pdf_view(request, token, num):
     contract = get_object_or_404(ContractNew, public_token=token, is_public=True, deleted=False)
-    additional = Agreement.objects.filter(contract=contract, pk=num, deleted=False).first()
+    additional = get_object_or_404(Agreement, contract=contract, pk=num, deleted=False)
     return generate_agreement_pdf(contract.pk, additional.pk)
 
 @csrf_exempt
 def public_agreement_pdf_view(request, token, num):
     contract = get_object_or_404(ContractNew, public_token=token, is_public=True, deleted=False)
-    additional = Agreement.objects.filter(contract=contract, pk=num, deleted=False).first()
+    additional = get_object_or_404(Agreement, contract=contract, pk=num, deleted=False)
     if not additional.is_public:
         return HttpResponse("Ushbu shartnoma ommaviy ko‘rinishda emas.", status=403)
     return generate_agreement_pdf(contract.pk, additional.pk)
@@ -1143,7 +592,7 @@ def make_public_agreement(request, pk, num):
         contract.is_public = True
         contract.save()
 
-    additional = Agreement.objects.filter(contract=contract, pk=num, deleted=False).first()
+    additional = get_object_or_404(Agreement, contract=contract, pk=num, deleted=False)
     additional.is_public = True
     additional.save()
 
