@@ -1,3 +1,4 @@
+from django.shortcuts import redirect
 from django.urls import path
 from django.contrib.auth.decorators import login_required
 from . import didox_views, views
@@ -41,5 +42,5 @@ urlpatterns = [
     path("api/check-person/", views.check_person, name="check_person"),
     path("api/search/", views.global_search, name="global_search"),
     path("api/client-options/", views.search_client_options, name="client_options"),
-    path('create-user/', views.create_user_view, name='create_user'),
+    path('create-user/', lambda request: redirect('panel:create_user')),  # the older address,
 ] 

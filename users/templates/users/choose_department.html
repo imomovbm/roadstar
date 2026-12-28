@@ -19,7 +19,7 @@
       {% if dep.pk == profile.department_id %}<span class="tag flex-grow-0">{% translate "hozirgi" %}</span>{% endif %}
     </button>
     {% empty %}
-    <div class="empty"><i class="bi bi-buildings" aria-hidden="true"></i><p>{% translate "Hali tashkilot yo'q. Administratordan tashkilot qo'shishni so'rang." %}</p></div>
+    <div class="empty"><i class="bi bi-buildings" aria-hidden="true"></i>{% if request.user.is_superuser or profile.role == 'superadmin' %}<p>{% translate "Hali tashkilot yo'q" %}</p><a class="btn btn-primary" href="{% url 'users:create_department' %}">{% translate "Yangi tashkilot" %}</a>{% else %}<p>{% translate "Hali tashkilot yo'q. Administratordan tashkilot qo'shishni so'rang." %}</p>{% endif %}</div>
     {% endfor %}
   </div>
 </form>

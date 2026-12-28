@@ -1,0 +1,11 @@
+{# The pages of the admin panel. A new page adds its line here. #}
+{% load i18n %}
+{% with app=request.resolver_match.app_name page=request.resolver_match.url_name %}
+<nav class="card filters panel-tabs" aria-label="{% translate "Boshqaruv paneli" %}">
+  <div class="seg seg-soft">
+    <a href="{% url 'panel:users' %}" {% if app == 'panel' and page != 'companies' and page != 'contract_number' %}aria-current="true"{% endif %}><i class="bi bi-people" aria-hidden="true"></i>{% translate "Foydalanuvchilar" %}</a>
+    <a href="{% url 'panel:companies' %}" {% if page == 'companies' or page == 'contract_number' %}aria-current="true"{% endif %}><i class="bi bi-building" aria-hidden="true"></i>{% translate "Tashkilotlar" %}</a>
+    <a href="{% url 'users:didox' %}" {% if page == 'didox' %}aria-current="true"{% endif %}><i class="bi bi-bank" aria-hidden="true"></i>Didox</a>
+  </div>
+</nav>
+{% endwith %}

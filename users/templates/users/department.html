@@ -4,7 +4,7 @@
 {% block title %}{% translate "Bizning tashkilotlar" %}{% endblock %}
 {% block here %}{% translate "Bizning tashkilotlar" %}{% endblock %}
 {% block heading %}{% translate "Bizning tashkilotlar" %}{% endblock %}
-{% block actions %}<a class="btn btn-primary" href="{% url 'users:create_department' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Yangi tashkilot" %}</a>{% endblock %}
+{% block actions %}{% if can_create %}<a class="btn btn-primary" href="{% url 'users:create_department' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Yangi tashkilot" %}</a>{% endif %}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{% asset 'roadstar/css/things.css' %}">{% endblock %}
 {% block content %}
 {% if department %}{% include "users/_street.html" %}{% endif %}

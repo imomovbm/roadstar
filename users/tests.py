@@ -20,20 +20,12 @@ class UsersTests(TestCase):
         UserProfile.objects.create(user=self.user, role='moder', department=self.department)
         self.client.force_login(self.user)
 
-    def test_lookups_and_user_creation_need_permission(self):
-        self.assertEqual(self.client.get(reverse('users:create_user')).status_code, 403)
+    def test_lookups_need_a_login(self):
         self.client.logout()
-        for name in ('fetch_company', 'bank_by_mfo', 'check_company', 'check_person', 'create_user'):
+        for name in ('fetch_company', 'bank_by_mfo', 'check_company', 'check_person'):
             response = self.client.get(reverse(f'users:{name}'))
             self.assertEqual(response.status_code, 302, name)
             self.assertIn('/users/login', response.url)
-
-    def test_superuser_creates_user_with_profile(self):
-        self.client.force_login(User.objects.create_superuser('root', password='x'))
-        self.assertEqual(self.client.get(reverse('users:create_user')).status_code, 200)
-        self.client.post(reverse('users:create_user'), {
-            'username': 'new', 'email': '', 'password': 'pw', 'role': 'moder', 'department': self.department.pk})
-        self.assertEqual(UserProfile.objects.get(user__username='new').department, self.department)
 
     def test_check_company_finds_yatt_by_pinfl(self):
         Client_company.objects.create(tin_number='5', pinfl_number_if_yatt='12345678901234')
@@ -86,13 +78,14 @@ class PagesTests(TestCase):
             for link in links:
                 self.assertIn(f'href="{reverse(link)}"', html)
 
-    def test_administrator_pages_are_only_in_the_menu_of_administrators(self):
-        links = [f'href="{reverse(name)}"' for name in ('users:create_user', 'admin:index')]
-        for allowed in (False, True):
-            page = self.client.get(reverse('users:index'))
-            for link in links:
-                (self.assertContains if allowed else self.assertNotContains)(page, link)
-            User.objects.filter(pk=self.user.pk).update(is_superuser=True, is_staff=True)
+    def test_the_admin_panel_is_only_in_the_menu_of_administrators(self):
+        link = f'href="{reverse("panel:users")}"'
+        self.assertNotContains(self.client.get(reverse('users:index')), link)
+        UserProfile.objects.update(role='superadmin')
+        self.assertContains(self.client.get(reverse('users:index')), link)
+        UserProfile.objects.update(role='moder')
+        User.objects.filter(pk=self.user.pk).update(is_superuser=True)
+        self.assertContains(self.client.get(reverse('users:index')), link)
 
     def test_sign_in_page_works_without_the_lorry(self):
         self.client.logout()
@@ -167,7 +160,7 @@ class PagesTests(TestCase):
         self.assertRedirects(self.client.get(reverse('users:index')), reverse('users:choose_department'))
         response = self.client.post(reverse('users:choose_department'), {'department': self.department.pk}, follow=True)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(self.client.get(reverse('users:create_user')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('panel:users')).status_code, 200)
 
     def test_wrong_password_keeps_the_login(self):
         self.client.logout()
@@ -176,7 +169,7 @@ class PagesTests(TestCase):
 
     def test_error_pages_are_in_uzbek(self):
         self.assertContains(self.client.get('/yoq-sahifa/'), 'Sahifa topilmadi', status_code=404)
-        self.assertContains(self.client.get(reverse('users:create_user')), "Ruxsat yo'q", status_code=403)
+        self.assertContains(self.client.get(reverse('panel:users')), "Ruxsat yo'q", status_code=403)
         self.assertIn('Serverda xatolik', render_to_string('500.html'))
 
     def test_front_end_files_work_before_collectstatic(self):
@@ -528,7 +521,7 @@ class DidoxPageTests(TestCase):
             self.assertNotContains(self.client.get(reverse('users:departments')), reverse('users:didox'))
         self.assertFalse(DidoxSettings.objects.exists())
         UserProfile.objects.update(role='superadmin')
-        self.assertContains(self.client.get(reverse('users:departments')), reverse('users:didox'))
+        self.assertContains(self.client.get(reverse('panel:users')), reverse('users:didox'))
         self.client.force_login(User.objects.create_superuser('root'))
         self.assertEqual(self.client.get(reverse('users:didox')).status_code, 200)
         self.client.logout()
