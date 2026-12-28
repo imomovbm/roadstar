@@ -60,6 +60,24 @@ class UsersTests(TestCase):
         self.assertEqual(self.client.get(reverse('users:user_profile')).status_code, 200)
 
 
+# The shape of a live soliq.uz answer from 2026-12-28, with invented values.
+LIVE_COMPANY = {
+    'company': {
+        'tin': '123456789', 'name': '"TEST SAVDO" MAS\'ULIYATI CHEKLANGAN JAMIYAT', 'shortName': '"TEST SAVDO" MCHJ',
+        'status': 0, 'liquidationDate': None, 'vatNumber': 300000000000,
+        'statusDetail': {'code': '0', 'name_uz_latn': 'Faoliyat körsatayotgan', 'group': 'ACTIVE'},
+        'region': None, 'district': None, 'villageCode': 1, 'villageName': 'ZARAFSHON',
+        'streetName': 'NAVOIY', 'flat': None, 'house': None,
+    },
+    'companyBillingAddress': {
+        'countryCode': 860, 'region': {'code': 1706, 'name_uz_latn': 'Buxoro viloyati'},
+        'district': {'code': 1706246, 'name_uz_latn': 'Jondor tumani'},
+        'village': None, 'streetName': 'NAVOIY', 'house': None, 'flat': None, 'postcode': '200100',
+    },
+    'director': {'lastName': 'ALIYEV', 'firstName': 'VALI', 'middleName': 'OLIMOVICH'},
+    'accountant': {'lastName': 'KARIMOV', 'firstName': 'ANVAR', 'middleName': 'OLIMOVICH'},
+}
+# The contact fields the forms have always read. The live answer above has none.
 COMPANY = {
     'company': {'name': '"TEST  SAVDO" MCHJ', 'streetName': 'Eski manzil'},
     'companyBillingAddress': {
@@ -100,9 +118,36 @@ class SoliqLookupTests(TestCase):
             'phone_number': '+998901234567',
             'email': 'info@test.uz',
             'head_of_company': 'ALIYEV VALI',
+            'warning': '',
         })
         self.assertTrue(get.call_args.args[0].endswith('/company/info/123456789'))
         self.assertEqual(get.call_args.kwargs['headers']['X-API-KEY'], 'k')
+
+    def test_live_answer(self):
+        with answer(LIVE_COMPANY):
+            fields = self.fetch(tin='123456789').json()
+        self.assertEqual(fields, {
+            'tin_number': '123456789',
+            'client_name': '"TEST SAVDO" MAS\'ULIYATI CHEKLANGAN JAMIYAT',
+            'address': 'Buxoro viloyati, Jondor tumani, ZARAFSHON, NAVOIY',
+            'phone_number': '', 'email': '',
+            'head_of_company': 'ALIYEV VALI OLIMOVICH',
+            'warning': '',
+        })
+
+    def test_house_and_flat_are_part_of_the_address(self):
+        billing = {**LIVE_COMPANY['companyBillingAddress'], 'house': 12, 'flat': '3A'}
+        with answer({**LIVE_COMPANY, 'companyBillingAddress': billing}):
+            address = self.fetch(tin='123456789').json()['address']
+        self.assertTrue(address.endswith('NAVOIY, 12-uy, 3A'), address)
+
+    def test_warning_about_a_company_that_is_not_active(self):
+        closed = {'statusDetail': {'name_uz_latn': 'Tugatilgan', 'group': 'LIQUIDATED'}}
+        for changes, warning in (
+            (closed, 'Tugatilgan'), ({'liquidationDate': '01.01.2026', 'statusDetail': None}, 'faol emas'),
+        ):
+            with answer({**LIVE_COMPANY, 'company': {**LIVE_COMPANY['company'], **changes}}):
+                self.assertEqual(self.fetch(tin='123456789').json()['warning'], warning)
 
     def test_company_with_gaps_in_the_answer(self):
         with answer({'company': {'name': 'A', 'streetName': 'Eski manzil'}, 'companyBillingAddress': None}):

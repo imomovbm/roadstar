@@ -219,7 +219,8 @@
       if (isContract && recordId) recordId.value = '';  // a new client, not the last one found
       setVerified(true);
       if (!isContract) lockFilled([]);
-      notify(`soliq.uz dan to'ldirildi: ${nameInput.value}.${whatIsLeft()}`, 'success');
+      const warning = found.warning ? ` Diqqat, soliq.uz dagi holati: ${found.warning}.` : '';
+      notify(`soliq.uz dan to'ldirildi: ${nameInput.value}.${warning}${whatIsLeft()}`, warning ? 'danger' : 'success');
     } catch (error) {
       // A browser's own error text ("Failed to fetch") means nothing to the operator.
       const ours = error.constructor === Error;

@@ -34,15 +34,21 @@ def lookup_company(tin):
     data = fetch_company(tin)
     company = _dict(data, 'company')
     billing = _dict(data, 'companyBillingAddress')
+    # Seen missing from a live answer (2026-12-28), so expect empty contacts.
     contacts = [_dict(data, 'companyContact'), _dict(data, 'directorContact')]
-    street = _text(billing.get('streetName')) or _text(company.get('streetName'))
     return _found(company.get('name'), {
         'tin_number': tin,
         'client_name': _text(company.get('name')),
-        'address': _join(', ', _place(billing, 'region'), _place(billing, 'district'), street),
+        'address': _join(
+            ', ', _place(billing, 'region'), _place(billing, 'district'), _text(company.get('villageName')),
+            _text(billing.get('streetName')) or _text(company.get('streetName')),
+            _numbered(billing.get('house') or company.get('house'), 'uy'),
+            _numbered(billing.get('flat') or company.get('flat'), 'xonadon'),
+        ),
         'phone_number': _phone(*(c.get('phone') for c in contacts)),
         'email': _email(*(c.get('email') for c in contacts)),
         'head_of_company': _full_name(_dict(data, 'director')),
+        'warning': _inactive(company),
     })
 
 
@@ -117,6 +123,19 @@ def _join(separator, *parts):
 
 def _place(address, key):
     return _text(_dict(address, key).get('name_uz_latn'))
+
+
+def _numbered(value, unit):
+    text = _text(value)
+    return f'{text}-{unit}' if text.isdigit() else text
+
+
+def _inactive(company):
+    """The status text of a company that soliq.uz does not list as active."""
+    status = _dict(company, 'statusDetail')
+    if _text(status.get('group')) in ('', 'ACTIVE') and not company.get('liquidationDate'):
+        return ''
+    return _text(status.get('name_uz_latn')) or 'faol emas'
 
 
 def _full_name(person):

@@ -51,8 +51,10 @@ How client details are filled in today:
 | Department | INN | soliq.uz |
 
 The search starts by itself when the number is complete, and the message lists the fields left to type.
-soliq.uz is not known to supply the bank account, MFO or bank name. The bank name is filled in from the MFO
-when a client of that bank was saved before. `users/soliq.py` picks the fields, and
+For a company, soliq.uz supplies the name, address and director. A live answer from 28 December 2026 had no
+phone, e-mail, bank account, MFO or bank name, so staff type these for a new client. The bank name is filled
+in from the MFO when a client of that bank was saved before. A warning appears if soliq.uz does not list the
+company as active. `users/soliq.py` picks the fields, and
 `python manage.py soliq_fields INN` lists everything soliq.uz returns.
 
 PDF and Word downloads open once the contract has a QR code. The code links to the PDF, which anyone
