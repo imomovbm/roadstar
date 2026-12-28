@@ -1,76 +1,48 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
-
+{% load ui %}<!DOCTYPE html>
+<html lang="uz" data-bs-theme="light">
 <head>
-  <meta charset="utf-8">
-  <meta content="width=device-width, initial-scale=1.0" name="viewport">
-
-  <title>
-    Roadstar.uz - Xush kelibsiz
-  </title>
-  <meta content="" name="description">
-  <meta content="" name="keywords">
-
-  <!-- Favicons -->
-  <link href="{% static 'assets/img/favicon.png' %}" rel="icon">
-  <link href="{% static 'assets/img/apple-touch-icon.png' %}" rel="apple-touch-icon">
-
-  <!-- Google Fonts -->
-  <link href="https://fonts.gstatic.com" rel="preconnect">
-  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
-<!-- In your template -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-
-  <!-- Vendor CSS Files -->
-  <link href="{% static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
-  <link href="{% static 'assets/vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
-  <link href="{% static 'assets/vendor/quill/quill.snow.css' %}" rel="stylesheet">
-  <link href="{% static 'assets/vendor/quill/quill.bubble.css' %}" rel="stylesheet">
-  <link href="{% static 'assets/vendor/simple-datatables/style.css' %}" rel="stylesheet">
-
-  <!-- Template Main CSS File -->
-  <link href="{% static 'assets/css/style.css' %}" rel="stylesheet">
-
-  <!-- =======================================================
-  * Template Name: NiceAdmin
-  * Updated: May 30 2023 with Bootstrap v5.3.0
-  * Template URL: https://bootstrapmade.com/nice-admin-bootstrap-admin-html-template/
-  * Author: BootstrapMade.com
-  * License: https://bootstrapmade.com/license/
-  ======================================================== -->
+  {% include "users/_head.html" %}
+  {% block styles %}{% endblock %}
+  <link rel="stylesheet" href="{% asset 'roadstar/css/app.css' %}">
+  <title>{% block title %}Roadstar{% endblock %} · Roadstar.uz</title>
 </head>
-
 <body>
-  {% block header %}
-  {% include "users/header.html" %}
-{% endblock header %}
+<div class="load-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#main">Asosiy qismga o'tish</a>
 
-{% block sidebar %}
-  {% include "users/sidebar.html" %}
-{% endblock sidebar %}
+<div class="shell">
+  {% block sidebar %}{% include "users/sidebar.html" %}{% endblock %}
+  <button type="button" class="backdrop" tabindex="-1" aria-label="Menyuni yopish"></button>
 
-{% block main %}
-  <!-- child templates will override this -->
-{% endblock main %}
+  <div class="shell-body">
+    {% block header %}{% include "users/header.html" %}{% endblock %}
 
-{% block footer %}
-  {% include "users/footer.html" %}
-{% endblock footer %}
+    {% block main %}
+    <main id="main" class="main" tabindex="-1">
+      {% block page_head %}
+      <div class="page-head">
+        <div>
+          <ol class="crumbs" aria-label="Sahifa yo'li">
+            <li><a href="{% url 'users:index' %}">Bosh sahifa</a></li>
+            {% block crumbs %}{% endblock %}
+          </ol>
+          <h1>{% block heading %}{% endblock %}</h1>
+        </div>
+        <div class="page-actions">{% block actions %}{% endblock %}</div>
+      </div>
+      {% endblock page_head %}
+      {% include "contracts/_messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+    {% endblock main %}
 
+    {% block footer %}{% include "users/footer.html" %}{% endblock %}
+  </div>
+</div>
 
-<a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
-
-<!-- Vendor JS Files -->
-<script src="{% static 'assets/vendor/apexcharts/apexcharts.min.js' %}"></script>
-<script src="{% static 'assets/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
-<script src="{% static 'assets/vendor/chart.js/chart.umd.js' %}"></script>
-<script src="{% static 'assets/vendor/quill/quill.min.js' %}"></script>
-<script src="{% static 'assets/vendor/simple-datatables/simple-datatables.js' %}"></script>
-<!-- Template Main JS File -->
-<script src="{% static 'assets/js/main.js' %}"></script>
-
+{% include "users/_overlays.html" %}
+<script src="{% asset 'roadstar/vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% asset 'roadstar/js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
 </body>
-
 </html>

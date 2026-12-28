@@ -1,0 +1,15 @@
+{% load ui %}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script>
+    // Before the first paint, so a dark page never flashes white.
+    (function () {
+      var saved; try { saved = localStorage.getItem('rs-theme'); } catch (e) {}
+      document.documentElement.dataset.bsTheme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="{% asset 'roadstar/img/logo.svg' %}">
+  <link rel="stylesheet" href="{% asset 'roadstar/vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% asset 'roadstar/vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% asset 'roadstar/css/fonts.css' %}">

@@ -1,0 +1,8 @@
+{# One labelled input. Parameters: id, name (defaults to id), label, value, required, hint, error, pattern, maxlength, mask, mode, type, col #}
+<div class="{{ col|default:'col-12' }}" data-field>
+  <label for="{{ id }}" class="form-label">{{ label }}{% if required %} <span class="req" aria-hidden="true"></span>{% endif %}</label>
+  <input type="{{ type|default:'text' }}" class="form-control" name="{{ name|default:id }}" id="{{ id }}" value="{{ value|default_if_none:'' }}"
+    {% if required %}required{% endif %}{% if pattern %} pattern="{{ pattern }}"{% endif %}{% if maxlength %} maxlength="{{ maxlength }}"{% endif %}
+    {% if mask %}data-mask="{{ mask }}"{% endif %}{% if mode %} inputmode="{{ mode }}"{% endif %}{% if error %} data-error="{{ error }}"{% endif %}{% if placeholder %} placeholder="{{ placeholder }}"{% endif %} autocomplete="off">
+  {% if hint %}<div class="form-text">{{ hint }}</div>{% endif %}
+</div>
