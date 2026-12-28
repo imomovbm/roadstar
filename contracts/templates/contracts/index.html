@@ -16,11 +16,7 @@
         {% if request.GET.date_range %}
           <div class="alert alert-success  bg-success  text-light border-0 alert-dismissible fade show" role="alert">
             {{ request.GET.date_range }} sanalar oralig‘idagi 
-            {% if request.GET.contract_status == 'open' %}
-            yopilgan
-            {% else %}
-            yopilmagan
-            {% endif %}
+            {% if request.GET.contract_status == 'closed' %}yopilgan{% elif request.GET.contract_status == 'open' %}yopilmagan{% else %}barcha{% endif %}
              shartnomalar ko‘rsatilmoqda.
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
           </div>

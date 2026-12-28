@@ -14,6 +14,7 @@
 <link href="https://cdn.jsdelivr.net/npm/@ttskch/select2-bootstrap4-theme@1.5.2/dist/select2-bootstrap4.min.css" rel="stylesheet" />
 
 <main id="main" class="main">
+    {% include "contracts/_messages.html" %}
   <div class="pagetitle">
     <h1>Shartnoma</h1>
     <nav>
@@ -68,7 +69,7 @@
                 <div class="tab-pane fade show active">
                   
           <!-- Floating Labels Form -->
-          <form class="row g-3" method="post" action="{% if contract %}{% url 'contracts:edit_contract_company' contract.pk %}{% else %}{% url 'contracts:create_contract_company' %}{% endif %}">
+          <form class="row g-3" method="post" action="{% if contract %}{% url 'contracts:edit_contract_company' contract.pk %}{% else %}{% url 'contracts:create_contract_yatt' %}{% endif %}">
             {% csrf_token %}
             <input type="hidden" name="client_id" id="client_id" value="{{ client.id|default:'' }}">
 <div class="col-md-6">
@@ -182,7 +183,7 @@
               <input type="hidden" id="verified" name="verified" value="{% if client.verified %}true{% endif %}">
             <div class="col-md-12">
               <div class="form-floating">
-                <input type="text" class="form-control" name="manager" maxlength="64" value="{{ contract.manager|default:'' }}" placeholder="Menejer">
+                <input type="text" class="form-control" name="manager" maxlength="50" value="{{ contract.manager|default:'' }}" placeholder="Menejer">
                 <label for="manager">Menejer</label>
               </div>
             </div>          
@@ -394,6 +395,7 @@
       if (localData.exists) {
         fillFields({
           'pinfl_number': localData.pinfl_number,
+          'passport_series': localData.passport_series || passport_series,
           'tin_number': localData.tin_number,
           'client_name': localData.name,
           'address': localData.address,
@@ -435,6 +437,7 @@
       const fullName = [head.lastName, head.firstName, head.middleName].filter(Boolean).join(" ");
 
       fillFields({
+        'client_id': '',  // a new client, not the last one found
         'head_of_company': fullName,
         'client_name': `"${fullName}" ${externalData.formName?.uz || ""}`,
         'tin_number': externalData.tin || "",
@@ -473,4 +476,5 @@
   });
 </script>
 
+{% include "contracts/_submit_once.html" %}
 {% endblock main %}

@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 from pathlib import Path
 import os
 from decouple import config
+from django.contrib.messages import constants as message_constants
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -94,6 +95,9 @@ DATABASES = {
         'PASSWORD': config("DB_PASSWORD"),
         'HOST': config("DB_HOST", default="localhost"),
         'PORT': config("DB_PORT", default="5432"),
+        # Keep the connection between requests instead of reconnecting each time.
+        'CONN_MAX_AGE': config("DB_CONN_MAX_AGE", default=60, cast=int),
+        'CONN_HEALTH_CHECKS': True,
     }
 }
 
@@ -151,7 +155,30 @@ LOGIN_URL = '/users/login'
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 
 EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = config("EMAIL_PORT")
-EMAIL_USE_TLS = EMAIL_PORT
-EMAIL_HOST_USER = config("EMAIL_HOST_USER")      # gmail  manzil
-EMAIL_HOST_PASSWORD = config("EMAIL_HOST_USER")     # app paroli!
+EMAIL_PORT = config("EMAIL_PORT", default=587, cast=int)
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")  # app password
+EMAIL_TIMEOUT = 20
+
+# Contract e-mails and SMS (contracts/notifications.py).
+# True: send right after the contract is saved, in a background thread, with
+# cron as the safety net. False: only `manage.py send_notifications` sends.
+NOTIFICATIONS_BACKGROUND = config("NOTIFICATIONS_BACKGROUND", default=True, cast=bool)
+ESKIZ_EMAIL = config("ESKIZ_EMAIL", default="")
+ESKIZ_PASSWORD = config("ESKIZ_PASSWORD", default="")
+
+# Company lookup at my3.soliq.uz
+SOLIQ_API_KEY = config("SOLIQ_API_KEY", default="")
+
+# Bootstrap calls the red alert "danger", Django calls it "error".
+MESSAGE_TAGS = {message_constants.ERROR: 'danger'}
+
+# Errors go to stderr, which Passenger writes to its log file.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {'plain': {'format': '{asctime} {levelname} {name}: {message}', 'style': '{'}},
+    'handlers': {'stderr': {'class': 'logging.StreamHandler', 'formatter': 'plain'}},
+    'root': {'handlers': ['stderr'], 'level': 'WARNING'},
+}

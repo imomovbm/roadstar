@@ -15,6 +15,7 @@
     rel="stylesheet" />
 
 <main id="main" class="main">
+    {% include "contracts/_messages.html" %}
     <div class="pagetitle">
         <h1>Shartnoma</h1>
         <nav>
@@ -167,7 +168,7 @@
 
                                 <div class="col-md-12">
                                     <div class="form-floating">
-                                        <input type="text" class="form-control" name="manager" maxlength="64" value="{{ contract.manager|default:'' }}" placeholder="Menejer">
+                                        <input type="text" class="form-control" name="manager" maxlength="50" value="{{ contract.manager|default:'' }}" placeholder="Menejer">
                                         <label for="manager">Menejer</label>
                                     </div>
                                 </div>
@@ -339,13 +340,14 @@
 </script>
 <script>
     const fieldsToLockLocal = ['tin_number','client_name', 'address', 'passport_number', 'phone_number', 'email', 'head_of_company'];
+  const fieldsToLock = ['phone_number', 'email', 'address', 'passport_number'];
   const editBtn = document.getElementById('edit-btn');
   const pinfl = document.getElementById('pinfl_number');
   const spinner = document.getElementById('spinner');
 
   document.getElementById('fetch-btn').addEventListener('click', async function () {
     if (pinfl) {
-      idValue = document.getElementById('pinfl_number').value;
+      var idValue = document.getElementById('pinfl_number').value;
       if (!idValue) {
         alert("Iltimos, JSHSHIR kiriting.");
         return;
@@ -394,6 +396,7 @@
         editBtn.dataset.mode = "edit";
         return;
       }else{
+        document.getElementById('person_id').value = '';
         alert("Tizimda bunday shaxs mavjud emas!");
       }
 
@@ -428,4 +431,5 @@
     editBtn.dataset.mode = isEditMode ? "locked" : "edit";
   });
 </script>
+{% include "contracts/_submit_once.html" %}
 {% endblock main %}

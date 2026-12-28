@@ -297,8 +297,8 @@
     
                 <div class="activity-content">
                     {% if log.content_type.model == "contractnew" %}
-                      <a href="{% url "contracts:detail" log.content_object.pk %}" class="fw-bold text-dark">
-                        {{ log.content_object.pk }}
+                      <a href="{% url "contracts:detail" log.object_id %}" class="fw-bold text-dark">
+                        {{ log.object_id }}
                       </a> - shartnoma
                       {{ log.get_event_display }}
                     {% elif log.content_type.model == "client_company" %}

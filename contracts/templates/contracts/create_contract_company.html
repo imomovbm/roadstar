@@ -15,6 +15,7 @@
     rel="stylesheet" />
 
 <main id="main" class="main">
+    {% include "contracts/_messages.html" %}
     <div class="pagetitle">
         <h1>Shartnoma</h1>
         <nav>
@@ -164,7 +165,7 @@
                                 <input type="hidden" id="verified" name="verified" value="{% if client.verified %}true{% endif %}">
                                 <div class="col-md-12">
                                     <div class="form-floating">
-                                        <input type="text" class="form-control" name="manager" maxlength="64" value="{{ contract.manager|default:'' }}" placeholder="Menejer">
+                                        <input type="text" class="form-control" name="manager" maxlength="50" value="{{ contract.manager|default:'' }}" placeholder="Menejer">
                                         <label for="manager">Menejer</label>
                                     </div>
                                 </div>
@@ -275,23 +276,6 @@
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-    const yattCheckbox = document.getElementById("yattCheck");
-    const pinflInput = document.getElementById("pinfl_number");
-
-    function togglePinflInput() {
-      pinflInput.disabled = !yattCheckbox.checked;
-    }
-
-    // Run initially
-    togglePinflInput();
-
-    // Toggle when checkbox changes
-    yattCheckbox.addEventListener("change", togglePinflInput);
-  });
-</script>
-
 <script>
     let maxItems = 15;
 
@@ -429,6 +413,7 @@
       const externalData = await externalResponse.json();
 
 
+        document.getElementById('client_id').value = '';  // a new client, not the last one found
         document.getElementById('client_name').value = externalData.company?.name || "";
         
         const regionName = externalData.companyBillingAddress?.region?.name_uz_latn || "";
@@ -484,4 +469,5 @@
   });
   
 </script>
+{% include "contracts/_submit_once.html" %}
 {% endblock main %}
