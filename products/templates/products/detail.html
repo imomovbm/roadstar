@@ -1,10 +1,13 @@
 {% extends "users/layout.html" %}
 {% load i18n %}
+{% load ui %}
 {% block title %}{{ product.item_name|default:_("Yangi mahsulot") }}{% endblock %}
 {% block crumbs %}<li><a href="{% url 'products:index' %}">{% translate "Mahsulotlar" %}</a></li>{% endblock %}
 {% block heading %}{{ product.item_name|default:_("Yangi mahsulot") }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% asset 'roadstar/css/things.css' %}">{% endblock %}
 {% block content %}
-<form method="post" class="card narrow" action="{% url 'products:save' %}" data-validate data-guard>
+<div class="with-aside">
+<form method="post" class="card" action="{% url 'products:save' %}" data-validate data-guard>
   {% csrf_token %}
   <input type="hidden" name="product_id" value="{{ product.id|default:'' }}">
   <div class="card-body">
@@ -20,12 +23,10 @@
       </div>
       <div class="col-12" data-field>
         <label for="category" class="form-label">{% translate "Kategoriya" %}</label>
-        {% with category=product.category|default:profile.department.category %}
         <select class="form-select" name="category" id="category">
           <option value="1" {% if category == '1' %}selected{% endif %}>{% translate "Yuk mashinasi" %}</option>
           <option value="2" {% if category == '2' %}selected{% endif %}>{% translate "Avtoehtiyot qismlari" %}</option>
         </select>
-        {% endwith %}
       </div>
       {% include "users/fields/_input.html" with id="code" label=_("MXIK kodi va nomi") value=product.code maxlength="255" hint=_("Yagona elektron milliy katalogdagi (tasnif.soliq.uz) kod.") only %}
       {% include "users/fields/_input.html" with id="cypher_code" label=_("Shtrix kod") value=product.cypher_code maxlength="255" only %}
@@ -36,5 +37,30 @@
     <a class="btn btn-link" href="{% url 'products:index' %}">{% translate "Ortga" %}</a>
   </div>
 </form>
+
+{# The picture follows the form while it is filled in, see showroom.js. #}
+<aside class="aside showroom-side">
+  <section class="card showroom" data-showroom aria-label="{% translate "Mahsulot rasmi" %}"
+    data-three="{% asset 'roadstar/vendor/three/three.slim.min.js' %}" data-lorries="{% asset 'roadstar/js/lorries.js' %}"
+    data-models="{% asset 'roadstar/js/models.js' %}" data-logo="{% asset 'roadstar/img/logo.svg' %}">
+    <div class="stage" data-kind="{{ kind.slug }}">
+      <span class="stage-label">{{ kind.name }}</span>
+      <button type="button" class="stage-play" title="{% translate "Harakatini ko'rsatish" %}" aria-label="{% translate "Harakatini ko'rsatish" %}"><i class="bi bi-play-fill" aria-hidden="true"></i></button>
+      <span class="pic">{% thing kind.slug %}</span>
+    </div>
+    <div class="price-tag">
+      <b data-name="{% translate "Nomsiz mahsulot" %}">{{ product.item_name|default:_("Nomsiz mahsulot") }}</b>
+      <strong>{% blocktranslate with cost=product.default_cost|money %}<span data-price>{{ cost }}</span> so'm{% endblocktranslate %}</strong>
+      <p>{% translate "Rasm mahsulot nomiga qarab o'zi tanlanadi va shartnomaga chiqmaydi." %}</p>
+    </div>
+  </section>
+</aside>
+</div>
+{% endblock %}
+{% block scripts %}
+{{ kinds|json_script:"product-kinds" }}
+{% for kind in kinds %}<template data-thing="{{ kind.slug }}">{% thing kind.slug %}</template>
+{% endfor %}
+<script type="module" src="{% asset 'roadstar/js/showroom.js' %}"></script>
 {% endblock %}
 {% block here %}{% if product %}{% translate "Ma'lumotlarini o'zgartirish" %}{% else %}{% translate "Yangi mahsulot" %}{% endif %}{% endblock %}

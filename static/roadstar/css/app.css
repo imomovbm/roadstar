@@ -405,6 +405,7 @@ a.plate:hover { color: #2f40d0; background: #eceffe; }
 .data tbody tr[data-href]:hover { background: color-mix(in srgb, var(--sign) 5%, transparent); }
 .data .end { text-align: right; }
 .data tr.is-chosen { background: color-mix(in srgb, var(--good) 10%, transparent); }
+.data tr.is-chosen .main-cell small { color: var(--ink-2); }
 .data .row-actions { white-space: nowrap; }
 .data .account { font-size: .875rem; white-space: nowrap; }
 .data .row-actions form { display: inline-block; margin-left: .25rem; }
