@@ -125,13 +125,13 @@
       <div class="modal-body">
         <p class="muted">{% translate "Tanlangan bandlar matnini keyingi sahifada o'zgartirasiz." %}</p>
         {% load custom_filters %}
-        {% for paragraph in paragraphs %}
-        <h3 class="fs-6 mt-3" lang="uz-Cyrl">{{ paragraph.number }}. {{ paragraph.header }}</h3>
-        {% for subkey, text in paragraph.text.items %}
+        {% for section in sections %}
+        <h3 class="fs-6 mt-3" lang="uz-Cyrl">{{ section.number }}. {{ section.header|default_if_none:'' }}</h3>
+        {% for clause in section.clauses %}
         <label class="clause-pick">
-          <input class="form-check-input" type="checkbox" name="items[]" value="{{ paragraph.number }}-{{ subkey }}">
-          <b>{{ paragraph.number }}.{{ subkey }}</b>
-          <span lang="uz-Cyrl">{{ text|clause_words }}</span>
+          <input class="form-check-input" type="checkbox" name="items[]" value="{{ section.number }}-{{ clause.key }}">
+          <b>{{ clause.number }}</b>
+          <span lang="uz-Cyrl">{{ clause.text|clause_words }}</span>
         </label>
         {% endfor %}
         {% endfor %}

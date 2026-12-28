@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.utils.html import format_html
 from .models import (
     ContractNew, ContractContext, ContractItem,
-    ActivityLog, Agreement, AgreementContext, Notification
+    ActivityLog, Agreement, AgreementContext, Notification, SavedClause
 )
 from .notifications import resend
 
@@ -53,7 +53,7 @@ class ContractNewAdmin(admin.ModelAdmin):
     search_fields = ("code", "author__username", "partner__department_name")
     inlines = [ContractItemInline, AdditionalAgreementInline, ContractContextInline]
     autocomplete_fields = ["author", "partner", "client_company", "client_person"]
-    readonly_fields = ["paragraph_numbers"]
+    readonly_fields = ["paragraph_numbers", "sections"]
     actions = [make_done_deal]
 
     # Custom boolean icon for "is_public"
@@ -71,11 +71,21 @@ class ContractNewAdmin(admin.ModelAdmin):
 
 @admin.register(ContractContext)
 class ContractContextAdmin(admin.ModelAdmin):
-    """Admin for customized contract paragraphs/subparagraphs."""
+    """
+    Texts changed before the points editor came. A contract whose text was saved in the editor
+    has it in ContractNew.sections, and these rows are no longer used for it.
+    """
     list_display = ("id", "contract", "paragraph_number", "key", "value", "paragraph_text", "deleted")
     search_fields = ("contract__code", "paragraph_number", "paragraph_text")
     list_filter = ("deleted", "key")
     autocomplete_fields = ["contract"]
+
+@admin.register(SavedClause)
+class SavedClauseAdmin(admin.ModelAdmin):
+    """Texts that staff saved in the points editor to use them again."""
+    list_display = ("id", "text", "author", "created_at")
+    search_fields = ("text",)
+    autocomplete_fields = ["author"]
 
 @admin.register(Agreement)
 class AgreementAdmin(admin.ModelAdmin):

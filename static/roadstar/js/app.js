@@ -6,7 +6,8 @@
   if (!window.gettext) {
     window.gettext = (text) => text;
     window.ngettext = (one, many, count) => (count === 1 ? one : many);
-    window.interpolate = (text, values) => values.reduce((result, value) => result.replace('%s', () => value), text);
+    window.interpolate = (text, values, named) => (named ? text.replace(/%\((\w+)\)s/g, (all, name) => values[name])
+      : values.reduce((result, value) => result.replace('%s', () => value), text));
   }
 
   const root = document.documentElement;
@@ -405,5 +406,5 @@
     } catch (error) { /* storage is off */ }
   }
 
-  window.RS = { toast, ask, money, toNumber, el, icon, validate, showProblem, leaving: false };
+  window.RS = { toast, ask, money, toNumber, el, icon, validate, showProblem, leaving: false, touch: () => { dirty = true; } };
 }());

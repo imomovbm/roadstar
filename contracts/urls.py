@@ -1,5 +1,6 @@
 from django.urls import path
 from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect
 from . import views
 
 app_name = "contracts"
@@ -10,10 +11,12 @@ urlpatterns = [
 
     path("context/<int:pk>/", login_required(views.contract_context), name="context"),
 
-    path("context/<int:pk>/change/<int:num>/", login_required(views.contract_paragraph_text), name="context_text"),
-    path("context/save/", login_required(views.save_context_text), name="save_context_text"),
-    
-    path("context/new/<int:pk>/", login_required(views.new_context), name="new_context"),
+    path("context/<int:pk>/preview/", login_required(views.preview_context), name="preview_context"),
+    path("clauses/save/", login_required(views.save_clause), name="save_clause"),
+    path("clauses/<int:pk>/delete/", login_required(views.delete_clause), name="delete_clause"),
+    # Addresses of the older pages, for bookmarks
+    path("context/<int:pk>/change/<int:num>/", lambda request, pk, num: redirect("contracts:context", pk)),
+    path("context/new/<int:pk>/", lambda request, pk: redirect("contracts:context", pk)),
     path("additional/<int:pk>/<int:num>/", login_required(views.additional_view), name="additional"),
     path("add-additional/<int:pk>/", login_required(views.add_additional_view), name="add_additional"),
     path("save-additional/<int:pk>/", login_required(views.save_additional_view), name="save_additional"),
