@@ -1,6 +1,6 @@
 """
-What kind of product it is, guessed from its name. Products have no such field: the kind only
-chooses the picture on the products pages, so a wrong guess changes nothing else.
+What kind of product it is: chosen by hand on the product form, or guessed from the name. The kind
+only chooses the picture on the products pages, so a wrong guess changes nothing else.
 
 A picture is static/roadstar/img/things/<kind>.svg, its 3D model is in static/roadstar/js/models.js.
 """
@@ -57,9 +57,16 @@ def pattern(kind):
 PATTERNS = {kind.slug: re.compile(pattern(kind)) for kind in KINDS if kind.words}
 
 
+def fits(slug, category):
+    """Whether a product of this category can have this picture."""
+    return slug in BY_SLUG and category in BY_SLUG[slug].categories
+
+
 def kind_of(product):
     """The Kind of a Mahsulot."""
     category = PARTS if product.category == PARTS else LORRIES
+    if fits(product.picture, category):
+        return BY_SLUG[product.picture]
     name = plain(product.item_name)
     for kind in KINDS:
         if category in kind.categories and kind.words and PATTERNS[kind.slug].search(name):
