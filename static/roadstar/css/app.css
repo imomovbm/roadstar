@@ -420,6 +420,22 @@ h1 > .kind { width: 2rem; height: 2rem; margin: -.2rem .55rem .15rem 0; font-siz
 [data-bs-theme="dark"] .search-hit.is-company .bi { color: #a9b9ff; } [data-bs-theme="dark"] .search-hit.is-yatt .bi { color: #ffc078; } [data-bs-theme="dark"] .search-hit.is-person .bi { color: #7fdcab; }
 .data .main-cell small { display: block; font-weight: 400; color: var(--ink-3); }
 .data tfoot td { background: var(--surface-2); font-weight: 600; }
+/* with little room the lists get tighter; in those with seven columns the phone (always the fourth one)
+   and the edit button also step aside: the whole row opens the same page */
+.card:has(> .data) { container: list / inline-size; overflow-x: auto; }
+@media (min-width: 768px) {
+  @container list (max-width: 62.5rem) {
+    .data th, .data td { padding-inline: .6rem; }
+    .data :is(th, td):first-child { padding-left: 1rem; } .data :is(th, td):last-child { padding-right: 1rem; }
+    .data .main-cell { min-width: 8.5rem; } .data-wide tr > .end { padding-right: 1rem; }
+    .data .with-kind { padding-left: 3.05rem; } .data .with-kind > .kind { left: .6rem; }
+    .data .with-kind:first-child { padding-left: 3.45rem; } .data .with-kind:first-child > .kind { left: 1rem; }
+    .data-wide tr > :nth-child(4):not(:last-child), .data-wide tfoot td:nth-child(2), .data-wide th:has(.visually-hidden), .data-wide td:has(.btn-square) { display: none; }
+  }
+  @container list (max-width: 44.5rem) {
+    .data-wide :is(th, td):not(:first-child, :last-child, .with-kind, .end) { padding-inline: .4rem; } .data-wide .main-cell { min-width: 8.2rem; }
+  }
+}
 .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 1.25rem; border-top: 1px solid var(--line); color: var(--ink-2); font-size: .875rem; }
 .pager nav { display: flex; gap: .2rem; }
 .pager a, .pager nav span { display: grid; place-items: center; min-width: 2.1rem; height: 2.1rem; padding: 0 .5rem; border-radius: .45rem; color: var(--ink); text-decoration: none; }
@@ -654,6 +670,7 @@ a.tile:hover { color: var(--ink); box-shadow: 0 .4rem 1.9rem rgb(1 41 112 / .18)
 }
 @media (max-width: 1199.98px) {
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .with-aside:has(.data) { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 1599.98px) {
   .org-badge { max-width: 13rem; }
@@ -733,6 +750,7 @@ a.tile:hover { color: var(--ink); box-shadow: 0 .4rem 1.9rem rgb(1 41 112 / .18)
   .toasts { right: 1rem; left: 1rem; width: auto; bottom: 1rem; }
 }
 @media (max-width: 479.98px) {
+  .data tbody tr { padding-inline: .9rem; }
   .tiles { grid-template-columns: 1fr 1fr; gap: .6rem; }
   .tile { padding: .8rem .85rem; }
   .tile > div > .bi { display: none; }

@@ -12,7 +12,7 @@
 {% include "users/_client_filter.html" with placeholder=_("F.I.O, JSHSHIR, pasport yoki telefon") list_url="users:client_person" %}
 <div class="card" data-live>
   {% if page.object_list %}
-  <table class="data">
+  <table class="data data-wide">
     <thead><tr><th>{% translate "F.I.O" %}</th><th>{% translate "JSHSHIR" %}</th><th>{% translate "Pasport" %}</th><th>{% translate "Telefon" %}</th><th>{% translate "Holati" %}</th><th class="end">{% translate "Shartnomalar" %}</th><th><span class="visually-hidden">{% translate "O'zgartirish" %}</span></th></tr></thead>
     <tbody>
       {% for client in page %}

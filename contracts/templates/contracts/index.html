@@ -47,7 +47,7 @@
 
 <div class="card" data-live>
   {% if page.object_list %}
-  <table class="data">
+  <table class="data data-wide">
     <thead>
       <tr><th>{% translate "Raqami" %}</th><th>{% translate "Mijoz" %}</th><th>{% translate "INN" %}</th><th>{% translate "Telefon" %}</th><th>{% translate "Sana" %}</th><th>{% translate "Holati" %}</th><th class="end">{% translate "Summa, so'm" %}</th></tr>
     </thead>
@@ -64,7 +64,7 @@
       </tr>
       {% endfor %}
     </tbody>
-    <tfoot><tr><td colspan="6">{% blocktranslate with total=page.paginator.count|money %}Jami {{ total }} ta shartnoma{% endblocktranslate %}</td><td class="end num nowrap">{{ summ|money }}</td></tr></tfoot>
+    <tfoot><tr><td colspan="3">{% blocktranslate with total=page.paginator.count|money %}Jami {{ total }} ta shartnoma{% endblocktranslate %}</td><td></td><td colspan="2"></td><td class="end num nowrap">{{ summ|money }}</td></tr></tfoot>
   </table>
   {% include "users/_pager.html" %}
   {% elif is_filtered %}
