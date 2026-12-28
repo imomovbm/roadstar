@@ -31,7 +31,10 @@
       maxOptions: 60,
       refreshThrottle: 0, // Enter right after typing must pick the product just typed
       placeholder: 'Mahsulotni tanlang',
-      onItemAdd: (id) => {
+      onType(text) { this.wrapper.classList.toggle('is-typing', Boolean(text)); },
+      onDropdownClose() { this.wrapper.classList.remove('is-typing'); },
+      onBlur() { this.wrapper.classList.remove('is-typing'); },
+      onItemAdd(id) {
         const cost = row.querySelector('.cost-input');
         const isEmpty = !cost.value;
         const isDefault = cost.dataset.filled === cost.value;
