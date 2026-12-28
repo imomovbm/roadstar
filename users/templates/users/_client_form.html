@@ -27,25 +27,25 @@
     </div>
     <div class="form-foot">
       <button type="submit" class="btn btn-primary">Saqlash</button>
-      <button type="button" class="btn btn-quiet" id="edit-btn" disabled>Tahrirlash</button>
-      {% if not record %}<button type="reset" class="btn btn-link">Tozalash</button>{% endif %}
+      <button type="button" class="btn btn-edit" id="edit-btn" disabled>Tahrirlash</button>
+      {% if not record %}<button type="reset" class="btn btn-grey">Tozalash</button>{% endif %}
     </div>
   </form>
   {% if record %}
   <aside class="aside">
     <section class="card">
-      <div class="card-head"><h2>Shartnomalari</h2>{% if contracts %}<span class="muted num">{{ contracts|length }} ta</span>{% endif %}</div>
+      <div class="card-head"><h2>So'nggi faoliyat <span class="sub">| shartnomalari</span></h2>{% if contracts %}<span class="muted num">{{ contracts|length }} ta</span>{% endif %}</div>
       <div class="card-body">
         {% if contracts %}
         <ul class="timeline">
           {% for contract in contracts|slice:":10" %}
           <li class="dot-{{ contract.status }}">
-            <a href="{% url 'contracts:detail' contract.pk %}"><b>№ {{ contract.code }}</b></a>
-            <span class="num nowrap">{{ contract.summ|short_money }} so'm</span>
-            <div class="small muted">{{ contract.status_label }}, <time datetime="{{ contract.created_date|date:'c' }}">{{ contract.created_date|date:"d.m.Y" }}</time></div>
+            <time datetime="{{ contract.created_date|date:'c' }}">{{ contract.created_date|date:"d.m.y" }}</time>
+            <div><a href="{% url 'contracts:detail' contract.pk %}">№ {{ contract.code }}</a>, {{ contract.summ|short_money }} so'm
+            <div class="small muted">{{ contract.status_label }}</div>
             {% for add in contract.agreement.all %}
             <div class="small"><a href="{% url 'contracts:additional' contract.pk add.pk %}">{{ add.code }}-kelishuv</a> <span class="muted">{{ add.created_date|date:"d.m.Y" }}</span></div>
-            {% endfor %}
+            {% endfor %}</div>
           </li>
           {% endfor %}
         </ul>
@@ -58,3 +58,4 @@
 </div>
 {% endblock %}
 {% block scripts %}<script src="{% asset 'roadstar/js/client-lookup.js' %}"></script>{% endblock %}
+{% block here %}{% if record %}Ma'lumotlarini tahrirlash{% else %}Yangi mijoz qo'shish{% endif %}{% endblock %}

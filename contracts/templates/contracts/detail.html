@@ -5,6 +5,7 @@
 <ol class="crumbs" aria-label="Sahifa yo'li">
   <li><a href="{% url 'users:index' %}">Bosh sahifa</a></li>
   <li><a href="{% url 'contracts:index' %}">Shartnomalar</a></li>
+  <li aria-current="page">{{ contract.code }}</li>
 </ol>
 {% endblock %}
 {% block content %}
@@ -22,6 +23,7 @@
   <li class="{% if contract.is_public %}is-done{% endif %}"><b>QR kod</b>{% if contract.is_public %}PDF va havola tayyor{% else %}Hali yaratilmagan{% endif %}</li>
   <li class="{% if messages_failed %}is-bad{% elif messages_sent %}is-done{% endif %}"><b>Mijozga xabar</b>{% if messages_failed %}Yuborilmadi{% elif messages_sent %}Yuborildi{% elif notifications %}Navbatda{% else %}Xabar yo'q{% endif %}</li>
   <li class="{% if contract.canceled %}is-bad{% elif contract.done_deal %}is-done{% endif %}"><b>{% if contract.canceled %}Bekor qilindi{% else %}Yopildi{% endif %}</b>{% if contract.canceled or contract.done_deal %}{{ contract.updated_at|date:"d.m.Y" }}{% else %}Imzolanishi kutilmoqda{% endif %}</li>
+  {% include "contracts/_truck.html" only %}
 </ol>
 
 <div class="with-aside">
@@ -31,10 +33,10 @@
     <div class="card"><div class="card-body action-list">
       {% if contract.is_public and contract.public_token %}
         {% if contract.canceled %}
-        <a class="btn btn-primary" href="{% url 'contracts:canceled_pdf' contract.public_token %}" data-download="PDF tayyorlanmoqda…"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>Bekor qilish bayonnomasi, PDF</a>
+        <a class="btn btn-bad" href="{% url 'contracts:canceled_pdf' contract.public_token %}" data-download="PDF tayyorlanmoqda…"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>Bekor qilish bayonnomasi, PDF</a>
         {% else %}
-        <a class="btn btn-primary" href="{% url 'contracts:pdf' contract.public_token %}" data-download="PDF tayyorlanmoqda…"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>PDF yuklash</a>
-        <a class="btn btn-quiet" href="{% url 'contracts:docx' contract.public_token %}" data-download="Word fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-word" aria-hidden="true"></i>Word (DOCX) yuklash</a>
+        <a class="btn btn-bad" href="{% url 'contracts:pdf' contract.public_token %}" data-download="PDF tayyorlanmoqda…"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>PDF yuklash</a>
+        <a class="btn btn-primary" href="{% url 'contracts:docx' contract.public_token %}" data-download="Word fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-word" aria-hidden="true"></i>Word (DOCX) yuklash</a>
         <button type="button" class="btn btn-quiet" data-copy="{{ request.scheme }}://{{ request.get_host }}{% url 'contracts:public_contract_pdf' contract.public_token %}"><i class="bi bi-link-45deg" aria-hidden="true"></i>Mijoz uchun havola</button>
         {% endif %}
       {% else %}
@@ -47,13 +49,13 @@
 
       {% if contract.status == 'open' %}
       <hr>
+      <a class="btn btn-primary" href="{% if contract.client_person %}{% url 'contracts:edit_contract_person' contract.pk %}{% else %}{% url 'contracts:edit_contract_company' contract.pk %}{% endif %}"><i class="bi bi-pencil-square" aria-hidden="true"></i>Rekvizitlarini o'zgartirish</a>
+      <a class="btn btn-edit" href="{% url 'contracts:context' contract.pk %}"><i class="bi bi-list-check" aria-hidden="true"></i>Bandlarini o'zgartirish</a>
+      <button type="button" class="btn btn-grey" data-bs-toggle="modal" data-bs-target="#additional"><i class="bi bi-plus-lg" aria-hidden="true"></i>Qo'shimcha kelishuv</button>
       <form action="{% url 'contracts:close' contract.pk %}" method="post" data-confirm="Shartnoma yopilgach, uni o'zgartirib yoki o'chirib bo'lmaydi. Mijozga email xabar yuboriladi." data-confirm-title="{{ contract.code }}-shartnoma imzolandimi?" data-confirm-button="Shartnomani yopish" data-confirm-tone="good">
         {% csrf_token %}
         <button type="submit" class="btn btn-good btn-block"><i class="bi bi-check2-all" aria-hidden="true"></i>Shartnomani yopish</button>
       </form>
-      <a class="btn btn-quiet" href="{% if contract.client_person %}{% url 'contracts:edit_contract_person' contract.pk %}{% else %}{% url 'contracts:edit_contract_company' contract.pk %}{% endif %}"><i class="bi bi-pencil" aria-hidden="true"></i>Mijoz va mahsulotlar</a>
-      <a class="btn btn-quiet" href="{% url 'contracts:context' contract.pk %}"><i class="bi bi-list-ol" aria-hidden="true"></i>Shartnoma bandlari</a>
-      <button type="button" class="btn btn-quiet" data-bs-toggle="modal" data-bs-target="#additional"><i class="bi bi-file-earmark-plus" aria-hidden="true"></i>Qo'shimcha kelishuv</button>
       {% endif %}
       <hr>
       <a class="btn btn-quiet" href="{% if client_kind == 'person' %}{% url 'contracts:create_contract_person' %}{% elif client_kind == 'yatt' %}{% url 'contracts:create_contract_yatt' %}{% else %}{% url 'contracts:create_contract_company' %}{% endif %}?copy={{ contract.pk }}"><i class="bi bi-copy" aria-hidden="true"></i>Shu asosda yangi shartnoma</a>
@@ -126,7 +128,7 @@
         <label class="clause-pick">
           <input class="form-check-input" type="checkbox" name="items[]" value="{{ paragraph.number }}-{{ subkey }}">
           <b>{{ paragraph.number }}.{{ subkey }}</b>
-          <span>{{ text|clause|striptags }}</span>
+          <span>{{ text|clause_words }}</span>
         </label>
         {% endfor %}
         {% endfor %}
@@ -140,7 +142,7 @@
 </div>
 {% endif %}
 {% endblock %}
-{% block scripts %}
+{% block scripts %}<script src="{% asset 'roadstar/js/road-truck.js' %}" defer></script>
 {% if contract.status == 'open' %}
 <script>
   (function () {

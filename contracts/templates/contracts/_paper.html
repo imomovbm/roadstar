@@ -70,7 +70,7 @@
 
   {% for paragraph in paragraphs %}
   <h3>{{ paragraph.number }}. {{ paragraph.header }}</h3>
-  {% for subkey, text in paragraph.text.items %}<div>{{ paragraph.number }}.{{ subkey }}. {{ text|clause }}</div>{% endfor %}
+  {% for subkey, text in paragraph.text.items %}<div class="clause">{% numbered_clause text paragraph.number subkey %}</div>{% endfor %}
   {% endfor %}
 
   <h3>{{ last }}. ТОМОНЛАРНИНГ ЮРИДИК МАНЗИЛИ ВА РЕКВИЗИТЛАРИ.</h3>

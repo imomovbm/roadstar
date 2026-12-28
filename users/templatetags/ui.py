@@ -60,3 +60,9 @@ def initials(user):
     if first and last:
         return (first[0] + last[0]).upper()
     return (first or getattr(user, 'username', '') or '?')[:2].upper()
+
+
+@register.filter
+def in_list(value, names):
+    """page|in_list:"departments,edit_department" -> True on either page."""
+    return value in names.split(',')

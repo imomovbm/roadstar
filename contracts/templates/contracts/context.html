@@ -17,8 +17,9 @@
     <h3 class="clause-edit"><span>{{ paragraph.number }}. {{ paragraph.header|default_if_none:'' }}</span>
       <a href="{% url 'contracts:context_text' contract.pk paragraph.number %}" class="btn btn-outline-secondary btn-sm no-print" lang="uz" style="font-family: var(--body)" aria-label="{{ paragraph.number }}-bandni o'zgartirish"><i class="bi bi-pencil" aria-hidden="true"></i>O'zgartirish</a>
     </h3>
-    {% for subkey, text in paragraph.text.items %}<div>{{ paragraph.number }}.{{ subkey }}. {{ text|clause }}</div>{% endfor %}
+    {% for subkey, text in paragraph.text.items %}<div class="clause">{% numbered_clause text paragraph.number subkey %}</div>{% endfor %}
   </section>
   {% endfor %}
 </article>
 {% endblock %}
+{% block here %}Bandlari{% endblock %}

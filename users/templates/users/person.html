@@ -3,15 +3,15 @@
 {% block title %}Jismoniy shaxslar{% endblock %}
 {% block heading %}Jismoniy shaxslar{% endblock %}
 {% block actions %}
-<span data-live>{% if page.paginator.count %}<a class="btn btn-quiet" href="{% querystring export='xlsx' page=None %}" data-download="Excel fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Excelga yuklash</a>{% endif %}</span>
-<a class="btn btn-primary" href="{% url 'users:create_client_person' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Yangi mijoz</a>
+<span data-live>{% if page.paginator.count %}<a class="btn btn-good" href="{% querystring export='xlsx' page=None %}" data-download="Excel fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Excelga yuklab olish</a>{% endif %}</span>
+<a class="btn btn-primary" href="{% url 'users:create_client_person' %}"><i class="bi bi-person-plus" aria-hidden="true"></i>Jismoniy shaxs qo'shish</a>
 {% endblock %}
 {% block content %}
 {% include "users/_client_filter.html" with placeholder="F.I.O, JSHSHIR, pasport yoki telefon" list_url="users:client_person" %}
 <div class="card" data-live>
   {% if page.object_list %}
   <table class="data">
-    <thead><tr><th>Mijoz</th><th>JSHSHIR</th><th>Pasport</th><th>Telefon</th><th>Holati</th><th class="end">Shartnomalar</th></tr></thead>
+    <thead><tr><th>F.I.O</th><th>JSHSHIR</th><th>Pasport</th><th>Telefon</th><th>Holati</th><th class="end">Shartnomalar</th><th><span class="visually-hidden">O'zgartirish</span></th></tr></thead>
     <tbody>
       {% for client in page %}
       <tr data-href="{% url 'users:edit_client_person' client.pk %}">
@@ -21,6 +21,7 @@
         <td class="num nowrap" data-label="Telefon">{{ client.phone_number|default_if_none:'' }}</td>
         <td>{% include "users/_verified.html" %}</td>
         <td class="end num" data-label="Shartnomalar">{{ client.contract_count|money }}</td>
+        <td class="end hide-sm"><a class="btn btn-primary btn-sm btn-square" href="{% url 'users:edit_client_person' client.pk %}" aria-label="{{ client.client_name }} ma'lumotlarini o'zgartirish"><i class="bi bi-pencil-square" aria-hidden="true"></i></a></td>
       </tr>
       {% endfor %}
     </tbody>

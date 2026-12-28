@@ -12,6 +12,7 @@ from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY
 from reportlab.lib.units import mm
 from reportlab.lib import colors
 from io import BytesIO
+from .clauses import clean_paragraph_for_pdf, docx_clauses, pdf_clauses, use_pdf_font
 from .models import ContractNew, ContractItem, ContractContext, Agreement, AgreementContext
 from django.shortcuts import get_object_or_404
 from decimal import Decimal
@@ -22,75 +23,8 @@ import base64
 import re
 import threading
 from functools import wraps
-from html import escape, unescape
-from html.parser import HTMLParser
+from html import escape
 from django.utils.http import content_disposition_header
-
-def clean_html_text(text):
-    if text:
-        # Replace <div> and </div> and <p> with <br>
-        text = re.sub(r'</?(div|p)>', '<br>', text, flags=re.IGNORECASE)
-        # Remove double <br>
-        text = re.sub(r'(<br\s*/?>)+', '<br>', text)
-        # Remove leading/trailing <br>
-        text = re.sub(r'^(<br\s*/?>)+', '', text)
-        text = re.sub(r'(<br\s*/?>)+$', '', text)
-        # Make sure all <br> are self-closing for XHTML/PDF
-        text = text.replace('<br>', '<br/>')
-    return text
-
-class _ContractHTML(HTMLParser):
-    """
-    Reduce editor HTML to <b> and <br/>, always balanced, text escaped.
-    ReportLab raises on any other markup, which used to break the PDF.
-    """
-    def __init__(self):
-        super().__init__(convert_charrefs=True)
-        self.out = []
-        self.bold = 0
-
-    def handle_starttag(self, tag, attrs):
-        if tag in ('b', 'strong'):
-            if not self.bold:
-                self.out.append('<b>')
-            self.bold += 1
-        elif tag == 'br':
-            self.out.append('<br/>')
-
-    def handle_endtag(self, tag):
-        if tag in ('b', 'strong') and self.bold:
-            self.bold -= 1
-            if not self.bold:
-                self.out.append('</b>')
-        elif tag in ('div', 'p'):
-            self.out.append('<br/>')
-
-    def handle_data(self, data):
-        self.out.append(escape(data, quote=False))
-
-
-def simplify_html(html):
-    parser = _ContractHTML()
-    parser.feed(html or '')
-    parser.close()
-    if parser.bold:
-        parser.out.append('</b>')
-    return ''.join(parser.out)
-
-
-def clean_paragraph_for_pdf(html):
-    """Contract text as ReportLab markup."""
-    return (
-        simplify_html(html)
-        .replace('<b>', "<font name='TimesNewRomanBold'>")
-        .replace('</b>', '</font>')
-    )
-
-
-def end_line(text):
-    """Clauses are joined into one block; an edited clause has lost its final break."""
-    return text if text.endswith('<br/>') else text + '<br/>'
-
 
 def esc(value):
     """A database value placed inside ReportLab markup."""
@@ -111,12 +45,8 @@ def one_pdf_at_a_time(func):
 
 
 def register_fonts():
-    """Parse the large TTF files once per process, not once per PDF."""
-    registered = pdfmetrics.getRegisteredFontNames()
-    for name, filename in (('TimesNewRoman', 'TIMES.TTF'), ('TimesNewRomanBold', 'TIMESBD.TTF')):
-        if name not in registered:
-            path = os.path.join(settings.BASE_DIR, 'static', 'fonts', filename)
-            pdfmetrics.registerFont(TTFont(name, path))
+    use_pdf_font('TimesNewRoman')
+    use_pdf_font('TimesNewRomanBold')
 
 
 def file_response(content, content_type, filename):
@@ -479,14 +409,11 @@ def generate_contract_pdf(pk):
         subparagraphs = []
         for subkey, default_text in defaults['text'].items():
             sub_text = context_dict.get((num, 'text', subkey), default_text)
-            # Clean for PDF, add to list
-            subparagraphs.append(f"{num}.{subkey}. {end_line(clean_paragraph_for_pdf(sub_text))}")
-        # Join all subparagraphs into one body
-        body = "".join(subparagraphs)
+            subparagraphs.append((f"{num}.{subkey}", sub_text))
 
         # Build PDF elements
         elements.append(Paragraph(f"<font name='TimesNewRomanBold'>{num}. {clean_paragraph_for_pdf(header)}</font>", styles['CenterBold']))
-        elements.append(Paragraph(body, styles['Justify']))
+        elements += pdf_clauses(subparagraphs, styles['Justify'])
         elements.append(Spacer(1, 6))
     
     elements.append(Spacer(1, 12))
@@ -813,7 +740,7 @@ def generate_agreement_pdf(pk, num):
     
     if context:
         for add in context:
-            elements.append(Paragraph(f"{add.paragraph_number}. { clean_paragraph_for_pdf(add.paragraph_text) }", styles['Justify']))
+            elements += pdf_clauses([(add.paragraph_number, add.paragraph_text)], styles['Justify'], final_break=False)
     else:
         elements.append(Paragraph(f" ... ", styles['Justify']))
     elements.append(Spacer(1, 12))
@@ -909,46 +836,8 @@ def generate_agreement_pdf(pk, num):
 
 import docx
 from docx.shared import Mm, Pt, Inches
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_ALIGN_VERTICAL
-
-def populate_paragraph_from_html(paragraph, html_text):
-    """
-    Populates a given paragraph object with text parsed from a simple HTML string
-    containing <b> and <br/> tags.
-
-    :param paragraph: The python-docx paragraph object to populate.
-    :param html_text: The string containing the text with simple HTML tags.
-    """
-    html_text = simplify_html(html_text)
-
-    # Split the entire text by the <br/> tag to handle line breaks
-    segments = html_text.split('<br/>')
-
-    for i, segment in enumerate(segments):
-        # Add a soft line break for every segment after the first one
-        if i > 0:
-            run = paragraph.add_run()
-            run.add_break(WD_BREAK.LINE)
-
-        # Use regex to split the segment by <b> tags, keeping the tags
-        # This will give us a list of alternating normal and bold text parts
-        parts = re.split(r'(<b>.*?</b>)', segment)
-        
-        for part in parts:
-            # Skip any empty strings that might result from the split
-            if not part:
-                continue
-
-            if part.startswith('<b>') and part.endswith('</b>'):
-                # If the part is a <b> tag, strip the tags and add a bold run
-                content = part[3:-4]  # Remove <b> and </b>
-                paragraph.add_run(unescape(content)).bold = True
-            else:
-                # Otherwise, add a normal run
-                paragraph.add_run(unescape(part))
-
-
 
 def generate_contract_docx(pk):
     """
@@ -1067,14 +956,11 @@ def generate_contract_docx(pk):
     document.add_paragraph() # Spacer
 
     # Static paragraphs after the table
-    p1_1 = document.add_paragraph()
-    p1_1.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    p1_1.add_run("1.1. “СОТУВЧИ”").bold = True
-    p1_1.add_run(" қуйидаги товарларни етказиб бериш, ")
-    p1_1.add_run("“СОТИБ ОЛУВЧИ”").bold = True
-    p1_1.add_run(" товарлар учун шартномада кўрсатилган муддатларда хақ тўлаш ва товарларни тўлиқ миқдорда қабул қилиб олиш мажбуриятини ўз зиммасига олади.\n1.2. Товар ҳақида маълумотлар Ушбу шартноманинг № 1-жадвалида кўрсатилган ёки товар-транспорт юк хати орқали юборилган бўлади.\n1.3. ")
-    p1_1.add_run("“СОТИБ ОЛУВЧИ”").bold = True
-    p1_1.add_run(" 1-жадвалда кўрсатилган жами шартнома суммасидан ошмаган ҳолда бошқа товарлар олиш хуқуқига эга.")
+    docx_clauses(document, [
+        ('1.1', "<b>“СОТУВЧИ”</b> қуйидаги товарларни етказиб бериш, <b>“СОТИБ ОЛУВЧИ”</b> товарлар учун шартномада кўрсатилган муддатларда хақ тўлаш ва товарларни тўлиқ миқдорда қабул қилиб олиш мажбуриятини ўз зиммасига олади."),
+        ('1.2', "Товар ҳақида маълумотлар Ушбу шартноманинг № 1-жадвалида кўрсатилган ёки товар-транспорт юк хати орқали юборилган бўлади."),
+        ('1.3', "<b>“СОТИБ ОЛУВЧИ”</b> 1-жадвалда кўрсатилган жами шартнома суммасидан ошмаган ҳолда бошқа товарлар олиш хуқуқига эга."),
+    ])
 
     # --- 5. Dynamic Paragraphs ---
     # This logic remains largely the same
@@ -1089,16 +975,13 @@ def generate_contract_docx(pk):
         subparagraphs = []
         for subkey, default_text in defaults['text'].items():
             sub_text = context_dict.get((num, 'text', subkey), default_text)
-            subparagraphs.append(f"{num}.{subkey}. {end_line(simplify_html(sub_text))}")
-        body = "".join(subparagraphs)
+            subparagraphs.append((f"{num}.{subkey}", sub_text))
 
         p_header = document.add_paragraph()
         p_header.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p_header.add_run(f"{num}. {header}").bold = True
 
-        p_body = document.add_paragraph()  # Create an empty paragraph
-        p_body.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-        populate_paragraph_from_html(p_body, body) # Use the helper to fill it
+        docx_clauses(document, subparagraphs)
 
     # --- 6. Footer with Party Details ---
     document.add_paragraph() # Spacer

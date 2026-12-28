@@ -2,21 +2,22 @@
 {% load ui %}
 {% block title %}Tashkilotlar{% endblock %}
 {% block heading %}Tashkilotlar{% endblock %}
-{% block actions %}<a class="btn btn-primary" href="{% url 'users:create_department' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Yangi tashkilot</a>{% endblock %}
+{% block actions %}<a class="btn btn-good" href="{% url 'users:create_department' %}"><i class="bi bi-building-add" aria-hidden="true"></i>Yangi tashkilot qo'shish</a>{% endblock %}
 {% block content %}
 <div class="card">
   {% if department %}
   <table class="data">
-    <thead><tr><th>Tashkilot</th><th>INN</th><th>Telefon</th><th>Direktor</th><th>Email yuborish</th><th class="end">Shartnomalar</th></tr></thead>
+    <thead><tr><th>Nomi</th><th>INN</th><th>Hisob raqami, MFO</th><th>Telefon</th><th>Email yuborish</th><th class="end">Shartnomalar</th><th><span class="visually-hidden">O'zgartirish</span></th></tr></thead>
     <tbody>
       {% for d in department %}
-      <tr data-href="{% url 'users:edit_department' d.pk %}">
+      <tr data-href="{% url 'users:edit_department' d.pk %}"{% if d.pk == profile.department_id %} class="is-chosen"{% endif %}>
         <td class="main-cell"><a href="{% url 'users:edit_department' d.pk %}">{{ d.department_name|default:"Nomi kiritilmagan" }}</a>{% if d.pk == profile.department_id %} <span class="tag">hozirgi</span>{% endif %}<small>{{ d.get_category_display }}</small></td>
         <td class="num" data-label="INN">{{ d.tin_number }}</td>
+        <td class="num account" data-label="Hisob raqami">{{ d.account_number|default_if_none:'' }}<small class="d-block muted">{{ d.mfo|default_if_none:'' }}</small></td>
         <td class="num nowrap" data-label="Telefon">{{ d.phone_number|default_if_none:'' }}</td>
-        <td class="hide-sm">{{ d.head_of_company|default_if_none:'' }}</td>
         <td data-label="Email yuborish">{% if d.email and d.app_password %}<span class="state state-closed"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Sozlangan</span>{% else %}<span class="state state-open"><i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>Sozlanmagan</span>{% endif %}</td>
         <td class="end num" data-label="Shartnomalar">{{ d.contract_count|money }}</td>
+        <td class="end hide-sm"><a class="btn btn-primary btn-sm btn-square" href="{% url 'users:edit_department' d.pk %}" aria-label="{{ d.department_name }} ma'lumotlarini o'zgartirish"><i class="bi bi-pencil-square" aria-hidden="true"></i></a></td>
       </tr>
       {% endfor %}
     </tbody>

@@ -1,6 +1,7 @@
 {% load ui %}
 <header class="topbar">
-  <button type="button" class="icon-btn menu-btn" aria-label="Menyu" aria-expanded="false" aria-controls="sidebar"><i class="bi bi-list" aria-hidden="true"></i></button>
+  <a class="brand" href="{% url 'users:index' %}"><img src="{% asset 'roadstar/img/logo.svg' %}" alt="Road Star, bosh sahifa"></a>
+  <button type="button" class="icon-btn menu-btn" aria-label="Menyu" aria-expanded="true" aria-controls="sidebar"><i class="bi bi-list" aria-hidden="true"></i></button>
 
   <div class="search" id="global-search" data-url="{% url 'users:global_search' %}" role="search">
     <i class="bi bi-search" aria-hidden="true"></i>
@@ -9,6 +10,8 @@
     <kbd aria-hidden="true">/</kbd>
     <div class="search-results" id="global-results" role="listbox" aria-label="Natijalar" hidden></div>
   </div>
+
+  <a class="org-badge" href="{% url 'users:choose_department' %}" title="Tashkilotni almashtirish">{{ profile.department.department_name|default:"Tashkilot tanlanmagan" }}</a>
 
   <div class="ms-auto d-flex align-items-center gap-1">
     <button type="button" class="icon-btn d-none d-sm-inline-grid" data-theme-toggle aria-label="Yorug' yoki qorong'i ko'rinish" title="Yorug' yoki qorong'i ko'rinish"><i class="bi bi-circle-half" aria-hidden="true"></i></button>

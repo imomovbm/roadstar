@@ -3,12 +3,25 @@
 {% block title %}Shaxsiy kabinet{% endblock %}
 {% block heading %}Shaxsiy kabinet{% endblock %}
 {% block content %}
-<div class="with-aside">
+<div class="with-aside aside-first">
+  <aside class="aside">
+    <section class="card"><div class="card-body">
+      <div class="person-head person-card"><span class="avatar avatar-lg" aria-hidden="true">{{ request.user|initials }}</span>
+        <div><b>{{ request.user.get_full_name|default:request.user.username }}</b><div class="muted">{{ profile.get_role_display }}</div></div></div>
+      <dl class="facts">
+        <dt>Login</dt><dd>{{ profile.user.username }}</dd>
+        <dt>Tashkilot</dt><dd>{{ profile.department.department_name|default:"Tanlanmagan" }}<br><a href="{% url 'users:choose_department' %}">Almashtirish</a></dd>
+        <dt>Oxirgi kirish</dt><dd class="num">{{ profile.user.last_login|date:"d.m.Y H:i" }}</dd>
+        <dt>Ro'yxatdan o'tgan</dt><dd class="num">{{ profile.user.date_joined|date:"d.m.Y" }}</dd>
+      </dl>
+    </div></section>
+  </aside>
+
   <div class="stack">
     <form class="card" method="post" action="{% url 'users:save_profile' %}" data-validate data-guard>
       {% csrf_token %}
       <input type="hidden" name="id" value="{{ profile.user.id }}">
-      <div class="card-head"><h2>Ma'lumotlarim</h2></div>
+      <div class="card-head"><h2>Foydalanuvchi ma'lumotlari</h2></div>
       <div class="card-body">
         <div class="row g-3">
           {% include "users/fields/_input.html" with id="first_name" label="Ism" value=profile.user.first_name maxlength="150" col="col-md-6" only %}
@@ -24,7 +37,7 @@
       {% csrf_token %}
       <input type="hidden" name="id" value="{{ request.user.id }}">
       <input type="text" name="username" value="{{ request.user.username }}" autocomplete="username" hidden>
-      <div class="card-head"><h2>Parolni almashtirish</h2></div>
+      <div class="card-head"><h2>Parolni yangilash</h2></div>
       <div class="card-body">
         <div class="row g-3">
           <div class="col-12" data-field>
@@ -44,21 +57,9 @@
           </div>
         </div>
       </div>
-      <div class="form-foot"><button type="submit" class="btn btn-primary">Parolni almashtirish</button></div>
+      <div class="form-foot"><button type="submit" class="btn btn-primary">Parolni yangilash</button></div>
     </form>
   </div>
-
-  <aside class="aside">
-    <section class="card"><div class="card-body">
-      <div class="person-head"><span class="avatar avatar-lg" aria-hidden="true">{{ request.user|initials }}</span>
-        <div><b>{{ request.user.get_full_name|default:request.user.username }}</b><div class="muted">{{ profile.get_role_display }}</div></div></div>
-      <dl class="facts">
-        <dt>Login</dt><dd>{{ profile.user.username }}</dd>
-        <dt>Tashkilot</dt><dd>{{ profile.department.department_name|default:"Tanlanmagan" }}<br><a href="{% url 'users:choose_department' %}">Almashtirish</a></dd>
-        <dt>Oxirgi kirish</dt><dd class="num">{{ profile.user.last_login|date:"d.m.Y H:i" }}</dd>
-        <dt>Ro'yxatdan o'tgan</dt><dd class="num">{{ profile.user.date_joined|date:"d.m.Y" }}</dd>
-      </dl>
-    </div></section>
-  </aside>
 </div>
 {% endblock %}
+{% block here %}{{ request.user.username }}{% endblock %}

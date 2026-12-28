@@ -54,9 +54,10 @@
 
   <div class="form-foot">
     <button type="submit" class="btn btn-primary">Saqlash</button>
-    <button type="button" class="btn btn-quiet" id="edit-btn" disabled>Tahrirlash</button>
+    <button type="button" class="btn btn-edit" id="edit-btn" disabled>Tahrirlash</button>
     <a class="btn btn-link" href="{% url 'users:departments' %}">Bekor qilish</a>
   </div>
 </form>
 {% endblock %}
 {% block scripts %}<script src="{% asset 'roadstar/js/client-lookup.js' %}"></script>{% endblock %}
+{% block here %}{% if department %}Ma'lumotlarini tahrirlash{% else %}Tashkilot qo'shish{% endif %}{% endblock %}

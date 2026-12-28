@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0b5cad"/>
-  <rect x="3.5" y="3.5" width="57" height="57" rx="11" fill="none" stroke="#fff" stroke-width="2.5"/>
-  <path d="M27 29h10l12 27H15z" fill="#fff"/>
-  <path d="M32 33.5v4.5M32 42.5v7" stroke="#0b5cad" stroke-width="3.2" stroke-linecap="butt"/>
-  <path d="M32 8.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.1-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z" fill="#ffc21a"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 0 92 56"><rect x="-3" y="0" width="92" height="56" rx="5" fill="#22376b"/><g fill="none" stroke-width="2.7"><g stroke="#e8a660"><path transform="translate(5 7)" d="M1.35 17V1.35H11.5a4.15 4.15 0 0 1 4.15 4.15v1.25a4.15 4.15 0 0 1-4.15 4.15H1.35M10.4 10.9l5.5 5.7"/><path transform="translate(25 7)" d="M5.5 1.35h6a4.15 4.15 0 0 1 4.15 4.15v6a4.15 4.15 0 0 1-4.15 4.15h-6A4.15 4.15 0 0 1 1.35 11.5v-6A4.15 4.15 0 0 1 5.5 1.35z"/><path transform="translate(44.7 7)" d="M1.35 17V5.5A4.15 4.15 0 0 1 5.5 1.35h6a4.15 4.15 0 0 1 4.15 4.15V17M1.35 10.9h14.3"/><path transform="translate(64 7)" d="M1.35 1.35H11.5a4.15 4.15 0 0 1 4.15 4.15v6a4.15 4.15 0 0 1-4.15 4.15H1.35z"/></g><g stroke="#fff"><path transform="translate(5 32)" d="M15.65 5.1a3.75 3.75 0 0 0-3.75-3.75H4.85a3.5 3.5 0 0 0 0 7.05h7.2a3.6 3.6 0 0 1 0 7.25H5.1A3.75 3.75 0 0 1 1.35 11.9"/><path transform="translate(22.8 32)" d="M0 1.35h17M8.5 1.35V17"/><path transform="translate(41.4 32)" d="M1.35 17V5.5A4.15 4.15 0 0 1 5.5 1.35h6a4.15 4.15 0 0 1 4.15 4.15V17M1.35 10.9h14.3"/><path transform="translate(61 32)" d="M1.35 17V1.35H11.5a4.15 4.15 0 0 1 4.15 4.15v1.25a4.15 4.15 0 0 1-4.15 4.15H1.35M10.4 10.9l5.5 5.7"/></g></g></svg>

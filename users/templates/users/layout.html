@@ -10,23 +10,24 @@
 <div class="load-bar" aria-hidden="true"></div>
 <a class="skip-link" href="#main">Asosiy qismga o'tish</a>
 
+{% block header %}{% include "users/header.html" %}{% endblock %}
+
 <div class="shell">
   {% block sidebar %}{% include "users/sidebar.html" %}{% endblock %}
   <button type="button" class="backdrop" tabindex="-1" aria-label="Menyuni yopish"></button>
 
   <div class="shell-body">
-    {% block header %}{% include "users/header.html" %}{% endblock %}
-
     {% block main %}
     <main id="main" class="main" tabindex="-1">
       {% block page_head %}
       <div class="page-head">
         <div>
+          <h1>{% block heading %}{% endblock %}</h1>
           <ol class="crumbs" aria-label="Sahifa yo'li">
             <li><a href="{% url 'users:index' %}">Bosh sahifa</a></li>
             {% block crumbs %}{% endblock %}
+            <li aria-current="page">{% block here %}Umumiy{% endblock %}</li>
           </ol>
-          <h1>{% block heading %}{% endblock %}</h1>
         </div>
         <div class="page-actions">{% block actions %}{% endblock %}</div>
       </div>

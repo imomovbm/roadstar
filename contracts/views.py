@@ -15,13 +15,14 @@ from products.models import Mahsulot
 from users.decorators import department_required
 from users.listing import paginate, period_presets, requested_period, xlsx_response
 from users.models import Client_company, Client_Person, UserProfile
+from .clauses import clean_clause
 from .models import (
     Agreement, AgreementContext, ContractContext, ContractItem, ContractNew, Notification,
 )
 from .notifications import notify_contract_status, resend
 from .services import create_contract, log_activity, update_contract
 from .utils import (
-    clean_html_text, generate_agreement_pdf, generate_contract_canceled_pdf,
+    generate_agreement_pdf, generate_contract_canceled_pdf,
     generate_contract_docx, generate_contract_pdf, get_default_paragraph_text,
     get_qr_agreement_base64, get_qr_image_base64,
 )
@@ -86,8 +87,8 @@ def index(request):
         "summ": contracts.order_by().aggregate(total=Sum('summ'))['total'],
         "query": query,
         "status": status,
-        "tabs": [('all', 'Barchasi', counts['all'])] + [
-            (key, ContractNew.STATUS_LABELS[key], counts[key]) for key in filters],
+        "tabs": [('all', 'Umumiy', counts['all'], 'star')] + [
+            (key, ContractNew.STATUS_LABELS[key], counts[key], icon) for key, icon in STATUS_ICONS.items()],
         "start": start,
         "end": end,
         "presets": period_presets(),
@@ -95,6 +96,12 @@ def index(request):
     })
 
 
+# Order and icons of the first version of the page.
+STATUS_ICONS = {
+    ContractNew.CLOSED: 'check-circle',
+    ContractNew.OPEN: 'exclamation-triangle',
+    ContractNew.CANCELED: 'x-circle',
+}
 CREATE_TEMPLATES = {
     'company': 'contracts/create_contract_company.html',
     'yatt': 'contracts/create_contract_yatt.html',
@@ -390,9 +397,8 @@ def save_context_text(request):
     # --- Handle subparagraphs ---
     for subkey, default_value in default_texts.items():
         field_name = f'text_{subkey}'
-        posted_value = request.POST.get(field_name, '').strip()
-        posted_value = clean_html_text(posted_value)
-        if posted_value != clean_html_text(default_value):
+        posted_value = clean_clause(request.POST.get(field_name, ''))
+        if posted_value != clean_clause(default_value):
             # Save/update custom subparagraph
             obj, created = ContractContext.objects.update_or_create(
                 contract=contract,
@@ -427,8 +433,8 @@ def new_context(request, pk):
         header = request.POST.get('header', '')
         text = request.POST.get('text')
         
-        header = clean_html_text(header)
-        text = clean_html_text(text)        
+        header = header.strip()
+        text = clean_clause(text)
         
         # Save header row
         header_obj = ContractContext.objects.create(
@@ -602,7 +608,7 @@ def save_additional_view(request, pk):
     clauses = []
     for key, value in request.POST.items():
         match = re.fullmatch(r'text_(\d+)_(\d+)', key)
-        text = clean_html_text(value.strip()) if match else ''
+        text = clean_clause(value) if match else ''
         if text:
             clauses.append((f"{match[1]}.{match[2]}", text))
     if not clauses:

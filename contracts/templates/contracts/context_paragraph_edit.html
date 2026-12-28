@@ -1,4 +1,5 @@
 {% extends "users/layout.html" %}
+{% load ui %}
 {% block title %}{{ paragraph_num }}-band{% endblock %}
 {% block crumbs %}
 <li><a href="{% url 'contracts:detail' contract.pk %}">№ {{ contract.code }}</a></li>
@@ -25,3 +26,5 @@
   </div>
 </form>
 {% endblock %}
+{% block here %}{{ paragraph_num }}-band{% endblock %}
+{% block scripts %}<script src="{% asset 'roadstar/js/editor.js' %}" defer></script>{% endblock %}

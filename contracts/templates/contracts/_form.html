@@ -57,7 +57,7 @@
         </div>
         <div class="row g-3">
           {% block client_fields %}{% endblock %}
-          <div class="col-12"><button type="button" class="btn btn-quiet btn-sm" id="edit-btn">Tahrirlash</button></div>
+          <div class="col-12"><button type="button" class="btn btn-edit btn-sm" id="edit-btn">Tahrirlash</button></div>
         </div>
         <input type="hidden" id="verified" name="verified" value="{% if client.verified or person.verified %}true{% endif %}">
         {% endif %}
@@ -112,3 +112,4 @@
 <script src="{% asset 'roadstar/js/contract-form.js' %}"></script>
 {% if not contract %}<script src="{% asset 'roadstar/js/client-lookup.js' %}"></script>{% endif %}
 {% endblock %}
+{% block here %}{% if contract %}Rekvizitlarini o'zgartirish{% else %}Shartnoma tuzish{% endif %}{% endblock %}
