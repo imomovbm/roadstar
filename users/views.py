@@ -11,7 +11,7 @@ from django.shortcuts import get_object_or_404, render, redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _, pgettext
-from .decorators import department_required
+from .decorators import department_required, is_superadmin
 from .listing import paginate, xlsx_response
 from .templatetags.ui import CLIENT_KINDS
 from .models import UserProfile, Client_company, Client_Person, Department
@@ -146,7 +146,7 @@ def logout_view(request):
 def choose_department(request):
     if request.user.is_superuser:
         # `createsuperuser` makes no profile, and without one no page opens.
-        profile, _ = UserProfile.objects.get_or_create(user=request.user, defaults={'role': 'superadmin'})
+        profile = UserProfile.objects.get_or_create(user=request.user, defaults={'role': 'superadmin'})[0]
     else:
         profile = get_object_or_404(UserProfile, user=request.user)
 
@@ -643,17 +643,13 @@ def departments(request):
         "department": department
     })
 
-def can_edit_mail_settings(user):
-    return user.is_superuser or UserProfile.objects.filter(user=user, role='superadmin').exists()
-
-
 @login_required
 def create_department(request):
 
     profile = get_object_or_404(UserProfile, user=request.user)
     return render(request, "users/add_department.html", {
         "profile": profile,
-        "can_edit_mail": can_edit_mail_settings(request.user),
+        "can_edit_mail": is_superadmin(request.user),
     }) 
 
 @login_required
@@ -678,7 +674,7 @@ def save_department(request):
         department.phone_number = request.POST.get("phone_number")
         department.head_of_company = request.POST.get("head_of_company")
         department.category = request.POST.get("category")
-        if can_edit_mail_settings(request.user):
+        if is_superadmin(request.user):
             department.email = request.POST.get("email", "").strip() or None
             # The saved password is never sent to the browser. Empty means "keep it".
             app_password = request.POST.get("app_password", "").replace(" ", "")
@@ -701,5 +697,5 @@ def edit_department(request, pk):
     return render(request, "users/add_department.html", {
         "profile": profile,
         "department": department,
-        "can_edit_mail": can_edit_mail_settings(request.user),
+        "can_edit_mail": is_superadmin(request.user),
     })
