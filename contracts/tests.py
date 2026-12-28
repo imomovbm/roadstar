@@ -679,12 +679,12 @@ class ContractFormTests(Fixtures, TestCase):
 
     def test_agreement_needs_a_clause(self):
         contract = self.create()
-        add, save = (reverse(f'contracts:{name}', args=[contract.pk]) for name in ('add_additional', 'save_additional'))
-        self.assertRedirects(self.client.post(add), reverse('contracts:detail', args=[contract.pk]))
-        self.assertContains(self.client.post(add, {'items[]': ['2-1']}), 'name="text_2_1"')
-        self.client.post(save, {'text_2_1': '  '})
+        url = reverse('contracts:add_additional', args=[contract.pk])
+        self.assertContains(self.client.get(url), 'data-field-name="text_2_1" hidden')
+        for nothing in ({}, {'text_2_1': '  '}):
+            self.assertContains(self.client.post(url, nothing), 'Hech narsa o&#x27;zgarmadi')
         self.assertFalse(Agreement.objects.exists())
-        response = self.client.post(save, {'text_2_1': 'Yangi matn'}, follow=True)
+        response = self.client.post(url, {'text_2_1': 'Yangi matn'}, follow=True)
         self.assertContains(response, 'Yangi matn')
 
     def test_clause_text_cannot_carry_a_script(self):
@@ -732,7 +732,7 @@ class ContractFormTests(Fixtures, TestCase):
 
     def test_formatted_agreement(self):
         contract = self.create()
-        self.client.post(reverse('contracts:save_additional', args=[contract.pk]), {'text_2_1': RICH_TEXT, 'text_3_1': ' <br> '})
+        self.client.post(reverse('contracts:add_additional', args=[contract.pk]), {'text_2_1': RICH_TEXT, 'text_3_1': ' <br> '})
         agreement = Agreement.objects.get(contract=contract)
         page = self.client.get(reverse('contracts:additional', args=[contract.pk, agreement.pk]))
         self.assertContains(page, '2.1. Oddiy <b>qalin</b> <i>kursiv</i>')
@@ -807,7 +807,7 @@ class PointsEditorTests(Fixtures, TestCase):
         self.assertEqual(self.numbers()[:3], ['2.1', '2.2', '3.1'])
 
         detail = self.client.get(reverse('contracts:detail', args=[self.contract.pk]))
-        for text in ('2.1. Birinchi', '5. ТОМОНЛАРНИНГ ЖАВОБГАРЛИГИ.', '6.1. Oxirgi', '7. ТОМОНЛАРНИНГ ЮРИДИК', 'value="6-1"'):
+        for text in ('2.1. Birinchi', '5. ТОМОНЛАРНИНГ ЖАВОБГАРЛИГИ.', '6.1. Oxirgi', '7. ТОМОНЛАРНИНГ ЮРИДИК'):
             self.assertContains(detail, text)
         word = self.client.get(reverse('contracts:docx', args=[self.contract.public_token]))
         lines = [paragraph.text for paragraph in Document(BytesIO(word.content)).paragraphs]
@@ -816,7 +816,8 @@ class PointsEditorTests(Fixtures, TestCase):
         self.assertTrue(any(line.startswith('7. ТОМОНЛАРНИНГ ЮРИДИК') for line in lines))
         self.assertEqual(self.client.get(reverse('contracts:pdf', args=[self.contract.public_token])).status_code, 200)
         # an additional agreement starts from the edited text
-        agreement = self.client.post(reverse('contracts:add_additional', args=[self.contract.pk]), {'items[]': ['6-1']})
+        agreement = self.client.get(reverse('contracts:add_additional', args=[self.contract.pk]))
+        self.assertContains(agreement, 'data-field-name="text_6_1"')
         self.assertContains(agreement, '>Oxirgi</div>')
 
     def test_wrong_text_is_refused_and_nothing_is_stored(self):

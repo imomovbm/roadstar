@@ -11,7 +11,11 @@
 {% block heading %}{% if contract %}{% blocktranslate with code=contract.code %}{{ code }}-shartnomani o'zgartirish{% endblocktranslate %}{% else %}{% translate "Yangi shartnoma" %}{% endif %}{% endblock %}
 
 {% block content %}
-{% if contract %}{% include "contracts/_whose.html" with editing=True %}{% else %}
+{% if contract %}{% include "contracts/_whose.html" with editing=True %}
+{% if contract.goods_agreement %}
+<div class="alert alert-warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><div>{% url 'contracts:additional' contract.pk contract.goods_agreement_id as agreement_url %}{% blocktranslate with code=contract.goods_agreement.code %}Mahsulotlar <a href="{{ agreement_url }}">{{ code }}-kelishuvda</a> o'zgartirilgan. Bu yerda shartnomaning asl jadvali o'zgaradi, kelishuvdagi jadval o'zgarmaydi.{% endblocktranslate %}</div></div>
+{% endif %}
+{% else %}
 <nav class="seg mb-3" aria-label="{% translate "Mijoz turi" %}">
   <a href="{% url 'contracts:create_contract_company' %}" {% if kind == 'company' %}aria-current="page"{% endif %}><i class="bi bi-building" aria-hidden="true"></i>{% translate "Yuridik shaxs" %}</a>
   <a href="{% url 'contracts:create_contract_yatt' %}" {% if kind == 'yatt' %}aria-current="page"{% endif %}><i class="bi bi-shop" aria-hidden="true"></i>{% translate "YATT" %}</a>
@@ -68,11 +72,7 @@
       <section class="form-section">
         <h2>{% translate "Mahsulotlar" %}</h2>
         <p class="lead-text">{% translate "Narx QQS bilan kiritiladi. Izoh ixtiyoriy: u faqat shu shartnomada, mahsulot nomidan keyin yoziladi." %}</p>
-        <div class="item-head" aria-hidden="true"><span>№</span><span>{% translate "Mahsulot" %}</span><span>{% translate "Narxi, so'm" %}</span><span>{% translate "Soni" %}</span><span>{% translate "Jami, so'm" %}</span><span></span></div>
-        <div id="item-container">
-          {% for row in rows %}{% include "contracts/_item_row.html" with number=forloop.counter %}{% endfor %}
-        </div>
-        <button type="button" class="btn btn-quiet btn-sm mt-2" id="add-item"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Mahsulot qo'shish" %}</button>
+        {% include "contracts/_items.html" %}
       </section>
     </div>
 
@@ -105,8 +105,6 @@
   </div>
 </form>
 
-<template id="item-template">{% include "contracts/_item_row.html" with row=blank_row number="" %}</template>
-{{ products|json_script:"products-data" }}
 {% endblock %}
 
 {% block scripts %}

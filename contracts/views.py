@@ -1,5 +1,3 @@
-import re
-
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
@@ -18,12 +16,13 @@ from users.decorators import department_required, departments_of, is_superadmin,
 from users.listing import paginate, period_presets, requested_period, xlsx_response
 from users.models import Client_company, Client_Person, Department, UserProfile
 from . import activity
+from .agreements import may_change
 from .clauses import clean_clause, plain_text, simplify_html
 from .columns import SAMPLE, columns_for_editor, extra_inputs, read_columns
 from .goods import contract_columns, contract_lines, goods_table
 from .message_views import page_before
 from .models import (
-    Agreement, AgreementContext, ContractNew, ContractTemplate, Notification, SavedClause,
+    ContractNew, ContractTemplate, Notification, SavedClause,
 )
 from .notifications import notify_contract_status, resend
 from .paper import parties
@@ -33,8 +32,7 @@ from .sections import (
 )
 from .services import create_contract, update_contract
 from .utils import (
-    PLACE, SUBJECT, SUBJECT_CLAUSES, agreement_qr_url, contract_qr_url, generate_agreement_pdf,
-    generate_contract_canceled_pdf, generate_contract_docx, generate_contract_pdf, intro_text, qr_base64, total_text,
+    PLACE, SUBJECT, SUBJECT_CLAUSES, contract_qr_url, generate_contract_canceled_pdf, generate_contract_docx, generate_contract_pdf, intro_text, qr_base64, total_text,
 )
 
 
@@ -86,7 +84,7 @@ def index(request):
     else:
         status = 'all'
     contracts = contracts.select_related(
-        'author', 'partner', 'client_company', 'client_person').defer('sections').order_by('-id')
+        'author', 'partner', 'client_company', 'client_person', 'goods_agreement').defer('sections').order_by('-id')
 
     if request.GET.get('export') == 'xlsx':
         return xlsx_response(
@@ -94,7 +92,7 @@ def index(request):
             [_('Raqami'), _('Sana'), _('Holati'), _('Mijoz'), _('INN / JSHSHIR'), _('Telefon'), _("Summa (so'm)"), _("shundan QQS 12% (so'm)"),
              _('Menejer'), _('Muallif'), _('Sotuvchi')],
             ([c.code, c.created_date, str(c.status_label), c.get_client_name(), _client_number(c), c.get_phone_number(),
-              c.summ or 0, round((c.summ or 0) / 112 * 12), c.manager, c.author.username if c.author else '',
+              c.current_summ or 0, round((c.current_summ or 0) / 112 * 12), c.manager, c.author.username if c.author else '',
               c.partner.department_name] for c in contracts.iterator()),
             [10, 12, 15, 40, 17, 18, 18, 20, 20, 16, 30],
         )
@@ -102,7 +100,7 @@ def index(request):
     return render(request, "contracts/index.html", {
         "profile": request.profile,
         "page": paginate(request, contracts),
-        "summ": contracts.order_by().aggregate(total=Sum('summ'))['total'],
+        "summ": contracts.order_by().aggregate(total=Sum(ContractNew.CURRENT_SUMM))['total'],
         "query": query,
         "status": status,
         "tabs": [('all', _('Barchasi'), counts['all'], 'files')] + [
@@ -155,20 +153,23 @@ def _create_contract_view(request, kind):
     })
 
 
-def _product_options(products):
+def product_options(products):
     return [{'id': p.pk, 'name': p.item_name or '', 'code': p.code or p.cypher_code or '', 'cost': p.default_cost}
             for p in products.order_by('item_name')]
 
 
-def _blank_row(columns):
+def blank_row(columns):
     return {'amount': 1, 'extras': extra_inputs(columns)}
 
 
-def _item_rows(contract, columns):
-    """The products of a contract for the form of a contract with these columns, which may be another one."""
-    return [{'id': ci.item_id, 'name': ci.item.item_name, 'cost': ci.cost, 'amount': ci.amount, 'note': ci.note,
-             'extras': extra_inputs(columns, ci.extra)}
-            for ci in contract.contract_items.select_related('item').order_by('pk')]
+def item_rows(rows, columns):
+    """The product rows of a contract or an agreement for a form with these columns, which may be another contract's."""
+    return [{'id': row.item_id, 'name': row.item.item_name, 'cost': row.cost, 'amount': row.amount, 'note': row.note,
+             'extras': extra_inputs(columns, row.extra)} for row in rows]
+
+
+def _contract_rows(contract, columns):
+    return item_rows(contract.contract_items.select_related('item').order_by('pk'), columns)
 
 
 def _new_contract_context(request, profile, kind):
@@ -177,8 +178,8 @@ def _new_contract_context(request, profile, kind):
     ?client=<id> (client only).
     """
     columns = template_of(profile.department).columns
-    blank_row = _blank_row(columns)
-    context = {'rows': [blank_row], 'blank_row': blank_row}
+    blank = blank_row(columns)
+    context = {'rows': [blank], 'blank_row': blank}
     model, name = (Client_Person, 'person') if kind == 'person' else (Client_company, 'client')
     source = request.GET.get('copy', '')
     client_id = request.GET.get('client', '')
@@ -188,12 +189,12 @@ def _new_contract_context(request, profile, kind):
             contract = None
         client = contract and (contract.client_person if kind == 'person' else contract.client_company)
         if client:
-            context.update({name: client, 'rows': _item_rows(contract, columns) or context['rows'], 'copied_from': contract})
+            context.update({name: client, 'rows': _contract_rows(contract, columns) or context['rows'], 'copied_from': contract})
     elif client_id.isdigit():
         context[name] = model.objects.filter(pk=client_id).first()
 
     used = [row['id'] for row in context['rows'] if row.get('id')]
-    context['products'] = _product_options(Mahsulot.objects.filter(
+    context['products'] = product_options(Mahsulot.objects.filter(
         Q(deleted=False, category=profile.department.category) | Q(pk__in=used)))
     return context
 
@@ -213,16 +214,16 @@ def _edit_contract_view(request, pk, kind):
         messages.success(request, _("%(code)s-shartnoma saqlandi.") % {'code': contract.code})
         return redirect('contracts:detail', pk=contract.pk)
 
-    rows, blank_row = _item_rows(contract, contract.columns), _blank_row(contract.columns)
+    rows, blank = _contract_rows(contract, contract.columns), blank_row(contract.columns)
     return render(request, CREATE_TEMPLATES[kind], {
         "profile": profile,
         "kind": kind,
         "contract": contract,
         "client": contract.client_company,
         "person": contract.client_person,
-        "rows": rows or [blank_row],
-        "blank_row": blank_row,
-        "products": _product_options(Mahsulot.objects.filter(Q(deleted=False) | Q(pk__in=[row['id'] for row in rows]))),
+        "rows": rows or [blank],
+        "blank_row": blank,
+        "products": product_options(Mahsulot.objects.filter(Q(deleted=False) | Q(pk__in=[row['id'] for row in rows]))),
     })
 
 
@@ -282,6 +283,7 @@ def contract_detail(request, pk):
         "messages_failed": any(n.status == Notification.FAILED for n in notifications),
         "messages_unread": any(n.status == Notification.FAILED and not n.read_at for n in notifications),
         "agreements": contract.agreement.filter(deleted=False).order_by('pk'),
+        "may_agree": may_change(contract),
         "client_kind": client_kind,
         "profile": profile,
         "sees_log": is_superadmin(request.user),
@@ -539,109 +541,3 @@ def public_contract_pdf_view(request, token):
     if not contract.is_public:
         return HttpResponse(_("Ushbu shartnoma ommaviy ko‘rinishda emas."), status=403)
     return generate_contract_pdf(contract.pk)
-
-@login_required
-def add_additional_view(request, pk):
-    profile = UserProfile.objects.select_related('user').get(user=request.user)
-    contract = _contract(request, pk, deleted=False)
-    subparagraphs_to_edit = []
-
-    if not request.POST.getlist('items[]'):
-        messages.warning(request, _("Qo'shimcha kelishuv uchun kamida bitta bandni tanlang."))
-        return redirect('contracts:detail', pk=contract.pk)
-
-    if request.method == "POST":
-        selected_items = request.POST.getlist('items[]')
-        selected_subparagraphs = []
-        for val in selected_items:
-            para_num, subkey = map(int, val.split('-'))
-            selected_subparagraphs.append((para_num, subkey))
-
-        texts = {(section['number'], clause['key']): clause['text']
-                 for section in contract_sections(contract) for clause in section['clauses']}
-        for para_num, subkey in selected_subparagraphs:
-            subparagraphs_to_edit.append({
-                "key": f"{para_num}_{subkey}",
-                "number": f"{para_num}.{subkey}",
-                "text": texts.get((para_num, subkey), ""),
-            })
-
-    return render(request, "contracts/create_new_additional.html", {
-        "profile": profile,
-        "contract": contract,
-        "subparagraphs_to_edit": subparagraphs_to_edit,
-    })
-
-
-@login_required
-def save_additional_view(request, pk):
-    contract = _contract(request, pk, deleted=False)
-    if request.method != 'POST':
-        return redirect('contracts:detail', pk=contract.pk)
-
-    clauses = []
-    for key, value in request.POST.items():
-        match = re.fullmatch(r'text_(\d+)_(\d+)', key)
-        text = clean_clause(value) if match else ''
-        if text:
-            clauses.append((f"{match[1]}.{match[2]}", text))
-    if not clauses:
-        messages.warning(request, _("Kelishuv saqlanmadi: bandlar matni bo'sh."))
-        return redirect('contracts:detail', pk=contract.pk)
-
-    with transaction.atomic():
-        latest = Agreement.objects.filter(contract=contract).order_by('-id').first()
-        agreement = Agreement.objects.create(contract=contract, code=(latest.code or 0) + 1 if latest else 1)
-        AgreementContext.objects.bulk_create([
-            AgreementContext(agreement_num=agreement, paragraph_number=number, paragraph_text=text)
-            for number, text in clauses
-        ])
-        activity.record(agreement, changes=[[f'point {number}', None, plain_text(text)] for number, text in clauses])
-    messages.success(request, _("Qo'shimcha kelishuv saqlandi."))
-    return redirect('contracts:additional', pk=contract.pk, num=agreement.pk)
-
-
-@login_required
-def additional_view(request, pk, num):
-    profile = UserProfile.objects.select_related('user').get(user=request.user)
-    contract = _contract(request, pk, deleted=False)
-    additional = get_object_or_404(Agreement, contract=contract, pk=num, deleted=False)
-    context_of_additional = AgreementContext.objects.filter(agreement_num=additional, deleted=False)
-
-    return render(request, "contracts/additional_agreement.html", {
-        "profile": profile,
-        "contract": contract,
-        "additional": additional,
-        "context": context_of_additional,
-        "sides": parties(contract),
-        "qr": qr_base64(agreement_qr_url(contract, additional)),
-    })
-
-@login_required
-def agreement_pdf_view(request, token, num):
-    contract = get_object_or_404(ContractNew, public_token=token, is_public=True, deleted=False)
-    additional = get_object_or_404(Agreement, contract=contract, pk=num, deleted=False)
-    return generate_agreement_pdf(contract.pk, additional.pk)
-
-@csrf_exempt
-def public_agreement_pdf_view(request, token, num):
-    contract = get_object_or_404(ContractNew, public_token=token, is_public=True, deleted=False)
-    additional = get_object_or_404(Agreement, contract=contract, pk=num, deleted=False)
-    if not additional.is_public:
-        return HttpResponse(_("Ushbu shartnoma ommaviy ko‘rinishda emas."), status=403)
-    return generate_agreement_pdf(contract.pk, additional.pk)
-
-
-@login_required
-def make_public_agreement(request, pk, num):
-    contract = _contract(request, pk)
-    if not contract.is_public:
-        contract.make_public()
-
-    additional = get_object_or_404(Agreement, contract=contract, pk=num, deleted=False)
-    additional.is_public = True
-    additional.save()
-
-    messages.success(request, _("%(code)s-kelishuv uchun QR kod yaratildi. PDF tayyor.") % {'code': additional.code})
-    return redirect('contracts:additional', pk=contract.pk, num=additional.pk)
-# You can also use messages.warning, messages.info, or messages.error.

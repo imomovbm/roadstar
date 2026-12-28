@@ -1,6 +1,6 @@
 {% extends "users/layout.html" %}
 {% load i18n %}
-{% load custom_filters %}
+{% load ui custom_filters %}
 {% block title %}{% blocktranslate with contract_code=contract.code code=additional.code %}{{ contract_code }}-shartnomaga {{ code }}-kelishuv{% endblocktranslate %}{% endblock %}
 {% block crumbs %}
 <li><a href="{% url 'contracts:index' %}">{% translate "Shartnomalar" %}</a></li>
@@ -9,38 +9,78 @@
 {% block heading %}{% blocktranslate with code=additional.code %}{{ code }}-qo'shimcha kelishuv{% endblocktranslate %}{% endblock %}
 {% block content %}
 <div class="with-aside">
+  {# The same texts as in the PDF and the Word file: agreement_text() in utils.py #}
   <article class="paper" lang="uz-Cyrl">
-    <h2>{{ contract.created_date|date:"d-m-Y" }} ЙИЛДАГИ №{{ contract.code }} ШАРТНОМАГА<br>ҚЎШИМЧА КЕЛИШУВ №{{ additional.code }}</h2>
-    <div class="between"><span>{{ additional.created_date|date:"d-m-Y" }}</span><span>Бухоро ш.</span></div>
-    <p style="text-indent: 3em">
-      <b>{{ contract.partner.department_name }}</b> (кейинги ўринларда «Сотувчи» деб номланади) номидан Устав асосида фаолият юритувчи директор <b>{{ contract.partner.head_of_company }}</b> бир тарафдан ва
-      <b>{{ contract.get_client_name }}</b> (кейинги ўринларда «Сотиб олувчи» деб номланади) устав асосида фаолият юритувчи раҳбар <b>{{ contract.get_head_of_company }}</b> иккинчи тарафдан, мазкур қўшимча келишувни қуйидагилар хақида туздилар:
-    </p>
-    <h3>1.ШАРТНОМА МАЗМУНИ.</h3>
-    <p><b>Мазкур қўшимча келишув</b> {{ contract.created_date|date:"d-m-Y" }} йилдаги {{ contract.code }} шартноманинг {% for add in context %}<b>{{ add.paragraph_number }}</b>, {% endfor %}пунктларига ва реквизитларига ўзгартириш киритиш тўғрисида тузилди.</p>
-    {% for add in context %}
-    <div class="clause mb-2">{% numbered_clause add.paragraph_text add.paragraph_number %}</div>
-    {% empty %}
+    <h2>{% for line in text.title %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</h2>
+    <div class="between"><span>{{ text.date }}</span><span>{{ text.place }}</span></div>
+    <p style="text-indent: 3em">{{ text.intro|clause }}</p>
+    <h3>{{ text.heading }}</h3>
+    <p>{{ text.subject|clause }}</p>
+    {% if text.table %}
+    <p>{{ text.goods_intro }}</p>
+    <div class="text-end">1-жадвал</div>
+    {% include "contracts/_goods.html" with table=text.table only %}
+    <p style="text-align: center">{{ text.total|clause }}</p>
+    {% if text.sum_change %}<p>{{ text.sum_change|clause }}</p>{% endif %}
+    {% if text.points_intro %}<p>{{ text.points_intro }}</p>{% endif %}
+    {% endif %}
+    {% for number, value in text.points %}
+    <div class="clause mb-2">{% numbered_clause value number %}</div>
+    {% empty %}{% if not text.table %}
     <p class="text-center" lang="{{ request.LANGUAGE_CODE }}">{% translate "Hozircha qo'shimcha bandlar mavjud emas." %}</p>
-    {% endfor %}
-    <h3>ТОМОНЛАРНИНГ ЮРИДИК МАНЗИЛИ ВА РЕКВИЗИТЛАРИ.</h3>
+    {% endif %}{% endfor %}
+    {% if text.closing %}<p>{{ text.closing|clause }}</p>{% endif %}
+    <h3>ТОМОНЛАРНИНГ ЮРИДИК МАНЗИЛИ ВА РЕКВИЗИТЛАРИ</h3>
     {% include "contracts/_parties.html" with code=qr %}
   </article>
 
   <div class="aside contract-aside">
     <div class="card"><div class="card-body action-list">
       {% if additional.is_public and contract.public_token %}
-      <a class="btn btn-primary" href="{% url 'contracts:agreement_pdf' contract.public_token additional.pk %}" data-download="{% translate "PDF tayyorlanmoqda…" %}"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>{% translate "PDF yuklash" %}</a>
+      <a class="btn btn-bad" href="{% url 'contracts:agreement_pdf' contract.public_token additional.pk %}" data-download="{% translate "PDF tayyorlanmoqda…" %}"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>{% translate "PDF yuklash" %}</a>
+      <a class="btn btn-primary" href="{% url 'contracts:agreement_docx' contract.public_token additional.pk %}" data-download="{% translate "Word fayl tayyorlanmoqda…" %}"><i class="bi bi-file-earmark-word" aria-hidden="true"></i>{% translate "Word yuklash" %}</a>
       <button type="button" class="btn btn-quiet" data-copy="{{ request.scheme }}://{{ request.get_host }}{% url 'contracts:public_agreement_pdf_view' contract.public_token additional.pk %}"><i class="bi bi-link-45deg" aria-hidden="true"></i>{% translate "Havolani nusxalash" %}</button>
       {% else %}
       <form action="{% url 'contracts:public_agreement' contract.pk additional.pk %}" method="get">
         <button type="submit" class="btn btn-primary btn-block"><i class="bi bi-qr-code" aria-hidden="true"></i>{% translate "QR kod yaratish" %}</button>
       </form>
-      <p class="form-text m-0">{% translate "PDF va mijoz uchun havola QR kod yaratilgandan keyin ochiladi." %}</p>
+      <p class="form-text m-0">{% translate "PDF, Word va mijoz uchun havola QR kod yaratilgandan keyin ochiladi." %}</p>
       {% endif %}
       <button type="button" class="btn btn-quiet" onclick="print()"><i class="bi bi-printer" aria-hidden="true"></i>{% translate "Chop etish" %}</button>
+      {% if may_edit %}
+      <hr>
+      <a class="btn btn-edit" href="{% url 'contracts:edit_additional' contract.pk additional.pk %}"><i class="bi bi-pencil-square" aria-hidden="true"></i>{% translate "Kelishuvni o'zgartirish" %}</a>
+      <form action="{% url 'contracts:delete_additional' contract.pk additional.pk %}" method="post" data-confirm="{% translate "Kelishuv ro'yxatdan olib tashlanadi va shartnoma undan oldingi holatiga qaytadi." %}" data-confirm-title="{% blocktranslate with code=additional.code %}{{ code }}-kelishuvni o'chirasizmi?{% endblocktranslate %}" data-confirm-button="{% translate "O'chirish" %}" data-confirm-tone="danger">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-bad btn-block"><i class="bi bi-trash" aria-hidden="true"></i>{% translate "Kelishuvni o'chirish" %}</button>
+      </form>
+      {% endif %}
+      <hr>
       <a class="btn btn-quiet" href="{% url 'contracts:detail' contract.pk %}"><i class="bi bi-arrow-left" aria-hidden="true"></i>{% translate "Shartnomaga qaytish" %}</a>
     </div></div>
+
+    {% if changes %}
+    <div class="card">
+      <div class="card-head"><h2>{% translate "Nima o'zgardi" %}</h2></div>
+      <div class="card-body">
+        <ul class="goods-changes">
+          {% for change in changes %}
+          <li>
+            <b>{{ change.name }}</b>
+            {% if not change.old %}<span class="was-added">{% translate "Qo'shildi" %}: {{ change.new.amount|money }} × {{ change.new.cost|money }}</span>
+            {% elif not change.new %}<span class="was-removed">{% translate "Olib tashlandi" %}: {{ change.old.amount|money }} × {{ change.old.cost|money }}</span>
+            {% else %}
+            {% if change.old.amount != change.new.amount %}<span>{% translate "Soni" %}: <s>{{ change.old.amount|money }}</s> {{ change.new.amount|money }}</span>{% endif %}
+            {% if change.old.cost != change.new.cost %}<span>{% translate "Narxi" %}: <s>{{ change.old.cost|money }}</s> {{ change.new.cost|money }}</span>{% endif %}
+            {% for title, old, new in change.texts %}<span>{{ title }}: {% if old %}<s>{{ old }}</s>{% endif %} {{ new }}</span>{% endfor %}
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        <p class="goods-sum">{% translate "Shartnoma summasi" %}<br><s class="num">{{ summ_before|money }}</s> <b class="num">{{ additional.summ|money }}</b></p>
+      </div>
+    </div>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

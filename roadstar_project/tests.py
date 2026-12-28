@@ -222,7 +222,7 @@ class TranslatedPagesTests(TestCase):
         Mahsulot.objects.create(item_name='Услуга', category='1')
         cls.product = Mahsulot.objects.create(
             item_name='Дамас', category='1', measurement='1', default_cost=1000, code='1 масло')
-        Mahsulot.objects.create(item_name='Старый', category='2', measurement='2', deleted=True)
+        cls.other_product = Mahsulot.objects.create(item_name='Старый', category='2', measurement='2', deleted=True)
         cls.company = Client_company.objects.create(
             client_name='Альфа', tin_number='111111111', verified=True, phone_number='+998901234567')
         cls.yatt = Client_company.objects.create(client_name='Бета', pinfl_number_if_yatt='12345678901234')
@@ -242,7 +242,11 @@ class TranslatedPagesTests(TestCase):
         ContractTemplate.objects.create(department=cls.other, sections=[{'header': 'Я', 'std': 2, 'clauses': [{'text': 'матн', 'std': '2.1'}]}])
         cls.agreement = Agreement.objects.create(contract=cls.opened, code=1, is_public=True)
         AgreementContext.objects.create(agreement_num=cls.agreement, paragraph_number='2', paragraph_text='матн')
-        cls.agreement_draft = Agreement.objects.create(contract=cls.opened, code=2)
+        cls.agreement_goods = Agreement.objects.create(contract=cls.opened, code=2, summ=5_600_000)
+        for item, amount, cost in ((cls.product, 3, 1_000_000), (cls.other_product, 1, 2_600_000)):
+            cls.agreement_goods.items.create(item=item, amount=amount, cost=cost, note='белый')
+        ContractNew.objects.filter(pk=cls.opened.pk).update(goods_agreement=cls.agreement_goods)
+        cls.agreement_draft = Agreement.objects.create(contract=cls.opened, code=3)
         for status, error in (('failed', 'Tashkilot uchun email yoki app parol kiritilmagan'), ('sent', ''), ('pending', ''),
                               ('sending', ''), ('failed', "Didox hisobi bloklangan (kod 422). Didox bilan bog'laning.")):
             for channel in ('sms', 'email'):
@@ -292,6 +296,8 @@ class TranslatedPagesTests(TestCase):
             ('contracts:context', [pk]), ('contracts:context', [self.draft.pk]),
             ('contracts:template', [self.department.pk]), ('contracts:template', [self.other.pk]),
             ('contracts:additional', [pk, self.agreement.pk]), ('contracts:additional', [pk, self.agreement_draft.pk]),
+            ('contracts:additional', [pk, self.agreement_goods.pk]), ('contracts:add_additional', [pk]),
+            ('contracts:edit_additional', [pk, self.agreement_draft.pk]), ('contracts:add_additional', [self.closed.pk]),
             ('contracts:edit_contract_company', [pk]), ('contracts:edit_contract_yatt', [self.closed.pk]),
             ('contracts:edit_contract_person', [self.draft.pk]), ('contracts:edit_contract_company', [self.foreign.pk]),
             ('products:edit', [self.product.pk]), ('panel:edit_user', [self.user.pk]), ('panel:edit_user', [self.clerk.pk]),
@@ -345,9 +351,10 @@ class TranslatedPagesTests(TestCase):
             (template, sections()), (template, sections(('Я', [point]))),
             (template, {**sections(('Я', [point])), 'version': version(standard_sections())}),
             (reverse('contracts:add_additional', args=[self.opened.pk]), empty),
-            (reverse('contracts:add_additional', args=[self.opened.pk]), {'items[]': ['2-1', '3-2']}),
-            (reverse('contracts:save_additional', args=[self.opened.pk]), empty),
-            (reverse('contracts:save_additional', args=[self.opened.pk]), {'text_2_1': 'матн'}),
+            (reverse('contracts:add_additional', args=[self.opened.pk]), {'text_2_1': 'матн'}),
+            (reverse('contracts:edit_additional', args=[self.opened.pk, self.agreement.pk]), empty),
+            (reverse('contracts:delete_additional', args=[self.opened.pk, self.agreement.pk]), empty),
+            (reverse('contracts:add_additional', args=[self.cancelled.pk]), empty),
             (reverse('contracts:close', args=[self.draft.pk]), empty), (reverse('contracts:cancel', args=[self.opened.pk]), empty),
             (reverse('contracts:delete', args=[self.closed.pk]), empty), (reverse('contracts:delete', args=[self.opened.pk]), empty),
             (reverse('contracts:public_contract', args=[self.draft.pk]), empty),

@@ -1,0 +1,72 @@
+{% extends "users/layout.html" %}
+{% load i18n ui custom_filters %}
+{# A new additional agreement, or the last one again: the product table on top, the points below (js/agreement-form.js) #}
+{% block styles %}<link rel="stylesheet" href="{% asset 'roadstar/vendor/tom-select/tom-select.bootstrap5.min.css' %}">{% endblock %}
+{% block title %}{% if agreement %}{% blocktranslate with code=agreement.code %}{{ code }}-kelishuvni o'zgartirish{% endblocktranslate %}{% else %}{% translate "Yangi qo'shimcha kelishuv" %}{% endif %}{% endblock %}
+{% block crumbs %}
+<li><a href="{% url 'contracts:index' %}">{% translate "Shartnomalar" %}</a></li>
+<li><a href="{% url 'contracts:detail' contract.pk %}">№ {{ contract.code }}</a></li>
+{% if agreement %}<li><a href="{% url 'contracts:additional' contract.pk agreement.pk %}">{% blocktranslate with code=agreement.code %}{{ code }}-kelishuv{% endblocktranslate %}</a></li>{% endif %}
+{% endblock %}
+{% block heading %}{% if agreement %}{% blocktranslate with code=agreement.code %}{{ code }}-kelishuvni o'zgartirish{% endblocktranslate %}{% else %}{% translate "Yangi qo'shimcha kelishuv" %}{% endif %}{% endblock %}
+{% block content %}
+{% include "contracts/_whose.html" with editing=False %}
+<form method="post" id="contract-form" data-validate data-guard
+  action="{% if agreement %}{% url 'contracts:edit_additional' contract.pk agreement.pk %}{% else %}{% url 'contracts:add_additional' contract.pk %}{% endif %}">
+  {% csrf_token %}
+  <p class="muted">{% translate "Faqat o'zgargan joylar kelishuvga yoziladi. Asl shartnoma o'zgarmaydi." %}</p>
+  <div class="with-aside">
+    <div>
+      <div class="card">
+        <section class="form-section">
+          <h2>{% translate "Mahsulotlar jadvali" %}</h2>
+          <span class="goods-state" id="goods-state" role="status" data-same="{% translate "O'zgarmagan, kelishuvga kirmaydi" %}" data-new="{% translate "O'zgardi, kelishuvga kiradi" %}"></span>
+          <p class="lead-text">{% translate "Hozir amaldagi jadval. Mahsulotni, sonini yoki narxini o'zgartiring, qatorni qo'shing yoki olib tashlang. Narx QQS bilan kiritiladi." %}</p>
+          {% include "contracts/_items.html" %}
+          <button type="button" class="btn btn-link btn-sm mt-2" id="goods-back" hidden><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>{% translate "Jadvalni avvalgi holiga qaytarish" %}</button>
+        </section>
+      </div>
+
+      <div class="card mt-3 clause-changes">
+        <section class="form-section pb-2">
+          <h2>{% translate "Bandlar matni" %}</h2>
+          <p class="lead-text m-0">{% translate "O'zgaradigan bandni belgilang va yangi matnini yozing. Kerak bo'lmasa, hech birini belgilamang." %}</p>
+        </section>
+        <div id="clause-bar" hidden>{% include "contracts/_editor_bar.html" only %}</div>
+        <div class="card-body">
+          {% for section in sections %}
+          <h3 class="fs-6 {% if not forloop.first %}mt-4{% endif %}" lang="uz-Cyrl">{% if section.number %}{{ section.number }}. {% endif %}{{ section.header|default_if_none:'' }}</h3>
+          {% for point in section.points %}{% include "contracts/_editor.html" with point=point only %}{% endfor %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="aside">
+      <div class="card summary">
+        <div class="card-body">
+          <h2 class="card-title mb-3">{% translate "Shartnoma summasi" %}</h2>
+          <dl>
+            <dt>{% translate "Mahsulotlar" %}</dt><dd id="sum-count">0</dd>
+            <dt>{% translate "QQS siz" %}</dt><dd id="sum-net">0</dd>
+            <dt>{% translate "QQS 12%" %}</dt><dd id="sum-vat">0</dd>
+            <dt>{% translate "Avvalgi" context "summa" %}</dt><dd id="sum-before" data-value="{{ summ_before }}">{{ summ_before|money }}</dd>
+            <dt>{% translate "Farqi" %}</dt><dd id="sum-change">0</dd>
+            <dt class="total">{% translate "Yangi" context "summa" %}</dt><dd class="total" id="sum-total">0</dd>
+          </dl>
+          <button type="submit" class="btn btn-primary btn-block">{% translate "Kelishuvni saqlash" %}</button>
+          <a class="btn btn-link btn-block" href="{% if agreement %}{% url 'contracts:additional' contract.pk agreement.pk %}{% else %}{% url 'contracts:detail' contract.pk %}{% endif %}">{% translate "Ortga" %}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+{{ before|json_script:"goods-before" }}
+{% endblock %}
+{% block here %}{% if agreement %}{% translate "O'zgartirish" %}{% else %}{% translate "Yangi kelishuv" %}{% endif %}{% endblock %}
+{% block scripts %}
+<script src="{% asset 'roadstar/vendor/tom-select/tom-select.complete.min.js' %}"></script>
+<script src="{% asset 'roadstar/js/contract-form.js' %}"></script>
+<script src="{% asset 'roadstar/js/editor.js' %}" defer></script>
+<script src="{% asset 'roadstar/js/agreement-form.js' %}" defer></script>
+{% endblock %}

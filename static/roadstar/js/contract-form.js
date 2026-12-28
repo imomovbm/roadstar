@@ -1,5 +1,6 @@
 /* Contract form: product rows, running total, client search, and a draft that
-   survives an error from the server. */
+   survives an error from the server. The form of an additional agreement uses
+   the product rows too, see agreement-form.js. */
 (function () {
   'use strict';
 
@@ -71,6 +72,12 @@
     return row;
   }
 
+  function replaceRows(values) {
+    rows().forEach((row) => { row.querySelector('.product-select').tomselect.destroy(); row.remove(); });
+    values.forEach(addRow);
+    refresh();
+  }
+
   function refresh() {
     let total = 0;
     let count = 0;
@@ -88,6 +95,7 @@
     document.getElementById('sum-net').textContent = money(net);
     document.getElementById('sum-vat').textContent = money(total - net);
     document.getElementById('sum-total').textContent = money(total);
+    form.dispatchEvent(new CustomEvent('goods', { detail: total })); // for agreement-form.js
   }
 
   rows().forEach(prepare);
@@ -113,7 +121,7 @@
 
   /* ---- Finding an existing client ---- */
   const search = document.getElementById('client-search');
-  const isEdit = Boolean(search.dataset.clientUrl);
+  const isEdit = Boolean(search?.dataset.clientUrl);
   const field = (id) => document.getElementById(id);
 
   function choose(client) {
@@ -131,12 +139,12 @@
     field('fetch-btn').click();
   }
 
-  new window.TomSelect(search, {
+  if (search) new window.TomSelect(search, { // an additional agreement keeps the client of its contract
     valueField: 'id',
     labelField: 'name',
     searchField: [], // the server has already searched
     maxItems: 1,
-    placeholder: search.getAttribute('placeholder'),
+    placeholder: search?.getAttribute('placeholder'),
     shouldLoad: (query) => query.trim().length > 1,
     loadThrottle: 220,
     refreshThrottle: 0,
@@ -158,16 +166,18 @@
   const DRAFT = `rs-draft:${form.getAttribute('action')}`;
   const skipped = ['csrfmiddlewaretoken', 'department', 'product[]', 'cost[]', 'amount[]', 'note[]'];
 
+  const readRows = () => rows().map((row) => ({
+    id: row.querySelector('.product-select').value,
+    cost: row.querySelector('.cost-input').value,
+    amount: row.querySelector('.amount-input').value,
+    note: row.querySelector('.note-input').value,
+    extras: Object.fromEntries(extras(row).map((input) => [input.name, input.value])),
+  }));
+
   function saveDraft() {
     const data = new FormData(form);
     const fields = Array.from(data.entries()).filter(([name]) => !skipped.includes(name) && !name.startsWith('extra-'));
-    const items = rows().map((row) => ({
-      id: row.querySelector('.product-select').value,
-      cost: row.querySelector('.cost-input').value,
-      amount: row.querySelector('.amount-input').value,
-      note: row.querySelector('.note-input').value,
-      extras: Object.fromEntries(extras(row).map((input) => [input.name, input.value])),
-    }));
+    const items = readRows();
     try { sessionStorage.setItem(DRAFT, JSON.stringify({ fields, items })); } catch { /* storage is off */ }
   }
   function restoreDraft() {
@@ -180,11 +190,11 @@
     });
     const publicBox = form.elements.is_public;
     if (publicBox) publicBox.checked = draft.fields.some(([name]) => name === 'is_public');
-    rows().forEach((row) => { row.querySelector('.product-select').tomselect.destroy(); row.remove(); });
-    draft.items.forEach(addRow);
+    replaceRows(draft.items);
     toast(gettext("Kiritgan ma'lumotlaringiz tiklandi."), 'info');
   }
   form.addEventListener('submit', saveDraft);
+  window.RS.goods = { read: readRows, replace: replaceRows };
   restoreDraft();
   refresh();
 

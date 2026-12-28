@@ -33,7 +33,7 @@ Remove this section when the update is done.
 |---|---|
 | Bosh sahifa | See this month's contracts, open and closed totals, the last six months, and best-selling products, for the chosen department or for all. A SuperAdmin also sees the latest changes. |
 | Shartnomalar | Create a contract with a company, a sole trader (YATT) or a person, or copy an older one. Search by number, client, INN or phone, filter by date and status, and download the list to Excel. |
-| Contract page | See which stage the contract has reached, edit its text, make additional agreements, mark the contract as signed, cancel or delete it, download PDF and Word, and see whether each message was sent. |
+| Contract page | See which stage the contract has reached, edit its text, make [additional agreements](#additional-agreements), mark the contract as signed, cancel or delete it, download PDF and Word, and see whether each message was sent. |
 | Yuridik shaxs va YATT, Jismoniy shaxslar | Keep the client lists, search them, download them to Excel and start a contract from a client's page. |
 | Bizning tashkilotlar | Keep the departments that sell. Each has its own bank details, its own [contract template](#contract-templates) and its own contract numbers, which start from 1 every year. |
 | Mahsulotlar | Keep the products, their units and default prices. An archived product is not offered in new contracts, and old contracts keep it. The site picks the picture of a product from its name, and you can choose another one on the product form. It is only a picture and does not appear in contracts. |
@@ -98,6 +98,20 @@ it in the same editor. Everybody who may work in the department can do this, and
   colour or the year: then the contract form asks for it for every product. The table has up to 14 columns, and the
   product's name is always one of them. A single contract can have other columns: change them on its **Shartnoma matni** page.
 - **Not in the template:** the title, the introduction, the text of section 1 and the last section (the parties). The site writes them.
+
+### Additional agreements
+
+**Qo'shimcha kelishuv tuzish** on the page of a contract opens one form: the table of products at the top, the points of the
+contract below. Staff change, add or remove products there, or tick a point and write its new text. Only what changed goes into the
+agreement. It is a document of its own, with its own number, PDF, Word file and QR code: `12-1 BUXORO AGRO MCHJ.pdf` is the first
+agreement to contract 12.
+
+- **The contract does not change.** Its page, PDF and Word file stay as they were signed, and its page says which agreement has the new table.
+- **Which contracts:** open and closed ones, not the cancelled.
+- **More than one:** each agreement starts from what the earlier ones left. Only the last one can be changed or deleted. When it is
+  deleted, the contract is back to what the one before it says, and its number is not used again.
+- **Sums:** the home page, the lists and their Excel files count the sum of the last agreement that has a table. Under the sum, the
+  contract page also shows the one in the contract.
 
 ## Run it on your computer
 
@@ -239,6 +253,8 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `contracts/paper.py` | How a document is drawn. `PdfPaper` and `WordPaper` have the same methods, so one description gives both files |
 | `contracts/goods.py` | The table of products: its lines, columns and totals, for the page, the PDF and the Word file |
 | `contracts/columns.py` | Which columns the table of products has, in a template and in a contract |
+| `contracts/agreements.py` | What additional agreements change, and what is in force after them |
+| `contracts/agreement_views.py` | Their pages and files |
 | `contracts/sections.py` | The sections and points of a contract and of the templates |
 | `contracts/clauses.py` | Reads the text from the clause editor and writes it to the page, the PDF and the Word file |
 | `users/` | Login, staff profiles, departments, clients, soliq.uz lookup, dashboard |
@@ -250,6 +266,7 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `static/fonts/` | Fonts for the PDF files |
 | `static/roadstar/` | The design of the site: `css/app.css`, and `js/app.js` for all pages |
 | `static/roadstar/js/contract-form.js` | Product rows, totals and client search on the contract form |
+| `static/roadstar/js/agreement-form.js` | The form of an additional agreement. The product rows come from `contract-form.js` |
 | `static/roadstar/js/client-lookup.js` | Fills the client fields on all forms |
 | `static/roadstar/js/columns.js` | The columns of the table of products, on the same page as the points |
 | `static/roadstar/js/points.js` | Adds, removes and moves the points of a contract, and follows their numbers |
@@ -306,6 +323,9 @@ Django's own admin is not installed, so nobody can change the data past the rule
   department is chosen, and delete the old one.
 - **Product number 1:** the product with id 1 is left out of the contract page, PDF and Word file. In a
   new database, make the first product a placeholder.
+- **Sum of a contract:** `ContractNew.summ` is the sum in the contract itself. `current_summ`, and `CURRENT_SUMM` in queries, is the
+  one after its additional agreements. Lists and totals use the second. To count the signed sums again, make both return
+  `summ`, and let `goods_sold()` in `contracts/agreements.py` read only the products of the contracts.
 - **Access:** see [Admin panel](#admin-panel). A new view that opens a contract by its id must use `_contract()` in
   `contracts/views.py`, and one that opens a department `profile.allowed_departments()`. Otherwise it ignores the organisations a person is limited to.
 - **Activity log:** it fills itself. `contracts/activity.py` listens to `.save()`, `.create()` and `.delete()` of the

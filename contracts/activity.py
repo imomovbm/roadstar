@@ -45,7 +45,7 @@ TRACKED = {
         'client_company': _("Mijoz"), 'client_person': _("Mijoz"), 'is_public': _("QR kod"),
         'done_deal': _("Yopilgan"), 'canceled': _("Bekor qilingan"), 'deleted': _("O'chirilgan"),
     },
-    Agreement: {'is_public': _("QR kod"), 'deleted': _("O'chirilgan")},
+    Agreement: {'summ': _("Summa"), 'is_public': _("QR kod"), 'deleted': _("O'chirilgan")},
     Client_company: {
         **CLIENT, **BANK, 'pinfl_number_if_yatt': _("JSHSHIR"), 'passport_series_number_if_yatt': _("Pasport")},
     Client_Person: {**CLIENT, 'pinfl': _("JSHSHIR"), 'passport_number': _("Pasport")},
@@ -310,12 +310,11 @@ def connect():
 # Contracts: the goods and the text, which a template has too
 # --------------------------------------------------------------------------
 
-def goods(contract):
-    """The rows of a contract as text: 'Damas (oq): 2 × 1 000 000'."""
-    rows = contract.contract_items.order_by('pk').values_list('item__item_name', 'note', 'extra', 'amount', 'cost')
-    texts = [(name, ', '.join(filter(None, [note, *extra.values()])), amount, cost) for name, note, extra, amount, cost in rows]
-    return [f"{name or '—'}{f' ({more})' if more else ''}: {amount or 0} × " + f"{cost or 0:,}".replace(',', '\u00a0')
-            for name, more, amount, cost in texts]
+def goods(rows):
+    """Product rows of a contract or an agreement as text: 'Damas (oq): 2 × 1 000 000'."""
+    texts = [(row, ', '.join(filter(None, [row.note, *row.extra.values()]))) for row in rows]
+    return [f"{row.item.item_name or '—'}{f' ({more})' if more else ''}: {row.amount or 0} × "
+            + f"{row.cost or 0:,}".replace(',', '\u00a0') for row, more in texts]
 
 
 def goods_changes(before, after):
