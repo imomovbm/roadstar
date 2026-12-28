@@ -4,7 +4,7 @@ from contracts.notifications import deliver_due
 
 
 class Command(BaseCommand):
-    help = "Send queued contract e-mails and SMS that are due (run it from cron)."
+    help = "Send the contract e-mails and SMS that are due now. The site does this by itself."
 
     def add_arguments(self, parser):
         parser.add_argument('--limit', type=int, default=50)
