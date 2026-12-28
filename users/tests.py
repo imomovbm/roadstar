@@ -60,6 +60,21 @@ class UsersTests(TestCase):
         self.assertEqual(self.client.get(reverse('users:user_profile')).status_code, 200)
 
 
+COMPANY = {
+    'company': {'name': '"TEST  SAVDO" MCHJ', 'streetName': 'Eski manzil'},
+    'companyBillingAddress': {
+        'region': {'name_uz_latn': 'Buxoro viloyati'}, 'district': {'name_uz_latn': 'Kogon tumani'},
+        'streetName': "Mustaqillik ko'chasi, 1",
+    },
+    'companyContact': {'phone': None, 'email': 'Info@Test.UZ'},
+    'directorContact': {'phone': '(90) 123-45-67', 'email': 'director@test.uz'},
+    'director': {'lastName': 'ALIYEV', 'firstName': 'VALI', 'middleName': None},
+}
+YATT = {
+    'tin': 512345678, 'phoneNumber': '998901234567', 'formName': {'uz': 'Yakka tartibdagi tadbirkor'},
+    'entrepreneurshipDirector': {'lastName': 'KARIMOV', 'firstName': 'ANVAR', 'middleName': 'OLIMOVICH'},
+    'entrepreneurshipAddress': {'address': 'Navoiy MFY, 5'},
+}
 # The shape of a live soliq.uz answer from 2026-12-28, with invented values.
 LIVE_COMPANY = {
     'company': {
@@ -76,22 +91,6 @@ LIVE_COMPANY = {
     },
     'director': {'lastName': 'ALIYEV', 'firstName': 'VALI', 'middleName': 'OLIMOVICH'},
     'accountant': {'lastName': 'KARIMOV', 'firstName': 'ANVAR', 'middleName': 'OLIMOVICH'},
-}
-# The contact fields the forms have always read. The live answer above has none.
-COMPANY = {
-    'company': {'name': '"TEST  SAVDO" MCHJ', 'streetName': 'Eski manzil'},
-    'companyBillingAddress': {
-        'region': {'name_uz_latn': 'Buxoro viloyati'}, 'district': {'name_uz_latn': 'Kogon tumani'},
-        'streetName': "Mustaqillik ko'chasi, 1",
-    },
-    'companyContact': {'phone': None, 'email': 'Info@Test.UZ'},
-    'directorContact': {'phone': '(90) 123-45-67', 'email': 'director@test.uz'},
-    'director': {'lastName': 'ALIYEV', 'firstName': 'VALI', 'middleName': None},
-}
-YATT = {
-    'tin': 512345678, 'phoneNumber': '998901234567', 'formName': {'uz': 'Yakka tartibdagi tadbirkor'},
-    'entrepreneurshipDirector': {'lastName': 'KARIMOV', 'firstName': 'ANVAR', 'middleName': 'OLIMOVICH'},
-    'entrepreneurshipAddress': {'address': 'Navoiy MFY, 5'},
 }
 
 
