@@ -40,20 +40,20 @@
         <div class="client-card">
           <div>
             <b id="chosen-name">{{ contract.get_client_name }}</b>
-            <div class="muted small" id="chosen-text">{% if contract.get_tin_number %}INN {{ contract.get_tin_number }}{% endif %} {{ contract.get_phone_number|default_if_none:'' }}</div>
+            <div class="muted small" id="chosen-text">{% if contract.get_tin_number %}INN {{ contract.get_tin_number }}{% if contract.get_phone_number %}, {% endif %}{% endif %}{{ contract.get_phone_number|default_if_none:'' }}</div>
           </div>
           <a class="btn btn-quiet btn-sm" id="chosen-link" href="{% if contract.client_person %}{% url 'users:edit_client_person' contract.client_person_id %}{% elif contract.client_company %}{% url 'users:edit_client_company' contract.client_company_id %}{% endif %}"><i class="bi bi-pencil" aria-hidden="true"></i>Rekvizitlar</a>
         </div>
         <div class="mt-3" data-field>
           <label class="form-label" for="client-search">Boshqa mijozga almashtirish</label>
-          <select id="client-search" data-url="{% url 'users:client_options' %}" data-options="{% if kind == 'person' %}person{% else %}any{% endif %}"
+          <select id="client-search" aria-label="Mijozni qidirish" data-url="{% url 'users:client_options' %}" data-options="{% if kind == 'person' %}person{% else %}any{% endif %}"
             data-client-url="{% if kind == 'person' %}{% url 'users:edit_client_person' 0 %}{% else %}{% url 'users:edit_client_company' 0 %}{% endif %}" placeholder="Nomi, INN yoki telefon"></select>
         </div>
         {% else %}
         <p class="lead-text">Avval shartnoma tuzgan mijozni toping yoki yangi mijoz ma'lumotlarini kiriting.</p>
         <div class="mb-3" data-field>
           <label class="form-label" for="client-search">Tizimdagi mijozni topish</label>
-          <select id="client-search" data-url="{% url 'users:client_options' %}" data-options="{{ kind }}" placeholder="Nomi, INN, JSHSHIR yoki telefon"></select>
+          <select id="client-search" aria-label="Mijozni qidirish" data-url="{% url 'users:client_options' %}" data-options="{{ kind }}" placeholder="Nomi, INN, JSHSHIR yoki telefon"></select>
         </div>
         <div class="row g-3">
           {% block client_fields %}{% endblock %}

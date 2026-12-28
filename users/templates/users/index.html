@@ -94,7 +94,7 @@
           <tr data-href="{% url 'contracts:detail' contract.pk %}">
             <td>{% include "contracts/_plate.html" %}</td>
             <td class="main-cell">{{ contract.get_client_name|default:"Mijoz ko'rsatilmagan" }}{% if everyone %}<small>{{ contract.partner.department_name }}</small>{% endif %}</td>
-            <td class="num nowrap" data-label="Sana">{{ contract.created_date|date:"d.m.Y" }}</td>
+            <td class="num nowrap">{{ contract.created_date|date:"d.m.Y" }}</td>
             <td>{% include "contracts/_status.html" %}</td>
             <td class="end num nowrap"><b>{{ contract.summ|money }}</b></td>
           </tr>

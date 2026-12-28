@@ -29,6 +29,7 @@
       searchField: ['name', 'code'],
       sortField: [{ field: '$score' }, { field: '$order' }],
       maxOptions: 60,
+      refreshThrottle: 0, // Enter right after typing must pick the product just typed
       placeholder: 'Mahsulotni tanlang',
       onItemAdd: (id) => {
         const cost = row.querySelector('.cost-input');
@@ -112,7 +113,7 @@
     if (isEdit) {
       field(form.dataset.kind === 'person' ? 'person_id' : 'client_id').value = client.id;
       field('chosen-name').textContent = client.name;
-      field('chosen-text').textContent = [client.tin && `INN ${client.tin}`, client.phone].filter(Boolean).join(' ');
+      field('chosen-text').textContent = [client.tin && `INN ${client.tin}`, client.phone].filter(Boolean).join(', ');
       field('chosen-link').href = search.dataset.clientUrl.replace('/0/', `/${client.id}/`);
       return;
     }
@@ -131,8 +132,9 @@
     placeholder: search.getAttribute('placeholder'),
     shouldLoad: (query) => query.trim().length > 1,
     loadThrottle: 220,
+    refreshThrottle: 0,
+    onType() { this.clearOptions(); }, // never offer the clients of the previous search
     load(query, done) {
-      this.clearOptions();
       fetch(`${search.dataset.url}?kind=${search.dataset.options}&q=${encodeURIComponent(query)}`)
         .then((response) => response.json()).then((data) => done(data.results)).catch(() => done());
     },

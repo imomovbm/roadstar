@@ -4,7 +4,7 @@ from django.db import transaction
 from .models import Department, UserProfile
 
 class CustomUserForm(forms.ModelForm):
-    role = forms.ChoiceField(label="Roli", choices=UserProfile.ROLE_CHOICES)
+    role = forms.ChoiceField(label="Roli", choices=UserProfile.ROLE_CHOICES, initial='moder')
     department = forms.ModelChoiceField(
         label="Tashkilot", queryset=Department.objects.order_by('department_name'), required=False,
         empty_label="Kirganda o'zi tanlaydi")

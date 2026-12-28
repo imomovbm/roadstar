@@ -1,10 +1,10 @@
-{# Text editor for one clause. Parameters: prefix and key (the field name), number (shown), text, placeholder #}
+{# Text editor for one clause. Parameters: prefix and key (the field name), number, text #}
 {% load custom_filters %}
 <div class="mb-3">
-  <div class="form-label" id="label-{{ prefix }}{{ key }}">{{ number }} {{ label }}</div>
+  <div class="form-label" id="label-{{ prefix }}{{ key }}">{% if number %}{{ number }}-band matni{% else %}Band matni{% endif %}</div>
   <div class="editor">
     <div class="editor-bar"><button type="button" data-bold aria-pressed="false" title="Qalin (Ctrl+B)" aria-label="Qalin"><b>B</b></button></div>
-    <div class="editor-text" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="label-{{ prefix }}{{ key }}" lang="uz-Cyrl" data-placeholder="{{ placeholder|default:'Matnni kiriting' }}">{{ text|clause }}</div>
+    <div class="editor-text" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="label-{{ prefix }}{{ key }}" lang="uz-Cyrl" data-placeholder="Matnni kiriting">{{ text|clause }}</div>
     <input type="hidden" name="{{ prefix }}{{ key }}">
   </div>
 </div>

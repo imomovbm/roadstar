@@ -35,8 +35,8 @@
         <tr>
           <td>{{ forloop.counter }}</td>
           <td>{{ s.item.item_name }}</td>
-          <td>{{ s.item.code|default_if_none:'' }}</td>
-          <td>{{ s.item.cypher_code|default_if_none:'' }}</td>
+          <td class="code">{{ s.item.code|default_if_none:'' }}</td>
+          <td class="code">{{ s.item.cypher_code|default_if_none:'' }}</td>
           <td>{% if s.item.measurement == '1' %}Dona{% else %}Litr{% endif %}</td>
           <td class="end">{{ s.amount|spaced_float:2 }}</td>
           <td class="end">{{ s.cost|spaced_float:2 }}</td>
