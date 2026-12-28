@@ -8,6 +8,7 @@ from django.contrib.staticfiles import finders
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import translation
+from django.utils.html import format_html
 
 from roadstar_project.language import js_texts_for
 
@@ -45,6 +46,24 @@ def js_texts():
 def languages():
     """(code, name) of every language, each in its own words. Django's own tag translates the names."""
     return settings.LANGUAGES
+
+
+CLIENT_KINDS = {
+    'company': ('building', 'Yuridik shaxs'),
+    'yatt': ('shop', 'YATT'),
+    'person': ('person', 'Jismoniy shaxs'),
+}
+
+
+@register.simple_tag
+def client_kind(client):
+    """The icon that tells a company, a sole trader (YATT) and a natural person apart."""
+    if not client:
+        return ''
+    icon, name = CLIENT_KINDS[client.kind]
+    return format_html(
+        '<span class="kind kind-{}" title="{}"><i class="bi bi-{}" aria-hidden="true"></i>'
+        '<span class="visually-hidden">{}: </span></span>', client.kind, name, icon, name)
 
 
 @register.filter

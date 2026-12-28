@@ -15,7 +15,7 @@
   <ul class="side-nav">
     <li><a class="side-link" href="{% url 'users:index' %}" {% if app == 'users' and page == 'index' %}aria-current="page"{% endif %}><i class="bi bi-grid" aria-hidden="true"></i><span>Bosh sahifa</span></a></li>
     <li><a class="side-link" href="{% url 'contracts:index' %}" {% if app == 'contracts' %}aria-current="page"{% endif %}><i class="bi bi-menu-button-wide i-red" aria-hidden="true"></i><span>Shartnomalar</span></a></li>
-    <li><a class="side-link" href="{% url 'sms_gate:index' %}" {% if app == 'sms_gate' %}aria-current="page"{% endif %}><i class="bi bi-envelope-open i-blue" aria-hidden="true"></i><span>SMS yuborish</span></a></li>
+    <li><a class="side-link" href="{% url 'sms_gate:index' %}" {% if app == 'sms_gate' %}aria-current="page"{% endif %}><i class="bi bi-cash-coin i-blue" aria-hidden="true"></i><span>Qarzdorlar</span></a></li>
 
     <li class="side-title">Mijozlar</li>
     <li><a class="side-link" href="{% url 'users:client_company' %}" {% if page|in_list:"client_company,create_client_company,edit_client_company,create_client_yatt" %}aria-current="page"{% endif %}><i class="bi bi-people i-yellow" aria-hidden="true"></i><span>Yuridik shaxs va YATT</span></a></li>
@@ -23,7 +23,7 @@
 
     <li class="side-title">Ma'lumotlar</li>
     <li><a class="side-link" href="{% url 'products:index' %}" {% if app == 'products' %}aria-current="page"{% endif %}><i class="bi bi-bag-check i-cyan" aria-hidden="true"></i><span>Mahsulotlar</span></a></li>
-    <li><a class="side-link" href="{% url 'users:departments' %}" {% if page|in_list:"departments,create_department,edit_department" %}aria-current="page"{% endif %}><i class="bi bi-building" aria-hidden="true"></i><span>Tashkilotlar</span></a></li>
+    <li><a class="side-link" href="{% url 'users:departments' %}" {% if page|in_list:"departments,create_department,edit_department" %}aria-current="page"{% endif %}><i class="bi bi-building" aria-hidden="true"></i><span>Bizning tashkilotlar</span></a></li>
   </ul>
 </nav>
 {% endwith %}

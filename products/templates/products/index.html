@@ -1,8 +1,9 @@
 {% extends "users/layout.html" %}
 {% load ui %}
 {% block title %}Mahsulotlar{% endblock %}
+{% block here %}Mahsulotlar{% endblock %}
 {% block heading %}Mahsulotlar{% endblock %}
-{% block actions %}<a class="btn btn-primary" href="{% url 'products:create' %}"><i class="bi bi-bag-plus" aria-hidden="true"></i>Yangi mahsulot qo'shish</a>{% endblock %}
+{% block actions %}<a class="btn btn-primary" href="{% url 'products:create' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Yangi mahsulot</a>{% endblock %}
 {% block content %}
 <div class="card filters">
 <nav class="seg" data-live aria-label="Holati bo'yicha">
@@ -23,19 +24,19 @@
 <div class="card" data-live>
   {% if page.object_list %}
   <table class="data">
-    <thead><tr><th>Nomi</th><th>Katalog kodi</th><th>O'zgartirilgan</th><th class="end">Narxi, so'm</th><th><span class="visually-hidden">Amallar</span></th></tr></thead>
+    <thead><tr><th>Nomi</th><th>MXIK kodi</th><th>O'zgartirilgan</th><th class="end">Narxi, so'm</th><th><span class="visually-hidden">Amallar</span></th></tr></thead>
     <tbody>
       {% for p in page %}
       <tr data-href="{% url 'products:edit' p.pk %}">
         <td class="main-cell"><a href="{% url 'products:edit' p.pk %}">{{ p.item_name|default:"Nomsiz mahsulot" }}</a></td>
-        <td class="wrap-any" data-label="Kodi">{{ p.code|default_if_none:'' }}</td>
+        <td class="wrap-any" data-label="MXIK">{{ p.code|default_if_none:'' }}</td>
         <td class="num nowrap hide-sm">{{ p.updated_at|date:"d.m.Y" }}</td>
         <td class="end num nowrap"><b>{{ p.default_cost|money }}</b></td>
         <td class="end row-actions">
           <a class="btn btn-primary btn-sm btn-square hide-sm" href="{% url 'products:edit' p.pk %}" aria-label="{{ p.item_name }} ma'lumotlarini o'zgartirish"><i class="bi bi-pencil-square" aria-hidden="true"></i></a>
           <form method="post" action="{% url 'products:archive' p.pk %}">
             {% csrf_token %}
-            <button type="submit" class="btn btn-quiet btn-sm">{% if p.deleted %}Sotuvga qaytarish{% else %}Arxivga{% endif %}</button>
+            <button type="submit" class="btn btn-quiet btn-sm">{% if p.deleted %}Sotuvga qaytarish{% else %}Arxivga olish{% endif %}</button>
           </form>
         </td>
       </tr>

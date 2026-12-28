@@ -1,0 +1,35 @@
+{% extends "users/layout.html" %}
+{% block title %}Didox sozlamalari{% endblock %}
+{% block heading %}Didox sozlamalari{% endblock %}
+{% block here %}Didox sozlamalari{% endblock %}
+{% block content %}
+<form method="post" class="card narrow" autocomplete="off" data-guard>
+  {% csrf_token %}
+  <div class="card-body">
+    <p>Holati:
+      {% if didox.enabled %}<span class="state state-closed"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Yoqilgan</span>
+      {% else %}<span class="state state-off"><i class="bi bi-pause-circle-fill" aria-hidden="true"></i>O'chirilgan</span>{% endif %}
+    </p>
+    {% if didox.last_error %}<div class="alert alert-warning" role="alert"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i><div>{{ didox.last_error }}</div></div>{% endif %}
+    <p class="muted">
+      Didox yangi mijozning hisob raqami, MFO va bank nomini INN bo'yicha to'ldiradi. Buning uchun
+      Didoxdan hamkor tokeni kerak. U bo'lmasa, sayt hozirgidek ishlaydi va bu maydonlar qo'lda yoziladi.
+    </p>
+    {% for field in form %}
+    <div class="mb-3" data-field>
+      <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+      {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors|join:" " }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    <p class="small muted mb-0">
+      Saqlaganda parol bir marta tekshiriladi. Diqqat: Didox 25 ta noto'g'ri paroldan keyin hisobni butunlay bloklaydi.
+    </p>
+  </div>
+  <div class="form-foot">
+    <button type="submit" class="btn btn-primary" name="action" value="on">{% if didox.enabled %}Saqlash va tekshirish{% else %}Saqlash va yoqish{% endif %}</button>
+    {% if didox.enabled %}<button type="submit" class="btn btn-quiet" name="action" value="off" formnovalidate>O'chirish</button>{% endif %}
+  </div>
+</form>
+{% endblock %}

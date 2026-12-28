@@ -1,5 +1,5 @@
 {% extends "users/_client_form.html" %}
-{% block crumbs %}<li><a href="{% url 'users:client_company' %}">Yuridik shaxslar</a></li>{% endblock %}
+{% block crumbs %}<li><a href="{% url 'users:client_company' %}">Yuridik shaxs va YATT</a></li>{% endblock %}
 {% block actions %}{% if client %}<a class="btn btn-primary" href="{% url 'contracts:create_contract_company' %}?client={{ client.pk }}"><i class="bi bi-file-earmark-plus" aria-hidden="true"></i>Shartnoma tuzish</a>{% endif %}{% endblock %}
 {% block form_attributes %}action="{% url 'users:save_client_company' %}" data-client-lookup="company"{% endblock %}
 {% block fields %}

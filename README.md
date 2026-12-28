@@ -26,7 +26,7 @@ The current version needs these steps on the server. The exact commands are in [
 | Set `DEBUG=False` in `.env`. With `True`, every error page shows visitors parts of the code and settings. | A wrong address, such as `/abc/`, shows “Sahifa topilmadi” in the site's own design. |
 | Run `collectstatic`. | The pages open with the new design and the search buttons on the forms work. |
 | Restart the application. | A new contract opens at once and its page shows the status of each message. |
-| Enter an e-mail address and Gmail app password for every department: **Tashkilotlar**, open the department, **Email yuborish**. Only a superuser or a profile with the SuperAdmin role sees these fields. | A new contract shows its e-mail as `yuborildi` (sent). |
+| Enter an e-mail address and Gmail app password for every department: **Bizning tashkilotlar**, open the department, **Email yuborish**. Only a superuser or a profile with the SuperAdmin role sees these fields. | A new contract shows its e-mail as `yuborildi` (sent). |
 
 Remove this section when everything is done.
 
@@ -38,23 +38,35 @@ Remove this section when everything is done.
 | Shartnomalar | Create a contract with a company, a sole trader (YATT) or a person, or copy an older one. Search by number, client, INN or phone, filter by date and status, and download the list to Excel. |
 | Contract page | See which stage the contract has reached, edit clauses, add new ones, make additional agreements, mark the contract as signed, cancel or delete it, download PDF and Word, and see whether each message was sent. |
 | Yuridik shaxs va YATT, Jismoniy shaxslar | Keep the client lists, search them, download them to Excel and start a contract from a client's page. |
-| Tashkilotlar | Keep the departments that sell. Each has its own bank details and contract numbers. |
+| Bizning tashkilotlar | Keep the departments that sell. Each has its own bank details and contract numbers. |
 | Mahsulotlar | Keep the products, their units and default prices. An archived product is not offered in new contracts, and old contracts keep it. |
-| SMS yuborish | Read an Excel file and list the contracts with a debt or advance of 1,000,000 or more. Both `.xls` and `.xlsx` work. It does not send SMS yet. |
+| Qarzdorlar | Read an Excel file and list the contracts with a debt or advance of 1,000,000 or more. Both `.xls` and `.xlsx` work. It does not send SMS yet. |
 
 How client details are filled in today:
 
 | Client | Searched by | Source |
 |---|---|---|
-| Company | INN | Saved clients first, then soliq.uz |
-| YATT | JSHSHIR and passport | Saved clients first, then soliq.uz |
-| Person | JSHSHIR | Saved clients. A person registered as a YATT can also be found at soliq.uz, with the passport number |
-| Department | INN | soliq.uz |
+| Company | INN | Saved clients first, then soliq.uz and Didox |
+| YATT | JSHSHIR, and the passport for soliq.uz | Saved clients first, then soliq.uz and Didox |
+| Person | JSHSHIR | Saved clients first, then Didox. A person registered as a YATT can also be found at soliq.uz, with the passport number |
+| Department | INN | soliq.uz and Didox |
 
 The search starts by itself when the number is complete, and the message lists the fields left to type.
-soliq.uz is not known to supply the bank account, MFO or bank name. The bank name is filled in from the MFO
-when a client of that bank was saved before. `users/soliq.py` picks the fields, and
-`python manage.py soliq_fields INN` lists everything soliq.uz returns.
+
+| Field of a new client | Filled from |
+|---|---|
+| Name, address, director | soliq.uz, or Didox when soliq.uz has nothing |
+| Bank account, MFO, bank name | Didox, when it is turned on. Otherwise staff type them, and the bank name follows from the MFO when a client of that bank was saved before |
+| Phone, e-mail | Typed by staff. Live soliq.uz answers for two companies on 28 December 2026 had neither, and Didox does not offer them. They fill in if soliq.uz sends them for another company |
+
+A warning appears if soliq.uz does not list the company as active. `users/lookup.py` combines the two
+sources, `users/soliq.py` and `users/didox.py` pick the fields. `python manage.py soliq_fields INN` and
+`python manage.py didox_check INN` list what each of them returns.
+
+Didox is off until the top admin (a superuser or a SuperAdmin profile) turns it on under **Didox sozlamalari**
+(`/users/didox`, in the menu under the user's name), which needs a partner token from Didox. While it is off, nothing is sent to Didox and everything
+works without it. While it is on, the site sends it the INN or JSHSHIR that staff type. It was built from the
+Didox documentation and has not been tried with a real token yet.
 
 The clause editor offers bold, italic, underline, strikethrough, superscript and subscript, lists and
 alignment. The page, the PDF and the Word file show the same result. Text pasted from Word keeps these
@@ -106,7 +118,7 @@ You need Python 3.10 or newer and PostgreSQL.
 5. In a new database, open `/admin-panel/` first and add a department. Then log in on the site and choose it.
 
 The design is in `static/roadstar/` and needs no internet connection: Bootstrap, icons and fonts are stored
-there too. The older `static/assets/` on the server is no longer used by any page.
+there too. The older `static/assets/` on the server is no longer used by any page. DEPLOY.md says when it can be deleted.
 
 ### Tests
 
@@ -148,10 +160,11 @@ stopped the site because nobody uses it, that happens at the next visit to any p
 
 | Problem | Likely cause |
 |---|---|
-| `Tashkilot uchun email yoki app parol kiritilmagan` | The department has no e-mail or Gmail app password. Add both under **Tashkilotlar**, as a superuser or SuperAdmin. |
+| `Tashkilot uchun email yoki app parol kiritilmagan` | The department has no e-mail or Gmail app password. Add both under **Bizning tashkilotlar**, as a superuser or SuperAdmin. |
 | `.env faylida ESKIZ_EMAIL va ESKIZ_PASSWORD yo'q` | The Eskiz keys are missing from `.env`. |
 | `Soliq xizmati sozlanmagan` | `SOLIQ_API_KEY` is missing from `.env`. |
 | `Soliq xizmati kalitni qabul qilmadi` | soliq.uz refused `SOLIQ_API_KEY`. Check that the new key is in `.env`. |
+| Bank details are not filled in for new clients | Open **Didox sozlamalari**. It shows whether Didox is on and why it last refused. |
 | `Soliq xizmati javob bermadi` | soliq.uz is not answering. Type the details by hand or try again later. |
 | A page has no styling or its buttons do nothing | `collectstatic` was not run after the update. |
 | Messages stay at `navbatda` (queued) after refreshing the page | The message is waiting for its next retry, or `NOTIFICATIONS_BACKGROUND` is `False`. |

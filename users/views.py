@@ -12,11 +12,12 @@ from django.urls import reverse
 from django.utils import timezone
 from .decorators import department_required
 from .listing import paginate, xlsx_response
+from .templatetags.ui import CLIENT_KINDS
 from .models import UserProfile, Client_company, Client_Person, Department
 from contracts.models import ContractNew, ContractItem, ActivityLog
 from products.models import Mahsulot
 from .forms import CustomUserForm
-from . import soliq
+from . import lookup
 from django.http import JsonResponse
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth import get_user_model
@@ -130,7 +131,7 @@ def login_view(request):
             return redirect("users:choose_department")
         else:
             return render(request, "users/pages-login.html", {
-                "message": "Login yoki parol xato",
+                "message": "Login yoki parol noto'g'ri",
                 "username": username_post,
             })
     return render(request, "users/pages-login.html")
@@ -179,7 +180,7 @@ def create_user_view(request):
         form = CustomUserForm(request.POST)
         if form.is_valid():
             form.save()
-            messages.success(request, "Yangi foydalanuvchi yaratildi.")
+            messages.success(request, "Yangi foydalanuvchi qo'shildi.")
             return redirect('users:index')
     else:
         form = CustomUserForm()
@@ -192,7 +193,7 @@ def save_profile(request):
     if request.method == "POST":
         user_id = request.POST.get("id")
         if str(request.user.id) != user_id:
-            messages.error(request, "Siz ushbu profilni tahrirlash huquqiga ega emassiz.")
+            messages.error(request, "Bu profilni o'zgartirishga ruxsatingiz yo'q.")
             return redirect("users:user_profile")
         
         if user_id:
@@ -210,7 +211,7 @@ def save_profile(request):
 
             messages.success(request, "Ma'lumotlar saqlandi.")
         else:
-            messages.error(request, "Foydalanuvchi aniqlanmadi.")
+            messages.error(request, "Foydalanuvchi topilmadi.")
 
     return redirect("users:user_profile")
 
@@ -221,7 +222,7 @@ def save_password(request):
         user_id = request.POST.get("id")
         
         if str(request.user.id) != user_id:
-            messages.error(request, "Siz ushbu profilni tahrirlash huquqiga ega emassiz.")
+            messages.error(request, "Bu profilni o'zgartirishga ruxsatingiz yo'q.")
             return redirect("users:user_profile")
 
         user = get_object_or_404(User, id=user_id)
@@ -242,7 +243,7 @@ def save_password(request):
 
         # Check new passwords match
         if new_password != re_new_password:
-            messages.error(request, "Yangi parollar mos emas.")
+            messages.error(request, "Yangi parollar bir xil emas.")
             return redirect("users:user_profile")
 
         # Set new password
@@ -250,7 +251,7 @@ def save_password(request):
         user.save()
         update_session_auth_hash(request, user)  # stay logged in
 
-        messages.success(request, "Yangi parol muvaffaqiyatli saqlandi.")
+        messages.success(request, "Parol yangilandi.")
 
     return redirect("users:user_profile")
 
@@ -294,7 +295,7 @@ def _client_list(request, model, contracts_name, template, export_columns):
         "page": paginate(request, clients),
         "query": query,
         "verified_status": verified,
-        "tabs": [('all', 'Umumiy', counts['all']), ('true', 'Tekshirilgan', counts['true']),
+        "tabs": [('all', 'Barchasi', counts['all']), ('true', 'Tekshirilgan', counts['true']),
                  ('false', 'Tekshirilmagan', counts['false'])],
     })
 
@@ -318,8 +319,8 @@ def client_company(request):
     return _client_list(request, Client_company, 'contracts_as_company', "users/company.html", (
         ['Nomi', 'Turi', 'INN', 'JSHSHIR (YATT)', 'Direktor', 'Telefon', 'Email', 'Hisob raqami', 'MFO',
          'Bank', 'Manzil', 'Tekshirilgan'],
-        [40, 10, 14, 18, 32, 18, 28, 26, 9, 34, 44, 14],
-        lambda c: [c.client_name, 'YATT' if c.pinfl_number_if_yatt else 'Yuridik', c.tin_number,
+        [40, 14, 14, 18, 32, 18, 28, 26, 9, 34, 44, 14],
+        lambda c: [c.client_name, 'YATT' if c.kind == 'yatt' else 'Yuridik shaxs', c.tin_number,
                    c.pinfl_number_if_yatt, c.head_of_company, c.phone_number, c.email, c.account_number, c.mfo,
                    c.bank_address, c.address, _yes_no(c.verified)],
     ))
@@ -338,6 +339,8 @@ def search_client_options(request):
         clients = clients.exclude(pinfl_number_if_yatt__gt='')
     return JsonResponse({'results': [{
         'id': client.pk,
+        'kind': client.kind,
+        'icon': CLIENT_KINDS[client.kind][0],
         'name': client.client_name or '',
         'tin': client.tin_number or '',
         'pinfl': (client.pinfl if kind == 'person' else client.pinfl_number_if_yatt) or '',
@@ -369,13 +372,13 @@ def global_search(request):
     if len(query) >= 2:
         for company in search_clients(Client_company, query).order_by('client_name')[:5]:
             results.append({
-                'group': 'Yuridik shaxslar va YATT', 'icon': 'building',
+                'group': 'Yuridik shaxs va YATT', 'icon': CLIENT_KINDS[company.kind][0], 'kind': company.kind,
                 'title': company.client_name or '', 'text': f"INN {company.tin_number}" if company.tin_number else '',
                 'note': company.phone_number or '', 'url': reverse('users:edit_client_company', args=[company.pk]),
             })
         for person in search_clients(Client_Person, query).order_by('client_name')[:5]:
             results.append({
-                'group': 'Jismoniy shaxslar', 'icon': 'person',
+                'group': 'Jismoniy shaxslar', 'icon': CLIENT_KINDS['person'][0], 'kind': 'person',
                 'title': person.client_name or '', 'text': f"JSHSHIR {person.pinfl}",
                 'note': person.phone_number or '', 'url': reverse('users:edit_client_person', args=[person.pk]),
             })
@@ -454,9 +457,9 @@ def save_client_person(request):
             return redirect(request.META.get('HTTP_REFERER') or "users:client_person")
 
         if created:
-            messages.success(request, "Yangi fuqaro saqlandi.")
+            messages.success(request, "Yangi mijoz saqlandi.")
         else:
-            messages.info(request, "Fuqaro ma'lumotlari yangilandi.")
+            messages.info(request, "Mijoz ma'lumotlari yangilandi.")
 
     return redirect("users:client_person")
     
@@ -545,33 +548,25 @@ def edit_client_company(request, pk):
 
 @login_required
 def fetch_company_data(request):
-    """Form fields filled from soliq.uz: a company by INN, a YATT by JSHSHIR and passport."""
+    """Form fields filled from soliq.uz and Didox. See users/lookup.py."""
     pinfl = request.GET.get('pinfl', '').strip()
     passport = request.GET.get('passport_series', '').strip()
     tin = request.GET.get('tin', '').strip()
+    kind = 'person' if request.GET.get('kind') == 'person' else 'yatt'
 
     try:
-        if re.fullmatch(r'\d{14}', pinfl) and re.fullmatch(r'[A-Za-z]{2}\d{7}', passport):
-            return JsonResponse(soliq.lookup_entrepreneur(pinfl, passport))
+        if re.fullmatch(r'\d{14}', pinfl) and re.fullmatch(r'([A-Za-z]{2}\d{7})?', passport):
+            return JsonResponse(lookup.find(kind, pinfl, passport))
         if re.fullmatch(r'\d{9,14}', tin):
-            return JsonResponse(soliq.lookup_company(tin))
-    except soliq.SoliqError as error:
-        return JsonResponse({'error': str(error)}, status=error.status)
-    return JsonResponse({'error': "INN yoki JSHSHIR va passport to'g'ri kiritilmagan"}, status=400)
+            return JsonResponse(lookup.find('company', tin))
+    except lookup.LookupFailed as error:
+        return JsonResponse({'error': str(error), 'need_passport': error.need_passport}, status=error.status)
+    return JsonResponse({'error': "INN, JSHSHIR yoki pasport noto'g'ri kiritilgan."}, status=400)
 
 
 @login_required
 def bank_by_mfo(request):
-    """The bank name most often saved with this MFO. soliq.uz does not supply bank details."""
-    mfo = request.GET.get('mfo', '').strip()
-    for model in (Client_company, Department) if mfo else ():
-        bank = (
-            model.objects.filter(mfo=mfo).exclude(bank_address=None).exclude(bank_address='')
-            .values('bank_address').annotate(uses=Count('id')).order_by('-uses', 'bank_address').first()
-        )
-        if bank:
-            return JsonResponse({'bank_address': bank['bank_address']})
-    return JsonResponse({'bank_address': ''})
+    return JsonResponse({'bank_address': lookup.bank_name(request.GET.get('mfo', '').strip())})
 
 
 @login_required
