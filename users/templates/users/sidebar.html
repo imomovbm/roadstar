@@ -142,6 +142,15 @@
 
       <li class="nav-heading">Sahifalar</li>
 
+      {% if request.user.is_superuser or profile.role == 'superadmin' %}
+      <li class="nav-item">
+        <a class="nav-link {% if request.resolver_match.url_name == 'didox' %}active{% else %}collapsed{% endif %}" href="{% url 'users:didox' %}">
+          <i class="bi bi-bank"></i>
+          <span>Didox sozlamalari</span>
+        </a>
+      </li>
+      {% endif %}
+
       <li class="nav-item">
         <a class="nav-link {% if request.resolver_match.app_name == 'sms_gate' %}active{% else %}collapsed{% endif %}" href="{% url 'sms_gate:index' %}">
           <i class="bi bi-envelope-open text-primary"></i>
