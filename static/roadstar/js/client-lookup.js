@@ -1,5 +1,5 @@
 /*
- * Fills the client part of a form from our own database, then from soliq.uz.
+ * Fills the client part of a form from our own database, then from soliq.uz and Didox.
  *
  * The form says what it is for: <form data-client-lookup="company | yatt | person | department">.
  * Inputs are found by name inside that form, the buttons by id (fetch-btn, spinner, edit-btn).
@@ -36,7 +36,7 @@
   const editButton = document.getElementById('edit-btn');
 
   // A contract form creates the client together with the contract. The other
-  // forms are the client's own page, where soliq.uz refreshes a saved client.
+  // forms are the client's own page, where a search refreshes a saved client.
   const isContract = Boolean(form.querySelector('#item-container'));
   const recordId = input({ company: 'client_id', yatt: 'client_id', person: 'person_id', department: 'department_id' }[kind]);
   const isSavedRecord = !isContract && Boolean(recordId && recordId.value);
@@ -143,20 +143,33 @@
     };
   }
 
-  async function findAtSoliq() {
-    const query = config.passport
-      ? `pinfl=${encodeURIComponent(number())}&passport_series=${encodeURIComponent(passport())}`
-      : `tin=${encodeURIComponent(number())}`;
+  // Asks soliq.uz and Didox. Returns null when there is nothing to fill in and
+  // the operator already knows why, or did not ask.
+  async function findOutside(automatic) {
+    let query = `tin=${encodeURIComponent(number())}`;
+    if (config.passport) {
+      query = `kind=${kind}&pinfl=${encodeURIComponent(number())}`;
+      // soliq.uz knows only persons who are a YATT, so for a person it is asked only on a click.
+      const askSoliq = PASSPORT.test(passport()) && !(automatic && kind === 'person');
+      if (askSoliq) query += `&passport_series=${encodeURIComponent(passport())}`;
+    }
     const { ok, status, data } = await getJson(`fetch-company/?${query}`);
+    if (data.need_passport) {
+      if (automatic) return null;
+      passportInput.focus();
+      notify(`${isSavedRecord ? '' : "Bazamizda bunday mijoz yo'q. "}soliq.uz dan qidirish uchun pasport seriya va raqamini kiriting (AA1234567).`, 'info');
+      return null;
+    }
     if (status === 404 && kind === 'person') {
-      throw new Error("soliq.uz da topilmadi: u faqat YATT sifatida ro'yxatdan o'tganlarni topadi. Ma'lumotlarni qo'lda kiriting.");
+      if (automatic) return null;
+      throw new Error("Bu shaxs topilmadi. Ma'lumotlarni qo'lda kiriting.");
     }
     if (!ok) throw new Error(data.error || "Ma'lumot topilmadi!");
-    if (kind === 'department') return { ...data, department: data.client_name };
-    if (kind !== 'person') return data;
-    // soliq.uz knows this person as a YATT: the business name and address are not the person's.
-    return { client_name: data.person_name, tin_number: data.tin_number,
-      phone_number: data.phone_number, email: data.email };
+    // Never mix a typed or saved bank account with another one from Didox.
+    const hasBank = ['account_number', 'mfo'].some((name) => input(name) && input(name).value.trim());
+    if (hasBank) ['account_number', 'mfo', 'bank_address'].forEach((name) => delete data[name]);
+    if (kind === 'department') data.department = data.client_name;
+    return data;
   }
 
   function labelOf(el) {
@@ -203,16 +216,8 @@
         return;
       }
 
-      // Most persons are not a YATT, so for them soliq.uz is asked only on a click.
-      if (automatic && (kind === 'person' || (config.passport && !PASSPORT.test(passport())))) return;
-      if (config.passport && !PASSPORT.test(passport())) {
-        passportInput.focus();
-        notify(`${isSavedRecord ? '' : "Bazamizda bunday mijoz yo'q. "}soliq.uz dan qidirish uchun pasport seriya va raqamini kiriting (AA1234567).`, 'info');
-        return;
-      }
-
-      const found = await findAtSoliq();
-      if (number() !== wanted) return;
+      const found = await findOutside(automatic);
+      if (!found || number() !== wanted) return;
       unlockAll();
       fill(found);
       lookedUp = wanted;
@@ -220,7 +225,7 @@
       setVerified(true);
       if (!isContract) lockFilled([]);
       const warning = found.warning ? ` Diqqat, soliq.uz dagi holati: ${found.warning}.` : '';
-      notify(`soliq.uz dan to'ldirildi: ${nameInput.value}.${warning}${whatIsLeft()}`, warning ? 'danger' : 'success');
+      notify(`${found.source} dan to'ldirildi: ${nameInput.value}.${warning}${whatIsLeft()}`, warning ? 'danger' : 'success');
     } catch (error) {
       // A browser's own error text ("Failed to fetch") means nothing to the operator.
       const ours = error.constructor === Error;
@@ -265,8 +270,7 @@
     hiddenAtStart.forEach(([el, value]) => { el.value = value; });
   });
 
-  // soliq.uz has no bank details, but the bank follows from the MFO and is known
-  // as soon as one client of that bank has been saved.
+  // The bank follows from the MFO: from clients saved before, or from Didox.
   const mfoInput = input('mfo');
   const bankInput = input('bank_address');
   if (mfoInput && bankInput) {
