@@ -35,7 +35,7 @@ Remove this section when the update is done.
 | Shartnomalar | Create a contract with a company, a sole trader (YATT) or a person, or copy an older one. Search by number, client, INN or phone, filter by date and status, and download the list to Excel. |
 | Contract page | See which stage the contract has reached, edit its text, make additional agreements, mark the contract as signed, cancel or delete it, download PDF and Word, and see whether each message was sent. |
 | Yuridik shaxs va YATT, Jismoniy shaxslar | Keep the client lists, search them, download them to Excel and start a contract from a client's page. |
-| Bizning tashkilotlar | Keep the departments that sell. Each has its own bank details and its own contract numbers, which start from 1 every year. |
+| Bizning tashkilotlar | Keep the departments that sell. Each has its own bank details, its own [contract template](#contract-templates) and its own contract numbers, which start from 1 every year. |
 | Mahsulotlar | Keep the products, their units and default prices. An archived product is not offered in new contracts, and old contracts keep it. The site picks the picture of a product from its name, and you can choose another one on the product form. It is only a picture and does not appear in contracts. |
 | Bell, Xabarlar tarixi | The bell counts the e-mails and SMS that did not reach a client. Two ticks mark one, or all, as read, for example when the client gets the contract on paper. The mark is for the whole department. **Xabarlar tarixi** (message history) lists every message of the chosen department with its text, time, error and who marked it. |
 | Harakatlar tarixi | Only for SuperAdmin and superusers, in the [admin panel](#admin-panel): who created, changed or deleted what, and when, with the old and the new value. Filters by person, action, kind, department and date. The button **O'zgarishlar tarixi** on a contract shows its own history. |
@@ -68,7 +68,7 @@ works without it. While it is on, the site sends it the INN or JSHSHIR that staf
 Didox documentation and has not been tried with a real token yet.
 
 **Shartnoma matni** shows the whole text of an open contract on one page. Staff can add, remove and move points
-and sections there, put back the standard text of one point or of the whole contract, keep a text to use it in
+and sections there, put back the template's text of one point or of the whole contract, keep a text to use it in
 other contracts, and see the finished contract before saving. The numbers follow from the order. If another
 point mentions a number that changed ("2.1-банд"), the page shows where and updates it with one click. Section 1 (the goods) and the last
 one (the parties) are written by the site.
@@ -79,6 +79,17 @@ formats and loses its fonts and colours.
 
 PDF and Word downloads open once the contract has a QR code. The code links to the PDF, which anyone
 with the link can open without logging in.
+
+### Contract templates
+
+Every department has its own contract text. Open **Bizning tashkilotlar**, the department, **Shartnoma shabloni**, and change
+it in the same editor. Everybody who may work in the department can do this, and the activity log keeps who changed what.
+
+- **A new contract** starts with a copy of its department's template. After that the two are separate: changing the template
+  does not change any contract that exists, and changing a contract does not change the template.
+- **A department without its own template yet** uses the standard text of the site.
+- **Another department's template** can be copied with **Boshqa tashkilotdan ko'chirish** and then changed.
+- **Not in the template:** the title, the introduction, section 1 (the goods) and the last section (the parties). The site writes them.
 
 ## Run it on your computer
 
@@ -217,7 +228,7 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `contracts/message_views.py` | The message history and the "mark as read" ticks |
 | `contracts/activity.py`, `users/activity_views.py` | The log of who did what, and its page |
 | `contracts/utils.py` | PDF, Word and QR code files, default clause texts |
-| `contracts/sections.py` | The sections and points of a contract: standard, changed before the points editor came, or saved by it |
+| `contracts/sections.py` | The sections and points of a contract and of the templates |
 | `contracts/clauses.py` | Reads the text from the clause editor and writes it to the page, the PDF and the Word file |
 | `users/` | Login, staff profiles, departments, clients, soliq.uz lookup, dashboard |
 | `products/` | Products |
@@ -288,8 +299,9 @@ Django's own admin is not installed, so nobody can change the data past the rule
 - **Activity log:** it fills itself. `contracts/activity.py` listens to `.save()`, `.create()` and `.delete()` of the
   models and fields in its `TRACKED` list, so add a new field there. `.update()`, `bulk_create()` and many-to-many
   fields are not seen: call `activity.record()` beside them. Passwords and tokens are logged as changed, without the value.
-- **Standard contract text:** it is in `get_default_paragraph_text` in `contracts/utils.py`. A contract whose text was never
-  saved in the points editor reads it from there, so a change there also changes those older contracts, with their PDF.
+- **Standard contract text:** `get_default_paragraph_text` in `contracts/utils.py` is only the text that a department has until
+  it saves its own [template](#contract-templates). Do not change it there: contracts from before the templates, whose text was never saved in the
+  points editor, still read it from there, so they would change too, with their PDF.
 - **New format in the clause editor:** add it to `contracts/clauses.py` first, for the page, the PDF and the Word
   file. Everything that file does not know is removed when the text is saved.
 - **Cancelled contracts:** the QR code of a cancelled contract opens its PDF without a login, marked as cancelled.

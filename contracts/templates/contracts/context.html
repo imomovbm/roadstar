@@ -7,21 +7,24 @@
 {% endblock %}
 {% block heading %}{% translate "Shartnoma matni" %}{% endblock %}
 {% block actions %}
-<button type="button" class="btn btn-quiet" id="all-standard"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>{% translate "Standart matnga qaytarish" %}</button>
+<button type="button" class="btn btn-quiet" id="all-standard"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>{{ put_back }}</button>
 {% endblock %}
 {% block content %}
+{% block notice %}
+{% if contract.partner_id %}<p class="points-note">{% url 'contracts:template' contract.partner_id as template_url %}{% blocktranslate with name=contract.partner.department_name %}Bu yerda faqat shu shartnoma o'zgaradi. Hamma yangi shartnomalar matni <a href="{{ template_url }}">{{ name }} shablonida</a>.{% endblocktranslate %}</p>{% endif %}
 {% if agreements %}
 <div class="alert alert-warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><div>{% translate "Bu shartnomaning qo'shimcha kelishuvi bor. Kelishuvda bandlar raqami bilan yozilgan, shuning uchun bandlar tartibini o'zgartirmaganingiz ma'qul." %}</div></div>
 {% endif %}
-<form method="post" action="{% url 'contracts:context' contract.pk %}" id="points" class="points" data-guard{% if unsaved %} data-unsaved{% endif %}
-  data-preview="{% url 'contracts:preview_context' contract.pk %}" data-keep="{% url 'contracts:save_clause' %}" data-forget="{% url 'contracts:delete_clause' 0 %}">
+{% endblock %}
+<form method="post" action="{{ save_url }}" id="points" class="points" data-guard{% if unsaved %} data-unsaved{% endif %}{% if department %} data-template{% endif %}
+  data-preview="{{ preview_url }}" data-keep="{% url 'contracts:save_clause' %}" data-forget="{% url 'contracts:delete_clause' 0 %}">
   {% csrf_token %}
   <input type="hidden" name="version" value="{{ version }}">
   {% include "contracts/_editor_bar.html" only %}
   <div class="paper points-paper" lang="uz-Cyrl">
-    <p class="points-fixed"><b>1. ШАРТНОМА ПРЕДМЕТИ</b><span lang="{{ request.LANGUAGE_CODE }}">{% blocktranslate %}Mahsulotlar jadvali. Uni <a href="{{ goods_url }}">Mijoz va mahsulotlar</a> sahifasida o'zgartirasiz.{% endblocktranslate %}</span></p>
+    <p class="points-fixed"><b>1. ШАРТНОМА ПРЕДМЕТИ</b><span lang="{{ request.LANGUAGE_CODE }}">{% block goods %}{% blocktranslate %}Mahsulotlar jadvali. Uni <a href="{{ goods_url }}">Mijoz va mahsulotlar</a> sahifasida o'zgartirasiz.{% endblocktranslate %}{% endblock %}</span></p>
     <div id="sections">
-      {% for section in sections %}{% include "contracts/_section.html" with section=section only %}{% endfor %}
+      {% for section in sections %}{% include "contracts/_section.html" with section=section put_back=put_back only %}{% endfor %}
     </div>
     <div class="points-add points-add-section" lang="{{ request.LANGUAGE_CODE }}"><button type="button" class="btn btn-quiet" data-do="add-section"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Yangi bo'lim qo'shish" %}</button></div>
     <p class="points-fixed"><b><span id="last-number">{{ last }}</span>. ТОМОНЛАРНИНГ ЮРИДИК МАНЗИЛИ ВА РЕКВИЗИТЛАРИ</b><span lang="{{ request.LANGUAGE_CODE }}">{% translate "Tashkilot va mijoz ma'lumotlaridan o'zi yoziladi." %}</span></p>
@@ -31,14 +34,14 @@
     <div class="points-save">
       <button type="submit" class="btn btn-primary">{% translate "Saqlash" %}</button>
       <button type="button" class="btn btn-quiet" id="preview"><i class="bi bi-eye" aria-hidden="true"></i>{% translate "Ko'rish" %}</button>
-      <a href="{% url 'contracts:detail' contract.pk %}" class="btn btn-link">{% translate "Ortga" %}</a>
+      <a href="{{ back_url }}" class="btn btn-link">{% translate "Ortga" %}</a>
     </div>
   </div>
 </form>
 <div class="visually-hidden" id="said" role="status"></div>
 
-<template id="new-section">{% include "contracts/_section.html" with section=None only %}</template>
-<template id="new-point">{% include "contracts/_point.html" with clause=None only %}</template>
+<template id="new-section">{% include "contracts/_section.html" with section=None put_back=put_back only %}</template>
+<template id="new-point">{% include "contracts/_point.html" with clause=None put_back=put_back only %}</template>
 {{ standard|json_script:"standard" }}
 {{ saved|json_script:"saved" }}
 

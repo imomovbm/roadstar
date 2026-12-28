@@ -689,6 +689,7 @@ class ContractFormTests(Fixtures, TestCase):
 
     def test_clause_text_cannot_carry_a_script(self):
         contract = self.create()
+        ContractNew.objects.filter(pk=contract.pk).update(sections=None)  # a contract from before the points editor
         ContractContext.objects.create(contract=contract, paragraph_number=2, key='text', value=1,
                                        paragraph_text='<b>Matn</b><script>alert(1)</script><img src=x onerror=alert(2)>')
         for name, args in (('detail', [contract.pk]), ('context', [contract.pk])):
@@ -770,6 +771,7 @@ class PointsEditorTests(Fixtures, TestCase):
 
     def test_texts_changed_before_the_editor_stay(self):
         old = {'contract': self.contract, 'value': 1}
+        ContractNew.objects.filter(pk=self.contract.pk).update(sections=None)  # as contracts were made then
         ContractContext.objects.create(contract=self.contract, paragraph_number=2, key='text', value=3, paragraph_text='Eski <i>matn</i>')
         ContractContext.objects.create(**old, paragraph_number=6, key='header', paragraph_text='QOSHIMCHA')
         ContractContext.objects.create(**old, paragraph_number=6, key='text', paragraph_text='Oltinchi')
@@ -826,7 +828,7 @@ class PointsEditorTests(Fixtures, TestCase):
             data = {'version': page.context['version'], 'sections': wrong}
             self.assertContains(self.client.post(reverse('contracts:context', args=[self.contract.pk]), data), 'alert-danger')
             self.assertEqual(self.client.post(reverse('contracts:preview_context', args=[self.contract.pk]), data).status_code, 400)
-        self.assertIsNone(self.stored())
+        self.assertEqual(self.stored(), standard_sections())
 
     def test_two_people_at_once(self):
         first, second = self.page(), self.page()
@@ -848,7 +850,7 @@ class PointsEditorTests(Fixtures, TestCase):
         preview = self.save_text(self.contract, page, sections, 'preview_context')
         self.assertContains(preview, '2.1. Sinov <b>matni</b>')
         self.assertNotContains(preview, 'alert(1)')
-        self.assertIsNone(self.stored())
+        self.assertEqual(self.stored(), standard_sections())
 
     def test_only_an_open_contract_can_be_edited(self):
         page = self.page()
@@ -856,7 +858,7 @@ class PointsEditorTests(Fixtures, TestCase):
         sections = editor_text(page)
         sections[0]['header'] = 'BOSHQA'
         self.assertRedirects(self.save_text(self.contract, page, sections), reverse('contracts:detail', args=[self.contract.pk]))
-        self.assertIsNone(self.stored())
+        self.assertEqual(self.stored(), standard_sections())
 
     def test_saved_clauses(self):
         save = reverse('contracts:save_clause')

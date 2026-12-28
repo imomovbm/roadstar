@@ -1,4 +1,5 @@
-/* The points editor (contracts/context.html): add, remove and move the points of a contract.
+/* The points editor (contracts/context.html): add, remove and move the points of a contract, or of the
+ * template that an organisation's new contracts start from (contracts/template.html).
  * The numbers follow from the order. Nothing is stored before "Saqlash" (contracts/sections.py).
  */
 (function () {
@@ -10,6 +11,18 @@
   const data = (id) => JSON.parse(document.getElementById(id).textContent);
   const standard = data('standard');
   let saved = data('saved');
+  // What the texts are compared with and can go back to: for a contract the template, for a template the first text of the site.
+  const WORDS = form.hasAttribute('data-template') ? {
+    back: gettext("%s-band boshlang'ich matnga qaytarildi."),
+    allBack: gettext("Boshlang'ich matnga qaytarilsinmi?"),
+    allBackText: gettext("Hamma bo'lim va band saytning boshlang'ich matnidagidek bo'ladi. “Saqlash” tugmasini bosmaguningizcha shablon o'zgarmaydi."),
+    missing: gettext("Shablondan olib tashlangan boshlang'ich bandlar"),
+  } : {
+    back: gettext('%s-band shablonga qaytarildi.'),
+    allBack: gettext('Shablonga qaytarilsinmi?'),
+    allBackText: gettext("Hamma bo'lim va band tashkilot shablonidagidek bo'ladi. “Saqlash” tugmasini bosmaguningizcha shartnoma o'zgarmaydi."),
+    missing: gettext("Shablonda bor, bu shartnomada yo'q bandlar"),
+  };
   const still = matchMedia('(prefers-reduced-motion: reduce)');
 
   const allSections = () => [...sections.querySelectorAll('[data-section]')];
@@ -247,7 +260,7 @@
       readMentions(point);
       markChanged(point);
       showReferences();
-      toast(interpolate(gettext('%s-band standart matnga qaytarildi.'), [point.dataset.no]), 'success');
+      toast(interpolate(WORDS.back, [point.dataset.no]), 'success');
     } else if (what === 'keep') {
       keep(point);
     } else if (what === 'pick') {
@@ -284,8 +297,7 @@
   /* ---- The whole standard text ---- */
   document.getElementById('all-standard').addEventListener('click', async () => {
     const agreed = await ask({
-      title: gettext('Standart matnga qaytarilsinmi?'), button: gettext('Qaytarish'),
-      text: gettext("Hamma bo'lim va band standart shartnomadagidek bo'ladi. “Saqlash” tugmasini bosmaguningizcha shartnoma o'zgarmaydi."),
+      title: WORDS.allBack, button: gettext('Qaytarish'), text: WORDS.allBackText,
     });
     if (!agreed) return;
     animate(() => sections.replaceChildren(...standard.sections.map((row) => {
@@ -365,7 +377,7 @@
     const rest = Object.entries(standard.clauses).filter(([key]) => !used.has(key)).map(([key, html]) => choice(html, '', key)).filter(matches);
     const body = [];
     if (own.length) body.push(el('h3', { textContent: gettext('Saqlangan bandlar') }), ...own);
-    if (rest.length) body.push(el('h3', { textContent: gettext("Shartnomadan olib tashlangan standart bandlar") }), ...rest);
+    if (rest.length) body.push(el('h3', { textContent: WORDS.missing }), ...rest);
     if (!body.length) {
       body.push(el('p', { className: 'muted', textContent: wanted ? gettext('Hech narsa topilmadi.')
         : gettext("Hali tayyor band yo'q. Band yonidagi uch nuqtani bosib, “Tayyor bandlarga saqlash”ni tanlang. Shunda uni boshqa shartnomalarga ham qo'sha olasiz.") }));
@@ -398,7 +410,7 @@
   function collect() {
     return JSON.stringify(allSections().map((section) => ({
       header: section.querySelector('.section-title').value,
-      std: Number(section.dataset.std) || null,
+      std: section.dataset.std || null,
       clauses: allPoints(section).map((point) => ({ text: textOf(point).innerHTML, std: point.dataset.std || null })),
     })));
   }

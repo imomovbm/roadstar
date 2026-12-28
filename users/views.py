@@ -108,7 +108,7 @@ def index(request):
         "monthly": monthly,
         "tallest": tallest,
         "top_products": top_products,
-        "recent": contracts.select_related('client_company', 'client_person', 'partner').order_by('-id')[:8],
+        "recent": contracts.select_related('client_company', 'client_person', 'partner').defer('sections').order_by('-id')[:8],
         "sees_log": sees_log,
         "logs": logs,
     })
@@ -347,7 +347,7 @@ def global_search(request):
         .filter(deleted=False, partner=request.profile.department)
         .filter(Q(code__istartswith=query) | Q(client_company__client_name__icontains=query)
                 | Q(client_person__client_name__icontains=query))
-        .select_related('client_company', 'client_person').order_by('-id')[:6]
+        .select_related('client_company', 'client_person').defer('sections').order_by('-id')[:6]
     )
     for contract in contracts:
         results.append({
@@ -453,7 +453,7 @@ def save_client_person(request):
 def edit_client_person(request, pk):
     profile = get_object_or_404(UserProfile, user=request.user)
     person = get_object_or_404(Client_Person, pk=pk)
-    contracts = ContractNew.objects.filter(client_person=person, partner=profile.department, deleted=False).prefetch_related('agreement').order_by('-id')
+    contracts = ContractNew.objects.filter(client_person=person, partner=profile.department, deleted=False).defer('sections').prefetch_related('agreement').order_by('-id')
 
     return render(request, "users/add_person.html", {
         "profile": profile,
@@ -523,7 +523,7 @@ def save_client_company(request):
 def edit_client_company(request, pk):
     profile = get_object_or_404(UserProfile, user=request.user)
     client = get_object_or_404(Client_company, pk=pk)
-    contracts = ContractNew.objects.filter(client_company=client, partner=profile.department, deleted=False).prefetch_related('agreement').order_by('-id')
+    contracts = ContractNew.objects.filter(client_company=client, partner=profile.department, deleted=False).defer('sections').prefetch_related('agreement').order_by('-id')
     template = "users/add_yatt.html" if client.pinfl_number_if_yatt else "users/add_company.html"
     return render(request, template, {
         "profile": profile,

@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect
 
-from .models import UserProfile
+from .models import Department, UserProfile
 
 
 def department_required(view):
@@ -40,6 +40,12 @@ def superadmin_required(view):
             raise PermissionDenied
         return view(request, *args, **kwargs)
     return wrapper
+
+
+def departments_of(user):
+    """The organisations that this person may open."""
+    profile = UserProfile.objects.select_related('user').filter(user_id=user.pk).first()
+    return profile.allowed_departments() if profile else Department.objects.all()
 
 
 def may_open(user, department_id):

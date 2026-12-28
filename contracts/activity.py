@@ -6,7 +6,8 @@ compares the fields with what the database had, and takes the person from the re
 done to one object in one request becomes one entry.
 
 .update(), bulk_create() and many-to-many fields send no such signals. Where the site uses them
-for something worth knowing (the goods and the text of a contract), it calls record() itself.
+for something worth knowing (the goods and the text of a contract, the text of a template), it calls
+record() itself.
 """
 import logging
 from collections import Counter
@@ -25,7 +26,7 @@ from products.kinds import KINDS as PICTURES
 from products.models import Mahsulot
 from users.models import Client_company, Client_Person, Department, DidoxSettings, UserProfile
 from .clauses import plain_text
-from .models import ActivityLog, Agreement, ContractNew, SavedClause
+from .models import ActivityLog, Agreement, ContractNew, ContractTemplate, SavedClause
 
 logger = logging.getLogger(__name__)
 
@@ -86,6 +87,7 @@ KINDS = {
     'product': (Mahsulot, _("Mahsulot")),
     'department': (Department, _("Tashkilot")),
     'user': (User, _("Foydalanuvchi")),
+    'template': (ContractTemplate, _("Shartnoma shabloni")),
     'clause': (SavedClause, _("Tayyor band")),
     'didox': (DidoxSettings, _("Didox sozlamalari")),
 }
@@ -138,6 +140,8 @@ def _label(obj):
         contract = obj if isinstance(obj, ContractNew) else obj.contract
         number = f"№ {contract.code}" if obj is contract else f"№ {contract.code} / {obj.code}"
         return ', '.join(filter(None, [number, contract.get_client_name()]))
+    if isinstance(obj, ContractTemplate):
+        return str(obj.department)
     if isinstance(obj, SavedClause):
         return plain_text(obj.text)
     if isinstance(obj, User):
@@ -153,6 +157,8 @@ def _department_id(obj, event, visit):
         return obj.partner_id
     if isinstance(obj, Agreement):
         return obj.contract.partner_id
+    if isinstance(obj, ContractTemplate):
+        return obj.department_id
     if isinstance(obj, (Department, User)):
         if event == 'delete':  # the row, or the organisation of the user, may be gone in a moment
             return None
@@ -299,7 +305,7 @@ def connect():
 
 
 # --------------------------------------------------------------------------
-# Contracts: the goods and the text
+# Contracts: the goods and the text, which a template has too
 # --------------------------------------------------------------------------
 
 def goods(contract):
@@ -314,7 +320,7 @@ def goods_changes(before, after):
 
 
 def text_changes(before, after):
-    """What differs between two results of contract_sections(): 'point 2' is a heading, 'point 2.1' a point."""
+    """What differs between two results of numbered_sections(): 'point 2' is a heading, 'point 2.1' a point."""
     def lines(sections):
         for section in sections:
             yield str(section['number']), section['header'] or ''
@@ -377,6 +383,8 @@ def _url(obj):
         return None if obj.deleted else reverse('contracts:detail', args=[obj.pk])
     if isinstance(obj, Agreement):
         return None if obj.deleted or obj.contract.deleted else reverse('contracts:additional', args=[obj.contract_id, obj.pk])
+    if isinstance(obj, ContractTemplate):
+        return reverse('contracts:template', args=[obj.department_id])
     pages = {Client_company: 'users:edit_client_company', Client_Person: 'users:edit_client_person',
              Mahsulot: 'products:edit', Department: 'users:edit_department'}
     if isinstance(obj, User):
@@ -402,7 +410,11 @@ def describe(entries):
     for model, ids in wanted.items():
         if model is not None:
             rows = model._base_manager.filter(pk__in=ids)
-            found[model] = {row.pk: row for row in (rows.select_related('contract') if model is Agreement else rows)}
+            if model is Agreement:
+                rows = rows.select_related('contract').defer('contract__sections')
+            elif model in (ContractNew, ContractTemplate):
+                rows = rows.defer('sections')  # long, and only the address of the page is needed
+            found[model] = {row.pk: row for row in rows}
 
     for entry in entries:
         model = entry.content_type.model_class()

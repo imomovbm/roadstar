@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:37+0500\n"
+"POT-Creation-Date: 2026-12-29 01:51+0500\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -144,6 +144,9 @@ msgstr "Product"
 
 msgid "Foydalanuvchi"
 msgstr "User"
+
+msgid "Shartnoma shabloni"
+msgstr "Contract template"
 
 msgid "Tayyor band"
 msgstr "Ready-made clause"
@@ -290,6 +293,9 @@ msgstr "Section %(number)s has too many clauses."
 #, python-format
 msgid "%(number)s-band bo'sh. Matn yozing yoki bandni o'chiring."
 msgstr "Clause %(number)s is empty. Write its text or delete the clause."
+
+msgid "Siz yozayotganda bu matnni boshqa xodim ham o'zgartirdi. Quyida sizning matningiz. Saqlasangiz, ularning o'zgarishlari o'rniga shu yoziladi."
+msgstr "Someone else changed this text while you were writing. Your version is below. If you save it, it replaces their changes."
 
 msgid "Mijozga yetib bormagan xabarlar"
 msgstr "Messages that did not reach the client"
@@ -551,9 +557,6 @@ msgstr "Add a clause below"
 msgid "Tayyor bandlarga saqlash"
 msgstr "Save to ready-made clauses"
 
-msgid "Standart matnga qaytarish"
-msgstr "Restore the standard text"
-
 #, python-format
 msgid "%(number)s-bo'lim sarlavhasi"
 msgstr "Heading of section %(number)s"
@@ -635,6 +638,10 @@ msgstr "Agreement %(code)s"
 #, python-format
 msgid "%(code)s-shartnoma matni"
 msgstr "Text of contract %(code)s"
+
+#, python-format
+msgid "Bu yerda faqat shu shartnoma o'zgaradi. Hamma yangi shartnomalar matni <a href=\"%(template_url)s\">%(name)s shablonida</a>."
+msgstr "Only this contract changes here. The text of all new contracts is in the <a href=\"%(template_url)s\">template of %(name)s</a>."
 
 msgid "Bu shartnomaning qo'shimcha kelishuvi bor. Kelishuvda bandlar raqami bilan yozilgan, shuning uchun bandlar tartibini o'zgartirmaganingiz ma'qul."
 msgstr "This contract has an additional agreement. It names clauses by their numbers, so it is better to keep their order."
@@ -873,6 +880,22 @@ msgstr "No messages yet"
 msgid "Shartnoma tuzilganda mijozga yuborilgan email va SMS shu yerda ko'rinadi."
 msgstr "The emails and SMS sent to clients about their contracts appear here."
 
+msgid "Bizning tashkilotlar"
+msgstr "Our organisations"
+
+msgid "Nomi kiritilmagan"
+msgstr "No name"
+
+msgid "Boshqa tashkilotdan ko'chirish"
+msgstr "Copy from another organisation"
+
+#, python-format
+msgid "<b>%(name)s</b> nomidan tuziladigan yangi shartnomalar shu matn bilan boshlanadi. Oldin tuzilgan shartnomalar o'zgarmaydi."
+msgstr "New contracts of <b>%(name)s</b> start with this text. Contracts made earlier do not change."
+
+msgid "Mahsulotlar jadvali. U har bir shartnomada o'zi yoziladi."
+msgstr "The table of products. Each contract fills it in by itself."
+
 msgid "shartnomalar"
 msgstr "contracts"
 
@@ -921,11 +944,21 @@ msgstr "The message is queued and will be sent again shortly."
 msgid "%(code)s-shartnoma ochiq emas, matnini o'zgartirib bo'lmaydi."
 msgstr "Contract %(code)s is not open, so its text cannot be changed."
 
-msgid "Siz yozayotganda bu matnni boshqa xodim ham o'zgartirdi. Quyida sizning matningiz. Saqlasangiz, ularning o'zgarishlari o'rniga shu yoziladi."
-msgstr "Someone else changed this text while you were writing. Your version is below. If you save it, it replaces their changes."
-
 msgid "Shartnoma matni saqlandi."
 msgstr "The contract text is saved."
+
+msgid "Shablonga qaytarish"
+msgstr "Restore the template text"
+
+msgid "Shablon saqlandi. Endi yangi shartnomalar shu matn bilan tuziladi."
+msgstr "The template has been saved. New contracts now start with this text."
+
+#, python-format
+msgid "Quyida %(name)s shabloni. Tekshirib, “Saqlash” tugmasini bosing."
+msgstr "Below is the template of %(name)s. Check it and press “Save”."
+
+msgid "Boshlang'ich matnga qaytarish"
+msgstr "Restore the original text"
 
 msgid "Band bo'sh."
 msgstr "The clause is empty."
@@ -1498,9 +1531,6 @@ msgstr "Period"
 msgid "Tashkilotlar ko'chasi"
 msgstr "Street of organisations"
 
-msgid "Nomi kiritilmagan"
-msgstr "No name"
-
 msgid "hozirgi"
 msgstr "current"
 
@@ -1540,9 +1570,6 @@ msgstr "Businesses"
 
 msgid "Yangi tashkilot"
 msgstr "New organisation"
-
-msgid "Bizning tashkilotlar"
-msgstr "Our organisations"
 
 msgid "Rekvizitlar"
 msgstr "Details"
@@ -1625,6 +1652,10 @@ msgstr "Set up"
 
 msgid "Sozlanmagan"
 msgstr "Not set up"
+
+#, python-format
+msgid "%(name)s: shartnoma shabloni"
+msgstr "%(name)s: contract template"
 
 msgid "Shartnomalar tashkilot nomidan tuziladi, shuning uchun avval uni qo'shing."
 msgstr "Contracts are made in the name of an organisation, so add one first."

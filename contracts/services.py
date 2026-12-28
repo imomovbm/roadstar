@@ -9,6 +9,7 @@ from users.models import Client_company, Client_Person, Department
 from . import activity
 from .models import ContractItem, ContractNew
 from .notifications import notify_contract_created
+from .sections import template_sections
 
 COMPANY_FIELDS = [
     'client_name', 'address', 'account_number', 'bank_address',
@@ -180,6 +181,7 @@ def create_contract(user, department, post, kind):
             created_date=today,
             code=next_contract_code(department, today.year),
             summ=total,
+            sections=template_sections(department),
             **client,
         )
         _save_items(contract, rows)

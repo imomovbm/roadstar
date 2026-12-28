@@ -33,7 +33,8 @@ class ContractNew(models.Model):
         default=default_paragraph_numbers,
         blank=True
     )
-    # The text saved by the points editor. None: the standard text with the changes in ContractContext (sections.py).
+    # Copied from the organisation's template when the contract is made, then changed by the points editor. None: a contract
+    # from before the templates, whose text nobody edited, see sections.py.
     sections = models.JSONField(null=True, blank=True, editable=False)
     
     # Optional foreign keys to either one of the client types
@@ -126,6 +127,16 @@ class ContractContext(models.Model):
 
     def __str__(self):
         return f"{self.contract.pk} - Paragraflar {self.paragraph_number}"
+
+class ContractTemplate(models.Model):
+    """The text that new contracts of an organisation start with. No row yet: the standard text of the site (sections.py)."""
+    department = models.OneToOneField(Department, on_delete=models.CASCADE, related_name='contract_template')
+    sections = models.JSONField()
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.department} shabloni"
+
 
 class SavedClause(models.Model):
     """A text that staff keep, to insert it into other contracts."""

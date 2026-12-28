@@ -12,6 +12,8 @@ urlpatterns = [
     path("context/<int:pk>/", login_required(views.contract_context), name="context"),
 
     path("context/<int:pk>/preview/", login_required(views.preview_context), name="preview_context"),
+    path("template/<int:pk>/", login_required(views.contract_template), name="template"),
+    path("template/<int:pk>/preview/", login_required(views.preview_template), name="preview_template"),
     path("clauses/save/", login_required(views.save_clause), name="save_clause"),
     path("clauses/<int:pk>/delete/", login_required(views.delete_clause), name="delete_clause"),
     # Addresses of the older pages, for bookmarks

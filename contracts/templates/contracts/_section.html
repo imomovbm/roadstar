@@ -1,4 +1,4 @@
-{# One section of the contract in the points editor. Parameter: section, or nothing for a new one #}
+{# One section of the contract in the points editor. Parameters: section, or nothing for a new one, and put_back, see _point.html #}
 {% load i18n %}{% get_current_language as LANGUAGE_CODE %}
 <section class="points-section" data-section data-std="{{ section.std|default_if_none:'' }}">
   <div class="section-head">
@@ -11,7 +11,7 @@
     </div>
   </div>
   <div data-points>
-    {% for clause in section.clauses %}{% include "contracts/_point.html" with clause=clause only %}{% endfor %}
+    {% for clause in section.clauses %}{% include "contracts/_point.html" with clause=clause put_back=put_back only %}{% endfor %}
   </div>
   <div class="points-add" lang="{{ LANGUAGE_CODE }}">
     <button type="button" class="btn btn-quiet btn-sm" data-do="add"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Band qo'shish" %}</button>
