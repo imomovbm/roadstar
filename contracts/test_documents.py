@@ -181,6 +181,24 @@ class TextTests(DocumentTestCase):
         cells = [cell.text for table in document.tables for row in table.rows for cell in row.cells]
         return ' '.join(self.pdf(contract)), '\n'.join([p.text for p in document.paragraphs] + cells)
 
+    def test_one_pair_of_names_for_the_two_sides(self):
+        contract = self.create()
+        old, new = ('Бажарувчи', 'Буюртмачи', 'Ижрочи', 'Мижоз'), ('- “СОТУВЧИ” деб', '– “СОТИБ ОЛУВЧИ” деб', ', “СОТИБ ОЛУВЧИ” тўлайди', 'ва “СОТУВЧИ” қуйидаги')
+        page = plain(self.detail(contract).content.decode())
+        for text in (*self.texts(contract), page):
+            for name in old:
+                self.assertNotIn(name, text)
+            for words in new:
+                self.assertIn(words, text)
+        # a contract from before keeps the words that were signed, also after it was edited
+        ContractNew.objects.update(old_party_names=True)
+        self.client.post(reverse('contracts:edit_contract_company', args=[contract.pk]),
+                         self.form(client_id=contract.client_company_id, manager='Boshqa'))
+        self.assertEqual(ContractNew.objects.get().manager, 'Boshqa')
+        for text in self.texts(contract):
+            for name in old:
+                self.assertEqual(text.count(name), 1)
+
     def test_a_person_without_a_director(self):
         contract = self.create('person', pinfl_number='12345678901234', passport_number='AA1234567',
                                client_name='Sardor', head_of_company='', tin_number='')

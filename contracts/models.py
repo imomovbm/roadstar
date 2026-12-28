@@ -39,6 +39,8 @@ class ContractNew(models.Model):
     sections = models.JSONField(null=True, blank=True, editable=False)
     # The same for the columns of the product table, see columns.py. None: the table as it always was.
     columns = models.JSONField(null=True, blank=True, editable=False)
+    # A contract from before both sides had one pair of names. Its introduction and section 1 keep the words that were signed.
+    old_party_names = models.BooleanField(default=False, editable=False)
     
     # Optional foreign keys to either one of the client types
     client_company = models.ForeignKey(
