@@ -19,7 +19,7 @@ from users.listing import paginate, period_presets, requested_period, xlsx_respo
 from users.models import Client_company, Client_Person, Department, UserProfile
 from . import activity
 from .clauses import clean_clause, plain_text, simplify_html
-from .columns import SAMPLE, columns_for_editor, extra_inputs, read_columns
+from .columns import SAMPLE, columns_for_editor, read_columns
 from .goods import contract_columns, contract_lines, goods_table
 from .message_views import page_before
 from .models import (
@@ -160,14 +160,8 @@ def _product_options(products):
             for p in products.order_by('item_name')]
 
 
-def _blank_row(columns):
-    return {'amount': 1, 'extras': extra_inputs(columns)}
-
-
-def _item_rows(contract, columns):
-    """The products of a contract for the form of a contract with these columns, which may be another one."""
-    return [{'id': ci.item_id, 'name': ci.item.item_name, 'cost': ci.cost, 'amount': ci.amount, 'note': ci.note,
-             'extras': extra_inputs(columns, ci.extra)}
+def _item_rows(contract):
+    return [{'id': ci.item_id, 'name': ci.item.item_name, 'cost': ci.cost, 'amount': ci.amount, 'note': ci.note}
             for ci in contract.contract_items.select_related('item').order_by('pk')]
 
 
@@ -176,9 +170,7 @@ def _new_contract_context(request, profile, kind):
     An empty form, or one filled from ?copy=<contract> (client and items) or
     ?client=<id> (client only).
     """
-    columns = template_of(profile.department).columns
-    blank_row = _blank_row(columns)
-    context = {'rows': [blank_row], 'blank_row': blank_row}
+    context = {'rows': [{'amount': 1}]}
     model, name = (Client_Person, 'person') if kind == 'person' else (Client_company, 'client')
     source = request.GET.get('copy', '')
     client_id = request.GET.get('client', '')
@@ -188,7 +180,7 @@ def _new_contract_context(request, profile, kind):
             contract = None
         client = contract and (contract.client_person if kind == 'person' else contract.client_company)
         if client:
-            context.update({name: client, 'rows': _item_rows(contract, columns) or context['rows'], 'copied_from': contract})
+            context.update({name: client, 'rows': _item_rows(contract) or context['rows'], 'copied_from': contract})
     elif client_id.isdigit():
         context[name] = model.objects.filter(pk=client_id).first()
 
@@ -213,15 +205,14 @@ def _edit_contract_view(request, pk, kind):
         messages.success(request, _("%(code)s-shartnoma saqlandi.") % {'code': contract.code})
         return redirect('contracts:detail', pk=contract.pk)
 
-    rows, blank_row = _item_rows(contract, contract.columns), _blank_row(contract.columns)
+    rows = _item_rows(contract)
     return render(request, CREATE_TEMPLATES[kind], {
         "profile": profile,
         "kind": kind,
         "contract": contract,
         "client": contract.client_company,
         "person": contract.client_person,
-        "rows": rows or [blank_row],
-        "blank_row": blank_row,
+        "rows": rows or [{'amount': 1}],
         "products": _product_options(Mahsulot.objects.filter(Q(deleted=False) | Q(pk__in=[row['id'] for row in rows]))),
     })
 

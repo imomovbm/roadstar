@@ -94,9 +94,8 @@ it in the same editor. Everybody who may work in the department can do this, and
 - **A department without its own template yet** uses the standard text of the site.
 - **Another department's template** can be copied with **Boshqa tashkilotdan ko'chirish** and then changed.
 - **The table of products** in section 1 is changed there too, under **Jadval ustunlarini o'zgartirish**: add, delete, move and
-  rename columns, and choose what each one shows. A column can also be **Qo'lda yoziladi** (typed by hand), for example the
-  colour or the year: then the contract form asks for it for every product. The table has up to 14 columns, and the
-  product's name is always one of them. A single contract can have other columns: change them on its **Shartnoma matni** page.
+  rename columns, and choose what each one shows. The product's name is always one of them. A single contract can have other
+  columns: change them on its **Shartnoma matni** page.
 - **Not in the template:** the title, the introduction, the text of section 1 and the last section (the parties). The site writes them.
 
 ## Run it on your computer

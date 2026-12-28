@@ -105,7 +105,7 @@
   </div>
 </form>
 
-<template id="item-template">{% include "contracts/_item_row.html" with row=blank_row number="" %}</template>
+<template id="item-template">{% include "contracts/_item_row.html" with row=None number="" %}</template>
 {{ products|json_script:"products-data" }}
 {% endblock %}
 

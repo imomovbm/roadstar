@@ -6,7 +6,7 @@ The table of products in a contract, the same on the page, in the PDF and in the
 A line is one product with its price and quantity, a column says what is shown of it. The writers in
 paper.py and contracts/_goods.html only draw the table that they get.
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from typing import NamedTuple
 
@@ -29,7 +29,6 @@ class Line:
     measurement: str = ''  # a key of MEASUREMENTS
     amount: int = 0
     cost: int = 0          # the price of one, with VAT
-    extra: dict = field(default_factory=dict)  # texts of the free columns: {column id: text}
 
     @classmethod
     def of(cls, row):
@@ -38,7 +37,6 @@ class Line:
         return cls(
             name=item.item_name or '', note=row.note or '', code=item.code or '', cypher_code=item.cypher_code or '',
             measurement=item.measurement or '', amount=row.amount or 0, cost=row.cost or 0,
-            extra=getattr(row, 'extra', None) or {},
         )
 
     @property
@@ -79,9 +77,7 @@ COLUMNS = {
     'vat_rate': Kind('ҚҚС ставка', lambda line: f'{VAT_PERCENT}%'),
     'vat': Kind('ҚҚС сумма', lambda line: number(line.vat), 'right', 'vat'),
     'total': Kind('Етказиш баҳоси ҚҚС билан', lambda line: number(line.total), 'right', 'total'),
-    'text': Kind('', None),  # a free text, typed for each line and kept in Line.extra
 }
-TEXT = 'text'
 STANDARD = ('number', 'name', 'code', 'cypher_code', 'unit', 'amount', 'cost', 'net', 'vat_rate', 'vat', 'total')
 
 
@@ -110,7 +106,7 @@ class Table(NamedTuple):
 
 def goods_table(lines, columns=None):
     """
-    `columns` is a list like [{"data": "name", "title": "..."}, {"data": "text", "id": "a1", "title": "..."}].
+    `columns` is a list like [{"data": "name", "title": "..."}, {"data": "total", "title": "..."}].
     None means standard_columns().
     """
     lines = list(lines)
@@ -123,8 +119,6 @@ def goods_table(lines, columns=None):
     def text(column, position, line):
         if column['data'] == 'number':
             return str(position)
-        if column['data'] == TEXT:
-            return str(line.extra.get(column.get('id')) or '')
         return COLUMNS[column['data']].text(line)
 
     rows = [[Cell(text(column, position, line), head) for column, head in zip(wanted, shown)]

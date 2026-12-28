@@ -11,11 +11,6 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.AddField(
-            model_name="contractitem",
-            name="extra",
-            field=models.JSONField(blank=True, default=dict),
-        ),
-        migrations.AddField(
             model_name="contractnew",
             name="columns",
             field=models.JSONField(blank=True, editable=False, null=True),

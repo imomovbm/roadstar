@@ -312,10 +312,9 @@ def connect():
 
 def goods(contract):
     """The rows of a contract as text: 'Damas (oq): 2 × 1 000 000'."""
-    rows = contract.contract_items.order_by('pk').values_list('item__item_name', 'note', 'extra', 'amount', 'cost')
-    texts = [(name, ', '.join(filter(None, [note, *extra.values()])), amount, cost) for name, note, extra, amount, cost in rows]
-    return [f"{name or '—'}{f' ({more})' if more else ''}: {amount or 0} × " + f"{cost or 0:,}".replace(',', '\u00a0')
-            for name, more, amount, cost in texts]
+    rows = contract.contract_items.order_by('pk').values_list('item__item_name', 'note', 'amount', 'cost')
+    return [f"{name or '—'}{f' ({note})' if note else ''}: {amount or 0} × " + f"{cost or 0:,}".replace(',', '\u00a0')
+            for name, note, amount, cost in rows]
 
 
 def goods_changes(before, after):
