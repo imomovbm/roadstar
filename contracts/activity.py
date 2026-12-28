@@ -21,6 +21,7 @@ from django.db.models.signals import post_delete, post_save, pre_save
 from django.urls import reverse
 from django.utils.translation import gettext, gettext_lazy as _
 
+from products.kinds import KINDS as PICTURES
 from products.models import Mahsulot
 from users.models import Client_company, Client_Person, Department, DidoxSettings, UserProfile
 from .clauses import plain_text
@@ -47,7 +48,8 @@ TRACKED = {
     Client_Person: {**CLIENT, 'pinfl': _("JSHSHIR"), 'passport_number': _("Pasport")},
     Mahsulot: {
         'item_name': _("Nomi"), 'code': _("MXIK kodi"), 'cypher_code': _("Shifr kodi"), 'category': _("Turi"),
-        'measurement': _("O'lchov birligi"), 'default_cost': _("Narxi"), 'deleted': _("Arxiv"),
+        'measurement': _("O'lchov birligi"), 'default_cost': _("Narxi"), 'picture': _("Mahsulot rasmi"),
+        'deleted': _("Arxiv"),
     },
     Department: {
         'department_name': _("Nomi"), 'address': _("Manzil"), 'tin_number': _("INN"), 'phone_number': _("Telefon"),
@@ -355,6 +357,7 @@ CHOICES = {
     'role': dict(UserProfile.ROLE_CHOICES),
     'category': dict(Department.DEPARTMENT_CATEGORY),
     'measurement': {'1': _("Dona"), '2': _("Litr")},
+    'picture': {kind.slug: kind.name for kind in PICTURES},
 }
 
 

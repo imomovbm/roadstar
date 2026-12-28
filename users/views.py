@@ -77,6 +77,7 @@ def index(request):
     for row in monthly:
         row['total'] = sum(row[name] for name in status)
         row['height'] = round(row['total'] / tallest * 100, 1)
+        row['look'] = row['month'].month % 6  # a month keeps the colour of its tower, and neighbours differ
         row['last_day'] = (row['month'] + timedelta(days=31)).replace(day=1) - timedelta(days=1)
 
     top_products = list(
