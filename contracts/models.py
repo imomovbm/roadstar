@@ -20,7 +20,8 @@ class ContractNew(models.Model):
     author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     partner =  models.ForeignKey(Department, on_delete=models.SET_NULL, null=True, blank=True)
     manager = models.CharField(max_length=50, blank=True, null=True)
-    created_date = models.DateField(auto_now_add=True)
+    # Numbers start from 1 every year, so create_contract() takes the date and the number from one moment.
+    created_date = models.DateField(default=timezone.localdate, editable=False)
     is_public = models.BooleanField(default=False)
     public_token = models.CharField(max_length=36, unique=True, blank=True, null=True)
     done_deal = models.BooleanField(default=False)

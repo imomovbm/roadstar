@@ -4,6 +4,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
+from django.utils import timezone
 
 from users.models import Client_company, Client_Person, Department
 from .models import ActivityLog, ContractItem, ContractNew
@@ -69,15 +70,16 @@ def log_activity(user, event, contract):
     )
 
 
-def next_contract_code(department):
+def next_contract_code(department, year):
     """
-    The number after the department's latest contract. Call it inside a
-    transaction: the department row is locked until commit, so two people
-    creating a contract at the same moment cannot get the same number.
+    The number after the department's latest contract of this year. A new year
+    has no contracts yet, so every department starts from 1 again by itself.
+    Call it inside a transaction: the department row is locked until commit, so
+    two people creating a contract at the same moment cannot get the same number.
     """
     Department.objects.select_for_update(no_key=True).get(pk=department.pk)
     last_code = (
-        ContractNew.objects.filter(partner=department)
+        ContractNew.objects.filter(partner=department, created_date__year=year)
         .order_by('-pk').values_list('code', flat=True).first()
     )
     digits = re.match(r'\d+', last_code or '')
@@ -151,6 +153,7 @@ def create_contract(user, department, post, kind):
     the e-mail and SMS. No network call happens here.
     """
     rows, total = parse_items(post)
+    today = timezone.localdate()
     with transaction.atomic():
         if kind == 'person':
             client = {'client_person': get_or_create_person_client(post)}
@@ -161,7 +164,8 @@ def create_contract(user, department, post, kind):
             partner=department,
             manager=_text(post, 'manager'),
             is_public=post.get('is_public') == 'true',
-            code=next_contract_code(department),
+            created_date=today,
+            code=next_contract_code(department, today.year),
             summ=total,
             **client,
         )

@@ -1,16 +1,17 @@
+import itertools
 import json
 import runpy
 import smtplib
 import threading
 import time
-from datetime import timedelta
+from datetime import date, datetime, timedelta
 from io import BytesIO
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.core import mail
 from django.core.management import call_command
-from django.db import DatabaseError, connection
+from django.db import DatabaseError, connection, transaction
 from django.http import QueryDict
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.test.utils import CaptureQueriesContext
@@ -62,6 +63,13 @@ class Fixtures:
         }
         data.update(changes)
         return data
+
+    def post(self, **changes):
+        """The same form as the view reads it."""
+        post = QueryDict(mutable=True)
+        for key, value in self.form(**changes).items():
+            post.setlist(key, value if isinstance(value, list) else [value])
+        return post
 
     def create(self, kind='company', **changes):
         response = self.client.post(reverse(f'contracts:create_contract_{kind}'), self.form(**changes))
@@ -255,6 +263,44 @@ class DeliveryTests(Fixtures, TestCase):
         self.assertIn('ESKIZ_PASSWORD', contract.notifications.get().last_error)
 
 
+@override_settings(NOTIFICATIONS_BACKGROUND=False)
+class YearlyNumbersTests(Fixtures, TestCase):
+    """The numbers of every department start from 1 each year, and nobody has to change anything for it."""
+    MIDNIGHT = datetime.fromisoformat('2026-12-31T19:00:00+00:00')  # midnight in Tashkent, in UTC like timezone.now()
+    OLD_YEAR, NEW_YEAR = date(2026, 12, 31), date(2027, 1, 1)
+
+    def setUp(self):
+        super().setUp()
+        self.other = Department.objects.create(department_name='Boshqa', tin_number='311111111', category='1')
+        for department, code in ((self.department, '102'), (self.other, '7')):
+            ContractNew.objects.create(partner=department, code=code, created_date=date(2026, 12, 30))
+
+    def create_at(self, *clock, department=None):
+        """A contract made while the clock shows these moments, and the last of them from then on."""
+        readings = itertools.chain(clock, itertools.repeat(clock[-1]))
+        with patch('django.utils.timezone.now', side_effect=readings):
+            contract = create_contract(self.user, department or self.department, self.post(), 'company')
+        contract.refresh_from_db()
+        return contract.code, contract.created_date
+
+    def test_new_year_begins_at_midnight_in_tashkent(self):
+        second = timedelta(seconds=1)
+        self.assertEqual(self.create_at(self.MIDNIGHT - second), ('103', self.OLD_YEAR))
+        self.assertEqual(self.create_at(self.MIDNIGHT), ('1', self.NEW_YEAR))
+        self.assertEqual(self.create_at(self.MIDNIGHT + second), ('2', self.NEW_YEAR))
+        self.assertEqual(self.create_at(self.MIDNIGHT + second, department=self.other), ('1', self.NEW_YEAR))
+        self.assertEqual(list(ContractNew.objects.order_by('pk').values_list('code', flat=True)),
+                         ['102', '7', '103', '1', '2', '1'])
+
+    def test_number_and_date_agree_when_midnight_passes_during_the_save(self):
+        for readings in range(1, 8):
+            with self.subTest(readings=readings), transaction.atomic():
+                self.assertIn(
+                    self.create_at(*[self.MIDNIGHT - timedelta(microseconds=1)] * readings, self.MIDNIGHT),
+                    [('103', self.OLD_YEAR), ('1', self.NEW_YEAR)])
+                transaction.set_rollback(True)
+
+
 class ThreadTestCase(Fixtures, TransactionTestCase):
     def in_threads(self, target, count):
         errors = []
@@ -273,10 +319,7 @@ class ThreadTestCase(Fixtures, TransactionTestCase):
 
     def create_at_once(self, count):
         def create(i):
-            post = QueryDict(mutable=True)
-            for key, value in self.form(tin_number=str(100000000 + i)).items():
-                post.setlist(key, value if isinstance(value, list) else [value])
-            create_contract(self.user, self.department, post, 'company')
+            create_contract(self.user, self.department, self.post(tin_number=str(100000000 + i)), 'company')
         self.in_threads(create, count)
 
 
@@ -402,8 +445,11 @@ class BackgroundTests(ThreadTestCase):
 class ConcurrencyTests(ThreadTestCase):
     @override_settings(NOTIFICATIONS_BACKGROUND=False)
     def test_simultaneous_contracts_get_different_numbers(self):
+        """Also the first contracts of a year, when there is no number yet to continue from."""
+        last_year = timezone.localdate().replace(month=1, day=1) - timedelta(days=1)
+        ContractNew.objects.create(partner=self.department, code='102', created_date=last_year)
         self.create_at_once(8)
-        codes = sorted(int(c) for c in ContractNew.objects.values_list('code', flat=True))
+        codes = sorted(int(c) for c in ContractNew.objects.exclude(created_date=last_year).values_list('code', flat=True))
         self.assertEqual(codes, list(range(1, 9)))
 
     @override_settings(NOTIFICATIONS_BACKGROUND=False)
@@ -411,8 +457,9 @@ class ConcurrencyTests(ThreadTestCase):
         for i in range(6):
             self.create(email='', tin_number=str(100000000 + i))
         with patch('contracts.notifications.EskizSMS') as eskiz:
+            send_sms = eskiz.return_value.send_sms  # made before the threads start, or each could count on its own copy
             self.in_threads(lambda i: notifications.deliver_due(), 4)
-        self.assertEqual(eskiz.return_value.send_sms.call_count, 6)
+        self.assertEqual(send_sms.call_count, 6)
 
 
 @override_settings(NOTIFICATIONS_BACKGROUND=False)
