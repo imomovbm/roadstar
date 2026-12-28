@@ -1,4 +1,4 @@
-{% load ui %}
+{% load ui i18n %}{% get_current_language as current_language %}
 <header class="topbar">
   <a class="brand" href="{% url 'users:index' %}"><img src="{% asset 'roadstar/img/logo.svg' %}" alt="Road Star, bosh sahifa"></a>
   <button type="button" class="icon-btn menu-btn" aria-label="Menyu" aria-expanded="true" aria-controls="sidebar"><i class="bi bi-list" aria-hidden="true"></i></button>
@@ -14,6 +14,10 @@
   <a class="org-badge" href="{% url 'users:choose_department' %}" title="Tashkilotni almashtirish">{{ profile.department.department_name|default:"Tashkilot tanlanmagan" }}</a>
 
   <div class="ms-auto d-flex align-items-center gap-1">
+    <div class="dropdown d-none d-sm-block">
+      <button type="button" class="icon-btn language-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate 'Sayt tili' %}" title="{% translate 'Sayt tili' %}"><i class="bi bi-globe2" aria-hidden="true"></i><span aria-hidden="true">{{ current_language|upper }}</span></button>
+      <div class="dropdown-menu dropdown-menu-end">{% include "users/_languages.html" with look="menu" %}</div>
+    </div>
     <button type="button" class="icon-btn d-none d-sm-inline-grid" data-theme-toggle aria-label="Yorug' yoki qorong'i ko'rinish" title="Yorug' yoki qorong'i ko'rinish"><i class="bi bi-circle-half" aria-hidden="true"></i></button>
 
     <div class="dropdown">
@@ -43,6 +47,7 @@
         <li><a class="dropdown-item" href="{% url 'users:user_profile' %}"><i class="bi bi-person" aria-hidden="true"></i>Shaxsiy kabinet</a></li>
         <li><a class="dropdown-item" href="{% url 'users:choose_department' %}"><i class="bi bi-building" aria-hidden="true"></i>Tashkilotni almashtirish</a></li>
         <li class="d-sm-none"><button type="button" class="dropdown-item" data-theme-toggle><i class="bi bi-circle-half" aria-hidden="true"></i>Yorug' yoki qorong'i ko'rinish</button></li>
+        <li class="d-sm-none">{% include "users/_languages.html" with look="row" %}</li>
         {# The address of the Didox page comes with PR 6; without it the item stays away #}
         {% url 'users:didox' as didox_url %}
         {% if request.user.is_superuser or request.user.is_staff or didox_url and profile.role == 'superadmin' %}

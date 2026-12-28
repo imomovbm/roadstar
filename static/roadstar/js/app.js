@@ -2,6 +2,13 @@
 (function () {
   'use strict';
 
+  // The texts of the chosen language come from /texts/….js. Without that file they stay Uzbek.
+  if (!window.gettext) {
+    window.gettext = (text) => text;
+    window.ngettext = (one, many, count) => (count === 1 ? one : many);
+    window.interpolate = (text, values) => values.reduce((result, value) => result.replace('%s', () => value), text);
+  }
+
   const root = document.documentElement;
   const $ = (selector, scope) => (scope || document).querySelector(selector);
   const $$ = (selector, scope) => Array.from((scope || document).querySelectorAll(selector));
@@ -179,6 +186,7 @@
   document.addEventListener('submit', async (event) => {
     const form = event.target;
     if (event.defaultPrevented || form.method === 'dialog') return;
+    if ('language' in form.dataset) return; // unsaved changes elsewhere on the page still ask first
     if (form.dataset.sent) { event.preventDefault(); return; }
     if (form.hasAttribute('data-validate') && !validate(form)) {
       event.preventDefault();

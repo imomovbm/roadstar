@@ -6,6 +6,10 @@ from django import template
 from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.templatetags.static import static
+from django.urls import reverse
+from django.utils import translation
+
+from roadstar_project.language import js_texts_for
 
 register = template.Library()
 
@@ -28,6 +32,19 @@ def asset(path):
     """Static URL that changes when the file changes, so browsers never show an old one."""
     version = _content_hash(path) if settings.DEBUG else _cached_hash(path)
     return f"{static(path)}?v={version}" if version else static(path)
+
+
+@register.simple_tag
+def js_texts():
+    """URL of the script with gettext() for the current language. It must come before our own scripts."""
+    language = translation.get_language()
+    return f"{reverse('js_texts', args=[language])}?v={js_texts_for(language)[1]}"
+
+
+@register.simple_tag
+def languages():
+    """(code, name) of every language, each in its own words. Django's own tag translates the names."""
+    return settings.LANGUAGES
 
 
 @register.filter
