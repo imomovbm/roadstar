@@ -176,6 +176,7 @@ def create_contract(user, department, post, kind):
 
 
 def update_contract(user, department, contract, post, kind):
+    """Save the client and the items. The contract keeps its department and number, whichever department is chosen."""
     rows, total = parse_items(post)
     with transaction.atomic():
         if kind == 'person':
@@ -183,7 +184,8 @@ def update_contract(user, department, contract, post, kind):
         else:
             contract.client_company = _by_pk(Client_company, post.get('client_id')) or contract.client_company
         contract.manager = _text(post, 'manager')
-        contract.partner = department
+        if contract.partner is None:  # its department was deleted
+            contract.partner = department
         contract.summ = total
         contract.save()
         contract.contract_items.all().delete()

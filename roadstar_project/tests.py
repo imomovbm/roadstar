@@ -229,6 +229,7 @@ class TranslatedPagesTests(TestCase):
         cls.closed = contract(2, client_company=cls.yatt, done_deal=True, is_public=True)
         cls.cancelled = contract(3, client_person=cls.person, canceled=True, is_public=True)
         cls.draft = contract(4, client_person=cls.person)
+        cls.foreign = ContractNew.objects.create(partner=cls.other, code='5', client_company=cls.company)
         for item in (cls.opened, cls.closed, cls.cancelled, cls.draft):
             item.contract_items.create(item=cls.product, amount=2, cost=560_000 * int(item.code))
         cls.agreement = Agreement.objects.create(contract=cls.opened, code=1, is_public=True)
@@ -253,7 +254,7 @@ class TranslatedPagesTests(TestCase):
 
     def pages(self):
         pk = self.opened.pk
-        for item in (self.opened, self.closed, self.cancelled, self.draft):
+        for item in (self.opened, self.closed, self.cancelled, self.draft, self.foreign):
             yield reverse('contracts:detail', args=[item.pk])
         for name in ('users:index', 'users:choose_department', 'users:user_profile', 'users:departments',
                      'users:create_department', 'users:didox', 'users:client_company', 'users:create_client_company',
@@ -267,7 +268,8 @@ class TranslatedPagesTests(TestCase):
             ('contracts:context', [pk]), ('contracts:context', [self.draft.pk]),
             ('contracts:additional', [pk, self.agreement.pk]), ('contracts:additional', [pk, self.agreement_draft.pk]),
             ('contracts:edit_contract_company', [pk]), ('contracts:edit_contract_yatt', [self.closed.pk]),
-            ('contracts:edit_contract_person', [self.draft.pk]), ('products:edit', [self.product.pk]),
+            ('contracts:edit_contract_person', [self.draft.pk]), ('contracts:edit_contract_company', [self.foreign.pk]),
+            ('products:edit', [self.product.pk]),
         ):
             yield reverse(name, args=args)
         yield reverse('contracts:create_contract_company') + f'?copy={pk}'
@@ -314,6 +316,7 @@ class TranslatedPagesTests(TestCase):
             (reverse('contracts:close', args=[self.draft.pk]), empty), (reverse('contracts:cancel', args=[self.opened.pk]), empty),
             (reverse('contracts:delete', args=[self.closed.pk]), empty), (reverse('contracts:delete', args=[self.opened.pk]), empty),
             (reverse('contracts:public_contract', args=[self.draft.pk]), empty),
+            (reverse('contracts:create_contract_company'), {'department': self.other.pk}),
             (reverse('contracts:public_agreement', args=[self.opened.pk, self.agreement_draft.pk]), empty),
             (reverse('products:archive', args=[self.product.pk]), empty), (reverse('products:save'), {'name': 'Новый', 'cost': '1'}),
             (reverse('users:save_profile'), {'first_name': 'Анвар'}), (reverse('users:save_password'), {'password': 'x'}),
