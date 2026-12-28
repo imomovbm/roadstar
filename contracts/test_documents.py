@@ -202,6 +202,11 @@ class TextTests(DocumentTestCase):
         self.assertEqual(len(document.inline_shapes), 1)
         self.assertIn('NUMPAGES', document.sections[0].footer.paragraphs[0]._p.xml)
         self.assertEqual(document.core_properties.title, 'Шартнома №1')
+        # Word refuses a file whose elements are in the wrong order
+        table = [child.tag.split('}')[1] for child in document.tables[0]._tbl.tblPr]
+        self.assertLess(table.index('tblCellMar'), table.index('tblLook'))
+        cell = [child.tag.split('}')[1] for child in document.tables[0].cell(0, 0)._tc.tcPr]
+        self.assertLess(cell.index('shd'), cell.index('vAlign'))
 
     def test_canceled_contract_says_so(self):
         contract = self.create()

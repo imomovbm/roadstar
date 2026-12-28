@@ -285,12 +285,16 @@ class PdfPaper:
 # Word
 # --------------------------------------------------------------------------
 
-def _set(parent, name, **attributes):
-    """Add <w:name w:attribute="..."> to an element."""
+def _set(parent, name, before=(), **attributes):
+    """Add <w:name w:attribute="..."> to an element. Word wants a fixed order: `before` names what must come later."""
     element = OxmlElement(f'w:{name}')
     for key, value in attributes.items():
         element.set(qn(f'w:{key}'), str(value))
-    parent.append(element)
+    later = next(parent.iterchildren(*(qn(f'w:{tag}') for tag in before)), None) if before else None
+    if later is None:
+        parent.append(element)
+    else:
+        later.addprevious(element)
     return element
 
 
@@ -362,7 +366,7 @@ class WordPaper:
         table = self.document.add_table(rows=rows, cols=len(widths))
         table.alignment = WD_TABLE_ALIGNMENT.CENTER
         table.autofit = False
-        margins = _set(table._tbl.tblPr, 'tblCellMar')
+        margins = _set(table._tbl.tblPr, 'tblCellMar', before=['tblLook'])
         for side in ('left', 'right'):
             _set(margins, side, w=40, type='dxa')
         for column, width in zip(table.columns, widths):
@@ -418,7 +422,7 @@ class WordPaper:
                 run = paragraph.add_run(text)
                 run.font.size, run.bold = Pt(size), is_head or is_total or None
                 if is_head:
-                    _set(cell._tc.get_or_add_tcPr(), 'shd', val='clear', color='auto', fill='ECECEC')
+                    _set(cell._tc.get_or_add_tcPr(), 'shd', before=['vAlign'], val='clear', color='auto', fill='ECECEC')
         self._paragraph(size=self.size * 0.5)
 
     def parties(self, sides, heading='', qr='', details=True):
