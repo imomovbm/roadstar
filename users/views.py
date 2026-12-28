@@ -1,7 +1,5 @@
-import logging
 import re
 
-from django.conf import settings
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -12,14 +10,13 @@ from .models import UserProfile, Client_company, Client_Person, Department
 from contracts.models import ContractNew, ContractItem, ActivityLog, Agreement
 from products.models import Mahsulot
 from .forms import CustomUserForm
+from . import soliq
 from datetime import datetime, timedelta
-import requests
 from django.http import JsonResponse
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
-logger = logging.getLogger(__name__)
 
 @login_required
 def index(request):
@@ -416,51 +413,33 @@ def edit_client_company(request, pk):
 
 @login_required
 def fetch_company_data(request):
+    """Form fields filled from soliq.uz: a company by INN, a YATT by JSHSHIR and passport."""
     pinfl = request.GET.get('pinfl', '').strip()
     passport = request.GET.get('passport_series', '').strip()
     tin = request.GET.get('tin', '').strip()
 
-    api = "https://my3.soliq.uz/api/remote-access-api"
-    if re.fullmatch(r'\d{14}', pinfl) and re.fullmatch(r'[A-Za-z]{2}\d{7}', passport):
-        url = f"{api}/entrepreneur/info/{pinfl}"
-        params = {'passportSeries': passport[:2], 'passportNumber': passport[2:]}
-    elif re.fullmatch(r'\d{9,14}', tin):
-        url = f"{api}/company/info/{tin}"
-        params = {'type': 'full'}
-    else:
-        return JsonResponse({'error': "INN yoki JSHSHIR va passport to'g'ri kiritilmagan"}, status=400)
-
-    if not settings.SOLIQ_API_KEY:
-        logger.error("SOLIQ_API_KEY is missing from .env")
-        return JsonResponse({'error': "Soliq xizmati sozlanmagan"}, status=503)
-
     try:
-        response = requests.get(
-            url, params=params, timeout=(5, 15),
-            headers={"X-API-KEY": settings.SOLIQ_API_KEY, "Content-Type": "application/json"},
+        if re.fullmatch(r'\d{14}', pinfl) and re.fullmatch(r'[A-Za-z]{2}\d{7}', passport):
+            return JsonResponse(soliq.lookup_entrepreneur(pinfl, passport))
+        if re.fullmatch(r'\d{9,14}', tin):
+            return JsonResponse(soliq.lookup_company(tin))
+    except soliq.SoliqError as error:
+        return JsonResponse({'error': str(error)}, status=error.status)
+    return JsonResponse({'error': "INN yoki JSHSHIR va passport to'g'ri kiritilmagan"}, status=400)
+
+
+@login_required
+def bank_by_mfo(request):
+    """The bank name most often saved with this MFO. soliq.uz does not supply bank details."""
+    mfo = request.GET.get('mfo', '').strip()
+    for model in (Client_company, Department) if mfo else ():
+        bank = (
+            model.objects.filter(mfo=mfo).exclude(bank_address=None).exclude(bank_address='')
+            .values('bank_address').annotate(uses=Count('id')).order_by('-uses', 'bank_address').first()
         )
-    except requests.RequestException:
-        logger.exception("soliq.uz lookup failed")
-        return JsonResponse({'error': "Soliq xizmati javob bermadi"}, status=502)
-
-    try:
-        data = response.json()  # ✅ try parsing JSON
-    except ValueError:
-        # If it's not JSON, return raw text for debugging
-        return JsonResponse({
-            'error': "API noto‘g‘ri formatda javob qaytardi",
-            'status_code': response.status_code,
-            'raw_response': response.text[:500]  # limit to first 500 chars
-        }, status=500)
-
-    if response.status_code == 200:
-        return JsonResponse(data, safe=False)
-    else:
-        return JsonResponse({
-            'error': "Ma'lumotni olishda xatolik",
-            'status_code': response.status_code,
-            'details': data
-        }, status=response.status_code)
+        if bank:
+            return JsonResponse({'bank_address': bank['bank_address']})
+    return JsonResponse({'bank_address': ''})
 
 
 @login_required

@@ -42,7 +42,7 @@
         <div class="card-body">
           <h5 class="card-title"> {% if person %}Jismoniy shaxs ma'lumotlarini tahrirlash{% else %}Yangi jismoniy shaxs{% endif %}</h5>
           <!-- Floating Labels Form -->
-                <form class="row g-3" method="post" action="{% url 'users:save_client_person' %}">
+                <form class="row g-3" method="post" data-client-lookup="person" action="{% url 'users:save_client_person' %}">
                   {% csrf_token %}
                   <input type="hidden" name="person_id" value="{{ person.id|default:'' }}">
 
@@ -85,7 +85,7 @@
                     </div>
                   </div>
 
-                  <div class="col-md-12">
+                  <div class="col-md-10">
                     <div class="form-floating">
                       <input type="text" class="form-control" name="pinfl" id="pinfl"
                               pattern="\d{14}"
@@ -93,6 +93,14 @@
                               inputmode="numeric"
                             value="{{ person.pinfl|default:'' }}" placeholder="JSHSHIR" required>
                       <label for="pinfl">JSHSHIR</label>
+                    </div>
+                  </div>
+                  <div class="col-md-2">
+                    <button type="button" class="btn btn-primary w-100" id="fetch-btn">
+                      <i class="bi bi-arrow-repeat fs-4"></i>
+                    </button>
+                    <div id="spinner" class="spinner-border text-primary ms-2" role="status" style="display: none;">
+                      <span class="visually-hidden">Loading...</span>
                     </div>
                   </div>
 
@@ -137,6 +145,7 @@
                     </button>              
 
                     <button type="reset" class="btn btn-secondary">Tozalash</button>
+                    <button type="button" class="btn btn-warning" id="edit-btn">Tahrirlash</button>
 
                   </div>
                 </form>
@@ -212,6 +221,7 @@
 </section>
 </main><!-- End #main -->
 
+<script src="{% static 'roadstar/js/client-lookup.js' %}"></script>
 {% endblock main %}
 
 

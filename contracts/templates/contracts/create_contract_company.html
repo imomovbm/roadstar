@@ -69,7 +69,7 @@
                         <div class="tab-pane fade show active">
 
                             <!-- Floating Labels Form -->
-                            <form class="row g-3" method="post"
+                            <form class="row g-3" method="post" data-client-lookup="company"
                                 action="{% if contract %}{% url 'contracts:edit_contract_company' contract.pk %}{% else %}{% url 'contracts:create_contract_company' %}{% endif %}">
                                 {% csrf_token %}
                                 <input type="hidden" name="client_id" id="client_id" value="{{ client.id|default:'' }}">
@@ -340,134 +340,6 @@
           });
   });
 </script>
-<script>
-    const fieldsToLockLocal = ['tin_number' ,'client_name', 'address', 'account_number', 'mfo', 'bank_address' , 'phone_number', 'email', 'head_of_company'];
-  const fieldsToLock = ['phone_number', 'account_number', 'mfo', 'bank_address' , 'email'];
-  const editBtn = document.getElementById('edit-btn');
-  const spinner = document.getElementById('spinner');
-
-  document.getElementById('fetch-btn').addEventListener('click', async function () {
-    let idValue = '';
-    let url = "";
-
-      idValue = document.getElementById('tin_number').value;
-      url = `/users/api/check-company/?tin=${idValue}`;
-      if (!idValue) {
-        alert("Iltimos, INN kiriting.");
-        return;
-      }
-
-    spinner.style.display = 'inline-block';
-
-    try {
-      // First try to fetch from our database
-      const localResponse = await fetch(url);
-      const localData = await localResponse.json();
-
-      if (localData.exists) {
-        const fieldsToSet = {
-          'tin_number': localData.tin_number,
-          'client_name': localData.name,
-          'address': localData.address,
-          'account_number': localData.account_number,
-          'mfo': localData.mfo,
-          'bank_address': localData.bank_address,
-          'phone_number': localData.phone_number,
-          'head_of_company': localData.head_of_company,
-          'email': localData.email,
-          'verified': localData.verified,
-          'client_id': localData.id
-        };
-                      // Safely set all field values
-          Object.entries(fieldsToSet).forEach(([id, value]) => {
-              const field = document.getElementById(id);
-              if (field) {
-                  field.value = value || ''; // Convert null/undefined to empty string
-              }
-          });
-          
-        $('.product-select, .cost-input, input[name="amount[]"]').prop('disabled', false);
-        alert(`Tadbirkor topildi (${localData.type}): ${localData.name}`);
-        // Lock fields
-        fieldsToLockLocal.forEach(id => {
-          const field = document.getElementById(id);
-          field.setAttribute('readonly', true);
-          field.classList.add('locked-field');
-        });
-        
-        editBtn.textContent = "Tahrirlash";
-        editBtn.dataset.mode = "edit";
-        return;
-      }
-
-      // If not found in our DB, fetch from external API
-      
-
-      url = `/users/api/fetch-company/?tin=${idValue}`;
-      const externalResponse = await fetch(url);
-      if (!externalResponse.ok) {
-        alert("Ma'lumot topilmadi!");
-        return;
-      }
-
-      const externalData = await externalResponse.json();
-
-
-        document.getElementById('client_id').value = '';  // a new client, not the last one found
-        document.getElementById('client_name').value = externalData.company?.name || "";
-        
-        const regionName = externalData.companyBillingAddress?.region?.name_uz_latn || "";
-        const districtName = externalData.companyBillingAddress?.district?.name_uz_latn || ""; 
-        const streetName = externalData.companyBillingAddress?.streetName || "";
-        
-        const fullAddress = [regionName, districtName, streetName]
-        .filter(Boolean) // remove empty strings
-        .join(", ");
-        document.getElementById('address').value = fullAddress;
-
-        const companyPhone = externalData.companyContact?.phone;
-        const directorPhone = externalData.directorContact?.phone;
-        document.getElementById('phone_number').value = companyPhone || directorPhone || "";
-
-        const companyEmail = externalData.companyContact?.email;
-        const directorEmail = externalData.directorContact?.email;
-        document.getElementById('email').value = companyEmail || directorEmail || "";
-
-        const director = externalData.director;
-        if (director) {
-          const fullName = [director.lastName, director.firstName, director.middleName].filter(Boolean).join(" ");
-          document.getElementById('head_of_company').value = fullName;
-        }
-      
-      document.getElementById('verified').value = true;
-      alert(`Tadbirkor topildi (${externalData.company?.name})`);
-    } catch (error) {
-      console.error("Xatolik:", error);
-      alert("Ma'lumot olishda xatolik yuz berdi.");
-    } finally {
-      spinner.style.display = 'none';
-    }
-  });
-
-  // Toggle editable fields
-  editBtn.addEventListener('click', function () {
-    const isEditMode = editBtn.dataset.mode !== "locked";
-
-    fieldsToLock.forEach(id => {
-      const field = document.getElementById(id);
-      if (isEditMode) {
-        field.removeAttribute('readonly');
-        field.classList.remove('locked-field');
-      } else {
-        field.setAttribute('readonly', true);
-        field.classList.add('locked-field');
-      }
-    });
-
-    editBtn.textContent = isEditMode ? "Qayta qulflash" : "Tahrirlash";
-    editBtn.dataset.mode = isEditMode ? "locked" : "edit";
-  });
-  
-</script>
+<script src="{% static 'roadstar/js/client-lookup.js' %}"></script>
 {% include "contracts/_submit_once.html" %}
 {% endblock main %}
