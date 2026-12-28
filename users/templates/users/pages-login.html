@@ -1,30 +1,31 @@
 {% extends "users/layout_off.html" %}
+{% load i18n %}
 {% block lorry %}{% if message %}waits{% else %}drives{% endif %}{% endblock %}
 {% block content %}
-<h1>Tizimga kirish</h1>
-<p class="muted mb-4">Login va parolingizni kiriting.</p>
+<h1>{% translate "Tizimga kirish" %}</h1>
+<p class="muted mb-4">{% translate "Login va parolingizni kiriting." %}</p>
 
 {% if message %}
-<div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i><div>{{ message }}. Qayta urinib ko'ring.</div></div>
+<div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i><div>{{ message }}. {% translate "Qayta urinib ko'ring." %}</div></div>
 {% endif %}
 
 <form action="{% url 'users:login' %}" method="post" data-validate>
   {% csrf_token %}
   <div class="mb-3" data-field>
-    <label for="yourUsername" class="form-label">Login</label>
+    <label for="yourUsername" class="form-label">{% translate "Login" %}</label>
     <input type="text" name="username" class="form-control" id="yourUsername" value="{{ username|default:'' }}" autocomplete="username" autocapitalize="none" spellcheck="false" required {% if not username %}autofocus{% endif %}>
   </div>
   <div class="mb-3" data-field>
-    <label for="yourPassword" class="form-label">Parol</label>
+    <label for="yourPassword" class="form-label">{% translate "Parol" %}</label>
     <div class="password-field">
       <input type="password" name="password" class="form-control" id="yourPassword" autocomplete="current-password" required {% if username %}autofocus{% endif %}>
-      <button type="button" class="icon-btn" data-show-password aria-label="Parolni ko'rsatish"><i class="bi bi-eye" aria-hidden="true"></i></button>
+      <button type="button" class="icon-btn" data-show-password aria-label="{% translate "Parolni ko'rsatish" %}"><i class="bi bi-eye" aria-hidden="true"></i></button>
     </div>
   </div>
   <div class="form-check mb-4">
     <input class="form-check-input" type="checkbox" name="remember_me" value="true" id="rememberMe">
-    <label class="form-check-label" for="rememberMe">Meni 2 hafta eslab qolish</label>
+    <label class="form-check-label" for="rememberMe">{% translate "Meni 2 hafta eslab qolish" %}</label>
   </div>
-  <button type="submit" class="btn btn-primary btn-block">Kirish</button>
+  <button type="submit" class="btn btn-primary btn-block">{% translate "Kirish" %}</button>
 </form>
 {% endblock %}

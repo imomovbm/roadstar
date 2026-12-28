@@ -1,40 +1,41 @@
 {% extends "users/layout.html" %}
+{% load i18n %}
 {% load ui %}
-{% block title %}Qarzdorlar{% endblock %}
-{% block heading %}Qarzdorlar{% endblock %}
+{% block title %}{% translate "Qarzdorlar" %}{% endblock %}
+{% block heading %}{% translate "Qarzdorlar" %}{% endblock %}
 {% block content %}
 <div class="stack">
   <form class="card" method="post" action="{% url 'sms_gate:send_sms' %}" enctype="multipart/form-data" data-validate>
     {% csrf_token %}
     <div class="card-body">
-      <p class="muted">Buxgalteriya dasturidan olingan Excel faylni yuklang. Qarzi yoki avansi 1 000 000 so'mdan ko'p mijozlar ro'yxati chiqadi. Bu sahifa SMS yubormaydi.</p>
+      <p class="muted">{% translate "Buxgalteriya dasturidan olingan Excel faylni yuklang. Qarzi yoki avansi 1 000 000 so'mdan ko'p mijozlar ro'yxati chiqadi. Bu sahifa SMS yubormaydi." %}</p>
       <label class="drop" data-drop>
         <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>
-        <span><b data-drop-name>Faylni shu yerga tashlang yoki tanlang</b><small>.xls yoki .xlsx. A ustunida shartnoma, J ustunida qarz, K ustunida avans.</small></span>
-        <input type="file" name="excel_file" id="excel_file" accept=".xlsx,.xls" required aria-label="Excel fayl">
+        <span><b data-drop-name>{% translate "Faylni shu yerga tashlang yoki tanlang" %}</b><small>{% translate ".xls yoki .xlsx. A ustunida shartnoma, J ustunida qarz, K ustunida avans." %}</small></span>
+        <input type="file" name="excel_file" id="excel_file" accept=".xlsx,.xls" required aria-label="{% translate "Excel fayl" %}">
       </label>
     </div>
-    <div class="form-foot"><button type="submit" class="btn btn-primary">Faylni tekshirish</button></div>
+    <div class="form-foot"><button type="submit" class="btn btn-primary">{% translate "Faylni tekshirish" %}</button></div>
   </form>
 
   {% if checked %}
   <section class="card">
-    <div class="card-head"><h2>{{ file_name }}</h2><span class="muted num">{{ clients|length }} ta mijoz</span></div>
+    <div class="card-head"><h2>{{ file_name }}</h2><span class="muted num">{% blocktranslate with total=clients|length %}{{ total }} ta mijoz{% endblocktranslate %}</span></div>
     {% if clients %}
     <table class="data mt-2">
-      <thead><tr><th>Shartnoma</th><th class="end">Qarz, so'm</th><th class="end">Avans, so'm</th></tr></thead>
+      <thead><tr><th>{% translate "Shartnoma" %}</th><th class="end">{% translate "Qarz, so'm" %}</th><th class="end">{% translate "Avans, so'm" %}</th></tr></thead>
       <tbody>
         {% for c in clients %}
-        <tr><td class="main-cell">{{ c.contract }}</td><td class="end num nowrap" data-label="Qarz">{% if c.debt %}{{ c.debt|money }}{% endif %}</td><td class="end num nowrap" data-label="Avans">{% if c.advance %}{{ c.advance|money }}{% endif %}</td></tr>
+        <tr><td class="main-cell">{{ c.contract }}</td><td class="end num nowrap" data-label="{% translate "Qarz" %}">{% if c.debt %}{{ c.debt|money }}{% endif %}</td><td class="end num nowrap" data-label="{% translate "Avans" %}">{% if c.advance %}{{ c.advance|money }}{% endif %}</td></tr>
         {% endfor %}
       </tbody>
-      <tfoot><tr><td>Jami</td><td class="end num nowrap" data-label="Qarz">{{ total_debt|money }}</td><td class="end num nowrap" data-label="Avans">{{ total_advance|money }}</td></tr></tfoot>
+      <tfoot><tr><td>{% translate "Jami" %}</td><td class="end num nowrap" data-label="{% translate "Qarz" %}">{{ total_debt|money }}</td><td class="end num nowrap" data-label="{% translate "Avans" %}">{{ total_advance|money }}</td></tr></tfoot>
     </table>
     {% else %}
-    <div class="empty"><i class="bi bi-search" aria-hidden="true"></i><h3>Mos qator topilmadi</h3><p>A ustunida “№ 25 от 01.12.2026” ko'rinishidagi shartnomalar bo'lishi kerak.</p></div>
+    <div class="empty"><i class="bi bi-search" aria-hidden="true"></i><h3>{% translate "Mos qator topilmadi" %}</h3><p>{% translate "A ustunida “№ 25 от 01.12.2026” ko'rinishidagi shartnomalar bo'lishi kerak." %}</p></div>
     {% endif %}
   </section>
   {% endif %}
 </div>
 {% endblock %}
-{% block here %}Qarzdorlar{% endblock %}
+{% block here %}{% translate "Qarzdorlar" %}{% endblock %}

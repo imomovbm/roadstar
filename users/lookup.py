@@ -3,6 +3,7 @@ import logging
 from concurrent.futures import ThreadPoolExecutor
 
 from django.db.models import Count
+from django.utils.translation import gettext as _
 
 from . import didox, soliq
 from .models import Client_company, Department
@@ -26,7 +27,7 @@ def find(kind, number, passport=''):
     """
     ask_soliq, account = kind == 'company' or bool(passport), didox.account()
     if not ask_soliq and not account:
-        raise LookupFailed("Pasport seriya va raqamini kiriting", 400, need_passport=True)
+        raise LookupFailed(_("Pasport seriya va raqamini kiriting"), 400, need_passport=True)
 
     # soliq.uz is asked in a second thread, because only Didox needs the database.
     pool, job = ThreadPoolExecutor(max_workers=1), None
@@ -35,13 +36,13 @@ def find(kind, number, passport=''):
             pool.submit(soliq.lookup_entrepreneur, number, passport))
     pool.shutdown(wait=False)
 
-    failure, from_soliq, from_didox = LookupFailed("Ma'lumot topilmadi", 404), {}, {}
+    failure, from_soliq, from_didox = LookupFailed(_("Ma'lumot topilmadi"), 404), {}, {}
     if account:
         try:
             from_didox = didox.lookup(account, number) or {}
         except didox.DidoxError as error:
             logger.warning("Didox lookup: %s", error)
-            failure = LookupFailed("Didox xizmati javob bermadi", 502)
+            failure = LookupFailed(_("Didox xizmati javob bermadi"), 502)
     if job:
         try:
             from_soliq = job.result()
@@ -63,7 +64,8 @@ def _combine(kind, from_soliq, from_didox):
     fields = {key: from_soliq.get(key) or from_didox.get(key) or '' for key in {**from_didox, **from_soliq}}
     fields['bank_address'] = saved_bank_name(fields.get('mfo')) or fields.get('bank_address', '')
     sources = (('soliq.uz', from_soliq), ('Didox', from_didox))
-    fields['source'] = ' va '.join(name for name, found in sources if found.get('client_name'))
+    names = [name for name, found in sources if found.get('client_name')]
+    fields['source'] = _('soliq.uz va Didox') if len(names) == 2 else ''.join(names)
     return fields
 
 

@@ -1,8 +1,9 @@
 {% extends "users/layout_off.html" %}
-{% block title %}Tashkilotni tanlash{% endblock %}
+{% load i18n %}
+{% block title %}{% translate "Tashkilotni tanlash" %}{% endblock %}
 {% block content %}
-<h1>Tashkilotni tanlang</h1>
-<p class="muted">Yangi shartnomalar shu tashkilot nomidan tuziladi. Keyin istalgan payt almashtirish mumkin.</p>
+<h1>{% translate "Tashkilotni tanlang" %}</h1>
+<p class="muted">{% translate "Yangi shartnomalar shu tashkilot nomidan tuziladi. Keyin istalgan payt almashtirish mumkin." %}</p>
 {% if error %}
 <div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i><div>{{ error }}</div></div>
 {% endif %}
@@ -13,13 +14,13 @@
     {% for dep in departments %}
     <button type="submit" name="department" value="{{ dep.pk }}" {% if dep.pk == profile.department_id %}aria-current="true"{% endif %}>
       <i class="bi bi-{% if dep.category == '1' %}truck{% else %}gear-wide-connected{% endif %}" aria-hidden="true"></i>
-      <span>{{ dep.department_name|default:"Nomsiz tashkilot" }}<small>{{ dep.get_category_display }}, INN {{ dep.tin_number }}</small></span>
-      {% if dep.pk == profile.department_id %}<span class="tag flex-grow-0">hozirgi</span>{% endif %}
+      <span>{{ dep.department_name|default:_("Nomsiz tashkilot") }}<small>{{ dep.get_category_display }}, {% translate "INN" %} {{ dep.tin_number }}</small></span>
+      {% if dep.pk == profile.department_id %}<span class="tag flex-grow-0">{% translate "hozirgi" %}</span>{% endif %}
     </button>
     {% empty %}
-    <div class="empty"><i class="bi bi-buildings" aria-hidden="true"></i><p>Hali tashkilot yo'q. Administratordan tashkilot qo'shishni so'rang.</p></div>
+    <div class="empty"><i class="bi bi-buildings" aria-hidden="true"></i><p>{% translate "Hali tashkilot yo'q. Administratordan tashkilot qo'shishni so'rang." %}</p></div>
     {% endfor %}
   </div>
 </form>
-<p class="small muted"><a href="{% url 'users:logout' %}">Boshqa foydalanuvchi sifatida kirish</a></p>
+<p class="small muted"><a href="{% url 'users:logout' %}">{% translate "Boshqa foydalanuvchi sifatida kirish" %}</a></p>
 {% endblock %}

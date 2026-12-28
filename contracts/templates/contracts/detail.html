@@ -1,10 +1,11 @@
 {% extends "users/layout.html" %}
+{% load i18n %}
 {% load ui %}
-{% block title %}Shartnoma {{ contract.code }}{% endblock %}
+{% block title %}{% blocktranslate with code=contract.code %}Shartnoma {{ code }}{% endblocktranslate %}{% endblock %}
 {% block page_head %}
-<ol class="crumbs" aria-label="Sahifa yo'li">
-  <li><a href="{% url 'users:index' %}">Bosh sahifa</a></li>
-  <li><a href="{% url 'contracts:index' %}">Shartnomalar</a></li>
+<ol class="crumbs" aria-label="{% translate "Sahifa yo'li" %}">
+  <li><a href="{% url 'users:index' %}">{% translate "Bosh sahifa" %}</a></li>
+  <li><a href="{% url 'contracts:index' %}">{% translate "Shartnomalar" %}</a></li>
   <li aria-current="page">{{ contract.code }}</li>
 </ol>
 {% endblock %}
@@ -12,17 +13,17 @@
 <div class="contract-head">
   <span class="plate plate-lg" aria-hidden="true"><i>№</i><b>{{ contract.code }}</b></span>
   <div>
-    <h1>{% client_kind contract.get_client %}<span class="visually-hidden">Shartnoma {{ contract.code }}: </span>{% if contract.client_person %}<a class="text-reset text-decoration-none" href="{% url 'users:edit_client_person' contract.client_person_id %}">{{ contract.get_client_name }}</a>{% elif contract.client_company %}<a class="text-reset text-decoration-none" href="{% url 'users:edit_client_company' contract.client_company_id %}">{{ contract.get_client_name }}</a>{% else %}Mijoz ko'rsatilmagan{% endif %}</h1>
+    <h1>{% client_kind contract.get_client %}<span class="visually-hidden">{% blocktranslate with code=contract.code %}Shartnoma {{ code }}{% endblocktranslate %}: </span>{% if contract.client_person %}<a class="text-reset text-decoration-none" href="{% url 'users:edit_client_person' contract.client_person_id %}">{{ contract.get_client_name }}</a>{% elif contract.client_company %}<a class="text-reset text-decoration-none" href="{% url 'users:edit_client_company' contract.client_company_id %}">{{ contract.get_client_name }}</a>{% else %}{% translate "Mijoz ko'rsatilmagan" %}{% endif %}</h1>
     {% include "contracts/_status.html" %}
   </div>
-  <div class="sum num">{{ contract.summ|money }}<small>so'm, QQS bilan</small></div>
+  <div class="sum num">{{ contract.summ|money }}<small>{% translate "so'm, QQS bilan" %}</small></div>
 </div>
 
-<ol class="road" aria-label="Shartnoma bosqichlari">
-  <li class="is-done"><b>Tuzildi</b>{{ contract.created_date|date:"d.m.Y" }}{% if contract.author %}, {{ contract.author.get_full_name|default:contract.author.username }}{% endif %}</li>
-  <li class="{% if contract.is_public %}is-done{% endif %}"><b>QR kod</b>{% if contract.is_public %}PDF va havola tayyor{% else %}Hali yaratilmagan{% endif %}</li>
-  <li class="{% if messages_failed %}is-bad{% elif messages_sent %}is-done{% endif %}"><b>Mijozga xabar</b>{% if messages_failed %}Yuborilmadi{% elif messages_sent %}Yuborildi{% elif notifications %}Navbatda{% else %}Xabar yo'q{% endif %}</li>
-  <li class="{% if contract.canceled %}is-bad{% elif contract.done_deal %}is-done{% endif %}"><b>{% if contract.canceled %}Bekor qilindi{% elif contract.done_deal %}Yopildi{% else %}Yopish{% endif %}</b>{% if contract.canceled or contract.done_deal %}{{ contract.updated_at|date:"d.m.Y" }}{% else %}Imzo kutilmoqda{% endif %}</li>
+<ol class="road" aria-label="{% translate "Shartnoma bosqichlari" %}">
+  <li class="is-done"><b>{% translate "Tuzildi" %}</b>{{ contract.created_date|date:"d.m.Y" }}{% if contract.author %}, {{ contract.author.get_full_name|default:contract.author.username }}{% endif %}</li>
+  <li class="{% if contract.is_public %}is-done{% endif %}"><b>{% translate "QR kod" %}</b>{% if contract.is_public %}{% translate "PDF va havola tayyor" %}{% else %}{% translate "Hali yaratilmagan" %}{% endif %}</li>
+  <li class="{% if messages_failed %}is-bad{% elif messages_sent %}is-done{% endif %}"><b>{% translate "Mijozga xabar" %}</b>{% if messages_failed %}{% translate "Yuborilmadi" %}{% elif messages_sent %}{% translate "Yuborildi" %}{% elif notifications %}{% translate "Navbatda" %}{% else %}{% translate "Xabar yo'q" %}{% endif %}</li>
+  <li class="{% if contract.canceled %}is-bad{% elif contract.done_deal %}is-done{% endif %}"><b>{% if contract.canceled %}{% translate "Bekor qilindi" %}{% elif contract.done_deal %}{% translate "Yopildi" %}{% else %}{% translate "Yopish" context "bosqich" %}{% endif %}</b>{% if contract.canceled or contract.done_deal %}{{ contract.updated_at|date:"d.m.Y" }}{% else %}{% translate "Imzo kutilmoqda" %}{% endif %}</li>
   {% include "contracts/_truck.html" only %}
 </ol>
 
@@ -33,53 +34,53 @@
     <div class="card"><div class="card-body action-list">
       {% if contract.is_public and contract.public_token %}
         {% if contract.canceled %}
-        <a class="btn btn-bad" href="{% url 'contracts:canceled_pdf' contract.public_token %}" data-download="PDF tayyorlanmoqda…"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>Bekor qilish bayonnomasi, PDF</a>
+        <a class="btn btn-bad" href="{% url 'contracts:canceled_pdf' contract.public_token %}" data-download="{% translate "PDF tayyorlanmoqda…" %}"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>{% translate "Bekor qilish bayonnomasi, PDF" %}</a>
         {% else %}
-        <a class="btn btn-bad" href="{% url 'contracts:pdf' contract.public_token %}" data-download="PDF tayyorlanmoqda…"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>PDF yuklash</a>
-        <a class="btn btn-primary" href="{% url 'contracts:docx' contract.public_token %}" data-download="Word fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-word" aria-hidden="true"></i>Word yuklash</a>
-        <button type="button" class="btn btn-quiet" data-copy="{{ request.scheme }}://{{ request.get_host }}{% url 'contracts:public_contract_pdf' contract.public_token %}"><i class="bi bi-link-45deg" aria-hidden="true"></i>Havolani nusxalash</button>
+        <a class="btn btn-bad" href="{% url 'contracts:pdf' contract.public_token %}" data-download="{% translate "PDF tayyorlanmoqda…" %}"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>{% translate "PDF yuklash" %}</a>
+        <a class="btn btn-primary" href="{% url 'contracts:docx' contract.public_token %}" data-download="{% translate "Word fayl tayyorlanmoqda…" %}"><i class="bi bi-file-earmark-word" aria-hidden="true"></i>{% translate "Word yuklash" %}</a>
+        <button type="button" class="btn btn-quiet" data-copy="{{ request.scheme }}://{{ request.get_host }}{% url 'contracts:public_contract_pdf' contract.public_token %}"><i class="bi bi-link-45deg" aria-hidden="true"></i>{% translate "Havolani nusxalash" %}</button>
         {% endif %}
       {% else %}
         <form action="{% url 'contracts:public_contract' contract.pk %}" method="get">
-          <button type="submit" class="btn btn-primary btn-block"><i class="bi bi-qr-code" aria-hidden="true"></i>QR kod yaratish</button>
+          <button type="submit" class="btn btn-primary btn-block"><i class="bi bi-qr-code" aria-hidden="true"></i>{% translate "QR kod yaratish" %}</button>
         </form>
-        <p class="form-text m-0">PDF, Word va mijoz uchun havola QR kod yaratilgandan keyin ochiladi.</p>
+        <p class="form-text m-0">{% translate "PDF, Word va mijoz uchun havola QR kod yaratilgandan keyin ochiladi." %}</p>
       {% endif %}
-      <button type="button" class="btn btn-quiet" onclick="print()"><i class="bi bi-printer" aria-hidden="true"></i>Chop etish</button>
+      <button type="button" class="btn btn-quiet" onclick="print()"><i class="bi bi-printer" aria-hidden="true"></i>{% translate "Chop etish" %}</button>
 
       {% if contract.status == 'open' %}
       <hr>
-      <p class="group-label">O'zgartirish</p>
-      <a class="btn btn-primary" href="{% if contract.client_person %}{% url 'contracts:edit_contract_person' contract.pk %}{% else %}{% url 'contracts:edit_contract_company' contract.pk %}{% endif %}"><i class="bi bi-pencil-square" aria-hidden="true"></i>Mijoz va mahsulotlar</a>
-      <a class="btn btn-edit" href="{% url 'contracts:context' contract.pk %}"><i class="bi bi-list-check" aria-hidden="true"></i>Shartnoma matni</a>
+      <p class="group-label">{% translate "O'zgartirish" %}</p>
+      <a class="btn btn-primary" href="{% if contract.client_person %}{% url 'contracts:edit_contract_person' contract.pk %}{% else %}{% url 'contracts:edit_contract_company' contract.pk %}{% endif %}"><i class="bi bi-pencil-square" aria-hidden="true"></i>{% translate "Mijoz va mahsulotlar" %}</a>
+      <a class="btn btn-edit" href="{% url 'contracts:context' contract.pk %}"><i class="bi bi-list-check" aria-hidden="true"></i>{% translate "Shartnoma matni" %}</a>
       <hr>
-      <button type="button" class="btn btn-grey" data-bs-toggle="modal" data-bs-target="#additional"><i class="bi bi-plus-lg" aria-hidden="true"></i>Qo'shimcha kelishuv tuzish</button>
-      <form action="{% url 'contracts:close' contract.pk %}" method="post" data-confirm="Yopilgan shartnomani o'zgartirib ham, o'chirib ham bo'lmaydi. Mijozga email yuboriladi." data-confirm-title="{{ contract.code }}-shartnoma imzolandimi?" data-confirm-button="Shartnomani yopish" data-confirm-tone="good">
+      <button type="button" class="btn btn-grey" data-bs-toggle="modal" data-bs-target="#additional"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Qo'shimcha kelishuv tuzish" %}</button>
+      <form action="{% url 'contracts:close' contract.pk %}" method="post" data-confirm="{% translate "Yopilgan shartnomani o'zgartirib ham, o'chirib ham bo'lmaydi. Mijozga email yuboriladi." %}" data-confirm-title="{% blocktranslate with code=contract.code %}{{ code }}-shartnoma imzolandimi?{% endblocktranslate %}" data-confirm-button="{% translate "Shartnomani yopish" %}" data-confirm-tone="good">
         {% csrf_token %}
-        <button type="submit" class="btn btn-good btn-block"><i class="bi bi-check2-all" aria-hidden="true"></i>Shartnomani yopish</button>
+        <button type="submit" class="btn btn-good btn-block"><i class="bi bi-check2-all" aria-hidden="true"></i>{% translate "Shartnomani yopish" %}</button>
       </form>
       {% endif %}
       <hr>
-      <a class="btn btn-quiet" href="{% if client_kind == 'person' %}{% url 'contracts:create_contract_person' %}{% elif client_kind == 'yatt' %}{% url 'contracts:create_contract_yatt' %}{% else %}{% url 'contracts:create_contract_company' %}{% endif %}?copy={{ contract.pk }}"><i class="bi bi-copy" aria-hidden="true"></i>Shartnomadan nusxa olish</a>
+      <a class="btn btn-quiet" href="{% if client_kind == 'person' %}{% url 'contracts:create_contract_person' %}{% elif client_kind == 'yatt' %}{% url 'contracts:create_contract_yatt' %}{% else %}{% url 'contracts:create_contract_company' %}{% endif %}?copy={{ contract.pk }}"><i class="bi bi-copy" aria-hidden="true"></i>{% translate "Shartnomadan nusxa olish" %}</a>
       {% if contract.status == 'open' %}
-      <form action="{% url 'contracts:delete' contract.pk %}" method="post" data-confirm="Shartnoma ro'yxatdan olib tashlanadi." data-confirm-title="{{ contract.code }}-shartnomani o'chirasizmi?" data-confirm-button="O'chirish" data-confirm-tone="danger">
+      <form action="{% url 'contracts:delete' contract.pk %}" method="post" data-confirm="{% translate "Shartnoma ro'yxatdan olib tashlanadi." %}" data-confirm-title="{% blocktranslate with code=contract.code %}{{ code }}-shartnomani o'chirasizmi?{% endblocktranslate %}" data-confirm-button="{% translate "O'chirish" %}" data-confirm-tone="danger">
         {% csrf_token %}
-        <button type="submit" class="btn btn-bad btn-block"><i class="bi bi-trash" aria-hidden="true"></i>Shartnomani o'chirish</button>
+        <button type="submit" class="btn btn-bad btn-block"><i class="bi bi-trash" aria-hidden="true"></i>{% translate "Shartnomani o'chirish" %}</button>
       </form>
       {% elif contract.status == 'closed' %}
-      <form action="{% url 'contracts:cancel' contract.pk %}" method="post" data-confirm="Bekor qilingan shartnomani qayta ochib bo'lmaydi. Mijozga email yuboriladi." data-confirm-title="{{ contract.code }}-shartnomani bekor qilasizmi?" data-confirm-button="Shartnomani bekor qilish" data-confirm-tone="danger">
+      <form action="{% url 'contracts:cancel' contract.pk %}" method="post" data-confirm="{% translate "Bekor qilingan shartnomani qayta ochib bo'lmaydi. Mijozga email yuboriladi." %}" data-confirm-title="{% blocktranslate with code=contract.code %}{{ code }}-shartnomani bekor qilasizmi?{% endblocktranslate %}" data-confirm-button="{% translate "Shartnomani bekor qilish" %}" data-confirm-tone="danger">
         {% csrf_token %}
-        <button type="submit" class="btn btn-bad btn-block"><i class="bi bi-x-circle" aria-hidden="true"></i>Shartnomani bekor qilish</button>
+        <button type="submit" class="btn btn-bad btn-block"><i class="bi bi-x-circle" aria-hidden="true"></i>{% translate "Shartnomani bekor qilish" %}</button>
       </form>
       {% endif %}
     </div></div>
 
     {% if agreements %}
     <div class="card">
-      <div class="card-head"><h2>Qo'shimcha kelishuvlar</h2></div>
+      <div class="card-head"><h2>{% translate "Qo'shimcha kelishuvlar" %}</h2></div>
       <div class="card-body action-list">
         {% for ag in agreements %}
-        <a class="btn btn-quiet" href="{% url 'contracts:additional' contract.pk ag.pk %}"><i class="bi bi-file-earmark-text" aria-hidden="true"></i>{{ ag.code }}-kelishuv<span class="ms-auto muted small">{{ ag.created_date|date:"d.m.Y" }}</span></a>
+        <a class="btn btn-quiet" href="{% url 'contracts:additional' contract.pk ag.pk %}"><i class="bi bi-file-earmark-text" aria-hidden="true"></i>{% blocktranslate with code=ag.code %}{{ code }}-kelishuv{% endblocktranslate %}<span class="ms-auto muted small">{{ ag.created_date|date:"d.m.Y" }}</span></a>
         {% endfor %}
       </div>
     </div>
@@ -87,7 +88,7 @@
 
     {% if notifications %}
     <div class="card" id="xabarlar">
-      <div class="card-head"><h2>Mijozga xabarlar</h2></div>
+      <div class="card-head"><h2>{% translate "Mijozga xabarlar" %}</h2></div>
       <div class="card-body">
         {% for n in notifications %}
         <div class="message-row">
@@ -97,11 +98,11 @@
           </div>
           <div class="to">{{ n.recipient }}</div>
           {% if n.sent_at %}<small class="muted">{{ n.sent_at|date:"d.m.Y H:i" }}</small>{% endif %}
-          {% if n.last_error %}<span class="why">{{ n.last_error }}</span>{% endif %}
+          {% if n.last_error %}<span class="why">{{ n.last_error|translate_stored }}</span>{% endif %}
           {% if n.status == 'failed' %}
           <form action="{% url 'contracts:resend_notification' n.pk %}" method="post">
             {% csrf_token %}
-            <button type="submit" class="btn btn-quiet btn-sm"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Qayta yuborish</button>
+            <button type="submit" class="btn btn-quiet btn-sm"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>{% translate "Qayta yuborish" %}</button>
           </form>
           {% endif %}
         </div>
@@ -118,26 +119,26 @@
     <form class="modal-content" action="{% url 'contracts:add_additional' contract.pk %}" method="post" id="additional-form">
       {% csrf_token %}
       <div class="modal-header">
-        <h2 class="modal-title fs-5" id="additional-title">Qaysi bandlar o'zgaradi?</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Yopish"></button>
+        <h2 class="modal-title fs-5" id="additional-title">{% translate "Qaysi bandlar o'zgaradi?" %}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate "Yopish" %}"></button>
       </div>
       <div class="modal-body">
-        <p class="muted">Tanlangan bandlar matnini keyingi sahifada o'zgartirasiz.</p>
+        <p class="muted">{% translate "Tanlangan bandlar matnini keyingi sahifada o'zgartirasiz." %}</p>
         {% load custom_filters %}
         {% for paragraph in paragraphs %}
-        <h3 class="fs-6 mt-3">{{ paragraph.number }}. {{ paragraph.header }}</h3>
+        <h3 class="fs-6 mt-3" lang="uz-Cyrl">{{ paragraph.number }}. {{ paragraph.header }}</h3>
         {% for subkey, text in paragraph.text.items %}
         <label class="clause-pick">
           <input class="form-check-input" type="checkbox" name="items[]" value="{{ paragraph.number }}-{{ subkey }}">
           <b>{{ paragraph.number }}.{{ subkey }}</b>
-          <span>{{ text|clause_words }}</span>
+          <span lang="uz-Cyrl">{{ text|clause_words }}</span>
         </label>
         {% endfor %}
         {% endfor %}
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-quiet" data-bs-dismiss="modal">Ortga</button>
-        <button type="submit" class="btn btn-primary" id="additional-next" disabled>Davom etish</button>
+        <button type="button" class="btn btn-quiet" data-bs-dismiss="modal">{% translate "Ortga" %}</button>
+        <button type="submit" class="btn btn-primary" id="additional-next" disabled>{% translate "Davom etish" %}</button>
       </div>
     </form>
   </div>

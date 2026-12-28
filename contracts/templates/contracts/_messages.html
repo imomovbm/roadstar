@@ -1,8 +1,8 @@
-{# Errors and warnings stay until closed. Success messages are toasts, see users/_overlays.html. #}
+{% load i18n %}{# Errors and warnings stay until closed. Success messages are toasts, see users/_overlays.html. #}
 {% for message in messages %}{% if message.level >= 30 %}
 <div class="alert alert-{{ message.level_tag }}" role="alert" data-message="{{ message.level_tag }}">
   <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
   <div>{{ message }}</div>
-  <button type="button" class="btn-close" aria-label="Yopish"></button>
+  <button type="button" class="btn-close" aria-label="{% translate "Yopish" %}"></button>
 </div>
 {% endif %}{% endfor %}

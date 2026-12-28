@@ -1,29 +1,29 @@
-{% load ui %}
+{% load ui i18n %}
 {% with app=request.resolver_match.app_name page=request.resolver_match.url_name %}
-<nav class="sidebar" id="sidebar" aria-label="Asosiy menyu">
+<nav class="sidebar" id="sidebar" aria-label="{% translate "Asosiy menyu" %}">
   <a class="org-switch" href="{% url 'users:choose_department' %}">
     <i class="bi bi-building" aria-hidden="true"></i>
-    <span><small>Tashkilot</small>{{ profile.department.department_name|default:"Tanlanmagan" }}</span>
+    <span><small>{% translate "Tashkilot" %}</small>{{ profile.department.department_name|default:_("Tanlanmagan") }}</span>
   </a>
 
   <div class="dropdown side-new">
-    <button type="button" class="btn btn-primary btn-block" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-plus-lg" aria-hidden="true"></i>Yangi shartnoma</button>
+    <button type="button" class="btn btn-primary btn-block" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Yangi shartnoma" %}</button>
     <ul class="dropdown-menu w-100">{% include "contracts/_new_contract_links.html" %}</ul>
   </div>
 
   {# Pages only an administrator needs are in the menu under the user's name (header.html) #}
   <ul class="side-nav">
-    <li><a class="side-link" href="{% url 'users:index' %}" {% if app == 'users' and page == 'index' %}aria-current="page"{% endif %}><i class="bi bi-grid" aria-hidden="true"></i><span>Bosh sahifa</span></a></li>
-    <li><a class="side-link" href="{% url 'contracts:index' %}" {% if app == 'contracts' %}aria-current="page"{% endif %}><i class="bi bi-menu-button-wide i-red" aria-hidden="true"></i><span>Shartnomalar</span></a></li>
-    <li><a class="side-link" href="{% url 'sms_gate:index' %}" {% if app == 'sms_gate' %}aria-current="page"{% endif %}><i class="bi bi-cash-coin i-blue" aria-hidden="true"></i><span>Qarzdorlar</span></a></li>
+    <li><a class="side-link" href="{% url 'users:index' %}" {% if app == 'users' and page == 'index' %}aria-current="page"{% endif %}><i class="bi bi-grid" aria-hidden="true"></i><span>{% translate "Bosh sahifa" %}</span></a></li>
+    <li><a class="side-link" href="{% url 'contracts:index' %}" {% if app == 'contracts' %}aria-current="page"{% endif %}><i class="bi bi-menu-button-wide i-red" aria-hidden="true"></i><span>{% translate "Shartnomalar" %}</span></a></li>
+    <li><a class="side-link" href="{% url 'sms_gate:index' %}" {% if app == 'sms_gate' %}aria-current="page"{% endif %}><i class="bi bi-cash-coin i-blue" aria-hidden="true"></i><span>{% translate "Qarzdorlar" %}</span></a></li>
 
-    <li class="side-title">Mijozlar</li>
-    <li><a class="side-link" href="{% url 'users:client_company' %}" {% if page|in_list:"client_company,create_client_company,edit_client_company,create_client_yatt" %}aria-current="page"{% endif %}><i class="bi bi-people i-yellow" aria-hidden="true"></i><span>Yuridik shaxs va YATT</span></a></li>
-    <li><a class="side-link" href="{% url 'users:client_person' %}" {% if page|in_list:"client_person,create_client_person,edit_client_person" %}aria-current="page"{% endif %}><i class="bi bi-person i-green" aria-hidden="true"></i><span>Jismoniy shaxslar</span></a></li>
+    <li class="side-title">{% translate "Mijozlar" %}</li>
+    <li><a class="side-link" href="{% url 'users:client_company' %}" {% if page|in_list:"client_company,create_client_company,edit_client_company,create_client_yatt" %}aria-current="page"{% endif %}><i class="bi bi-people i-yellow" aria-hidden="true"></i><span>{% translate "Yuridik shaxs va YATT" %}</span></a></li>
+    <li><a class="side-link" href="{% url 'users:client_person' %}" {% if page|in_list:"client_person,create_client_person,edit_client_person" %}aria-current="page"{% endif %}><i class="bi bi-person i-green" aria-hidden="true"></i><span>{% translate "Jismoniy shaxslar" %}</span></a></li>
 
-    <li class="side-title">Ma'lumotlar</li>
-    <li><a class="side-link" href="{% url 'products:index' %}" {% if app == 'products' %}aria-current="page"{% endif %}><i class="bi bi-bag-check i-cyan" aria-hidden="true"></i><span>Mahsulotlar</span></a></li>
-    <li><a class="side-link" href="{% url 'users:departments' %}" {% if page|in_list:"departments,create_department,edit_department" %}aria-current="page"{% endif %}><i class="bi bi-building" aria-hidden="true"></i><span>Bizning tashkilotlar</span></a></li>
+    <li class="side-title">{% translate "Ma'lumotlar" %}</li>
+    <li><a class="side-link" href="{% url 'products:index' %}" {% if app == 'products' %}aria-current="page"{% endif %}><i class="bi bi-bag-check i-cyan" aria-hidden="true"></i><span>{% translate "Mahsulotlar" %}</span></a></li>
+    <li><a class="side-link" href="{% url 'users:departments' %}" {% if page|in_list:"departments,create_department,edit_department" %}aria-current="page"{% endif %}><i class="bi bi-building" aria-hidden="true"></i><span>{% translate "Bizning tashkilotlar" %}</span></a></li>
   </ul>
 </nav>
 {% endwith %}

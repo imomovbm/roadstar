@@ -30,7 +30,7 @@
       sortField: [{ field: '$score' }, { field: '$order' }],
       maxOptions: 60,
       refreshThrottle: 0, // Enter right after typing must pick the product just typed
-      placeholder: 'Mahsulotni tanlang',
+      placeholder: gettext('Mahsulotni tanlang'),
       onItemAdd: (id) => {
         const cost = row.querySelector('.cost-input');
         const isEmpty = !cost.value;
@@ -41,7 +41,7 @@
       },
       render: {
         option: (data, escape) => `<div class="d-flex justify-content-between gap-3"><span>${escape(data.name)}${data.code ? ` <small>${escape(data.code)}</small>` : ''}</span><span class="nowrap">${data.cost ? money(data.cost) : ''}</span></div>`,
-        no_results: () => '<div class="no-results">Mahsulot topilmadi</div>',
+        no_results: () => `<div class="no-results">${gettext('Mahsulot topilmadi')}</div>`,
       },
     });
   }
@@ -77,7 +77,7 @@
       total += sum;
     });
     const net = total / 1.12;
-    document.getElementById('sum-count').textContent = `${money(count)} ta`;
+    document.getElementById('sum-count').textContent = interpolate(gettext('%s ta'), [money(count)]);
     document.getElementById('sum-net').textContent = money(net);
     document.getElementById('sum-vat').textContent = money(total - net);
     document.getElementById('sum-total').textContent = money(total);
@@ -113,7 +113,7 @@
     if (isEdit) {
       field(form.dataset.kind === 'person' ? 'person_id' : 'client_id').value = client.id;
       field('chosen-name').textContent = client.name;
-      field('chosen-text').textContent = [client.tin && `INN ${client.tin}`, client.phone].filter(Boolean).join(', ');
+      field('chosen-text').textContent = [client.tin && `${gettext('INN')} ${client.tin}`, client.phone].filter(Boolean).join(', ');
       field('chosen-link').href = search.dataset.clientUrl.replace('/0/', `/${client.id}/`);
       return;
     }
@@ -140,10 +140,10 @@
     },
     onItemAdd(id) { choose(this.options[id]); this.blur(); },
     render: {
-      option: (data, escape) => `<div class="with-kind"><span class="kind kind-${escape(data.kind)}"><i class="bi bi-${escape(data.icon)}" aria-hidden="true"></i></span>${escape(data.name)}<br><small>${escape([data.tin && `INN ${data.tin}`, data.pinfl && `JSHSHIR ${data.pinfl}`, data.phone].filter(Boolean).join(', '))}</small></div>`,
-      no_results: () => `<div class="no-results">Bunday mijoz topilmadi. Ma'lumotlarni quyida kiriting.</div>`,
+      option: (data, escape) => `<div class="with-kind"><span class="kind kind-${escape(data.kind)}"><i class="bi bi-${escape(data.icon)}" aria-hidden="true"></i></span>${escape(data.name)}<br><small>${escape([data.tin && `${gettext('INN')} ${data.tin}`, data.pinfl && `${gettext('JSHSHIR')} ${data.pinfl}`, data.phone].filter(Boolean).join(', '))}</small></div>`,
+      no_results: () => `<div class="no-results">${gettext("Bunday mijoz topilmadi. Ma'lumotlarni quyida kiriting.")}</div>`,
       not_loading: () => null,
-      loading: () => '<div class="spinner">Qidirilmoqda…</div>',
+      loading: () => `<div class="spinner">${gettext('Qidirilmoqda…')}</div>`,
     },
   });
 
@@ -173,14 +173,14 @@
     if (publicBox) publicBox.checked = draft.fields.some(([name]) => name === 'is_public');
     rows().forEach((row) => { row.querySelector('.product-select').tomselect.destroy(); row.remove(); });
     draft.items.forEach(addRow);
-    toast("Kiritgan ma'lumotlaringiz tiklandi.", 'info');
+    toast(gettext("Kiritgan ma'lumotlaringiz tiklandi."), 'info');
   }
   form.addEventListener('submit', saveDraft);
   restoreDraft();
   refresh();
 
   document.getElementById('clear-form')?.addEventListener('click', async () => {
-    if (await window.RS.ask({ title: 'Formani tozalash', text: "Kiritilgan barcha ma'lumotlar o'chadi.", button: 'Tozalash', tone: 'danger' })) {
+    if (await window.RS.ask({ title: gettext('Formani tozalash'), text: gettext("Kiritilgan barcha ma'lumotlar o'chadi."), button: gettext('Tozalash'), tone: 'danger' })) {
       window.RS.leaving = true;
       location.href = location.pathname;
     }

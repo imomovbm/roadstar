@@ -8,11 +8,14 @@ from django.contrib.staticfiles import finders
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import translation
+from django.utils.formats import get_format
 from django.utils.html import format_html
+from django.utils.translation import gettext, gettext_lazy
 
-from roadstar_project.language import js_texts_for
+from roadstar_project.language import js_texts_for, translate_stored
 
 register = template.Library()
+register.filter('translate_stored', translate_stored)
 
 NBSP = '\u00a0'
 
@@ -49,9 +52,9 @@ def languages():
 
 
 CLIENT_KINDS = {
-    'company': ('building', 'Yuridik shaxs'),
-    'yatt': ('shop', 'YATT'),
-    'person': ('person', 'Jismoniy shaxs'),
+    'company': ('building', gettext_lazy('Yuridik shaxs')),
+    'yatt': ('shop', gettext_lazy('YATT')),
+    'person': ('person', gettext_lazy('Jismoniy shaxs')),
 }
 
 
@@ -82,9 +85,9 @@ def short_money(value):
         number = int(value or 0)
     except (TypeError, ValueError):
         return value
-    for size, name in ((10 ** 12, 'trln'), (10 ** 9, 'mlrd'), (10 ** 6, 'mln')):
+    for size, name in ((10 ** 12, gettext('trln')), (10 ** 9, gettext('mlrd')), (10 ** 6, gettext('mln'))):
         if abs(number) >= size:
-            text = f"{number / size:.1f}".removesuffix('.0').replace('.', ',')
+            text = f"{number / size:.1f}".removesuffix('.0').replace('.', get_format('DECIMAL_SEPARATOR'))
             return f"{text}{NBSP}{name}"
     return money(number)
 

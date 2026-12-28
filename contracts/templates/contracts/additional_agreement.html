@@ -1,11 +1,12 @@
 {% extends "users/layout.html" %}
+{% load i18n %}
 {% load custom_filters %}
-{% block title %}{{ contract.code }}-shartnomaga {{ additional.code }}-kelishuv{% endblock %}
+{% block title %}{% blocktranslate with contract_code=contract.code code=additional.code %}{{ contract_code }}-shartnomaga {{ code }}-kelishuv{% endblocktranslate %}{% endblock %}
 {% block crumbs %}
-<li><a href="{% url 'contracts:index' %}">Shartnomalar</a></li>
+<li><a href="{% url 'contracts:index' %}">{% translate "Shartnomalar" %}</a></li>
 <li><a href="{% url 'contracts:detail' contract.pk %}">№ {{ contract.code }}</a></li>
 {% endblock %}
-{% block heading %}{{ additional.code }}-qo'shimcha kelishuv{% endblock %}
+{% block heading %}{% blocktranslate with code=additional.code %}{{ code }}-qo'shimcha kelishuv{% endblocktranslate %}{% endblock %}
 {% block content %}
 <div class="with-aside">
   <article class="paper" lang="uz-Cyrl">
@@ -20,7 +21,7 @@
     {% for add in context %}
     <div class="clause mb-2">{% numbered_clause add.paragraph_text add.paragraph_number %}</div>
     {% empty %}
-    <p class="text-center">Hozircha qo'shimcha bandlar mavjud emas.</p>
+    <p class="text-center" lang="{{ request.LANGUAGE_CODE }}">{% translate "Hozircha qo'shimcha bandlar mavjud emas." %}</p>
     {% endfor %}
     <h3>ТОМОНЛАРНИНГ ЮРИДИК МАНЗИЛИ ВА РЕКВИЗИТЛАРИ.</h3>
     {% include "contracts/_parties.html" with code=qr %}
@@ -29,18 +30,18 @@
   <div class="aside contract-aside">
     <div class="card"><div class="card-body action-list">
       {% if additional.is_public and contract.public_token %}
-      <a class="btn btn-primary" href="{% url 'contracts:agreement_pdf' contract.public_token additional.pk %}" data-download="PDF tayyorlanmoqda…"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>PDF yuklash</a>
-      <button type="button" class="btn btn-quiet" data-copy="{{ request.scheme }}://{{ request.get_host }}{% url 'contracts:public_agreement_pdf_view' contract.public_token additional.pk %}"><i class="bi bi-link-45deg" aria-hidden="true"></i>Havolani nusxalash</button>
+      <a class="btn btn-primary" href="{% url 'contracts:agreement_pdf' contract.public_token additional.pk %}" data-download="{% translate "PDF tayyorlanmoqda…" %}"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>{% translate "PDF yuklash" %}</a>
+      <button type="button" class="btn btn-quiet" data-copy="{{ request.scheme }}://{{ request.get_host }}{% url 'contracts:public_agreement_pdf_view' contract.public_token additional.pk %}"><i class="bi bi-link-45deg" aria-hidden="true"></i>{% translate "Havolani nusxalash" %}</button>
       {% else %}
       <form action="{% url 'contracts:public_agreement' contract.pk additional.pk %}" method="get">
-        <button type="submit" class="btn btn-primary btn-block"><i class="bi bi-qr-code" aria-hidden="true"></i>QR kod yaratish</button>
+        <button type="submit" class="btn btn-primary btn-block"><i class="bi bi-qr-code" aria-hidden="true"></i>{% translate "QR kod yaratish" %}</button>
       </form>
-      <p class="form-text m-0">PDF va mijoz uchun havola QR kod yaratilgandan keyin ochiladi.</p>
+      <p class="form-text m-0">{% translate "PDF va mijoz uchun havola QR kod yaratilgandan keyin ochiladi." %}</p>
       {% endif %}
-      <button type="button" class="btn btn-quiet" onclick="print()"><i class="bi bi-printer" aria-hidden="true"></i>Chop etish</button>
-      <a class="btn btn-quiet" href="{% url 'contracts:detail' contract.pk %}"><i class="bi bi-arrow-left" aria-hidden="true"></i>Shartnomaga qaytish</a>
+      <button type="button" class="btn btn-quiet" onclick="print()"><i class="bi bi-printer" aria-hidden="true"></i>{% translate "Chop etish" %}</button>
+      <a class="btn btn-quiet" href="{% url 'contracts:detail' contract.pk %}"><i class="bi bi-arrow-left" aria-hidden="true"></i>{% translate "Shartnomaga qaytish" %}</a>
     </div></div>
   </div>
 </div>
 {% endblock %}
-{% block here %}{{ additional.code }}-kelishuv{% endblock %}
+{% block here %}{% blocktranslate with code=additional.code %}{{ code }}-kelishuv{% endblocktranslate %}{% endblock %}

@@ -4,13 +4,15 @@ Roadstar is the contract system behind [roadstar.uz](https://roadstar.uz). Staff
 choose products and create a sales contract. The system numbers the contract, produces the PDF and
 Word files, and sends the client an e-mail and an SMS.
 
-It is a Django 5.2 application with a PostgreSQL database. The pages are in Uzbek.
+It is a Django 5.2 application with a PostgreSQL database. The pages are in Uzbek,
+Russian and English.
 
 - [Server steps still to do](#server-steps-still-to-do)
 - [What it does](#what-it-does)
 - [Run it on your computer](#run-it-on-your-computer)
 - [Settings](#settings)
 - [E-mail and SMS](#e-mail-and-sms)
+- [Languages](#languages)
 - [Project structure](#project-structure)
 - [Things to know before changing the code](#things-to-know-before-changing-the-code)
 
@@ -169,6 +171,39 @@ stopped the site because nobody uses it, that happens at the next visit to any p
 | A page has no styling or its buttons do nothing | `collectstatic` was not run after the update. |
 | Messages stay at `navbatda` (queued) after refreshing the page | The message is waiting for its next retry, or `NOTIFICATIONS_BACKGROUND` is `False`. |
 
+## Languages
+
+Staff choose Uzbek, Russian or English with the globe at the top of the page, on a phone in the menu under
+their name, or on the sign-in page. The browser remembers the choice for a year. Everyone starts in Uzbek.
+
+The language changes only what staff see. The contract, its PDF and Word files, the SMS and the e-mails to clients
+are the same in every language.
+
+The texts in the code are the Uzbek ones, and `locale/ru` and `locale/en` hold their translations. To add or change a text:
+
+1. Write it in Uzbek, marked as a text to translate:
+
+   | Where | How |
+   |---|---|
+   | Template | `{% translate "Saqlash" %}`, or `{% blocktranslate with code=contract.code %}...{% endblocktranslate %}` with a value inside |
+   | Python | `_("Mijoz saqlandi.")` with `gettext`, or with `gettext_lazy` outside a view |
+   | JavaScript | `gettext("Saqlash")`, and `interpolate(gettext("%s ta"), [n])` with a value inside |
+   | Python text that is saved in the database | `gettext_noop("...")`, and `{{ text\|translate_stored }}` in the template |
+
+2. Collect the texts, write the translations in the `.po` files, and compile them. This needs the
+   [gettext](https://www.gnu.org/software/gettext/) tools on your computer.
+
+   ```
+   python manage.py makemessages -l ru -l en --no-location --no-wrap --no-obsolete
+   python manage.py makemessages -l ru -l en -d djangojs --no-location --no-wrap --no-obsolete -i vendor -i admin -i assets
+   python manage.py compilemessages -l ru -l en
+   ```
+
+3. Remove the lines marked `fuzzy` after checking those translations: gettext guessed them.
+4. Run the tests and commit the `.po` and `.mo` files. The server uses the `.mo` files and needs no gettext tools.
+
+The tests in `roadstar_project/tests.py` open every page in each language and fail if a text has no translation.
+
 ## Project structure
 
 | Path | Contents |
@@ -182,6 +217,8 @@ stopped the site because nobody uses it, that happens at the next visit to any p
 | `products/` | Products |
 | `sms_gate/` | The Excel page |
 | `roadstar_project/` | Settings and main URLs |
+| `roadstar_project/language.py` | The chosen language, and the texts for the scripts |
+| `locale/` | The Russian and English texts |
 | `static/fonts/` | Fonts for the PDF files |
 | `static/roadstar/` | The design of the site: `css/app.css`, and `js/app.js` for all pages |
 | `static/roadstar/js/contract-form.js` | Product rows, totals and client search on the contract form |
@@ -201,6 +238,7 @@ top right.
 
 ## Things to know before changing the code
 
+- **New texts:** every text that staff see needs a Russian and an English translation, see [Languages](#languages).
 - **SMS text:** do not change the wording in `contracts/notifications.py` before Eskiz has approved the
   new text.
 - **Domain:** `roadstar.uz` is written in `ALLOWED_HOSTS` in `settings.py`, in the QR code links in

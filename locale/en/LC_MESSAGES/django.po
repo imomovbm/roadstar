@@ -1,0 +1,1530 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Roadstar\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Ochiq"
+msgstr "Open"
+
+msgid "Yopilgan"
+msgstr "Closed"
+
+msgid "Bekor qilingan"
+msgstr "Cancelled"
+
+msgid "yaratildi"
+msgstr "created"
+
+msgid "o'zgartirildi"
+msgstr "changed"
+
+msgid "o'chirildi"
+msgstr "deleted"
+
+msgid "navbatda"
+msgstr "queued"
+
+msgid "yuborilmoqda"
+msgstr "sending"
+
+msgid "yuborildi"
+msgstr "sent"
+
+msgid "yuborilmadi"
+msgstr "not sent"
+
+msgid "Shartnoma o'chirilgan"
+msgstr "The contract has been deleted"
+
+msgid "Tashkilot uchun email yoki app parol kiritilmagan"
+msgstr "The organisation has no email or app password"
+
+msgid ".env faylida ESKIZ_EMAIL va ESKIZ_PASSWORD yo'q"
+msgstr "ESKIZ_EMAIL and ESKIZ_PASSWORD are missing from the .env file"
+
+#, python-format
+msgid "%(number)s-band matni"
+msgstr "Text of clause %(number)s"
+
+msgid "Band matni"
+msgstr "Clause text"
+
+msgid "Matnni formatlash"
+msgstr "Text formatting"
+
+msgid "Ortga qaytarish (Ctrl+Z)"
+msgstr "Undo (Ctrl+Z)"
+
+msgid "Ortga qaytarish"
+msgstr "Undo"
+
+msgid "Qaytadan bajarish (Ctrl+Y)"
+msgstr "Redo (Ctrl+Y)"
+
+msgid "Qaytadan bajarish"
+msgstr "Redo"
+
+msgid "Qalin (Ctrl+B)"
+msgstr "Bold (Ctrl+B)"
+
+msgid "Qalin"
+msgstr "Bold"
+
+msgid "Kursiv (Ctrl+I)"
+msgstr "Italic (Ctrl+I)"
+
+msgid "Kursiv"
+msgstr "Italic"
+
+msgid "Tagi chizilgan (Ctrl+U)"
+msgstr "Underline (Ctrl+U)"
+
+msgid "Tagi chizilgan"
+msgstr "Underline"
+
+msgid "Usti chizilgan"
+msgstr "Strikethrough"
+
+msgid "Yuqori indeks, masalan m²"
+msgstr "Superscript, for example m²"
+
+msgid "Pastki indeks, masalan H₂O"
+msgstr "Subscript, for example H₂O"
+
+msgid "Belgili ro'yxat"
+msgstr "Bulleted list"
+
+msgid "Raqamli ro'yxat"
+msgstr "Numbered list"
+
+msgid "Chapga"
+msgstr "Align left"
+
+msgid "Markazga"
+msgstr "Centre"
+
+msgid "O'ngga"
+msgstr "Align right"
+
+msgid "Ikki tomonga tekis"
+msgstr "Justify"
+
+msgid "Formatni tozalash"
+msgstr "Clear formatting"
+
+msgid "Matnni kiriting"
+msgstr "Type the text"
+
+#, python-format
+msgid "%(code)s-shartnomani o'zgartirish"
+msgstr "Edit contract %(code)s"
+
+msgid "Yangi shartnoma"
+msgstr "New contract"
+
+msgid "Shartnomalar"
+msgstr "Contracts"
+
+msgid "Mijoz turi"
+msgstr "Client type"
+
+msgid "Yuridik shaxs"
+msgstr "Company"
+
+msgid "YATT"
+msgstr "Sole trader"
+
+msgid "Jismoniy shaxs"
+msgstr "Individual"
+
+#, python-format
+msgid "№ %(code)s shartnomadan nusxa olindi. Mijoz va mahsulotlarni tekshirib, kerakli joyini o'zgartiring."
+msgstr "Copied from contract № %(code)s. Check the client and the products, and change what is needed."
+
+msgid "Mijoz"
+msgstr "Client"
+
+msgid "Shartnomaga mijozning o'z sahifasidagi ma'lumotlar yoziladi."
+msgstr "The contract uses the details from the client's own page."
+
+msgid "INN"
+msgstr "TIN"
+
+msgid "Mijoz ma'lumotlari"
+msgstr "Client details"
+
+msgid "Boshqa mijozga almashtirish"
+msgstr "Change the client"
+
+msgid "Mijozni qidirish"
+msgstr "Find a client"
+
+msgid "Nomi, INN yoki telefon"
+msgstr "Name, TIN or phone"
+
+msgid "Saqlangan mijozni tanlang yoki yangi mijoz ma'lumotlarini kiriting."
+msgstr "Choose a saved client or enter the details of a new one."
+
+msgid "Saqlangan mijozni qidirish"
+msgstr "Find a saved client"
+
+msgid "Nomi, INN, JSHSHIR yoki telefon"
+msgstr "Name, TIN, PINFL or phone"
+
+msgid "Qo'lda o'zgartirish"
+msgstr "Edit by hand"
+
+msgid "Mahsulotlar"
+msgstr "Products"
+
+msgid "Narx QQS bilan kiritiladi."
+msgstr "Enter the price with VAT."
+
+msgid "Mahsulot"
+msgstr "Product"
+
+msgid "Narxi, so'm"
+msgstr "Price, UZS"
+
+msgid "Soni"
+msgstr "Quantity"
+
+msgid "Jami, so'm"
+msgstr "Total, UZS"
+
+msgid "Mahsulot qo'shish"
+msgstr "Add a product"
+
+msgid "Shartnoma summasi"
+msgstr "Contract total"
+
+msgid "QQS siz"
+msgstr "Without VAT"
+
+#, python-format
+msgid "QQS 12%%"
+msgstr "VAT 12%%"
+
+msgid "Jami"
+msgstr "Total"
+
+msgid "Menejer"
+msgstr "Manager"
+
+msgid "QR kod yaratish"
+msgstr "Create a QR code"
+
+msgid "PDF, Word va mijozga boradigan SMS havolasi uchun kerak."
+msgstr "Needed for PDF, Word and the link in the client's SMS."
+
+msgid "Saqlash"
+msgstr "Save"
+
+msgid "Shartnoma tuzish"
+msgstr "Create contract"
+
+msgid "Ortga"
+msgstr "Back"
+
+msgid "Formani tozalash"
+msgstr "Clear the form"
+
+msgid "Mijoz va mahsulotlar"
+msgstr "Client and products"
+
+msgid "Narxi"
+msgstr "Price"
+
+msgid "Kamida 1"
+msgstr "At least 1"
+
+msgid "Mahsulotni olib tashlash"
+msgstr "Remove the product"
+
+msgid "Olib tashlash"
+msgstr "Remove"
+
+msgid "Yopish"
+msgstr "Close"
+
+msgid "Yuridik shaxs bilan"
+msgstr "With a company"
+
+msgid "INN bo'yicha"
+msgstr "By TIN"
+
+msgid "YATT bilan"
+msgstr "With a sole trader"
+
+msgid "JSHSHIR va pasport bo'yicha"
+msgstr "By PINFL and passport"
+
+msgid "Jismoniy shaxs bilan"
+msgstr "With an individual"
+
+msgid "JSHSHIR bo'yicha"
+msgstr "By PINFL"
+
+msgid "QR kod"
+msgstr "QR code"
+
+#, python-format
+msgid "Shartnoma %(code)s"
+msgstr "Contract %(code)s"
+
+#, python-format
+msgid "%(contract_code)s-shartnomaga %(code)s-kelishuv"
+msgstr "Agreement %(code)s to contract %(contract_code)s"
+
+#, python-format
+msgid "%(code)s-qo'shimcha kelishuv"
+msgstr "Additional agreement %(code)s"
+
+msgid "Hozircha qo'shimcha bandlar mavjud emas."
+msgstr "There are no additional clauses yet."
+
+msgid "PDF tayyorlanmoqda…"
+msgstr "Preparing the PDF…"
+
+msgid "PDF yuklash"
+msgstr "Download PDF"
+
+msgid "Havolani nusxalash"
+msgstr "Copy the link"
+
+msgid "PDF va mijoz uchun havola QR kod yaratilgandan keyin ochiladi."
+msgstr "The PDF and the client's link become available once the QR code is created."
+
+msgid "Chop etish"
+msgstr "Print"
+
+msgid "Shartnomaga qaytish"
+msgstr "Back to the contract"
+
+#, python-format
+msgid "%(code)s-kelishuv"
+msgstr "Agreement %(code)s"
+
+#, python-format
+msgid "%(code)s-shartnoma matni"
+msgstr "Text of contract %(code)s"
+
+msgid "Shartnoma matni"
+msgstr "Contract text"
+
+msgid "Band qo'shish"
+msgstr "Add a clause"
+
+#, python-format
+msgid "%(number)s-bandni o'zgartirish"
+msgstr "Edit clause %(number)s"
+
+msgid "O'zgartirish"
+msgstr "Edit"
+
+msgid "Matni"
+msgstr "Text"
+
+#, python-format
+msgid "%(number)s-band"
+msgstr "Clause %(number)s"
+
+msgid "Band sarlavhasi"
+msgstr "Clause heading"
+
+msgid "Qo'shimcha kelishuv"
+msgstr "Additional agreement"
+
+msgid "Yangi qo'shimcha kelishuv"
+msgstr "New additional agreement"
+
+msgid "Har bir bandning yangi matnini yozing. Asl shartnoma o'zgarmaydi."
+msgstr "Write the new text of each clause. The original contract does not change."
+
+msgid "Kelishuvni saqlash"
+msgstr "Save the agreement"
+
+msgid "Yangi kelishuv"
+msgstr "New agreement"
+
+msgid "Yangi band"
+msgstr "New clause"
+
+#, python-format
+msgid "Yangi %(number)s-band"
+msgstr "New clause %(number)s"
+
+msgid "Sahifa yo'li"
+msgstr "Breadcrumbs"
+
+msgid "Bosh sahifa"
+msgstr "Home"
+
+msgid "Mijoz ko'rsatilmagan"
+msgstr "No client"
+
+msgid "so'm, QQS bilan"
+msgstr "UZS, VAT included"
+
+msgid "Shartnoma bosqichlari"
+msgstr "Contract stages"
+
+msgid "Tuzildi"
+msgstr "Created"
+
+msgid "PDF va havola tayyor"
+msgstr "PDF and link are ready"
+
+msgid "Hali yaratilmagan"
+msgstr "Not created yet"
+
+msgid "Mijozga xabar"
+msgstr "Message to the client"
+
+msgid "Yuborilmadi"
+msgstr "Not sent"
+
+msgid "Yuborildi"
+msgstr "Sent"
+
+msgid "Navbatda"
+msgstr "Queued"
+
+msgid "Xabar yo'q"
+msgstr "No messages"
+
+msgid "Bekor qilindi"
+msgstr "Cancelled"
+
+msgid "Yopildi"
+msgstr "Closed"
+
+msgctxt "bosqich"
+msgid "Yopish"
+msgstr "Closing"
+
+msgid "Imzo kutilmoqda"
+msgstr "Waiting for signature"
+
+msgid "Bekor qilish bayonnomasi, PDF"
+msgstr "Cancellation record, PDF"
+
+msgid "Word fayl tayyorlanmoqda…"
+msgstr "Preparing the Word file…"
+
+msgid "Word yuklash"
+msgstr "Download Word"
+
+msgid "PDF, Word va mijoz uchun havola QR kod yaratilgandan keyin ochiladi."
+msgstr "PDF, Word and the client's link become available once the QR code is created."
+
+msgid "Qo'shimcha kelishuv tuzish"
+msgstr "New additional agreement"
+
+msgid "Yopilgan shartnomani o'zgartirib ham, o'chirib ham bo'lmaydi. Mijozga email yuboriladi."
+msgstr "A closed contract can be neither changed nor deleted. The client gets an email."
+
+#, python-format
+msgid "%(code)s-shartnoma imzolandimi?"
+msgstr "Is contract %(code)s signed?"
+
+msgid "Shartnomani yopish"
+msgstr "Close the contract"
+
+msgid "Shartnomadan nusxa olish"
+msgstr "Copy the contract"
+
+msgid "Shartnoma ro'yxatdan olib tashlanadi."
+msgstr "The contract is removed from the list."
+
+#, python-format
+msgid "%(code)s-shartnomani o'chirasizmi?"
+msgstr "Delete contract %(code)s?"
+
+msgid "O'chirish"
+msgstr "Delete"
+
+msgid "Shartnomani o'chirish"
+msgstr "Delete the contract"
+
+msgid "Bekor qilingan shartnomani qayta ochib bo'lmaydi. Mijozga email yuboriladi."
+msgstr "A cancelled contract cannot be opened again. The client gets an email."
+
+#, python-format
+msgid "%(code)s-shartnomani bekor qilasizmi?"
+msgstr "Cancel contract %(code)s?"
+
+msgid "Shartnomani bekor qilish"
+msgstr "Cancel the contract"
+
+msgid "Qo'shimcha kelishuvlar"
+msgstr "Additional agreements"
+
+msgid "Mijozga xabarlar"
+msgstr "Messages to the client"
+
+msgid "Qayta yuborish"
+msgstr "Send again"
+
+msgid "Qaysi bandlar o'zgaradi?"
+msgstr "Which clauses change?"
+
+msgid "Tanlangan bandlar matnini keyingi sahifada o'zgartirasiz."
+msgstr "You edit the text of the chosen clauses on the next page."
+
+msgid "Davom etish"
+msgstr "Continue"
+
+msgid "Excel fayl tayyorlanmoqda…"
+msgstr "Preparing the Excel file…"
+
+msgid "Excelga yuklash"
+msgstr "Download Excel"
+
+msgid "Holati bo'yicha"
+msgstr "By status"
+
+msgid "Raqam, mijoz, INN yoki telefon"
+msgstr "Number, client, TIN or phone"
+
+msgid "Shartnomalardan qidirish"
+msgstr "Search the contracts"
+
+msgid "Boshlanish sanasi"
+msgstr "Start date"
+
+msgid "Tugash sanasi"
+msgstr "End date"
+
+msgid "Davr"
+msgstr "Period"
+
+msgid "Ko'rsatish"
+msgstr "Show"
+
+msgid "Tozalash"
+msgstr "Clear"
+
+msgid "Raqami"
+msgstr "Number"
+
+msgid "Telefon"
+msgstr "Phone"
+
+msgid "Sana"
+msgstr "Date"
+
+msgid "Holati"
+msgstr "Status"
+
+msgid "Summa, so'm"
+msgstr "Amount, UZS"
+
+#, python-format
+msgid "Jami %(total)s ta shartnoma"
+msgstr "Total contracts: %(total)s"
+
+msgid "Mos shartnoma topilmadi"
+msgstr "No matching contracts"
+
+msgid "Boshqa davr yoki so'z bilan qidirib ko'ring."
+msgstr "Try another period or another word."
+
+msgid "Barcha shartnomalar"
+msgstr "All contracts"
+
+msgid "Hali shartnoma yo'q"
+msgstr "No contracts yet"
+
+msgid "Birinchi shartnomani tuzish uchun mijoz turini tanlang."
+msgstr "To create the first contract, choose the client type."
+
+msgid "Sana noto'g'ri. Kun, oy va yilni tekshiring."
+msgstr "Wrong date. Check the day, month and year."
+
+msgid "shartnomalar"
+msgstr "contracts"
+
+msgid "INN / JSHSHIR"
+msgstr "TIN / PINFL"
+
+msgid "Summa (so'm)"
+msgstr "Amount (UZS)"
+
+msgid "shundan QQS 12% (so'm)"
+msgstr "including VAT 12% (UZS)"
+
+msgid "Muallif"
+msgstr "Author"
+
+msgid "Sotuvchi"
+msgstr "Seller"
+
+msgid "Barchasi"
+msgstr "All"
+
+msgctxt "ko'plik"
+msgid "Ochiq"
+msgstr "Open"
+
+msgctxt "ko'plik"
+msgid "Yopilgan"
+msgstr "Closed"
+
+msgctxt "ko'plik"
+msgid "Bekor qilingan"
+msgstr "Cancelled"
+
+msgid "Ma'lumotlarni saqlab bo'lmadi: INN yoki JSHSHIR boshqa mijozga tegishli yoki maydonlardan biri noto'g'ri to'ldirilgan."
+msgstr "Not saved: the TIN or PINFL belongs to another client, or one of the fields is filled in wrongly."
+
+#, python-format
+msgid "%(code)s-shartnoma saqlandi."
+msgstr "Contract %(code)s has been saved."
+
+msgid "Xabar navbatga qo'yildi va tez orada qayta yuboriladi."
+msgstr "The message is queued and will be sent again shortly."
+
+msgid "Band saqlandi."
+msgstr "The clause has been saved."
+
+msgid "Yangi band qo'shildi."
+msgstr "The new clause has been added."
+
+msgid "Yangi band saqlanmadi."
+msgstr "The new clause was not saved."
+
+#, python-format
+msgid "%(code)s-shartnoma yopilgan, uni o'chirib bo'lmaydi."
+msgstr "Contract %(code)s is closed and cannot be deleted."
+
+#, python-format
+msgid "%(code)s-shartnoma o'chirildi."
+msgstr "Contract %(code)s has been deleted."
+
+#, python-format
+msgid "%(code)s-shartnoma o'chirilgan."
+msgstr "Contract %(code)s was deleted earlier."
+
+#, python-format
+msgid "%(code)s-shartnoma yopildi."
+msgstr "Contract %(code)s has been closed."
+
+#, python-format
+msgid "%(code)s-shartnoma avval bekor qilingan."
+msgstr "Contract %(code)s was cancelled earlier."
+
+#, python-format
+msgid "%(code)s-shartnoma bekor qilindi."
+msgstr "Contract %(code)s has been cancelled."
+
+#, python-format
+msgid "%(code)s-shartnoma uchun QR kod yaratildi. PDF va Word tayyor."
+msgstr "The QR code for contract %(code)s has been created. PDF and Word are ready."
+
+msgid "Ushbu shartnoma ommaviy ko‘rinishda emas."
+msgstr "This contract is not public."
+
+msgid "Qo'shimcha kelishuv uchun kamida bitta bandni tanlang."
+msgstr "Choose at least one clause for the additional agreement."
+
+msgid "Kelishuv saqlanmadi: bandlar matni bo'sh."
+msgstr "The agreement was not saved: the clauses are empty."
+
+msgid "Qo'shimcha kelishuv saqlandi."
+msgstr "The additional agreement has been saved."
+
+#, python-format
+msgid "%(code)s-kelishuv uchun QR kod yaratildi. PDF tayyor."
+msgstr "The QR code for agreement %(code)s has been created. The PDF is ready."
+
+msgid "Yangi mahsulot"
+msgstr "New product"
+
+msgid "Mahsulot nomi"
+msgstr "Product name"
+
+msgid "QQS bilan. Shartnomada o'zgartirish mumkin."
+msgstr "With VAT. You can change it in the contract."
+
+msgid "O'lchov birligi"
+msgstr "Unit"
+
+msgid "Dona"
+msgstr "Piece"
+
+msgid "Litr"
+msgstr "Litre"
+
+msgid "Kategoriya"
+msgstr "Category"
+
+msgid "Yuk mashinasi"
+msgstr "Truck"
+
+msgid "Avtoehtiyot qismlari"
+msgstr "Car parts"
+
+msgid "MXIK kodi va nomi"
+msgstr "IKPU code and name"
+
+msgid "Yagona elektron milliy katalogdagi (tasnif.soliq.uz) kod."
+msgstr "The code from the national electronic catalogue (tasnif.soliq.uz)."
+
+msgid "Shtrix kod"
+msgstr "Barcode"
+
+msgid "Ma'lumotlarini o'zgartirish"
+msgstr "Edit details"
+
+msgid "Nomi yoki kodi"
+msgstr "Name or code"
+
+msgid "Mahsulotlardan qidirish"
+msgstr "Search the products"
+
+msgid "Qidirish"
+msgstr "Search"
+
+msgid "Nomi"
+msgstr "Name"
+
+msgid "MXIK kodi"
+msgstr "IKPU code"
+
+msgid "O'zgartirilgan"
+msgstr "Changed"
+
+msgid "Amallar"
+msgstr "Actions"
+
+msgid "Nomsiz mahsulot"
+msgstr "Unnamed product"
+
+msgid "MXIK"
+msgstr "IKPU"
+
+#, python-format
+msgid "%(name)s ma'lumotlarini o'zgartirish"
+msgstr "Edit %(name)s"
+
+msgid "Sotuvga qaytarish"
+msgstr "Put back on sale"
+
+msgid "Arxivga olish"
+msgstr "Archive"
+
+msgid "Mos mahsulot topilmadi"
+msgstr "No matching products"
+
+msgid "Boshqa so'z bilan qidirib ko'ring."
+msgstr "Try another word."
+
+msgid "Barcha mahsulotlar"
+msgstr "All products"
+
+msgid "Arxiv bo'sh"
+msgstr "The archive is empty"
+
+msgid "Arxivdagi mahsulot yangi shartnomalarda chiqmaydi, eski shartnomalarda esa qoladi."
+msgstr "Archived products are not offered in new contracts but stay in the old ones."
+
+msgid "Hali mahsulot yo'q"
+msgstr "No products yet"
+
+msgid "Shartnomaga qo'shish uchun avval mahsulot kiriting."
+msgstr "Add a product first, so that you can put it in a contract."
+
+msgid "Sotuvda"
+msgstr "On sale"
+
+msgid "Arxiv"
+msgstr "Archive"
+
+#, python-format
+msgid "%(name)s arxivga olindi."
+msgstr "%(name)s has been archived."
+
+#, python-format
+msgid "%(name)s yana sotuvda."
+msgstr "%(name)s is on sale again."
+
+msgid "Yangi mahsulot saqlandi."
+msgstr "The new product has been saved."
+
+msgid "Mahsulot ma'lumotlari yangilandi."
+msgstr "The product has been updated."
+
+msgid "Qarzdorlar"
+msgstr "Debtors"
+
+msgid "Buxgalteriya dasturidan olingan Excel faylni yuklang. Qarzi yoki avansi 1 000 000 so'mdan ko'p mijozlar ro'yxati chiqadi. Bu sahifa SMS yubormaydi."
+msgstr "Upload the Excel file from the accounting program. You get a list of the clients with a debt or advance of more than 1 000 000 UZS. This page does not send SMS."
+
+msgid "Faylni shu yerga tashlang yoki tanlang"
+msgstr "Drop the file here or choose it"
+
+msgid ".xls yoki .xlsx. A ustunida shartnoma, J ustunida qarz, K ustunida avans."
+msgstr ".xls or .xlsx. Column A holds the contract, column J the debt, column K the advance."
+
+msgid "Excel fayl"
+msgstr "Excel file"
+
+msgid "Faylni tekshirish"
+msgstr "Check the file"
+
+#, python-format
+msgid "%(total)s ta mijoz"
+msgstr "Clients: %(total)s"
+
+msgid "Shartnoma"
+msgstr "Contract"
+
+msgid "Qarz, so'm"
+msgstr "Debt, UZS"
+
+msgid "Avans, so'm"
+msgstr "Advance, UZS"
+
+msgid "Qarz"
+msgstr "Debt"
+
+msgid "Avans"
+msgstr "Advance"
+
+msgid "Mos qator topilmadi"
+msgstr "No matching rows"
+
+msgid "A ustunida “№ 25 от 01.12.2026” ko'rinishidagi shartnomalar bo'lishi kerak."
+msgstr "Column A must hold contracts written as “№ 25 от 01.12.2026”."
+
+msgid "raqamli"
+msgstr "of"
+
+msgid "Avval Excel faylni tanlang."
+msgstr "Choose an Excel file first."
+
+msgid "Faylni o'qib bo'lmadi. U .xls yoki .xlsx ekanini va buzilmaganini tekshiring."
+msgstr "The file could not be read. Check that it is .xls or .xlsx and is not damaged."
+
+#, python-format
+msgid "%(total)s ta mijoz topildi."
+msgstr "Clients found: %(total)s."
+
+msgid "Didox hozircha kutishni so'ragan. Birozdan keyin qayta urinib ko'ring."
+msgstr "Didox has asked to wait. Try again in a little while."
+
+msgid "Didox javob bermadi. Keyinroq qayta urinib ko'ring."
+msgstr "Didox did not answer. Try again later."
+
+#, python-format
+msgid "Didox xizmatida nosozlik (kod %(status)s). Keyinroq qayta urinib ko'ring."
+msgstr "The Didox service has a fault (code %(status)s). Try again later."
+
+#, python-format
+msgid "Didox juda ko'p urinish deb javob berdi (kod %(status)s)."
+msgstr "Didox reported too many attempts (code %(status)s)."
+
+#, python-format
+msgid "Didox hisobi bloklangan (kod %(status)s). Didox bilan bog'laning."
+msgstr "The Didox account is blocked (code %(status)s). Contact Didox."
+
+#, python-format
+msgid "Didox kirishga ruxsat bermadi (kod %(status)s). Token, INN yoki parol noto'g'ri."
+msgstr "Didox refused the login (code %(status)s). The token, TIN or password is wrong."
+
+msgid "Hamkor tokeni"
+msgstr "Partner token"
+
+msgid "Didox hisobining INN yoki JSHSHIR raqami"
+msgstr "TIN or PINFL of the Didox account"
+
+msgid "Didox paroli"
+msgstr "Didox password"
+
+msgid "Saqlangan"
+msgstr "Saved"
+
+msgid "Bo'sh qoldirsangiz, saqlangani o'zgarmaydi."
+msgstr "Leave it empty to keep the saved one."
+
+msgid "Bu maydonni to'ldiring."
+msgstr "Fill in this field."
+
+msgid "INN 9 ta, JSHSHIR 14 ta raqam bo'lishi kerak."
+msgstr "A TIN has 9 digits, a PINFL has 14."
+
+msgid "Didox o'chirildi. Kalitlar saqlab qolindi."
+msgstr "Didox is off. The keys are kept."
+
+msgid "Didox yoqildi. Yangi mijozlarning bank rekvizitlari o'zi to'ladi."
+msgstr "Didox is on. The bank details of new clients now fill themselves in."
+
+msgid "Roli"
+msgstr "Role"
+
+msgid "Tashkilot"
+msgstr "Organisation"
+
+msgid "Kirganda o'zi tanlaydi"
+msgstr "They choose at sign-in"
+
+msgid "Login"
+msgstr "Username"
+
+msgid "Parol"
+msgstr "Password"
+
+msgid "Lotin harflari, raqamlar va @ . + - _ belgilari."
+msgstr "Latin letters, digits and @ . + - _"
+
+msgid "Bu login band. Boshqasini tanlang."
+msgstr "This username is taken. Choose another one."
+
+msgid "Faqat lotin harflari, raqamlar va @ . + - _ belgilari mumkin."
+msgstr "Only Latin letters, digits and @ . + - _ are allowed."
+
+msgid "Bugun"
+msgstr "Today"
+
+msgid "Shu oy"
+msgstr "This month"
+
+msgid "O'tgan oy"
+msgstr "Last month"
+
+msgid "Shu yil"
+msgstr "This year"
+
+msgid "Ro'yxat"
+msgstr "List"
+
+msgid "Pasport seriya va raqamini kiriting"
+msgstr "Enter the passport series and number"
+
+msgid "Ma'lumot topilmadi"
+msgstr "Nothing was found"
+
+msgid "Didox xizmati javob bermadi"
+msgstr "The Didox service did not answer"
+
+msgid "soliq.uz va Didox"
+msgstr "soliq.uz and Didox"
+
+msgid "Avtosalon"
+msgstr "Showroom"
+
+msgid "SuperAdmin"
+msgstr "Super admin"
+
+msgid "Filial"
+msgstr "Branch"
+
+msgid "Moder"
+msgstr "Moderator"
+
+msgid "Soliq xizmati sozlanmagan"
+msgstr "The tax service is not set up"
+
+msgid "Soliq xizmati javob bermadi"
+msgstr "The tax service did not answer"
+
+msgid "Soliq xizmati kalitni qabul qilmadi"
+msgstr "The tax service refused the key"
+
+msgid "Soliq xizmati noto'g'ri javob qaytardi"
+msgstr "The tax service gave a wrong answer"
+
+msgid "Soliq bazasida topilmadi"
+msgstr "Not found in the tax database"
+
+msgid "faol emas"
+msgstr "not active"
+
+msgid "Ruxsat yo'q"
+msgstr "No access"
+
+msgid "Bu sahifani ochish uchun huquqingiz yetarli emas. Kerak bo'lsa, administratorga murojaat qiling."
+msgstr "You do not have permission to open this page. If you need it, ask the administrator."
+
+msgid "Sahifa eskirgan"
+msgstr "The page is out of date"
+
+msgid "Forma juda uzoq ochiq turgan yoki siz boshqa oynada qayta kirgansiz. Ortga qaytib, sahifani yangilang va qayta yuboring."
+msgstr "The form was open for too long, or you signed in again in another window. Go back, refresh the page and send it again."
+
+msgid "Sahifa topilmadi"
+msgstr "Page not found"
+
+msgid "Havola eskirgan yoki manzil noto'g'ri yozilgan bo'lishi mumkin."
+msgstr "The link may be out of date, or the address may be mistyped."
+
+msgid "Serverda xatolik"
+msgstr "Server error"
+
+msgid "Birozdan keyin qayta urinib ko'ring. Xato takrorlansa, administratorga xabar bering."
+msgstr "Try again in a little while. If the error comes back, tell the administrator."
+
+msgid "Tekshirilganligi bo'yicha"
+msgstr "By verification"
+
+msgid "Mijozlardan qidirish"
+msgstr "Search the clients"
+
+msgid "Yangi mijoz"
+msgstr "New client"
+
+msgid "Ma'lumotlar tekshirilgan"
+msgstr "The details are verified"
+
+msgid "soliq.uz dan topilganda o'zi belgilanadi."
+msgstr "Ticked by itself when soliq.uz finds the client."
+
+msgid "Shartnomalari"
+msgstr "The client's contracts"
+
+#, python-format
+msgid "%(total)s ta"
+msgstr "%(total)s"
+
+#, python-format
+msgid "%(summ)s so'm"
+msgstr "%(summ)s UZS"
+
+msgid "Barcha shartnomalari"
+msgstr "All contracts of the client"
+
+msgid "Bu mijoz bilan hali shartnoma tuzilmagan."
+msgstr "There are no contracts with this client yet."
+
+msgid "Sayt tili"
+msgstr "Site language"
+
+msgid "Mos mijoz topilmadi"
+msgstr "No matching clients"
+
+msgid "Boshqa so'z bilan qidirib ko'ring yoki yangi mijoz qo'shing."
+msgstr "Try another word or add a new client."
+
+msgid "Barcha mijozlar"
+msgstr "All clients"
+
+msgid "Hali mijoz yo'q"
+msgstr "No clients yet"
+
+msgid "Mijoz birinchi shartnoma tuzilganda o'zi qo'shiladi. Uni oldindan ham kiritish mumkin."
+msgstr "A client is added by itself with the first contract. You can also enter one in advance."
+
+#, python-format
+msgid "%(first)s–%(last)s, jami %(total)s ta"
+msgstr "%(first)s–%(last)s of %(total)s"
+
+msgid "Sahifalar"
+msgstr "Pages"
+
+msgid "Oldingi sahifa"
+msgstr "Previous page"
+
+msgid "Keyingi sahifa"
+msgstr "Next page"
+
+msgid "Tekshirilgan"
+msgstr "Verified"
+
+msgid "Tekshirilmagan"
+msgstr "Not verified"
+
+msgid "Yuridik shaxs va YATT"
+msgstr "Businesses"
+
+msgid "Yangi tashkilot"
+msgstr "New organisation"
+
+msgid "Bizning tashkilotlar"
+msgstr "Our organisations"
+
+msgid "Rekvizitlar"
+msgstr "Details"
+
+msgid "Shartnomalarda “Sotuvchi” sifatida shu ma'lumotlar chiqadi."
+msgstr "These details appear in the contracts as the seller."
+
+msgid "INN 9 yoki 10 ta raqam bo'lishi kerak"
+msgstr "A TIN has 9 or 10 digits"
+
+msgid "Tashkilot nomi"
+msgstr "Organisation name"
+
+msgid "Manzil"
+msgstr "Address"
+
+msgid "Telefon 998 va 9 ta raqam bo'lishi kerak"
+msgstr "The phone must be 998 and 9 digits"
+
+msgid "Plyus belgisisiz: 998901234567"
+msgstr "Without the plus sign: 998901234567"
+
+msgid "Nima sotadi"
+msgstr "What it sells"
+
+msgid "Yuk mashinalari (avtosalon)"
+msgstr "Trucks (showroom)"
+
+msgid "Direktor"
+msgstr "Director"
+
+msgid "Email yuborish"
+msgstr "Sending email"
+
+msgid "Shartnomalar mijozga shu Gmail manzilidan yuboriladi. Bu sozlamasiz shartnoma tuziladi, lekin email ketmaydi."
+msgstr "Contracts are sent to clients from this Gmail address. Without this setting a contract is still created, but no email goes out."
+
+msgid "Gmail manzili"
+msgstr "Gmail address"
+
+msgid "tashkilot@gmail.com"
+msgstr "company@gmail.com"
+
+msgid "Gmail ilova paroli"
+msgstr "Gmail app password"
+
+msgid "16 ta harf"
+msgstr "16 letters"
+
+msgid "Parolni ko'rsatish"
+msgstr "Show the password"
+
+#, python-format
+msgid "Oddiy parol emas. Uni %(link)sGoogle hisobingizda</a> yaratasiz."
+msgstr "This is not the normal password. You create it %(link)sin your Google account</a>."
+
+msgid "Jismoniy shaxslar"
+msgstr "Individuals"
+
+msgid "Tashkilotni tanlash"
+msgstr "Choose an organisation"
+
+msgid "Tashkilotni tanlang"
+msgstr "Choose an organisation"
+
+msgid "Yangi shartnomalar shu tashkilot nomidan tuziladi. Keyin istalgan payt almashtirish mumkin."
+msgstr "New contracts are made in the name of this organisation. You can switch at any time."
+
+msgid "Nomsiz tashkilot"
+msgstr "Unnamed organisation"
+
+msgid "hozirgi"
+msgstr "current"
+
+msgid "Hali tashkilot yo'q. Administratordan tashkilot qo'shishni so'rang."
+msgstr "There are no organisations yet. Ask the administrator to add one."
+
+msgid "Boshqa foydalanuvchi sifatida kirish"
+msgstr "Sign in as another user"
+
+msgid "Nomi kiritilmagan"
+msgstr "No name"
+
+msgid "Yangi foydalanuvchi"
+msgstr "New user"
+
+msgid "Foydalanuvchi qo'shish"
+msgstr "Add the user"
+
+msgid "Hisob raqami, MFO"
+msgstr "Account number, MFO"
+
+msgid "Hisob raqami"
+msgstr "Account number"
+
+msgid "Sozlangan"
+msgstr "Set up"
+
+msgid "Sozlanmagan"
+msgstr "Not set up"
+
+msgid "Hali tashkilot yo'q"
+msgstr "No organisations yet"
+
+msgid "Shartnomalar tashkilot nomidan tuziladi, shuning uchun avval uni qo'shing."
+msgstr "Contracts are made in the name of an organisation, so add one first."
+
+msgid "Didox sozlamalari"
+msgstr "Didox settings"
+
+msgid "Holati:"
+msgstr "Status:"
+
+msgid "Yoqilgan"
+msgstr "On"
+
+msgid "O'chirilgan"
+msgstr "Off"
+
+msgid "Didox yangi mijozning hisob raqami, MFO va bank nomini INN bo'yicha to'ldiradi. Buning uchun Didoxdan hamkor tokeni kerak. U bo'lmasa, sayt hozirgidek ishlaydi va bu maydonlar qo'lda yoziladi."
+msgstr "Didox fills in the account number, MFO and bank name of a new client by TIN. For this you need a partner token from Didox. Without it the site works as it does now, and these fields are typed by hand."
+
+msgid "Saqlaganda parol bir marta tekshiriladi. Diqqat: Didox 25 ta noto'g'ri paroldan keyin hisobni butunlay bloklaydi."
+msgstr "The password is checked once when you save. Take care: after 25 wrong passwords Didox blocks the account for good."
+
+msgid "Saqlash va tekshirish"
+msgstr "Save and check"
+
+msgid "Saqlash va yoqish"
+msgstr "Save and turn on"
+
+msgctxt "Didox"
+msgid "O'chirish"
+msgstr "Turn off"
+
+msgid "MFO"
+msgstr "MFO"
+
+msgid "MFO faqat raqamlardan iborat, odatda 5 ta"
+msgstr "An MFO has digits only, usually 5"
+
+msgid "Bank nomi va manzili"
+msgstr "Bank name and address"
+
+msgid "9 yoki 10 ta raqam. “Topish” qolgan maydonlarni o'zi to'ldiradi."
+msgstr "9 or 10 digits. “Find” fills in the other fields by itself."
+
+msgid "Yuridik shaxs nomi"
+msgstr "Company name"
+
+msgid "Telefon +998 va 9 ta raqam bo'lishi kerak"
+msgstr "The phone must be +998 and 9 digits"
+
+msgid "Shartnoma PDF shu manzilga yuboriladi."
+msgstr "The contract PDF is sent to this address."
+
+msgid "Ma'lumotlarni qidirib to'ldirish"
+msgstr "Look up the details and fill them in"
+
+msgid "Topish"
+msgstr "Find"
+
+msgid "Qidirilmoqda…"
+msgstr "Searching…"
+
+msgid "JSHSHIR"
+msgstr "PINFL"
+
+msgid "JSHSHIR 14 ta raqam bo'lishi kerak"
+msgstr "A PINFL has 14 digits"
+
+msgid "14 ta raqam. Mijoz tizimda bo'lsa, “Topish” qolgan maydonlarni to'ldiradi."
+msgstr "14 digits. If the client is already in the system, “Find” fills in the other fields."
+
+msgid "F.I.O"
+msgstr "Full name"
+
+msgid "Yashash manzili"
+msgstr "Home address"
+
+msgid "Pasport seriyasi va raqami"
+msgstr "Passport series and number"
+
+msgid "Pasport AA1234567 ko'rinishida bo'lishi kerak"
+msgstr "The passport must look like AA1234567"
+
+msgid "Shartnomada imzo qo'yuvchi shaxs. Bo'sh qoldirish mumkin."
+msgstr "The person who signs the contract. You can leave it empty."
+
+msgid "Pasport AB1234567 ko'rinishida bo'lishi kerak"
+msgstr "The passport must look like AB1234567"
+
+msgid "JSHSHIR (14 ta raqam) va pasportni kiriting. “Topish” qolgan maydonlarni o'zi to'ldiradi."
+msgstr "Enter the PINFL (14 digits) and the passport. “Find” fills in the other fields by itself."
+
+msgid "YATT nomi"
+msgstr "Sole trader's name"
+
+msgid "Rahbar"
+msgstr "Head"
+
+msgid "Road Star, bosh sahifa"
+msgstr "Road Star, home page"
+
+msgid "Menyu"
+msgstr "Menu"
+
+msgid "Qidirish: shartnoma, mijoz, mahsulot"
+msgstr "Search: contract, client, product"
+
+msgid "Shartnoma, mijoz yoki mahsulotni qidirish"
+msgstr "Search for a contract, client or product"
+
+msgid "Natijalar"
+msgstr "Results"
+
+msgid "Tashkilotni almashtirish"
+msgstr "Switch organisation"
+
+msgid "Tashkilot tanlanmagan"
+msgstr "No organisation chosen"
+
+msgid "Yorug' yoki qorong'i ko'rinish"
+msgstr "Light or dark look"
+
+msgid "Yuborilmagan xabarlar"
+msgstr "Unsent messages"
+
+msgid "Mijozga yetib bormagan xabarlar"
+msgstr "Messages that did not reach the client"
+
+msgid "Hammasi joyida. So'nggi 30 kunda xatolik bo'lmagan."
+msgstr "All is well. There were no errors in the last 30 days."
+
+msgid "Foydalanuvchi menyusi"
+msgstr "User menu"
+
+msgid "Shaxsiy kabinet"
+msgstr "My profile"
+
+msgid "Admin panel"
+msgstr "Admin panel"
+
+msgid "Chiqish"
+msgstr "Sign out"
+
+msgid "Barcha tashkilotlar"
+msgstr "All organisations"
+
+msgid "Qaysi tashkilot"
+msgstr "Which organisation"
+
+msgid "Shu tashkilot"
+msgstr "This organisation"
+
+#, python-format
+msgid "<b>%(closed)s ta</b> yopilgan, %(open)s ta ochiq"
+msgstr "<b>%(closed)s</b> closed, %(open)s open"
+
+msgid "Sotilgan mahsulotlar"
+msgstr "Products sold"
+
+#, python-format
+msgid "<b>%(kinds)s</b> xil mahsulot"
+msgstr "product types: <b>%(kinds)s</b>"
+
+msgid "Xarid qilgan mijozlar"
+msgstr "Customers"
+
+msgid "shartnomasi yopilgan"
+msgstr "with a closed contract"
+
+msgid "Shu oydagi summa"
+msgstr "Amount this month"
+
+#, python-format
+msgid "<b>%(this)s ta</b> shartnoma, o'tgan oyda %(last)s ta"
+msgstr "contracts: <b>%(this)s</b>, last month: %(last)s"
+
+msgid "So'nggi 6 oydagi shartnomalar"
+msgstr "Contracts in the last 6 months"
+
+#, python-format
+msgid "%(month)s: %(closed)s yopilgan, %(open)s ochiq, %(canceled)s bekor qilingan, %(summ)s so'm"
+msgstr "%(month)s: %(closed)s closed, %(open)s open, %(canceled)s cancelled, %(summ)s UZS"
+
+msgid "Jadval ko'rinishida"
+msgstr "Show as a table"
+
+msgid "Oy"
+msgstr "Month"
+
+msgid "Summa"
+msgstr "Amount"
+
+msgid "So'nggi shartnomalar"
+msgstr "Latest contracts"
+
+msgid "So'nggi o'zgarishlar"
+msgstr "Latest changes"
+
+#, python-format
+msgid "%(code)s-shartnoma"
+msgstr "Contract %(code)s"
+
+msgid "Hali o'zgarish yo'q."
+msgstr "No changes yet."
+
+msgid "Eng ko'p sotilgan"
+msgstr "Best sellers"
+
+msgid "6 oyda"
+msgstr "last 6 months"
+
+#, python-format
+msgid "%(pieces)s ta"
+msgstr "%(pieces)s pcs"
+
+msgid "Bu davrda sotuv bo'lmagan."
+msgstr "There were no sales in this period."
+
+msgid "Asosiy qismga o'tish"
+msgstr "Skip to the content"
+
+msgid "Menyuni yopish"
+msgstr "Close the menu"
+
+msgid "Tizimga kirish"
+msgstr "Sign in"
+
+msgid "Shartnoma tuzishdan yetkazib berishgacha"
+msgstr "From contract to delivery"
+
+msgid "Mijozlar, mahsulotlar va shartnomalar bitta joyda."
+msgstr "Clients, products and contracts in one place."
+
+msgid "Login va parolingizni kiriting."
+msgstr "Enter your username and password."
+
+msgid "Qayta urinib ko'ring."
+msgstr "Try again."
+
+msgid "Meni 2 hafta eslab qolish"
+msgstr "Remember me for 2 weeks"
+
+msgid "Kirish"
+msgstr "Sign in"
+
+msgid "F.I.O, JSHSHIR, pasport yoki telefon"
+msgstr "Name, PINFL, passport or phone"
+
+msgid "Pasport"
+msgstr "Passport"
+
+msgid "Ismi kiritilmagan"
+msgstr "No name"
+
+msgid "Asosiy menyu"
+msgstr "Main menu"
+
+msgid "Tanlanmagan"
+msgstr "Not chosen"
+
+msgid "Mijozlar"
+msgstr "Clients"
+
+msgid "Ma'lumotlar"
+msgstr "Lists"
+
+msgid "Almashtirish"
+msgstr "Switch"
+
+msgid "Oxirgi kirish"
+msgstr "Last sign-in"
+
+msgid "Ro'yxatdan o'tgan"
+msgstr "Registered"
+
+msgid "Foydalanuvchi ma'lumotlari"
+msgstr "User details"
+
+msgid "Ism"
+msgstr "First name"
+
+msgid "Familiya"
+msgstr "Last name"
+
+msgid "Parolni yangilash"
+msgstr "Change the password"
+
+msgid "Joriy parol"
+msgstr "Current password"
+
+msgid "Yangi parol"
+msgstr "New password"
+
+msgid "Yangi parol yana bir marta"
+msgstr "New password again"
+
+msgid "trln"
+msgstr "T"
+
+msgid "mlrd"
+msgstr "B"
+
+msgid "mln"
+msgstr "M"
+
+msgid "Login yoki parol noto'g'ri"
+msgstr "Wrong username or password"
+
+msgid "Iltimos, tashkilotni tanlang."
+msgstr "Choose an organisation."
+
+msgid "Yangi foydalanuvchi qo'shildi."
+msgstr "The new user has been added."
+
+msgid "Bu profilni o'zgartirishga ruxsatingiz yo'q."
+msgstr "You do not have permission to change this profile."
+
+msgid "Ma'lumotlar saqlandi."
+msgstr "The details have been saved."
+
+msgid "Foydalanuvchi topilmadi."
+msgstr "The user was not found."
+
+msgid "Joriy parol noto'g'ri."
+msgstr "The current password is wrong."
+
+msgid "Yangi parolni kiriting."
+msgstr "Enter a new password."
+
+msgid "Yangi parollar bir xil emas."
+msgstr "The new passwords do not match."
+
+msgid "Parol yangilandi."
+msgstr "The password has been changed."
+
+msgid "mijozlar"
+msgstr "clients"
+
+msgctxt "ko'plik"
+msgid "Tekshirilgan"
+msgstr "Verified"
+
+msgctxt "ko'plik"
+msgid "Tekshirilmagan"
+msgstr "Not verified"
+
+msgid "Ha"
+msgstr "Yes"
+
+msgid "Yo'q"
+msgstr "No"
+
+msgid "Turi"
+msgstr "Type"
+
+msgid "JSHSHIR (YATT)"
+msgstr "PINFL (sole trader)"
+
+msgid "Bank"
+msgstr "Bank"
+
+msgid "Saqlanmadi: bu INN yoki JSHSHIR boshqa mijozga tegishli."
+msgstr "Not saved: this TIN or PINFL belongs to another client."
+
+msgid "Yangi mijoz saqlandi."
+msgstr "The new client has been saved."
+
+msgid "Mijoz ma'lumotlari yangilandi."
+msgstr "The client has been updated."
+
+msgid "INN, JSHSHIR yoki pasport noto'g'ri kiritilgan."
+msgstr "The TIN, PINFL or passport is wrong."
+
+msgid "Yangi tashkilot saqlandi."
+msgstr "The new organisation has been saved."
+
+msgid "Tashkilot ma'lumotlari yangilandi."
+msgstr "The organisation has been updated."
