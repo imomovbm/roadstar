@@ -1,4 +1,5 @@
 {% extends "users/layout_off.html" %}
+{% block lorry %}{% if message %}waits{% else %}drives{% endif %}{% endblock %}
 {% block content %}
 <h1>Tizimga kirish</h1>
 <p class="muted mb-4">Login va parolingizni kiriting.</p>
@@ -24,6 +25,6 @@
     <input class="form-check-input" type="checkbox" name="remember_me" value="true" id="rememberMe">
     <label class="form-check-label" for="rememberMe">Meni 2 hafta eslab qolish</label>
   </div>
-  <button type="submit" class="btn btn-primary btn-block">Tizimga kirish</button>
+  <button type="submit" class="btn btn-primary btn-block">Kirish</button>
 </form>
 {% endblock %}

@@ -8,7 +8,8 @@
   <a href="{% url 'users:index' %}" {% if not everyone %}aria-current="true"{% endif %}>Tanlangan tashkilot</a>
   <a href="{% url 'users:index' %}?scope=all" {% if everyone %}aria-current="true"{% endif %}>Barchasi</a>
 </nav>
-<div class="dropdown">
+{# In the menu too: shown here only while the menu is hidden #}
+<div class="dropdown in-menu-too">
   <button type="button" class="btn btn-primary" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-plus-lg" aria-hidden="true"></i>Yangi shartnoma</button>
   <ul class="dropdown-menu dropdown-menu-end">{% include "contracts/_new_contract_links.html" %}</ul>
 </div>
@@ -47,7 +48,7 @@
       </div>
       <div class="card-body">
         {# Plain columns first. road-chart.js replaces them with the 3D road when the browser can draw it. #}
-        <div class="road-chart" id="road-chart" data-three="{% asset 'roadstar/vendor/three/three.slim.min.js' %}" data-logo="{% asset 'roadstar/img/logo.svg' %}">
+        <div class="road-chart" id="road-chart" data-three="{% asset 'roadstar/vendor/three/three.slim.min.js' %}" data-lorries="{% asset 'roadstar/js/lorries.js' %}" data-logo="{% asset 'roadstar/img/logo.svg' %}">
           <canvas aria-hidden="true"></canvas>
           <div class="columns">
             {% for row in monthly %}

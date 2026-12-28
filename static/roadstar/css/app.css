@@ -148,25 +148,18 @@ a { text-underline-offset: .18em; }
 
 .sidebar { position: sticky; top: var(--top); z-index: 1020; height: calc(100vh - var(--top)); overflow-y: auto; padding: 1.1rem 1.1rem 1.5rem;
   background: var(--surface); box-shadow: 0 0 1.25rem rgb(1 41 112 / .1); scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; view-transition-name: sidebar; }
-.side-nav, .side-sub { list-style: none; margin: 0; padding: 0; }
+.side-new { margin-bottom: 1rem; }
+.side-nav { list-style: none; margin: 0; padding: 0; }
 .side-nav > li { margin-bottom: .25rem; }
 .side-link { display: flex; align-items: center; gap: .65rem; width: 100%; padding: .6rem .9rem; border: 0; border-radius: .25rem; background: transparent; color: var(--head);
   font-weight: 600; text-align: left; text-decoration: none; transition: background .15s, color .15s; }
 .side-link span { flex: 1; }
 .side-link .bi { font-size: 1.05rem; line-height: 1; color: var(--ink-3); }
-.side-link .bi-chevron-down { font-size: .8rem; transition: transform .2s; }
-.side-link[aria-expanded="true"] .bi-chevron-down { transform: rotate(180deg); }
-.side-link:hover, .side-link[aria-current], .side-link.is-here, .side-link[aria-expanded="true"] { background: var(--surface-2); color: var(--sign); }
+.side-link:hover, .side-link[aria-current] { background: var(--surface-2); color: var(--sign); }
 .side-link[aria-current] { box-shadow: inset .2rem 0 var(--sign); }
 .side-link[aria-current] .bi:not([class*="i-"]) { color: var(--sign); }
 .side-link .i-red { color: #dc3545; } .side-link .i-yellow { color: #f0ad00; } .side-link .i-green { color: #198754; }
 .side-link .i-blue { color: #0d6efd; } .side-link .i-cyan { color: #0bb5d6; }
-.side-sub { padding: .2rem 0 .3rem; }
-.side-sub.collapse:not(.show) { display: none; }
-.side-sub a { position: relative; display: block; padding: .45rem .75rem .45rem 2.7rem; border-radius: .25rem; color: var(--head); font-size: .875rem; font-weight: 600; line-height: 1.35; text-decoration: none; }
-.side-sub a::before { content: ""; position: absolute; left: 1.55rem; top: .85rem; width: .4rem; height: .4rem; border: 1px solid var(--ink-3); border-radius: 50%; }
-.side-sub a:hover, .side-sub a[aria-current] { color: var(--sign); }
-.side-sub a[aria-current]::before { border-color: var(--sign); background: var(--sign); box-shadow: 0 0 0 .15rem color-mix(in srgb, var(--sign) 20%, transparent); }
 .side-title { margin: 1rem .9rem .4rem; color: var(--ink-3); font-size: .75rem; font-weight: 600; }
 
 .org-badge { flex: 0 1 auto; min-width: 0; max-width: 17rem; padding: .22rem .65rem; border-radius: .3rem; background: #4154f1; color: #fff; font-size: .75rem; font-weight: 700; line-height: 1.35;
@@ -178,6 +171,7 @@ a { text-underline-offset: .18em; }
 .org-switch small { display: block; font-weight: 400; color: var(--ink-2); }
 
 @media (min-width: 992px) {
+  html:not(.menu-closed) .in-menu-too { display: none; }
   .menu-closed .shell { grid-template-columns: minmax(0, 1fr); }
   .menu-closed .sidebar { display: none; }
 }
@@ -589,13 +583,23 @@ a.tile:hover { color: var(--ink); box-shadow: 0 .4rem 1.9rem rgb(1 41 112 / .18)
 .bars small { color: var(--ink-3); }
 
 /* ---------- Sign-in ---------- */
-.gate { display: grid; align-content: center; justify-items: center; gap: 1.5rem; min-height: calc(100vh - 5.5rem); padding: 2rem 1rem; }
-.gate .brand img { height: 5.25rem; }
-.gate-card { width: 100%; max-width: 26rem; padding: 1.75rem 1.6rem 1.6rem; animation: rise .35s ease-out; }
-.gate-card h1 { font-size: 1.45rem; margin-bottom: .3rem; text-align: center; }
-.gate-card > .muted { text-align: center; }
-.gate-road { position: relative; height: 5.5rem; overflow: hidden; background: linear-gradient(#e8edf1 0 .25rem, var(--asphalt) .25rem calc(100% - .25rem), #e8edf1 calc(100% - .25rem)); }
-.gate-road::after { content: ""; position: absolute; top: calc(50% - .22rem); left: -9rem; right: 0; height: .44rem; background: repeating-linear-gradient(90deg, var(--lane) 0 5rem, transparent 5rem 9rem); animation: drive 1.6s linear infinite; }
+.gate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); min-height: 100vh; background: var(--surface); }
+.gate-road { --road: clamp(6rem, 13vw, 12rem); --edge: clamp(1.5rem, 4vw, 4rem); position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+  padding: 2.25rem calc(var(--road) + var(--edge) + 1.5rem) 2.25rem clamp(1.5rem, 4vw, 3.5rem); overflow: hidden; background: #1b2732; color: #fff; }
+/* the road from above: white edges and a moving centre line. gate-truck.js draws the same road in 3D over it */
+.gate-road::before { content: ""; position: absolute; top: 0; bottom: 0; right: var(--edge); width: var(--road);
+  background: linear-gradient(90deg, #e8edf1 0 .3rem, #121b23 .3rem calc(100% - .3rem), #e8edf1 calc(100% - .3rem)); }
+.gate-road::after { content: ""; position: absolute; top: -8rem; bottom: 0; right: calc(var(--edge) + var(--road) / 2 - .25rem); width: .5rem;
+  background: repeating-linear-gradient(var(--lane) 0 4.5rem, transparent 4.5rem 8rem); animation: drive 1.8s linear infinite; }
+.gate-road.is-3d::before, .gate-road.is-3d::after { opacity: 0; animation: none; transition: opacity .1s .4s; }
+.gate-road > * { position: relative; z-index: 1; }
+.gate-road > canvas { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; animation: fade .4s ease-out; }
+.gate-road .brand img { height: 4rem; }
+.gate-road h2 { max-width: 9em; margin: 0; color: #fff; font-size: clamp(1.7rem, 2.6vw, 3rem); font-weight: 800; line-height: 1.15; letter-spacing: -.01em; }
+.gate-road p { margin: 0; color: #c0ccd6; max-width: 17rem; }
+.gate-form { display: grid; align-content: center; justify-items: center; padding: 2rem clamp(1.25rem, 5vw, 4rem); }
+.gate-form > div { width: 100%; max-width: 24rem; }
+.gate-form h1 { font-size: 1.75rem; margin-bottom: .35rem; }
 .org-list { display: grid; gap: .6rem; margin: 1.5rem 0; }
 .org-list button { display: flex; align-items: center; gap: .9rem; width: 100%; padding: .9rem 1rem; border: 1px solid var(--line-strong); border-radius: .375rem; background: var(--surface); color: var(--ink); text-align: left; }
 .org-list button:hover { border-color: var(--sign); background: var(--sign-wash); }
@@ -608,13 +612,7 @@ a.tile:hover { color: var(--ink); box-shadow: 0 .4rem 1.9rem rgb(1 41 112 / .18)
 .load-bar { position: fixed; left: 0; top: 0; z-index: 2000; width: 100%; height: .2rem; background: var(--lane); transform: scaleX(0); transform-origin: left; opacity: 0; }
 .load-bar.is-on { opacity: 1; transform: scaleX(.92); transition: transform 8s cubic-bezier(.05, .7, .1, 1); }
 @keyframes spin { to { transform: rotate(1turn); } }
-@keyframes drive { from { transform: translateX(9rem); } }
-/* the road runs under the lorry, so it only sways and turns its wheels */
-.gate-road .truck-side { position: absolute; left: 50%; bottom: calc(50% - .1rem); z-index: 1; width: 9.5rem; height: 3.47rem; margin-left: -4.75rem; overflow: visible; }
-.gate-road { overflow-x: clip; overflow-y: visible; }
-.gate-road .truck-wheel { animation: spin .5s linear infinite; }
-.gate-road .truck-body { animation: rumble .2s linear infinite; }
-.gate-road .truck-beam { opacity: .3; }
+@keyframes drive { to { transform: translateY(8rem); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(.5rem); } }
 @keyframes grow { from { transform: scaleY(0); } }
@@ -703,7 +701,11 @@ a.tile:hover { color: var(--ink); box-shadow: 0 .4rem 1.9rem rgb(1 41 112 / .18)
   .has-truck li.is-ahead::before { background: repeating-linear-gradient(#4a5a68 0 .45rem, transparent .45rem .75rem) !important; }
   .paper .parties { grid-template-columns: 1fr; }
 
-  .gate { min-height: calc(100vh - 4rem); } .gate-road { height: 4rem; } .gate .brand img { height: 4.25rem; }
+  .gate { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .gate-road { --road: 6.5rem; --edge: 1.25rem; padding-block: 1.25rem; gap: 1.1rem; min-height: 13rem; }
+  .gate-road .brand img { height: 3.25rem; }
+  .gate-road h2 { font-size: 1.5rem; } .gate-road p { display: none; }
+  .gate-form { align-content: start; }
   .toasts { right: 1rem; left: 1rem; width: auto; bottom: 1rem; }
 }
 @media (max-width: 479.98px) {

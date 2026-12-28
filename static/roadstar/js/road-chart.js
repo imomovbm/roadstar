@@ -17,7 +17,7 @@ if (box) {
   };
   const start = () => {
     if (!canDraw()) return;
-    import(box.dataset.three).then((THREE) => new RoadChart(THREE, box)).catch((error) => {
+    Promise.all([import(box.dataset.three), import(box.dataset.lorries)]).then(([THREE, { Lorries }]) => new RoadChart(THREE, Lorries, box)).catch((error) => {
       box.classList.remove('is-3d');
       console.warn('3D chart is off:', error);
     });
@@ -37,8 +37,9 @@ const ease = (t) => 1 - (1 - clamp(t, 0, 1)) ** 3;
 const bounce = (t) => { const x = clamp(t, 0, 1); return 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2; };
 
 class RoadChart {
-  constructor(THREE, host) {
+  constructor(THREE, Lorries, host) {
     this.T = THREE;
+    this.Lorries = Lorries;
     this.host = host;
     this.canvas = host.querySelector('canvas');
     this.columns = [...host.querySelectorAll('.column')];
@@ -78,34 +79,13 @@ class RoadChart {
 
   colour(name) { return new this.T.Color(getComputedStyle(this.host).getPropertyValue(name).trim()); }
 
-  material(colour, options = {}) { return new this.T.MeshLambertMaterial({ color: colour, ...options }); }
-
-  mesh(geometry, material, x = 0, y = 0, z = 0, shadow = true) {
-    const mesh = new this.T.Mesh(geometry, material);
-    mesh.position.set(x, y, z);
-    mesh.castShadow = shadow;
-    mesh.receiveShadow = shadow;
-    return mesh;
-  }
-
-  block(w, h, d, material, x, y, z, shadow = true) { return this.mesh(new this.T.BoxGeometry(w, h, d), material, x, y, z, shadow); }
-
-  texture(width, height, draw) {
-    const canvas = document.createElement('canvas');
-    canvas.width = width; canvas.height = height;
-    draw(canvas.getContext('2d'), width, height);
-    const texture = new this.T.CanvasTexture(canvas);
-    texture.colorSpace = this.T.SRGBColorSpace;
-    texture.anisotropy = 4;
-    return texture;
-  }
-
   /* ---- The scene ---- */
   build() {
     const { T } = this;
     this.scene?.traverse((o) => { o.geometry?.dispose(); [].concat(o.material || []).forEach((m) => { m.map?.dispose(); m.dispose(); }); });
     this.scene = new T.Scene();
     this.night = document.documentElement.dataset.bsTheme === 'dark';
+    this.kit = new this.Lorries(T, { night: this.night, logo: this.host.dataset.logo, changed: () => { if (!this.running) this.draw(); } });
     this.narrow = this.host.clientWidth < 560;
     this.gap = this.narrow ? 1.75 : 2.4;
     this.high = this.narrow ? 4.2 : 3.3;
@@ -140,28 +120,28 @@ class RoadChart {
 
   land() {
     const { T, night, edge } = this;
-    const grass = this.material(night ? '#1b2850' : '#dbe7fb');
-    const ground = this.block(60, 0.3, 24, grass, 0, -0.15, 3.4);
+    const grass = this.kit.material(night ? '#1b2850' : '#dbe7fb');
+    const ground = this.kit.block(60, 0.3, 24, grass, 0, -0.15, 3.4);
     ground.castShadow = false;
     this.scene.add(ground);
 
-    const hill = this.material(night ? '#222f5e' : '#c4d4f2');
-    const snow = this.material(night ? '#5d6da6' : '#f4f8ff');
+    const hill = this.kit.material(night ? '#222f5e' : '#c4d4f2');
+    const snow = this.kit.material(night ? '#5d6da6' : '#f4f8ff');
     [[-9, 3.2, 3.4], [-5.6, 2.2, 2.8], [-1.8, 2.9, 3.6], [2.6, 2.1, 3], [6.2, 3.4, 3.8], [10, 2.5, 3.2], [-12.6, 2.4, 3], [13.4, 3, 3.4]].forEach(([x, h, r], i) => {
-      const cone = this.mesh(new T.ConeGeometry(r, h, 5 + (i % 3)), hill, x, h / 2 - 0.05, -6.4 - (i % 2), false);
-      const cap = this.mesh(new T.ConeGeometry(r * 0.3, h * 0.3, 5 + (i % 3)), snow, x, h * 0.85 - 0.02, -6.4 - (i % 2), false);
+      const cone = this.kit.mesh(new T.ConeGeometry(r, h, 5 + (i % 3)), hill, x, h / 2 - 0.05, -6.4 - (i % 2), false);
+      const cap = this.kit.mesh(new T.ConeGeometry(r * 0.3, h * 0.3, 5 + (i % 3)), snow, x, h * 0.85 - 0.02, -6.4 - (i % 2), false);
       cone.rotation.y = cap.rotation.y = i;
       this.scene.add(cone, cap);
     });
 
-    const trunk = this.material('#8a6b4f');
-    const leaf = this.material(night ? '#23604a' : '#4fa873');
+    const trunk = this.kit.material('#8a6b4f');
+    const leaf = this.kit.material(night ? '#23604a' : '#4fa873');
     const spots = [];
     for (let i = 0; i <= this.months.length; i += 1) spots.push(-edge + 0.55 + i * ((2 * edge - 1.1) / this.months.length));
     spots.forEach((x, i) => {
       const size = 0.75 + ((i * 37) % 10) / 22;
       const tree = new T.Group();
-      tree.add(this.block(0.07, 0.24, 0.07, trunk, 0, 0.12, 0), this.mesh(new T.ConeGeometry(0.2, 0.8, 7), leaf, 0, 0.6, 0));
+      tree.add(this.kit.block(0.07, 0.24, 0.07, trunk, 0, 0.12, 0), this.kit.mesh(new T.ConeGeometry(0.2, 0.8, 7), leaf, 0, 0.6, 0));
       tree.scale.setScalar(size);
       tree.position.set(x + (i % 2 ? 0.2 : -0.15), 0, -2.75 - (i % 3) * 0.35);
       this.scene.add(tree);
@@ -169,10 +149,10 @@ class RoadChart {
 
     this.clouds = [];
     if (night) return;
-    const white = this.material('#ffffff');
+    const white = this.kit.material('#ffffff');
     [[-6, 4.9, -6], [0.8, 5.5, -7], [6.8, 4.7, -6]].forEach(([x, y, z]) => {
       const cloud = new T.Group();
-      [[0, 0, 0.42], [0.45, -0.06, 0.32], [-0.45, -0.08, 0.3], [0.15, 0.2, 0.3]].forEach(([cx, cy, r]) => cloud.add(this.mesh(new T.SphereGeometry(r, 10, 8), white, cx, cy, 0, false)));
+      [[0, 0, 0.42], [0.45, -0.06, 0.32], [-0.45, -0.08, 0.3], [0.15, 0.2, 0.3]].forEach(([cx, cy, r]) => cloud.add(this.kit.mesh(new T.SphereGeometry(r, 10, 8), white, cx, cy, 0, false)));
       cloud.scale.y = 0.75;
       cloud.position.set(x, y, z);
       this.clouds.push(cloud);
@@ -219,14 +199,14 @@ class RoadChart {
       geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
       geometry.setIndex(index);
       geometry.computeVertexNormals();
-      const mesh = this.mesh(geometry, material);
+      const mesh = this.kit.mesh(geometry, material);
       mesh.userData.count = index.length;
       this.scene.add(mesh);
       this.roadParts.push(mesh);
       return mesh;
     };
     this.roadParts = [];
-    const lane = this.texture(256, 256, (g, w, h) => {
+    const lane = this.kit.texture(256, 256, (g, w, h) => {
       g.fillStyle = night ? '#2a3350' : '#39434f'; g.fillRect(0, 0, w, h);
       g.fillStyle = '#eef2f6'; g.fillRect(0, 12, w, 9); g.fillRect(0, h - 21, w, 9);
       g.fillStyle = '#ffc21a'; g.fillRect(0, h / 2 - 7, w * 0.55, 14);
@@ -235,21 +215,21 @@ class RoadChart {
     lane.repeat.set(1.35, 1);
     const z = this.roadZ; const half = width / 2;
     strip(z - half, z + half, [0, 0], new T.MeshLambertMaterial({ map: lane, side: T.DoubleSide }));
-    const side = this.material(night ? '#7683b8' : '#9fb0cf', { side: T.DoubleSide });
+    const side = this.kit.material(night ? '#7683b8' : '#9fb0cf', { side: T.DoubleSide });
     strip(z + half, z + half, [0, -thick], side);
     // a rail in the accent colour makes the line of the graph easy to follow
     const rail = new T.MeshBasicMaterial({ color: night ? '#97a3ff' : '#4154f1', side: T.DoubleSide });
     strip(z + half + 0.012, z + half + 0.012, [0.05, -0.035], rail);
 
     this.pillars = [];
-    const concrete = this.material(night ? '#4d5a8c' : '#b9c6de');
+    const concrete = this.kit.material(night ? '#4d5a8c' : '#b9c6de');
     for (let i = 0; i < this.xs.length; i += 1) {
       const next = i + 1 < this.xs.length ? (this.xs[i] + this.xs[i + 1]) / 2 : null;
       [this.xs[i], next].forEach((x) => {
         if (x === null) return;
         const h = this.height(x) - 0.05;
         if (h < 0.2) return;
-        const pillar = this.mesh(new T.CylinderGeometry(0.085, 0.11, 1, 10), concrete, x, h / 2, z);
+        const pillar = this.kit.mesh(new T.CylinderGeometry(0.085, 0.11, 1, 10), concrete, x, h / 2, z);
         pillar.scale.y = h;
         this.pillars.push(pillar);
         this.scene.add(pillar);
@@ -259,7 +239,7 @@ class RoadChart {
 
   makeStacks(tallest) {
     const { T, night } = this;
-    const ribs = this.texture(256, 64, (g, w, h) => {
+    const ribs = this.kit.texture(256, 64, (g, w, h) => {
       g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
       for (let x = 0; x < w; x += 16) { g.fillStyle = 'rgba(0,0,0,.13)'; g.fillRect(x, 0, 5, h); g.fillStyle = 'rgba(0,0,0,.05)'; g.fillRect(x + 5, 0, 3, h); }
       g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(0, 0, w, 4); g.fillRect(0, h - 4, w, 4); g.fillRect(0, 0, 7, h); g.fillRect(w - 7, 0, 7, h);
@@ -269,7 +249,7 @@ class RoadChart {
     const width = this.narrow ? 1.02 : 1.3;
     const depth = 0.72;
     const geometry = new T.BoxGeometry(1, 1, 1);
-    const pole = this.material(night ? '#aab6e0' : '#7d8cab');
+    const pole = this.kit.material(night ? '#aab6e0' : '#7d8cab');
     const board = new T.MeshBasicMaterial({ color: '#4154f1' });
     this.stacks = this.months.map((month, i) => {
       const group = new T.Group();
@@ -281,7 +261,7 @@ class RoadChart {
         while (left > 0) {
           const size = Math.min(unit, left);
           const h = (size / tallest) * this.high;
-          const crate = this.mesh(geometry, this.material(colour, { map: ribs }), 0, y + h / 2, 0);
+          const crate = this.kit.mesh(geometry, this.kit.material(colour, { map: ribs }), 0, y + h / 2, 0);
           crate.scale.set(width, Math.max(h - 0.035, 0.03), depth);
           crate.userData = { y: y + h / 2, tone: colour };
           group.add(crate);
@@ -293,7 +273,7 @@ class RoadChart {
       // the total hangs over the road like a motorway sign
       const sign = new T.Group();
       const top = this.hs[i] + 1.32;
-      sign.add(this.block(0.05, 1.34, 0.05, pole, -0.44, top - 0.61, this.roadZ - 0.66), this.block(0.05, 1.34, 0.05, pole, 0.44, top - 0.61, this.roadZ - 0.66), this.block(1.02, 0.5, 0.07, board, 0, top, this.roadZ - 0.6));
+      sign.add(this.kit.block(0.05, 1.34, 0.05, pole, -0.44, top - 0.61, this.roadZ - 0.66), this.kit.block(0.05, 1.34, 0.05, pole, 0.44, top - 0.61, this.roadZ - 0.66), this.kit.block(1.02, 0.5, 0.07, board, 0, top, this.roadZ - 0.6));
       group.add(sign);
       this.scene.add(group);
       return { group, parts, sign, top, lift: 0 };
@@ -301,81 +281,11 @@ class RoadChart {
   }
 
   /* ---- Trucks ---- */
-  wheels(group, xs, radius, width) {
-    const { T } = this;
-    const tyre = this.material('#1c222c'); const rim = this.material('#d5dbe6');
-    const round = new T.CylinderGeometry(radius, radius, 0.09, 16); const hub = new T.CylinderGeometry(radius * 0.5, radius * 0.5, 0.1, 6);
-    xs.forEach((x) => [-1, 1].forEach((sideways) => {
-      const wheel = new T.Group();
-      const a = this.mesh(round, tyre); const b = this.mesh(hub, rim);
-      a.rotation.x = b.rotation.x = Math.PI / 2;
-      wheel.add(a, b);
-      wheel.position.set(x, radius, sideways * (width / 2 - 0.03));
-      group.add(wheel);
-      this.rolling.push({ wheel, radius });
-    }));
-  }
-
-  cab(colour, x, tall) {
-    const { T } = this;
-    const cab = new T.Group();
-    const paint = this.material(colour); const glass = this.material('#1d3a63'); const dark = this.material('#2a323f');
-    cab.add(
-      this.block(0.36, tall, 0.46, paint, 0, 0.13 + tall / 2, 0),
-      this.block(0.02, tall * 0.4, 0.4, glass, 0.182, 0.13 + tall * 0.68, 0),
-      this.block(0.17, tall * 0.32, 0.47, glass, 0.06, 0.13 + tall * 0.7, 0),
-      this.block(0.05, 0.1, 0.48, dark, 0.19, 0.15, 0),
-      this.block(0.02, 0.1, 0.3, dark, 0.182, 0.27, 0),
-    );
-    const lamp = new T.MeshBasicMaterial({ color: this.night ? '#fff6d0' : '#ffffff' });
-    [-0.17, 0.17].forEach((z) => cab.add(this.block(0.03, 0.05, 0.08, lamp, 0.205, 0.21, z, false)));
-    if (this.night) { // a soft beam instead of a real spotlight: the same look, much cheaper
-      const beam = this.mesh(new T.ConeGeometry(0.2, 0.95, 20, 1, true), new T.MeshBasicMaterial({ color: '#ffe9a8', transparent: true, opacity: 0.17, depthWrite: false, side: T.DoubleSide }), 0.69, 0.17, 0, false);
-      beam.rotation.z = Math.PI / 2;
-      cab.add(beam);
-    }
-    cab.position.x = x;
-    return cab;
-  }
-
   makeTrucks() {
-    const { T } = this;
-    this.rolling = [];
-    const brand = '#22376b';
-    const logo = this.texture(1024, 330, (g, w, h) => { g.fillStyle = brand; g.fillRect(0, 0, w, h); });
-    const image = new Image();
-    image.onload = () => {
-      const g = logo.image.getContext('2d');
-      g.drawImage(image, 280, 24, 463, 282);
-      g.fillStyle = '#e8a660'; g.fillRect(0, 0, 210, 18); g.fillRect(0, 312, 210, 18); g.fillRect(814, 0, 210, 18); g.fillRect(814, 312, 210, 18);
-      logo.needsUpdate = true;
-      if (!this.running) this.draw();
-    };
-    image.src = this.host.dataset.logo;
-
-    const chassis = this.material('#2a323f');
-    // 1. the Road Star lorry: a tractor and a trailer that bends over every hill
-    const tractor = new T.Group();
-    tractor.add(this.block(0.72, 0.06, 0.3, chassis, 0, 0.14, 0), this.cab('#f4f6fb', 0.2, 0.5), this.block(0.3, 0.12, 0.42, this.material('#e8a660'), 0.17, 0.68, 0));
-    this.wheels(tractor, [0.22, -0.22], 0.105, 0.48);
-    const trailer = new T.Group();
-    const plain = this.material(brand);
-    const sided = new T.MeshLambertMaterial({ map: logo });
-    trailer.add(this.mesh(new T.BoxGeometry(1.5, 0.54, 0.5), [plain, plain, this.material('#2f4785'), plain, sided, sided], 0, 0.49, 0), this.block(1.4, 0.05, 0.3, chassis, 0, 0.19, 0));
-    this.wheels(trailer, [-0.32, -0.55], 0.105, 0.48);
-    // 2. a tipper with a load of sand
-    const tipper = new T.Group();
-    const orange = this.material('#f08a24');
-    const sand = this.mesh(new T.SphereGeometry(0.3, 12, 8), this.material('#d9b777'), -0.2, 0.52, 0);
-    sand.scale.set(1.25, 0.55, 0.72);
-    tipper.add(this.block(1.05, 0.06, 0.3, chassis, 0, 0.14, 0), this.cab('#f08a24', 0.4, 0.44), this.block(0.8, 0.32, 0.48, orange, -0.2, 0.37, 0), sand, this.block(0.84, 0.04, 0.5, this.material('#c96d10'), -0.2, 0.53, 0));
-    this.wheels(tipper, [0.4, -0.15, -0.4], 0.105, 0.48);
-    // 3. a small flatbed carrying boxes
-    const flat = new T.Group();
-    const wood = this.material('#c79b62');
-    flat.add(this.block(1, 0.06, 0.3, chassis, 0, 0.14, 0), this.cab('#2fa36b', 0.36, 0.4), this.block(0.74, 0.05, 0.48, this.material('#e8ecf4'), -0.18, 0.24, 0), this.block(0.26, 0.24, 0.3, wood, -0.36, 0.38, 0), this.block(0.24, 0.17, 0.34, wood, -0.04, 0.35, 0));
-    this.wheels(flat, [0.36, -0.32], 0.095, 0.48);
-
+    const { T, kit } = this;
+    // the trailer bends over every hill
+    const { tractor, trailer } = kit.roadStar();
+    const tipper = kit.tipper(); const flat = kit.flatbed();
     const size = this.narrow ? 0.92 : 1.12;
     const near = this.roadZ + 0.29; const far = this.roadZ - 0.29;
     this.trucks = [
@@ -394,7 +304,7 @@ class RoadChart {
     this.timetable();
 
     this.puffs = Array.from({ length: 14 }, () => {
-      const puff = this.mesh(new T.SphereGeometry(0.07, 8, 6), new T.MeshBasicMaterial({ color: this.night ? '#8d99c9' : '#9aa7bf', transparent: true, opacity: 0, depthWrite: false }), 0, -5, 0, false);
+      const puff = this.kit.mesh(new T.SphereGeometry(0.07, 8, 6), new T.MeshBasicMaterial({ color: this.night ? '#8d99c9' : '#9aa7bf', transparent: true, opacity: 0, depthWrite: false }), 0, -5, 0, false);
       puff.userData.age = 9;
       this.scene.add(puff);
       return puff;
@@ -466,7 +376,7 @@ class RoadChart {
       else truck.spin = 0;
     });
     const spin = this.trucks[0].spin;
-    this.rolling.forEach(({ wheel, radius }) => { wheel.rotation.z -= spin / radius; });
+    this.kit.rolling.forEach(({ wheel, radius }) => { wheel.rotation.z -= spin / radius; });
 
     this.puffIn -= dt;
     if (this.puffIn <= 0) {

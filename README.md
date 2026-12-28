@@ -175,13 +175,16 @@ stopped the site because nobody uses it, that happens at the next visit to any p
 | `static/roadstar/js/client-lookup.js` | Fills the client fields on all forms |
 | `static/roadstar/js/editor.js` | The clause editor |
 | `static/roadstar/js/road-chart.js` | The 3D chart on the home page. It uses `vendor/three/`, a small build of three.js. Without 3D support the page shows plain columns |
+| `static/roadstar/js/gate-truck.js` | The 3D lorry on the sign-in page. The form works without it |
+| `static/roadstar/js/lorries.js` | The 3D lorry models used by the two files above |
 | `static/roadstar/js/road-truck.js` | The lorry on the contract page |
 | `static/roadstar/img/logo.svg` | The Road Star logo |
 | `users/templates/users/layout.html` | The frame of every page: menu, search, messages |
 | `users/listing.py` | Paging, date filters and Excel export of the lists |
 | `passenger_wsgi.py`, `tmp/restart.txt` | Start and restart the application under Passenger |
 
-Superusers also see **Yangi foydalanuvchi** (add a staff member) and **Admin panel** in the menu.
+Superusers find **Yangi foydalanuvchi** (add a staff member) and **Admin panel** in the menu under their name, at the
+top right.
 
 ## Things to know before changing the code
 
