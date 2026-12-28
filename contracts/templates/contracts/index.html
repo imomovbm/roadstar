@@ -46,7 +46,7 @@
 
 <div class="card" data-live>
   {% if page.object_list %}
-  <table class="data">
+  <table class="data data-wide">
     <thead>
       <tr><th>Raqami</th><th>Mijoz</th><th>INN</th><th>Telefon</th><th>Sana</th><th>Holati</th><th class="end">Summa, so'm</th></tr>
     </thead>
@@ -63,7 +63,7 @@
       </tr>
       {% endfor %}
     </tbody>
-    <tfoot><tr><td colspan="6">Jami {{ page.paginator.count|money }} ta shartnoma</td><td class="end num nowrap">{{ summ|money }}</td></tr></tfoot>
+    <tfoot><tr><td colspan="3">Jami {{ page.paginator.count|money }} ta shartnoma</td><td></td><td colspan="2"></td><td class="end num nowrap">{{ summ|money }}</td></tr></tfoot>
   </table>
   {% include "users/_pager.html" %}
   {% elif is_filtered %}
