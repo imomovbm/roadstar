@@ -6,6 +6,8 @@
  *   seconds  how long that takes
  *   drives   how far the wheels roll meanwhile
  *   size     length of the thing, so that the camera can fit it
+ *   high     for a thing that rises while it works: how much higher the camera looks
+ *   turn     the side to look at while it works, for things that are seen best from there
  */
 const PI = Math.PI;
 const wave = (t) => (1 - Math.cos(t * 2 * PI)) / 2; // 0, up to 1, back to 0
@@ -130,7 +132,7 @@ export const models = {
     const heap = kit.mesh(new kit.T.ConeGeometry(0.26, 0.22, 18), kit.material('#d9b777'), -0.86, 0.01, 0);
     heap.scale.setScalar(0.001);
     body.add(bed, heap);
-    return { body, size: 1.35, seconds: 3.6, drives: 0,
+    return { body, size: 1.5, high: 0.16, seconds: 3.6, drives: 0,
       act: (t) => {
         const up = hold(t, 0, 0.3, 0.62, 0.88);
         const gone = hold(t, 0.22, 0.5, 0.9, 1);
