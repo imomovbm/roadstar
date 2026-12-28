@@ -271,6 +271,29 @@
         </div>
         </div>
     </section>
+    {% if notifications %}
+    <section class="section">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Mijozga yuborilgan xabarlar</h5>
+                {% for n in notifications %}
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="badge {% if n.status == 'sent' %}bg-success{% elif n.status == 'failed' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ n.get_status_display }}</span>
+                    <span>{{ n.get_channel_display }}: {{ n.recipient }}</span>
+                    {% if n.sent_at %}<small class="text-muted">{{ n.sent_at|date:"d.m.Y H:i" }}</small>{% endif %}
+                    {% if n.last_error %}<small class="text-danger">{{ n.last_error }}</small>{% endif %}
+                    {% if n.status == 'failed' %}
+                    <form action="{% url 'contracts:resend_notification' n.pk %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-primary">Qayta yuborish</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
     <section class="section">
         <div class="row">
             <div class="col-lg-12">
@@ -347,14 +370,14 @@
                                         {% with total=s.cost|multiply:s.amount %}
                                         <td>{{ total|divide:1.12|spaced_float:2 }}</td>
                                         <td>12%</td>
-                                        <td>{{ total|multiply:0.12|spaced_float:2 }}</td>
+                                        <td>{{ total|divide:1.12|multiply:0.12|spaced_float:2 }}</td>
                                         <td>{{ total|spaced_float:2 }}</td>
                                         {% endwith %}
                                     </tr>
                                     {% endfor %}
                                     {% else %}
                                     <tr>
-                                        <td colspan="7">Харидлар мавжуд эмас</td>
+                                        <td colspan="11">Харидлар мавжуд эмас</td>
                                     </tr>
                                     {% endif %}
                                 </tbody>
@@ -368,7 +391,7 @@
                                         <th></th>
                                         <th></th>
                                         <th>{{ contract.summ|divide:1.12|spaced_float:2 }}</th>
-                                        <th colspan="2">{{ contract.summ|multiply:0.12|spaced_float:2 }}</th>
+                                        <th colspan="2">{{ contract.summ|divide:1.12|multiply:0.12|spaced_float:2 }}</th>
                                         <th>{{ contract.summ|spaced_float:2 }}</th>
                                     </tr>
                                 </tfoot>
@@ -492,13 +515,13 @@
                                     {% endif %}
                                 </div>
                                 <div>
-                                    {% if contract.canceled %}
+                                    {% if contract.canceled and contract.is_public and contract.public_token %}
                                     <a href="{% url 'contracts:canceled_pdf' contract.public_token %}">
                                         <button type="button" class="btn btn-danger">
                             <i class="bi bi-download"></i> PDF
                           </button>
                                     </a>
-                                    {% elif contract.is_public and contract.public_token %}
+                                    {% elif contract.is_public and contract.public_token and not contract.canceled %}
                                     <a href="{% url 'contracts:pdf' contract.public_token %}">
                                         <button type="button" class="btn btn-danger">
                                             <i class="bi bi-download"></i> PDF

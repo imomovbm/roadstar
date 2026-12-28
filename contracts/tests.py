@@ -1,3 +1,356 @@
-from django.test import TestCase
+import smtplib
+import threading
+from datetime import timedelta
+from unittest.mock import patch
 
-# Create your tests here.
+from django.contrib.auth.models import User
+from django.core import mail
+from django.core.management import call_command
+from django.db import DatabaseError, connection
+from django.test import TestCase, TransactionTestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+from eskiz_sms.exceptions import HTTPError
+
+from contracts import notifications
+from contracts.models import ActivityLog, Agreement, ContractContext, ContractNew, Notification
+from contracts.services import parse_decimal
+from contracts.utils import num_to_uz_cyrillic_text, simplify_html
+from products.models import Mahsulot
+from users.models import Client_company, Client_Person, Department, UserProfile
+
+
+class Fixtures:
+    def setUp(self):
+        self.department = Department.objects.create(
+            department_name='"ROADSTAR" MCHJ', tin_number='300000000', category='1',
+            email='dep@example.com', app_password='secret', head_of_company='Direktor',
+        )
+        self.user = User.objects.create_user('operator', password='pass')
+        UserProfile.objects.create(user=self.user, role='moder', department=self.department)
+        Mahsulot.objects.create(pk=1, item_name='Xizmat', category='1')
+        self.product = Mahsulot.objects.create(
+            pk=2, item_name='Damas <2024> & Labo', category='1', measurement='1', default_cost=1000,
+        )
+        self.client.force_login(self.user)
+
+    def form(self, **changes):
+        data = {
+            'client_id': '', 'tin_number': '123456789', 'client_name': '"A&B" <MCHJ>',
+            'address': 'Buxoro', 'account_number': '2020', 'bank_address': 'Bank', 'mfo': '00123',
+            'phone_number': '+998901234567', 'email': 'client@example.com',
+            'head_of_company': 'Rahbar', 'manager': 'Menejer', 'is_public': 'true',
+            'product[]': ['2', '2'], 'cost[]': ['1000000', '2 500 000'], 'amount[]': ['2', '1'],
+        }
+        data.update(changes)
+        return data
+
+    def create(self, kind='company', **changes):
+        response = self.client.post(reverse(f'contracts:create_contract_{kind}'), self.form(**changes))
+        self.assertEqual(response.status_code, 302)
+        return ContractNew.objects.order_by('-pk').first()
+
+    def detail(self, contract):
+        return self.client.get(reverse('contracts:detail', args=[contract.pk]))
+
+
+@override_settings(NOTIFICATIONS_BACKGROUND=False, ESKIZ_EMAIL='e', ESKIZ_PASSWORD='p')
+class ContractCreationTests(Fixtures, TestCase):
+    def test_creation_saves_everything_without_touching_the_network(self):
+        with patch('contracts.notifications._send_email') as email, \
+             patch('contracts.notifications.EskizSMS') as eskiz:
+            contract = self.create()
+        email.assert_not_called()
+        eskiz.assert_not_called()
+        self.assertEqual((contract.code, contract.summ), ('1', 4500000))
+        self.assertEqual(contract.contract_items.count(), 2)
+        self.assertTrue(contract.public_token)
+        self.assertEqual(ActivityLog.objects.get().event, 'create')
+        self.assertEqual(
+            list(contract.notifications.order_by('pk').values_list('channel', 'recipient', 'status')),
+            [('email', 'client@example.com', 'pending'), ('sms', '+998901234567', 'pending')],
+        )
+        sms = contract.notifications.get(channel='sms').body
+        self.assertIn("summasi 4,500,000 so'm 1-raqamli shartnoma imzolash uchun Didox orqali yuborildi.", sms)
+        self.assertIn(f'/contracts/public-pdf/{contract.public_token}/', sms)
+
+    def test_contract_survives_a_broken_queue(self):
+        with patch.object(Notification.objects, 'bulk_create', side_effect=DatabaseError), \
+             self.assertLogs('contracts.notifications', 'ERROR'):
+            contract = self.create()
+        self.assertEqual(contract.contract_items.count(), 2)
+
+    def test_numbers_continue_even_after_a_non_numeric_code(self):
+        ContractNew.objects.create(partner=self.department, code='41/AB')
+        self.assertEqual(self.create().code, '42')
+
+    def test_yatt_keeps_pinfl_and_passport(self):
+        page = self.client.get(reverse('contracts:create_contract_yatt'))
+        self.assertContains(page, f'action="{reverse("contracts:create_contract_yatt")}"')
+        # This client was saved earlier through the company page, without PINFL.
+        old = Client_company.objects.create(tin_number='123456789')
+        contract = self.create('yatt', pinfl_number='12345678901234', passport_series='AB1234567')
+        self.assertEqual(contract.client_company, old)
+        old.refresh_from_db()
+        self.assertEqual(old.pinfl_number_if_yatt, '12345678901234')
+        self.assertEqual(old.passport_series_number_if_yatt, 'AB1234567')
+
+    def test_two_yatt_without_inn(self):
+        for pinfl in ('12345678901234', '22345678901234'):
+            self.create('yatt', pinfl_number=pinfl, tin_number='')
+        self.assertEqual(Client_company.objects.filter(tin_number=None).count(), 2)
+
+    def test_stale_client_id_does_not_overwrite_another_client(self):
+        other = Client_company.objects.create(tin_number='999999999', client_name='Boshqa')
+        contract = self.create(client_id=other.pk)
+        other.refresh_from_db()
+        self.assertEqual(other.client_name, 'Boshqa')
+        self.assertNotEqual(contract.client_company, other)
+
+    def test_person_contract(self):
+        contract = self.create('person', pinfl_number='12345678901234', passport_number='AA1234567')
+        self.assertEqual(contract.client_person.pinfl, '12345678901234')
+        self.assertEqual(self.create('person', pinfl_number='12345678901234').client_person, contract.client_person)
+
+    def test_invalid_data_shows_a_message_and_saves_nothing(self):
+        Client_company.objects.create(tin_number='123456789')
+        first = Client_company.objects.create(pinfl_number_if_yatt='12345678901234', tin_number='5')
+        response = self.client.post(
+            reverse('contracts:create_contract_yatt'),
+            self.form(pinfl_number='12345678901234', client_id=first.pk), follow=True,
+        )
+        self.assertContains(response, 'alert-danger')
+        self.assertFalse(ContractNew.objects.exists())
+
+    def test_edit_replaces_items(self):
+        contract = self.create()
+        self.client.post(reverse('contracts:edit_contract_company', args=[contract.pk]), self.form(
+            client_id='', **{'product[]': ['2'], 'cost[]': ['10'], 'amount[]': ['3']}))
+        contract.refresh_from_db()
+        self.assertEqual((contract.summ, contract.contract_items.count()), (30, 1))
+        self.assertIsNotNone(contract.client_company)
+
+    def test_user_without_department_is_sent_to_choose_one(self):
+        UserProfile.objects.update(department=None)
+        for name in ('contracts:index', 'contracts:create_contract_company', 'products:index'):
+            self.assertRedirects(self.client.get(reverse(name)), reverse('users:choose_department'))
+
+
+@override_settings(NOTIFICATIONS_BACKGROUND=False, ESKIZ_EMAIL='e', ESKIZ_PASSWORD='p')
+class DeliveryTests(Fixtures, TestCase):
+    def test_cron_command_sends_email_with_pdf_and_sms(self):
+        contract = self.create()
+        with patch('contracts.notifications.EskizSMS') as eskiz:
+            call_command('send_notifications', verbosity=0)
+            call_command('send_notifications', verbosity=0)  # nothing is sent twice
+        eskiz.return_value.send_sms.assert_called_once()
+        self.assertEqual(len(mail.outbox), 1)
+        name, content, mimetype = mail.outbox[0].attachments[0]
+        self.assertTrue(content.startswith(b'%PDF'))
+        self.assertEqual(mail.outbox[0].from_email, 'dep@example.com')
+        self.assertEqual(set(contract.notifications.values_list('status', flat=True)), {'sent'})
+
+    def test_provider_errors_are_retried_then_given_up(self):
+        contract = self.create(email='')
+        with patch('contracts.notifications.EskizSMS') as eskiz, self.assertLogs('contracts.notifications'):
+            eskiz.return_value.send_sms.side_effect = HTTPError(message='timeout')
+            self.assertEqual(notifications.deliver_due(), (0, 1))
+            sms = contract.notifications.get()
+            self.assertEqual((sms.status, sms.attempts), ('pending', 1))
+            self.assertGreater(sms.next_attempt_at, timezone.now())
+            self.assertEqual(notifications.deliver_due(), (0, 0))  # not due yet
+            for _ in range(notifications.MAX_ATTEMPTS - 1):
+                Notification.objects.update(next_attempt_at=timezone.now())
+                notifications.deliver_due()
+        sms.refresh_from_db()
+        self.assertEqual((sms.status, sms.attempts), ('failed', 5))
+
+    def test_one_failure_does_not_stop_the_others(self):
+        contract = self.create()
+        with patch('contracts.notifications.EskizSMS'), self.assertLogs('contracts.notifications'), \
+             patch('contracts.notifications.EmailMessage.send', side_effect=smtplib.SMTPAuthenticationError(535, b'no')):
+            self.assertEqual(notifications.deliver_due(), (1, 1))
+        self.assertEqual(contract.notifications.get(channel='email').status, 'pending')
+
+    def test_department_without_email_fails_clearly_and_can_be_resent(self):
+        Department.objects.update(email=None)
+        contract = self.create(phone_number='')
+        with self.assertLogs('contracts.notifications'):
+            notifications.deliver_due()
+        email = contract.notifications.get()
+        self.assertEqual((email.status, email.attempts), ('failed', 1))
+        url = reverse('contracts:resend_notification', args=[email.pk])
+        self.assertContains(self.detail(contract), url)
+
+        Department.objects.update(email='dep@example.com')
+        Client_company.objects.update(email='corrected@example.com')
+        self.client.post(url)
+        notifications.deliver_due()
+        self.assertEqual(mail.outbox[0].to, ['corrected@example.com'])
+
+    def test_message_of_a_stopped_process_is_recovered(self):
+        self.create(phone_number='')
+        Notification.objects.update(status='sending', attempts=1, locked_at=timezone.now())
+        self.assertEqual(notifications.deliver_due(), (0, 0))
+        Notification.objects.update(locked_at=timezone.now() - timedelta(minutes=11))
+        self.assertEqual(notifications.deliver_due(), (1, 0))
+
+    def test_deleted_contract_is_not_sent(self):
+        contract = self.create(phone_number='')
+        ContractNew.objects.update(deleted=True)
+        with self.assertLogs('contracts.notifications'):
+            notifications.deliver_due()
+        self.assertEqual(contract.notifications.get().status, 'failed')
+        self.assertFalse(mail.outbox)
+
+    def test_missing_sms_key(self):
+        contract = self.create(email='')
+        with override_settings(ESKIZ_PASSWORD=''), self.assertLogs('contracts.notifications'):
+            notifications.deliver_due()
+        self.assertIn('ESKIZ_PASSWORD', contract.notifications.get().last_error)
+
+
+@override_settings(ESKIZ_EMAIL='e', ESKIZ_PASSWORD='p')
+class ConcurrencyTests(Fixtures, TransactionTestCase):
+    def in_threads(self, target, count):
+        errors = []
+
+        def run(i):
+            try:
+                target(i)
+            except Exception as exc:
+                errors.append(exc)
+            finally:
+                connection.close()
+        threads = [threading.Thread(target=run, args=(i,)) for i in range(count)]
+        [t.start() for t in threads]
+        [t.join() for t in threads]
+        self.assertEqual(errors, [])
+
+    @override_settings(NOTIFICATIONS_BACKGROUND=True)
+    def test_background_thread_sends_after_commit(self):
+        with patch('contracts.notifications.EskizSMS') as eskiz:
+            self.create()
+            [t.join(20) for t in threading.enumerate() if t.name == 'notifications']
+        eskiz.return_value.send_sms.assert_called_once()
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(Notification.objects.filter(status='sent').count(), 2)
+
+    @override_settings(NOTIFICATIONS_BACKGROUND=False)
+    def test_simultaneous_contracts_get_different_numbers(self):
+        from contracts.services import create_contract
+        from django.http import QueryDict
+
+        def create(i):
+            post = QueryDict(mutable=True)
+            for key, value in self.form(tin_number=str(100000000 + i)).items():
+                post.setlist(key, value if isinstance(value, list) else [value])
+            create_contract(self.user, self.department, post, 'company')
+        self.in_threads(create, 8)
+        codes = sorted(int(c) for c in ContractNew.objects.values_list('code', flat=True))
+        self.assertEqual(codes, list(range(1, 9)))
+
+    @override_settings(NOTIFICATIONS_BACKGROUND=False)
+    def test_two_workers_never_send_the_same_message(self):
+        for i in range(6):
+            self.create(email='', tin_number=str(100000000 + i))
+        with patch('contracts.notifications.EskizSMS') as eskiz:
+            self.in_threads(lambda i: notifications.deliver_due(), 4)
+        self.assertEqual(eskiz.return_value.send_sms.call_count, 6)
+
+
+@override_settings(NOTIFICATIONS_BACKGROUND=False)
+class PageTests(Fixtures, TestCase):
+    def test_vat_on_page_matches_pdf(self):
+        contract = self.create(**{'product[]': ['2'], 'cost[]': ['1120'], 'amount[]': ['1']})
+        self.assertContains(self.detail(contract), '120.00')
+        self.assertNotContains(self.detail(contract), '134.40')
+
+    def test_cancelled_contract_without_qr_opens(self):
+        contract = self.create(is_public='')
+        self.client.post(reverse('contracts:cancel', args=[contract.pk]))
+        self.assertEqual(self.detail(contract).status_code, 200)
+        self.assertEqual(contract.notifications.filter(body__contains='bekor qilindi').count(), 1)
+        response = self.client.post(reverse('contracts:cancel', args=[contract.pk]), follow=True)
+        self.assertContains(response, 'alert-danger')
+
+    def test_close_works_without_a_client(self):
+        contract = ContractNew.objects.create(partner=self.department, code='1', summ=1)
+        self.client.post(reverse('contracts:close', args=[contract.pk]))
+        contract.refresh_from_db()
+        self.assertTrue(contract.done_deal)
+
+    def test_closing_a_deleted_contract(self):
+        contract = ContractNew.objects.create(partner=self.department, code='1', deleted=True)
+        response = self.client.post(reverse('contracts:close', args=[contract.pk]))
+        self.assertRedirects(response, reverse('contracts:index'))
+
+    def test_documents_accept_any_editor_markup(self):
+        contract = self.create()
+        ContractContext.objects.create(
+            contract=contract, paragraph_number=2, key='text', value=1,
+            paragraph_text='<div class="x">Bir&nbsp;<span style="a">ikki <b>uch</div> R&D < 5 <i>x<br>',
+        )
+        agreement = Agreement.objects.create(contract=contract, code=1, is_public=True)
+        token = contract.public_token
+        urls = [
+            reverse('contracts:pdf', args=[token]),
+            reverse('contracts:docx', args=[token]),
+            reverse('contracts:canceled_pdf', args=[token]),
+            reverse('contracts:agreement_pdf', args=[token, agreement.pk]),
+        ]
+        for url in urls:
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200, url)
+            self.assertTrue(response['Content-Disposition'].startswith('attachment; filename'), url)
+
+    def test_missing_agreement_is_404(self):
+        contract = self.create()
+        for name, args in (('additional', [contract.pk, 99]), ('public_agreement', [contract.pk, 99]),
+                           ('agreement_pdf', [contract.public_token, 99]),
+                           ('public_agreement_pdf_view', [contract.public_token, 99])):
+            self.assertEqual(self.client.get(reverse(f'contracts:{name}', args=args)).status_code, 404)
+
+    def test_public_pdf_needs_no_login(self):
+        contract = self.create()
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse('contracts:public_contract_pdf', args=[contract.public_token])).status_code, 200)
+
+    def test_list_query_count_does_not_grow(self):
+        for i in range(10):
+            self.create(tin_number=str(100000000 + i))
+        with self.assertNumQueries(4):
+            self.client.get(reverse('contracts:index'))
+
+    def test_every_page_opens(self):
+        contract = self.create()
+        self.create('person', pinfl_number='12345678901234')
+        company, person = Client_company.objects.get(), Client_Person.objects.get()
+        pages = [
+            ('users:index', []), ('users:departments', []), ('users:client_company', []),
+            ('users:client_person', []), ('users:create_client_yatt', []), ('users:user_profile', []),
+            ('users:edit_client_company', [company.pk]), ('users:edit_client_person', [person.pk]),
+            ('users:edit_department', [self.department.pk]), ('users:choose_department', []),
+            ('products:index', []), ('products:create', []), ('products:edit', [2]), ('sms_gate:index', []),
+            ('contracts:index', []), ('contracts:detail', [contract.pk]), ('contracts:context', [contract.pk]),
+            ('contracts:context_text', [contract.pk, 2]), ('contracts:new_context', [contract.pk]),
+            ('contracts:create_contract_company', []), ('contracts:create_contract_yatt', []),
+            ('contracts:create_contract_person', []), ('contracts:edit_contract_company', [contract.pk]),
+        ]
+        for name, args in pages:
+            self.assertEqual(self.client.get(reverse(name, args=args)).status_code, 200, name)
+
+
+class HelperTests(TestCase):
+    def test_parse_decimal(self):
+        for text, expected in [('1000', 1000), ('1 000 000', 1000000), ('1,000,000', 1000000),
+                               ('1000,50', 0), ('', 0), ('NaN', 0), ('abc', 0)]:
+            self.assertEqual(parse_decimal(text), expected, text)
+
+    def test_simplify_html(self):
+        self.assertEqual(simplify_html('<b>a<b>b</b></b><i>c</i>&nbsp;& <br><strong>d'),
+                         '<b>ab</b>c\xa0&amp; <br/><b>d</b>')
+
+    def test_amount_in_words(self):
+        self.assertEqual(num_to_uz_cyrillic_text(1100000), 'бир миллион юз минг')
+        self.assertEqual(num_to_uz_cyrillic_text(2000000000000), 'икки триллион')
