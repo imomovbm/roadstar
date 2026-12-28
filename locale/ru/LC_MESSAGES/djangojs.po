@@ -2,6 +2,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 20:13+0500\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -141,3 +143,123 @@ msgstr "Все введённые данные будут удалены."
 
 msgid "Tozalash"
 msgstr "Очистить"
+
+#, javascript-format
+msgid "%s-bo'lim sarlavhasi"
+msgstr "Заголовок раздела %s"
+
+#, javascript-format
+msgid "%s-band matni"
+msgstr "Текст пункта %s"
+
+#, javascript-format
+msgid "%s-band"
+msgstr "Пункт %s"
+
+msgid "{point} matnida %(old)s-band yozilgan, u endi %(now)s-band."
+msgstr "{point}: в тексте указан пункт %(old)s, теперь это пункт %(now)s."
+
+msgid "{point} matnida %(old)s-band yozilgan, u o'chirilgan."
+msgstr "{point}: в тексте указан пункт %(old)s, он удалён."
+
+msgid "Raqamlarni yangilash"
+msgstr "Обновить номера"
+
+msgid "Matn ichidagi band raqamlarini tekshiring"
+msgstr "Проверьте номера пунктов в тексте"
+
+#, javascript-format
+msgid "%s ta joyda band raqami yangilandi."
+msgstr "Обновлено номеров: %s."
+
+#, javascript-format
+msgid "%s-band qo'shildi."
+msgstr "Пункт %s добавлен."
+
+msgid "Qaytarish"
+msgstr "Вернуть"
+
+#, javascript-format
+msgid "Bu endi %s-band."
+msgstr "Теперь это пункт %s."
+
+#, javascript-format
+msgid "Bu endi %s-bo'lim."
+msgstr "Теперь это раздел %s."
+
+#, javascript-format
+msgid "%s-band o'chirildi."
+msgstr "Пункт %s удалён."
+
+#, javascript-format
+msgid "%s-bo'lim o'chirildi."
+msgstr "Раздел %s удалён."
+
+#, javascript-format
+msgid "%s-band standart matnga qaytarildi."
+msgstr "Пункт %s возвращён к стандартному тексту."
+
+msgid "Standart matnga qaytarilsinmi?"
+msgstr "Вернуть стандартный текст?"
+
+msgid "Hamma bo'lim va band standart shartnomadagidek bo'ladi. “Saqlash” tugmasini bosmaguningizcha shartnoma o'zgarmaydi."
+msgstr "Все разделы и пункты станут как в стандартном договоре. Договор не изменится, пока вы не нажмёте «Сохранить»."
+
+msgid "Tizimga qayta kiring. Matnni yo'qotmaslik uchun buni yangi oynada qiling."
+msgstr "Войдите в систему ещё раз. Сделайте это в новом окне, чтобы не потерять текст."
+
+msgid "Server javob bermadi. Internetni tekshiring."
+msgstr "Сервер не ответил. Проверьте интернет."
+
+msgid "Band bo'sh, avval matn yozing."
+msgstr "Пункт пуст, сначала напишите текст."
+
+msgid "Tayyor bandlarga saqlandi. Uni boshqa shartnomaga ham qo'shishingiz mumkin."
+msgstr "Сохранено в готовые пункты. Его можно добавить и в другой договор."
+
+msgid "Ro'yxatdan o'chirish"
+msgstr "Удалить из списка"
+
+msgid "O'chirilsinmi?"
+msgstr "Удалить?"
+
+msgid "O'chirib bo'lmadi. Qayta urinib ko'ring."
+msgstr "Не удалось удалить. Попробуйте ещё раз."
+
+msgid "Saqlangan bandlar"
+msgstr "Сохранённые пункты"
+
+msgid "Shartnomadan olib tashlangan standart bandlar"
+msgstr "Стандартные пункты, которых нет в договоре"
+
+msgid "Hech narsa topilmadi."
+msgstr "Ничего не найдено."
+
+msgid "Hali tayyor band yo'q. Band yonidagi uch nuqtani bosib, “Tayyor bandlarga saqlash”ni tanlang. Shunda uni boshqa shartnomalarga ham qo'sha olasiz."
+msgstr "Готовых пунктов пока нет. Нажмите три точки рядом с пунктом и выберите «Сохранить в готовые пункты». Тогда его можно будет добавить и в другие договоры."
+
+msgid "Ko'rsatib bo'lmadi. Qayta urinib ko'ring."
+msgstr "Не удалось показать договор. Попробуйте ещё раз."
+
+msgid "Bo'lim sarlavhasini yozing."
+msgstr "Напишите заголовок раздела."
+
+#, javascript-format
+msgid "%s-band bo'sh. Matn yozing yoki bandni o'chiring."
+msgstr "Пункт %s пуст. Напишите текст или удалите пункт."
+
+#, javascript-format
+msgid "%s-bo'limda band yo'q. Band qo'shing yoki bo'limni o'chiring."
+msgstr "В разделе %s нет пунктов. Добавьте пункт или удалите раздел."
+
+msgid "Shartnomada kamida bitta bo'lim bo'lishi kerak."
+msgstr "В договоре должен быть хотя бы один раздел."
+
+msgid "Band raqamlari eski qolgan"
+msgstr "Номера пунктов устарели"
+
+msgid "Baribir saqlash"
+msgstr "Всё равно сохранить"
+
+msgid "Ba'zi bandlarning matnida boshqa bandning eski raqami yozilgan. Ortga qaytib, “Raqamlarni yangilash” tugmasini bosishingiz mumkin."
+msgstr "В тексте некоторых пунктов указан старый номер другого пункта. Можно вернуться и нажать «Обновить номера»."

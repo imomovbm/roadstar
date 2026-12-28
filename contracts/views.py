@@ -5,8 +5,9 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.db import DataError, IntegrityError, transaction
 from django.db.models import Count, Q, Sum
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _, gettext_lazy, pgettext_lazy
 from django.views.decorators.csrf import csrf_exempt
@@ -16,15 +17,19 @@ from products.models import Mahsulot
 from users.decorators import department_required
 from users.listing import paginate, period_presets, requested_period, xlsx_response
 from users.models import Client_company, Client_Person, UserProfile
-from .clauses import clean_clause
+from .clauses import clean_clause, simplify_html
 from .models import (
-    Agreement, AgreementContext, ContractContext, ContractItem, ContractNew, Notification,
+    Agreement, AgreementContext, ContractItem, ContractNew, Notification, SavedClause,
 )
 from .notifications import notify_contract_status, resend
+from .sections import (
+    SectionsError, contract_sections, last_number, numbered_sections, plain_sections, read_posted,
+    standard_for_editor, version,
+)
 from .services import create_contract, log_activity, update_contract
 from .utils import (
     generate_agreement_pdf, generate_contract_canceled_pdf,
-    generate_contract_docx, generate_contract_pdf, get_default_paragraph_text,
+    generate_contract_docx, generate_contract_pdf,
     get_qr_agreement_base64, get_qr_image_base64,
 )
 
@@ -232,34 +237,7 @@ def contract_detail(request, pk):
     # print(ContractNew.objects.filter(pk=pk))
         # Only fetch contracts that are not deleted
     contract = get_object_or_404(ContractNew, pk=pk, deleted=False)
-    # Custom context paragraphs
-    custom_contexts = ContractContext.objects.filter(
-        contract=contract,
-        deleted=False
-    )
-
-    context_dict = {}
-    for o in custom_contexts:
-        context_dict[(o.paragraph_number, o.key, o.value)] = o.paragraph_text    
-
-    all_paragraph_numbers = sorted(contract.paragraph_numbers)
-    paragraphs = []
-
-    for para_num in all_paragraph_numbers:
-        defaults = get_default_paragraph_text(para_num)
-        # Get header
-        header = context_dict.get((para_num, 'header', 1), defaults['header'][1])
-        # Get all subparagraphs
-        text_dict = {}
-        for subkey, subval in defaults['text'].items():
-            text_dict[subkey] = context_dict.get((para_num, 'text', subkey), subval)
-        paragraphs.append({
-            "number": para_num,
-            "header": header,
-            "text": text_dict,
-        })
-
-    
+    sections = contract_sections(contract)
     sales = ContractItem.objects.filter(
         deleted=False,
         contract_id=contract.pk
@@ -274,7 +252,6 @@ def contract_detail(request, pk):
     if contract.client_company and contract.client_company.pinfl_number_if_yatt:
         client_kind = 'yatt'
 
-    last = max(all_paragraph_numbers)+1
     return render(request, "contracts/detail.html", {
         "notifications": notifications,
         "messages_sent": any(n.status == Notification.SENT for n in notifications),
@@ -284,194 +261,96 @@ def contract_detail(request, pk):
         "profile": profile,
         "contract": contract,
         "sales": sales,
-        "paragraphs": paragraphs,
+        "sections": sections,
+        "last": last_number(sections),
         "qr": qr,
-        "last":last
+    })
+
+
+def _paper(request, contract, sections):
+    """The contract as the client gets it, with the given text."""
+    sales = ContractItem.objects.filter(deleted=False, contract=contract).exclude(item='1').select_related('item')
+    return render(request, "contracts/_paper.html", {
+        "contract": contract, "sales": sales, "sections": sections, "last": last_number(sections),
     })
 
 
 @login_required
 def contract_context(request, pk):
-
-    profile = UserProfile.objects.select_related('user').get(user=request.user)
-    # print(ContractNew.objects.filter(pk=pk))
-        # Only fetch contracts that are not deleted
+    """The points editor: the whole text of a contract on one page."""
     contract = get_object_or_404(ContractNew, pk=pk, deleted=False)
-    # Custom context paragraphs
-    custom_contexts = ContractContext.objects.filter(
-        contract=contract,
-        deleted=False
-    )
-    context_dict = {}
-    for o in custom_contexts:
-        context_dict[(o.paragraph_number, o.key, o.value)] = o.paragraph_text    
+    if contract.status != ContractNew.OPEN:
+        messages.warning(request, _("%(code)s-shartnoma ochiq emas, matnini o'zgartirib bo'lmaydi.") % {'code': contract.code})
+        return redirect('contracts:detail', pk=contract.pk)
 
-    all_paragraph_numbers = sorted(contract.paragraph_numbers)
-    paragraphs = []
-
-    for para_num in all_paragraph_numbers:
-        defaults = get_default_paragraph_text(para_num)
-        # Get header
-        header = context_dict.get((para_num, 'header', 1), defaults['header'][1])
-        # Get all subparagraphs
-        text_dict = {}
-        for subkey, subval in defaults['text'].items():
-            text_dict[subkey] = context_dict.get((para_num, 'text', subkey), subval)
-        paragraphs.append({
-            "number": para_num,
-            "header": header,
-            "text": text_dict,
-        })
-
+    current = contract_sections(contract)
+    shown, based_on = current, version(current)
+    if request.method == 'POST':
+        try:
+            with transaction.atomic():
+                contract = ContractNew.objects.select_for_update().get(pk=contract.pk)
+                current = contract_sections(contract)
+                posted = read_posted(request.POST.get('sections'), current)
+                if request.POST.get('version') != version(current):
+                    # keep what was typed, and let the user decide
+                    shown, based_on = numbered_sections(posted), version(current)
+                    raise SectionsError(_("Siz yozayotganda bu matnni boshqa xodim ham o'zgartirdi. Quyida sizning "
+                                          "matningiz. Saqlasangiz, ularning o'zgarishlari o'rniga shu yoziladi."))
+                if posted != plain_sections(current):
+                    contract.sections = posted
+                    contract.save(update_fields=['sections', 'updated_at'])
+                    log_activity(request.user, 'edit', contract)
+            messages.success(request, _("Shartnoma matni saqlandi."))
+            return redirect('contracts:detail', pk=contract.pk)
+        except SectionsError as error:
+            messages.error(request, str(error))
 
     return render(request, "contracts/context.html", {
-        "profile": profile,
         "contract": contract,
-        "paragraphs": paragraphs,
-        "all_paragraph_numbers": all_paragraph_numbers,
-
+        "sections": shown,
+        "version": based_on,
+        "last": last_number(shown),
+        "unsaved": shown is not current,
+        "standard": standard_for_editor(),
+        "saved": [_saved_clause(clause) for clause in SavedClause.objects.order_by('-pk')[:200]],
+        "agreements": contract.agreement.filter(deleted=False).count(),
+        "goods_url": reverse('contracts:edit_contract_person' if contract.client_person_id else 'contracts:edit_contract_company',
+                             args=[contract.pk]),
     })
 
-@login_required
-def contract_paragraph_text(request, pk, num):
-    profile = UserProfile.objects.select_related('user').get(user=request.user)
-    contract = get_object_or_404(ContractNew, pk=pk, deleted=False)
-
-    # Gather all overrides for this contract & paragraph
-    custom_contexts = ContractContext.objects.filter(contract=contract, paragraph_number=num, deleted=False)
-    context_dict = {}
-    for o in custom_contexts:
-        context_dict[(o.key, o.value)] = o.paragraph_text
-
-    # Get default structure
-    defaults = get_default_paragraph_text(num)
-    # Prepare unified data
-    paragraph = {
-        "number": num,
-        "header": context_dict.get(('header', 1), defaults['header'][1]),
-        "clauses": [
-            {"key": subkey, "number": f"{num}.{subkey}", "text": context_dict.get(('text', subkey), subval)}
-            for subkey, subval in defaults['text'].items()
-        ],
-    }
-
-    return render(request, "contracts/context_paragraph_edit.html", {
-        "profile": profile,
-        "contract": contract,
-        "paragraph_num": num,
-        "paragraph": paragraph,  # now you have all fields for editing
-    })
 
 @require_POST
-def save_context_text(request):
-    pk = request.POST.get('id')
-    num = int(request.POST.get('num'))  # Make sure this is an int
-
-    contract = get_object_or_404(ContractNew, pk=pk, deleted=False)
-
-    # Get defaults
-    defaults = get_default_paragraph_text(num)
-    default_header = defaults['header'][1]
-    default_texts = defaults['text']
-
-    # --- Handle header ---
-    header = request.POST.get('header', '').strip()
-    if header != default_header:
-        # Save/update custom header
-        obj, created = ContractContext.objects.update_or_create(
-            contract=contract,
-            paragraph_number=num,
-            key='header',
-            value=1,
-            defaults={'paragraph_text': header, 'deleted': False}
-        )
-    else:
-        # If a custom header exists, but now matches default, delete it
-        ContractContext.objects.filter(
-            contract=contract,
-            paragraph_number=num,
-            key='header',
-            value=1,
-            deleted=False
-        ).delete()
-
-    # --- Handle subparagraphs ---
-    for subkey, default_value in default_texts.items():
-        field_name = f'text_{subkey}'
-        posted_value = clean_clause(request.POST.get(field_name, ''))
-        if posted_value != clean_clause(default_value):
-            # Save/update custom subparagraph
-            obj, created = ContractContext.objects.update_or_create(
-                contract=contract,
-                paragraph_number=num,
-                key='text',
-                value=subkey,
-                defaults={'paragraph_text': posted_value, 'deleted': False}
-            )
-        else:
-            # If a custom exists, but now matches default, delete it
-            ContractContext.objects.filter(
-                contract=contract,
-                paragraph_number=num,
-                key='text',
-                value=subkey,
-                deleted=False
-            ).delete()
-
-    messages.success(request, _("Band saqlandi."))
-    return redirect('contracts:context', pk=contract.pk)
-
-
 @login_required
-def new_context(request, pk):
-    profile = UserProfile.objects.select_related('user').get(user=request.user)
+def preview_context(request, pk):
+    """The contract with the text that is still in the editor. Nothing is saved."""
     contract = get_object_or_404(ContractNew, pk=pk, deleted=False)
+    try:
+        posted = read_posted(request.POST.get('sections'), contract_sections(contract))
+    except SectionsError as error:
+        return JsonResponse({'message': str(error)}, status=400)
+    return _paper(request, contract, numbered_sections(posted))
 
-    # Find the next available paragraph number
-    num = max(contract.paragraph_numbers) + 1 if contract.paragraph_numbers else 1
 
-    if request.method == 'POST':
-        header = request.POST.get('header', '')
-        text = request.POST.get('text')
-        
-        header = header.strip()
-        text = clean_clause(text)
-        
-        # Save header row
-        header_obj = ContractContext.objects.create(
-            contract=contract,
-            paragraph_number=num,
-            key='header',
-            value=1,
-            paragraph_text=header,
-            deleted=False
-        )
-        
-        # Save first subparagraph row (value=1 by default for a new paragraph)
-        text_obj = ContractContext.objects.create(
-            contract=contract,
-            paragraph_number=num,
-            key='text',
-            value=1,
-            paragraph_text=text,
-            deleted=False
-        )
-        # Update the contract's paragraph_numbers array
-        if num not in contract.paragraph_numbers:
-            contract.paragraph_numbers.append(num)
-            contract.save()
+def _saved_clause(clause):
+    return {'id': clause.pk, 'html': simplify_html(clause.text)}
 
-        if header_obj and text_obj:
-            messages.success(request, _("Yangi band qo'shildi."))
-        else:
-            messages.warning(request, _("Yangi band saqlanmadi."))
-        return redirect('contracts:context', pk=contract.pk)
-   
-    return render(request, "contracts/create_new_context.html", {
-        "profile": profile,
-        "contract": contract,
-        "paragraph_num": num,
-    })
+
+@require_POST
+@login_required
+def save_clause(request):
+    text = clean_clause(request.POST.get('text'))
+    if not text:
+        return JsonResponse({'message': _("Band bo'sh.")}, status=400)
+    clause = SavedClause.objects.filter(text=text).first() or SavedClause.objects.create(text=text, author=request.user)
+    return JsonResponse(_saved_clause(clause))
+
+
+@require_POST
+@login_required
+def delete_clause(request, pk):
+    SavedClause.objects.filter(pk=pk).delete()
+    return JsonResponse({})
+
 
 @require_POST
 def delete_contract(request, pk):
@@ -570,27 +449,13 @@ def add_additional_view(request, pk):
             para_num, subkey = map(int, val.split('-'))
             selected_subparagraphs.append((para_num, subkey))
 
-        # Get custom and default text for each selected subparagraph
+        texts = {(section['number'], clause['key']): clause['text']
+                 for section in contract_sections(contract) for clause in section['clauses']}
         for para_num, subkey in selected_subparagraphs:
-            # First, try to find custom override
-            ctx = ContractContext.objects.filter(
-                contract=contract,
-                paragraph_number=para_num,
-                key='text',
-                value=subkey,
-                deleted=False
-            ).first()
-            if ctx:
-                text = ctx.paragraph_text
-            else:
-                # Fallback to default
-                defaults = get_default_paragraph_text(para_num)
-                text = defaults['text'].get(subkey, "")
-
             subparagraphs_to_edit.append({
                 "key": f"{para_num}_{subkey}",
                 "number": f"{para_num}.{subkey}",
-                "text": text,
+                "text": texts.get((para_num, subkey), ""),
             })
 
     return render(request, "contracts/create_new_additional.html", {

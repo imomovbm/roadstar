@@ -2,6 +2,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 20:13+0500\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -141,3 +143,123 @@ msgstr "Everything you typed will be cleared."
 
 msgid "Tozalash"
 msgstr "Clear"
+
+#, javascript-format
+msgid "%s-bo'lim sarlavhasi"
+msgstr "Heading of section %s"
+
+#, javascript-format
+msgid "%s-band matni"
+msgstr "Text of clause %s"
+
+#, javascript-format
+msgid "%s-band"
+msgstr "Clause %s"
+
+msgid "{point} matnida %(old)s-band yozilgan, u endi %(now)s-band."
+msgstr "{point} mentions clause %(old)s, which is now clause %(now)s."
+
+msgid "{point} matnida %(old)s-band yozilgan, u o'chirilgan."
+msgstr "{point} mentions clause %(old)s, which was deleted."
+
+msgid "Raqamlarni yangilash"
+msgstr "Update the numbers"
+
+msgid "Matn ichidagi band raqamlarini tekshiring"
+msgstr "Check the clause numbers in the text"
+
+#, javascript-format
+msgid "%s ta joyda band raqami yangilandi."
+msgstr "Numbers updated: %s."
+
+#, javascript-format
+msgid "%s-band qo'shildi."
+msgstr "Clause %s added."
+
+msgid "Qaytarish"
+msgstr "Restore"
+
+#, javascript-format
+msgid "Bu endi %s-band."
+msgstr "This is now clause %s."
+
+#, javascript-format
+msgid "Bu endi %s-bo'lim."
+msgstr "This is now section %s."
+
+#, javascript-format
+msgid "%s-band o'chirildi."
+msgstr "Clause %s deleted."
+
+#, javascript-format
+msgid "%s-bo'lim o'chirildi."
+msgstr "Section %s deleted."
+
+#, javascript-format
+msgid "%s-band standart matnga qaytarildi."
+msgstr "Clause %s has the standard text again."
+
+msgid "Standart matnga qaytarilsinmi?"
+msgstr "Restore the standard text?"
+
+msgid "Hamma bo'lim va band standart shartnomadagidek bo'ladi. “Saqlash” tugmasini bosmaguningizcha shartnoma o'zgarmaydi."
+msgstr "All sections and clauses become as in the standard contract. The contract does not change until you press “Save”."
+
+msgid "Tizimga qayta kiring. Matnni yo'qotmaslik uchun buni yangi oynada qiling."
+msgstr "Sign in again. Do it in a new window so that you do not lose the text."
+
+msgid "Server javob bermadi. Internetni tekshiring."
+msgstr "The server did not answer. Check your internet connection."
+
+msgid "Band bo'sh, avval matn yozing."
+msgstr "The clause is empty. Write its text first."
+
+msgid "Tayyor bandlarga saqlandi. Uni boshqa shartnomaga ham qo'shishingiz mumkin."
+msgstr "Saved to the ready-made clauses. You can add it to other contracts too."
+
+msgid "Ro'yxatdan o'chirish"
+msgstr "Delete from the list"
+
+msgid "O'chirilsinmi?"
+msgstr "Delete?"
+
+msgid "O'chirib bo'lmadi. Qayta urinib ko'ring."
+msgstr "It could not be deleted. Try again."
+
+msgid "Saqlangan bandlar"
+msgstr "Saved clauses"
+
+msgid "Shartnomadan olib tashlangan standart bandlar"
+msgstr "Standard clauses that are not in this contract"
+
+msgid "Hech narsa topilmadi."
+msgstr "Nothing found."
+
+msgid "Hali tayyor band yo'q. Band yonidagi uch nuqtani bosib, “Tayyor bandlarga saqlash”ni tanlang. Shunda uni boshqa shartnomalarga ham qo'sha olasiz."
+msgstr "There are no ready-made clauses yet. Press the three dots next to a clause and choose “Save to ready-made clauses”. You can then add it to other contracts."
+
+msgid "Ko'rsatib bo'lmadi. Qayta urinib ko'ring."
+msgstr "The contract could not be shown. Try again."
+
+msgid "Bo'lim sarlavhasini yozing."
+msgstr "Write the section heading."
+
+#, javascript-format
+msgid "%s-band bo'sh. Matn yozing yoki bandni o'chiring."
+msgstr "Clause %s is empty. Write its text or delete the clause."
+
+#, javascript-format
+msgid "%s-bo'limda band yo'q. Band qo'shing yoki bo'limni o'chiring."
+msgstr "Section %s has no clauses. Add a clause or delete the section."
+
+msgid "Shartnomada kamida bitta bo'lim bo'lishi kerak."
+msgstr "The contract needs at least one section."
+
+msgid "Band raqamlari eski qolgan"
+msgstr "Some clause numbers are out of date"
+
+msgid "Baribir saqlash"
+msgstr "Save anyway"
+
+msgid "Ba'zi bandlarning matnida boshqa bandning eski raqami yozilgan. Ortga qaytib, “Raqamlarni yangilash” tugmasini bosishingiz mumkin."
+msgstr "Some clauses mention the old number of another clause. You can go back and press “Update the numbers”."

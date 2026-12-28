@@ -23,6 +23,7 @@ from openpyxl import Workbook, load_workbook
 from reportlab.platypus import Paragraph
 
 from contracts.models import Agreement, AgreementContext, ContractNew, Notification
+from contracts.sections import contract_sections, version
 from contracts.tests import Fixtures
 from products.models import Mahsulot
 from roadstar_project.language import translate_stored
@@ -263,7 +264,7 @@ class TranslatedPagesTests(TestCase):
         for name, args in (
             ('users:edit_department', [self.department.pk]), ('users:edit_client_company', [self.company.pk]),
             ('users:edit_client_company', [self.yatt.pk]), ('users:edit_client_person', [self.person.pk]),
-            ('contracts:context', [pk]), ('contracts:context_text', [pk, 2]), ('contracts:new_context', [pk]),
+            ('contracts:context', [pk]), ('contracts:context', [self.draft.pk]),
             ('contracts:additional', [pk, self.agreement.pk]), ('contracts:additional', [pk, self.agreement_draft.pk]),
             ('contracts:edit_contract_company', [pk]), ('contracts:edit_contract_yatt', [self.closed.pk]),
             ('contracts:edit_contract_person', [self.draft.pk]), ('products:edit', [self.product.pk]),
@@ -297,7 +298,15 @@ class TranslatedPagesTests(TestCase):
 
     def test_messages_after_an_action(self):
         empty = {}
+        opened, draft = (reverse('contracts:context', args=[item.pk]) for item in (self.opened, self.draft))
+        point = {'text': 'матн', 'std': None}
+        sections = lambda *rows: {'sections': json.dumps([{'header': header, 'clauses': clauses} for header, clauses in rows])}
         steps = [
+            (reverse('contracts:context', args=[self.closed.pk]), empty), (opened, empty), (opened, sections()),
+            (opened, sections(('', [point]))), (opened, sections(('я' * 501, [point]))), (opened, sections(('Я', []))),
+            (opened, sections(('Я', [{'text': ' '}]))), (opened, sections(('Я', [point] * 101))),
+            (opened, sections(*[('Я', [point])] * 61)), (opened, sections(('Я', [point]))),
+            (draft, {**sections(('Я', [point])), 'version': version(contract_sections(self.draft))}),
             (reverse('contracts:add_additional', args=[self.opened.pk]), empty),
             (reverse('contracts:add_additional', args=[self.opened.pk]), {'items[]': ['2-1', '3-2']}),
             (reverse('contracts:save_additional', args=[self.opened.pk]), empty),
@@ -342,6 +351,10 @@ class TranslatedPagesTests(TestCase):
         with override_settings(SOLIQ_API_KEY='k'):  # this error comes from another thread
             self.assertEqual(fetch(tin='999999999'), 'Налоговый сервис не ответил')
         self.assertEqual(fetch(tin='1'), 'ИНН, ПИНФЛ или паспорт указан неверно.')
+        answer = self.client.post(reverse('contracts:save_clause'), {'text': ' '})
+        self.assertEqual((answer.status_code, answer.json()['message']), (400, 'Пункт пуст.'))
+        answer = self.client.post(reverse('contracts:preview_context', args=[self.opened.pk]), {'sections': '[]'})
+        self.assertEqual(answer.json()['message'], 'В договоре должен быть хотя бы один раздел.')
         company = self.client.get(reverse('users:check_company'), {'tin': '111111111'}).json()
         self.assertEqual(company['type'], 'Юридическое лицо')
 
