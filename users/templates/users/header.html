@@ -1,234 +1,63 @@
-  {% load static %}<!-- ======= Header ======= -->
-  <header id="header" class="header fixed-top d-flex align-items-center">
+{% load ui %}
+<header class="topbar">
+  <a class="brand" href="{% url 'users:index' %}"><img src="{% asset 'roadstar/img/logo.svg' %}" alt="Road Star, bosh sahifa"></a>
+  <button type="button" class="icon-btn menu-btn" aria-label="Menyu" aria-expanded="true" aria-controls="sidebar"><i class="bi bi-list" aria-hidden="true"></i></button>
 
-    <div class="d-flex align-items-center justify-content-between">
-      <a href="{% url 'users:index' %}" class="logo d-flex align-items-center">
-        <img src="{% static 'assets/img/logo.png' %}" alt="">
-        <span class="d-none d-lg-block">Roadstar.uz</span>
-      </a>
-      <i class="bi bi-list toggle-sidebar-btn"></i>
-    </div><!-- End Logo -->
+  <div class="search" id="global-search" data-url="{% url 'users:global_search' %}" role="search">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input type="search" placeholder="Qidirish: shartnoma, mijoz, mahsulot" aria-label="Shartnoma, mijoz yoki mahsulotni qidirish"
+           autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="global-results" aria-autocomplete="list">
+    <kbd aria-hidden="true">/</kbd>
+    <div class="search-results" id="global-results" role="listbox" aria-label="Natijalar" hidden></div>
+  </div>
 
-    <div class="search-bar">
-      <form class="search-form d-flex align-items-center" method="POST" action="">
-        <input type="text" name="query" placeholder="Qidirish" title="Enter search keyword">
-        <button type="submit" title="Search"><i class="bi bi-search"></i></button>
-      </form>
-    
-    </div><!-- End Search Bar -->
-<span class="badge bg-primary">
-          {% if profile %}
-            {{ profile.department.department_name }}
-          {% endif %}
-</span>
+  <a class="org-badge" href="{% url 'users:choose_department' %}" title="Tashkilotni almashtirish">{{ profile.department.department_name|default:"Tashkilot tanlanmagan" }}</a>
 
-    <nav class="header-nav ms-auto">
-      <ul class="d-flex align-items-center">
+  <div class="ms-auto d-flex align-items-center gap-1">
+    <button type="button" class="icon-btn d-none d-sm-inline-grid" data-theme-toggle aria-label="Yorug' yoki qorong'i ko'rinish" title="Yorug' yoki qorong'i ko'rinish"><i class="bi bi-circle-half" aria-hidden="true"></i></button>
 
-        <li class="nav-item d-block d-lg-none">
-          <a class="nav-link nav-icon search-bar-toggle " href="#">
-            <i class="bi bi-search"></i>
-          </a>
-        </li><!-- End Search Icon-->
+    <div class="dropdown">
+      <button type="button" class="icon-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+              aria-label="Yuborilmagan xabarlar: {{ failed_messages|length }}" title="Yuborilmagan xabarlar">
+        <i class="bi bi-bell" aria-hidden="true"></i>
+        {% if failed_messages %}<span class="count">{{ failed_messages|length }}</span>{% endif %}
+      </button>
+      <div class="dropdown-menu dropdown-menu-end" style="width: min(22rem, 92vw); max-height: 70vh; overflow-y: auto">
+        <div class="search-group">Mijozga yetib bormagan xabarlar</div>
+        {% for n in failed_messages %}
+        <a class="dropdown-item text-wrap" href="{% url 'contracts:detail' n.contract_id %}#xabarlar">
+          <i class="bi bi-{% if n.channel == 'sms' %}chat-text{% else %}envelope{% endif %}" aria-hidden="true"></i>
+          <span>№ {{ n.contract.code }}, {{ n.contract.get_client_name }}<small>{{ n.get_channel_display }}: {{ n.recipient }}</small></span>
+        </a>
+        {% empty %}
+        <div class="search-empty">Hammasi joyida. So'nggi 30 kunda xatolik bo'lmagan.</div>
+        {% endfor %}
+      </div>
+    </div>
 
-        <li class="nav-item dropdown">
-
-          <a class="nav-link nav-icon" href="#" data-bs-toggle="dropdown">
-            <i class="bi bi-bell"></i>
-            <span class="badge bg-primary badge-number">4</span>
-          </a><!-- End Notification Icon -->
-
-          <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow notifications">
-            <li class="dropdown-header">
-              You have 4 new notifications
-              <a href="#"><span class="badge rounded-pill bg-primary p-2 ms-2">View all</span></a>
-            </li>
-            <li>
-              <hr class="dropdown-divider">
-            </li>
-
-            <li class="notification-item">
-              <i class="bi bi-exclamation-circle text-warning"></i>
-              <div>
-                <h4>Lorem Ipsum</h4>
-                <p>Quae dolorem earum veritatis oditseno</p>
-                <p>30 min. ago</p>
-              </div>
-            </li>
-
-            <li>
-              <hr class="dropdown-divider">
-            </li>
-
-            <li class="notification-item">
-              <i class="bi bi-x-circle text-danger"></i>
-              <div>
-                <h4>Atque rerum nesciunt</h4>
-                <p>Quae dolorem earum veritatis oditseno</p>
-                <p>1 hr. ago</p>
-              </div>
-            </li>
-
-            <li>
-              <hr class="dropdown-divider">
-            </li>
-
-            <li class="notification-item">
-              <i class="bi bi-check-circle text-success"></i>
-              <div>
-                <h4>Sit rerum fuga</h4>
-                <p>Quae dolorem earum veritatis oditseno</p>
-                <p>2 hrs. ago</p>
-              </div>
-            </li>
-
-            <li>
-              <hr class="dropdown-divider">
-            </li>
-
-            <li class="notification-item">
-              <i class="bi bi-info-circle text-primary"></i>
-              <div>
-                <h4>Dicta reprehenderit</h4>
-                <p>Quae dolorem earum veritatis oditseno</p>
-                <p>4 hrs. ago</p>
-              </div>
-            </li>
-
-            <li>
-              <hr class="dropdown-divider">
-            </li>
-            <li class="dropdown-footer">
-              <a href="#">Show all notifications</a>
-            </li>
-
-          </ul><!-- End Notification Dropdown Items -->
-
-        </li><!-- End Notification Nav -->
-
-        <li class="nav-item dropdown">
-
-          <a class="nav-link nav-icon" href="#" data-bs-toggle="dropdown">
-            <i class="bi bi-chat-left-text"></i>
-            <span class="badge bg-success badge-number">3</span>
-          </a><!-- End Messages Icon -->
-
-          <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow messages">
-            <li class="dropdown-header">
-              You have 3 new messages
-              <a href="#"><span class="badge rounded-pill bg-primary p-2 ms-2">View all</span></a>
-            </li>
-            <li>
-              <hr class="dropdown-divider">
-            </li>
-
-            <li class="message-item">
-              <a href="#">
-                <img src="{% static 'assets/img/messages-1.jpg' %} " alt="" class="rounded-circle">
-                <div>
-                  <h4>Maria Hudson</h4>
-                  <p>Velit asperiores et ducimus soluta repudiandae labore officia est ut...</p>
-                  <p>4 hrs. ago</p>
-                </div>
-              </a>
-            </li>
-            <li>
-              <hr class="dropdown-divider">
-            </li>
-
-            <li class="message-item">
-              <a href="#">
-                <img src="{% static 'assets/img/messages-2.jpg' %}" alt="" class="rounded-circle">
-                <div>
-                  <h4>Anna Nelson</h4>
-                  <p>Velit asperiores et ducimus soluta repudiandae labore officia est ut...</p>
-                  <p>6 hrs. ago</p>
-                </div>
-              </a>
-            </li>
-            <li>
-              <hr class="dropdown-divider">
-            </li>
-
-            <li class="message-item">
-              <a href="#">
-                <img src="{% static 'assets/img/messages-3.jpg' %}" alt="" class="rounded-circle">
-                <div>
-                  <h4>David Muldon</h4>
-                  <p>Velit asperiores et ducimus soluta repudiandae labore officia est ut...</p>
-                  <p>8 hrs. ago</p>
-                </div>
-              </a>
-            </li>
-            <li>
-              <hr class="dropdown-divider">
-            </li>
-
-            <li class="dropdown-footer">
-              <a href="#">Show all messages</a>
-            </li>
-
-          </ul><!-- End Messages Dropdown Items -->
-
-        </li><!-- End Messages Nav -->
-
-        <li class="nav-item dropdown pe-3">
-
-          <a class="nav-link nav-profile d-flex align-items-center pe-0" href="#" data-bs-toggle="dropdown">
-            <img src="{% static 'assets/img/profile-img.jpg' %}" alt="Profile" class="rounded-circle">
-            <span class="d-none d-md-block dropdown-toggle ps-2">{{ request.user.username }}</span>
-          </a><!-- End Profile Iamge Icon -->
-
-          <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow profile">
-            <li class="dropdown-header">
-              <h6>{{ profile.department }}</h6>
-              <span>{{ profile.role }}</span>
-            </li>
-            <li>
-              <hr class="dropdown-divider">
-            </li>
-
-            <li>
-              <a class="dropdown-item d-flex align-items-center" href="{% url 'users:user_profile' %}">
-                <i class="bi bi-person"></i>
-                <span>Profilga o'tish</span>
-              </a>
-            </li>
-            <li>
-              <hr class="dropdown-divider">
-            </li>
-
-            <li>
-              <a class="dropdown-item d-flex align-items-center" href="{% url 'users:login' %}">
-                <i class="bi bi-building"></i>
-                <span>Tashkilotni o'zgartirish</span>
-              </a>
-            </li>
-            <li>
-              <hr class="dropdown-divider">
-            </li>
-
-            <li>
-              <a class="dropdown-item d-flex align-items-center" href="pages-faq.html">
-                <i class="bi bi-question-circle"></i>
-                <span>Yordam?</span>
-              </a>
-            </li>
-            <li>
-              <hr class="dropdown-divider">
-            </li>
-
-            <li>
-              <a class="dropdown-item d-flex align-items-center" href="{% url 'users:logout' %}">
-                <i class="bi bi-box-arrow-right"></i>
-                <span>Chiqish</span>
-              </a>
-            </li>
-
-          </ul><!-- End Profile Dropdown Items -->
-        </li><!-- End Profile Nav -->
-
+    <div class="dropdown">
+      <button type="button" class="user-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Foydalanuvchi menyusi">
+        <span class="avatar" aria-hidden="true">{{ request.user|initials }}</span><span>{{ request.user.get_full_name|default:request.user.username }}</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item" href="{% url 'users:user_profile' %}"><i class="bi bi-person" aria-hidden="true"></i>Shaxsiy kabinet</a></li>
+        <li><a class="dropdown-item" href="{% url 'users:choose_department' %}"><i class="bi bi-building" aria-hidden="true"></i>Tashkilotni almashtirish</a></li>
+        <li class="d-sm-none"><button type="button" class="dropdown-item" data-theme-toggle><i class="bi bi-circle-half" aria-hidden="true"></i>Yorug' yoki qorong'i ko'rinish</button></li>
+        {% if request.user.is_superuser or request.user.is_staff or profile.role == 'superadmin' %}
+        <li><hr class="dropdown-divider"></li>
+        {% if request.user.is_superuser %}
+        <li><a class="dropdown-item" href="{% url 'users:create_user' %}"><i class="bi bi-person-plus" aria-hidden="true"></i>Yangi foydalanuvchi</a></li>
+        {% endif %}
+        {% if request.user.is_superuser or profile.role == 'superadmin' %}
+        <li><a class="dropdown-item" href="{% url 'users:didox' %}"><i class="bi bi-bank" aria-hidden="true"></i>Didox sozlamalari</a></li>
+        {% endif %}
+        {% if request.user.is_staff %}
+        <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear" aria-hidden="true"></i>Admin panel</a></li>
+        {% endif %}
+        {% endif %}
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item" href="{% url 'users:logout' %}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Chiqish</a></li>
       </ul>
-    </nav><!-- End Icons Navigation -->
-
-  </header><!-- End Header -->
+    </div>
+  </div>
+</header>

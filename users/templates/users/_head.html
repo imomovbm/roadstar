@@ -1,0 +1,19 @@
+{% load ui %}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script>
+    // Before the first paint: the chosen theme, and the menu if it was hidden.
+    (function (root) {
+      try {
+        root.dataset.bsTheme = localStorage.getItem('rs-theme') || 'light';
+        if (localStorage.getItem('rs-menu') === 'closed') root.classList.add('menu-closed');
+      } catch (e) { root.dataset.bsTheme = 'light'; }
+    })(document.documentElement);
+  </script>
+  <link rel="icon" type="image/svg+xml" href="{% asset 'roadstar/img/icon.svg' %}">
+  <link rel="stylesheet" href="{% asset 'roadstar/vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% asset 'roadstar/vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% asset 'roadstar/css/fonts.css' %}">
+  {# In the page itself: the browser decides about the page-to-page fade before the stylesheets arrive. #}
+  <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>

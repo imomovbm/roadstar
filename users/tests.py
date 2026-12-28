@@ -6,6 +6,7 @@ import requests
 from django.contrib.auth.models import User
 from django.core.management.base import CommandError
 from django.core.management import call_command
+from django.template.loader import render_to_string
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -62,6 +63,126 @@ class UsersTests(TestCase):
         self.client.post(reverse('users:save_password'), {
             'id': self.user.pk, 'password': 'old', 'newpassword': 'new', 'renewpassword': 'new'})
         self.assertEqual(self.client.get(reverse('users:user_profile')).status_code, 200)
+
+
+class PagesTests(TestCase):
+    def setUp(self):
+        self.department = Department.objects.create(
+            department_name='Bir', tin_number='300000000', category='1', email='a@gmail.com', app_password='maxfiy')
+        self.user = User.objects.create_user('operator', password='pass')
+        self.profile = UserProfile.objects.create(user=self.user, role='moder', department=self.department)
+        self.client.force_login(self.user)
+
+    def test_menu_is_short_and_marks_the_open_page(self):
+        def menu(name):
+            html = self.client.get(reverse(name)).content.decode()
+            return html[html.index('<nav class="sidebar"'):].split('</nav>')[0]
+        links = ('users:index', 'contracts:index', 'sms_gate:index', 'users:client_company', 'users:client_person',
+                 'products:index', 'users:departments')
+        for name in links + ('users:create_client_company', 'products:create'):
+            html = menu(name)
+            self.assertEqual(html.count('class="side-link"'), len(links))
+            self.assertEqual(html.count('aria-current="page"'), 1, name)
+            for link in links:
+                self.assertIn(f'href="{reverse(link)}"', html)
+
+    def test_administrator_pages_are_only_in_the_menu_of_administrators(self):
+        links = [f'href="{reverse(name)}"' for name in ('users:create_user', 'admin:index')]
+        for allowed in (False, True):
+            page = self.client.get(reverse('users:index'))
+            for link in links:
+                (self.assertContains if allowed else self.assertNotContains)(page, link)
+            User.objects.filter(pk=self.user.pk).update(is_superuser=True, is_staff=True)
+
+    def test_sign_in_page_works_without_the_lorry(self):
+        self.client.logout()
+        url = reverse('users:login')
+        self.assertContains(self.client.get(url), 'data-lorry="drives"')
+        self.assertContains(self.client.post(url, {'username': 'operator', 'password': 'xato'}), 'data-lorry="waits"')
+        self.assertEqual(self.client.post(url, {'username': 'operator', 'password': 'pass'}).status_code, 302)
+
+    def test_client_search_filter_and_export(self):
+        Client_company.objects.create(client_name='Alfa Savdo', tin_number='111111111', verified=True)
+        Client_company.objects.create(client_name='Beta', pinfl_number_if_yatt='12345678901234')
+        url = reverse('users:client_company')
+        names = lambda **params: [c.client_name for c in self.client.get(url, params).context['page']]
+        self.assertEqual(names(), ['Beta', 'Alfa Savdo'])
+        self.assertEqual(names(q='savdo'), ['Alfa Savdo'])
+        self.assertEqual(names(tin_number='1111'), ['Alfa Savdo'])
+        self.assertEqual(names(verified_status='false'), ['Beta'])
+        self.assertEqual(self.client.get(url, {'export': 'xlsx'}).content[:2], b'PK')
+
+    def test_every_kind_of_client_has_its_own_icon(self):
+        Client_company.objects.create(client_name='Savdo A', tin_number='111111111')
+        Client_company.objects.create(client_name='Savdo B', pinfl_number_if_yatt='12345678901234')
+        Client_Person.objects.create(client_name='Savdo C', pinfl='22345678901234')
+        page = self.client.get(reverse('users:client_company'))
+        self.assertContains(page, 'class="kind kind-company"', 1)
+        self.assertContains(page, 'class="kind kind-yatt"', 1)
+        self.assertContains(self.client.get(reverse('users:client_person')), 'class="kind kind-person"', 1)
+        found = self.client.get(reverse('users:global_search'), {'q': 'savdo'}).json()['results']
+        self.assertEqual([(row['title'], row['icon']) for row in found],
+                         [('Savdo A', 'building'), ('Savdo B', 'shop'), ('Savdo C', 'person')])
+
+    def test_client_picker_separates_company_and_yatt(self):
+        Client_company.objects.create(client_name='Savdo A', tin_number='111111111')
+        Client_company.objects.create(client_name='Savdo B', pinfl_number_if_yatt='12345678901234')
+        Client_Person.objects.create(client_name='Savdo C', pinfl='22345678901234')
+        url = reverse('users:client_options')
+        names = lambda kind: [row['name'] for row in self.client.get(url, {'kind': kind, 'q': 'savdo'}).json()['results']]
+        self.assertEqual([names(kind) for kind in ('company', 'yatt', 'person', 'any')],
+                         [['Savdo A'], ['Savdo B'], ['Savdo C'], ['Savdo A', 'Savdo B']])
+
+    def test_taken_number_is_explained(self):
+        Client_company.objects.create(client_name='Bir', tin_number='111111111')
+        second = Client_company.objects.create(client_name='Ikki', tin_number='222222222')
+        response = self.client.post(reverse('users:save_client_company'), {
+            'client_id': second.pk, 'tin_number': '111111111', 'client_name': 'Ikki'}, follow=True)
+        self.assertContains(response, 'boshqa mijozga tegishli')
+        second.refresh_from_db()
+        self.assertEqual(second.tin_number, '222222222')
+
+    def save_department(self, **changes):
+        self.client.post(reverse('users:save_department'), {
+            'department_id': self.department.pk, 'tin_number': '300000000', 'department': 'Bir', 'category': '1',
+            'email': 'yangi@gmail.com', 'app_password': '', **changes})
+        self.department.refresh_from_db()
+        return self.department.email, self.department.app_password
+
+    def test_mail_settings_are_for_the_administrator(self):
+        page = reverse('users:edit_department', args=[self.department.pk])
+        self.assertNotContains(self.client.get(page), 'app_password')
+        self.assertEqual(self.save_department(app_password='x'), ('a@gmail.com', 'maxfiy'))
+
+        self.profile.role = 'superadmin'
+        self.profile.save()
+        response = self.client.get(page)
+        self.assertContains(response, 'app_password')
+        self.assertNotContains(response, 'maxfiy')  # the saved password never reaches the browser
+        self.assertEqual(self.save_department(), ('yangi@gmail.com', 'maxfiy'))
+        self.assertEqual(self.save_department(app_password='abcd efgh ijkl mnop'), ('yangi@gmail.com', 'abcdefghijklmnop'))
+
+    def test_new_superuser_can_start(self):
+        self.client.force_login(User.objects.create_superuser('boss', password='pass'))
+        self.assertRedirects(self.client.get(reverse('users:index')), reverse('users:choose_department'))
+        response = self.client.post(reverse('users:choose_department'), {'department': self.department.pk}, follow=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.get(reverse('users:create_user')).status_code, 200)
+
+    def test_wrong_password_keeps_the_login(self):
+        self.client.logout()
+        response = self.client.post(reverse('users:login'), {'username': 'operator', 'password': 'xato'})
+        self.assertContains(response, 'value="operator"')
+
+    def test_error_pages_are_in_uzbek(self):
+        self.assertContains(self.client.get('/yoq-sahifa/'), 'Sahifa topilmadi', status_code=404)
+        self.assertContains(self.client.get(reverse('users:create_user')), "Ruxsat yo'q", status_code=403)
+        self.assertIn('Serverda xatolik', render_to_string('500.html'))
+
+    def test_front_end_files_work_before_collectstatic(self):
+        response = self.client.get('/static/roadstar/css/app.css')
+        self.assertEqual((response.status_code, response['Content-Type']), (200, 'text/css'))
+        self.assertEqual(self.client.get('/static/roadstar/%2e%2e/%2e%2e/manage.py').status_code, 400)
 
 
 COMPANY = {

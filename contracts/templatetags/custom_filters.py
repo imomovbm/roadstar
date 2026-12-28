@@ -1,6 +1,8 @@
 # contracts/templatetags/custom_filters.py
 
 from django import template
+from django.utils.safestring import mark_safe
+from contracts.clauses import numbered_html, plain_text, simplify_html
 from contracts.utils import get_default_paragraph_text, num_to_uz_cyrillic_text
 import re
 
@@ -64,3 +66,21 @@ def br2nl(value):
         return ''
     # Replace different forms of <br> tags with \n
     return re.sub(r'(<br\s*/?>)', '\n', value, flags=re.IGNORECASE)
+
+
+@register.filter
+def clause(value):
+    """Contract text for the page, with the same formats as in the PDF."""
+    return mark_safe(simplify_html(value))
+
+
+@register.filter
+def clause_words(value):
+    """Contract text without any formatting."""
+    return plain_text(value)
+
+
+@register.simple_tag
+def numbered_clause(text, *number):
+    """Contract text with its number in the first line, like in the PDF."""
+    return mark_safe(numbered_html('.'.join(str(part) for part in number), text))

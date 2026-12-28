@@ -1,0 +1,16 @@
+{# Fields of a legal entity: used by the client form and the contract form. Expects `client`. #}
+<div class="col-12" data-field>
+  <label for="tin_number" class="form-label">INN <span class="req" aria-hidden="true"></span></label>
+  <div class="lookup">
+    <input type="text" class="form-control" name="tin_number" id="tin_number" value="{{ client.tin_number|default:'' }}" required
+      pattern="\d{9,10}" maxlength="10" inputmode="numeric" data-mask="digits" data-error="INN 9 yoki 10 ta raqam bo'lishi kerak" autocomplete="off">
+    {% include "users/fields/_lookup_button.html" %}
+  </div>
+  <div class="form-text">9 yoki 10 ta raqam. “Topish” qolgan maydonlarni o'zi to'ldiradi.</div>
+</div>
+{% include "users/fields/_input.html" with id="client_name" label="Yuridik shaxs nomi" value=client.client_name required=True only %}
+{% include "users/fields/_input.html" with id="address" label="Manzil" value=client.address required=True only %}
+{% include "users/fields/_bank.html" with owner=client only %}
+{% include "users/fields/_input.html" with id="phone_number" label="Telefon" value=client.phone_number required=True pattern="\+998[0-9]{9}" mask="phone" mode="tel" type="tel" error="Telefon +998 va 9 ta raqam bo'lishi kerak" placeholder="+998901234567" col="col-md-6" only %}
+{% include "users/fields/_input.html" with id="email" label="Email" value=client.email type="email" hint="Shartnoma PDF shu manzilga yuboriladi." col="col-md-6" only %}
+{% include "users/fields/_input.html" with id="head_of_company" label="Direktor" value=client.head_of_company required=True only %}

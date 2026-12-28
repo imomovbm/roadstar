@@ -1,0 +1,61 @@
+{% extends "users/layout.html" %}
+{% load ui %}
+{# Page of one client. add_company/add_yatt/add_person.html fill the blocks. `record` is the client, empty for a new one. #}
+{% block title %}{{ record.client_name|default:"Yangi mijoz" }}{% endblock %}
+{% block heading %}{% client_kind record %}{{ record.client_name|default:"Yangi mijoz" }}{% endblock %}
+{% block content %}
+{% if not record %}
+<nav class="seg mb-3" aria-label="Mijoz turi">
+  <a href="{% url 'users:create_client_company' %}" {% if request.resolver_match.url_name == 'create_client_company' %}aria-current="page"{% endif %}>Yuridik shaxs</a>
+  <a href="{% url 'users:create_client_yatt' %}" {% if request.resolver_match.url_name == 'create_client_yatt' %}aria-current="page"{% endif %}>YATT</a>
+  <a href="{% url 'users:create_client_person' %}" {% if request.resolver_match.url_name == 'create_client_person' %}aria-current="page"{% endif %}>Jismoniy shaxs</a>
+</nav>
+{% endif %}
+<div class="{% if record %}with-aside{% else %}narrow{% endif %}">
+  <form method="post" class="card" data-validate data-guard {% block form_attributes %}{% endblock %}>
+    {% csrf_token %}
+    <div class="card-body">
+      <div class="row g-3">
+        {% block fields %}{% endblock %}
+        <div class="col-12">
+          <label class="switch-card">
+            <input class="form-check-input" type="checkbox" name="verified" value="true" {% if record.verified %}checked{% endif %}>
+            <span>Ma'lumotlar tekshirilgan<small>soliq.uz dan topilganda o'zi belgilanadi.</small></span>
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="form-foot">
+      <button type="submit" class="btn btn-primary">Saqlash</button>
+      <button type="button" class="btn btn-edit" id="edit-btn" disabled>Qo'lda o'zgartirish</button>
+      {% if not record %}<button type="reset" class="btn btn-grey">Tozalash</button>{% endif %}
+    </div>
+  </form>
+  {% if record %}
+  <aside class="aside">
+    <section class="card">
+      <div class="card-head"><h2>Shartnomalari</h2>{% if contracts %}<span class="muted num">{{ contracts|length }} ta</span>{% endif %}</div>
+      <div class="card-body">
+        {% if contracts %}
+        <ul class="timeline">
+          {% for contract in contracts|slice:":10" %}
+          <li class="dot-{{ contract.status }}">
+            <time datetime="{{ contract.created_date|date:'c' }}">{{ contract.created_date|date:"d.m.y" }}</time>
+            <div><a href="{% url 'contracts:detail' contract.pk %}">№ {{ contract.code }}</a>, {{ contract.summ|short_money }} so'm
+            <div class="small muted">{{ contract.status_label }}</div>
+            {% for add in contract.agreement.all %}
+            <div class="small"><a href="{% url 'contracts:additional' contract.pk add.pk %}">{{ add.code }}-kelishuv</a> <span class="muted">{{ add.created_date|date:"d.m.Y" }}</span></div>
+            {% endfor %}</div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% if contracts|length > 10 %}<a class="d-inline-block mt-3" href="{% url 'contracts:index' %}?q={{ record.tin_number|default:record.client_name|urlencode }}">Barcha shartnomalari</a>{% endif %}
+        {% else %}<p class="muted m-0">Bu mijoz bilan hali shartnoma tuzilmagan.</p>{% endif %}
+      </div>
+    </section>
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% asset 'roadstar/js/client-lookup.js' %}"></script>{% endblock %}
+{% block here %}{% if record %}Ma'lumotlarini o'zgartirish{% else %}Yangi mijoz{% endif %}{% endblock %}

@@ -9,7 +9,10 @@ db.sqlite3
 *.log
 media/
 staticfiles/
-static/
+# The old template's files live only on the server; our own are in git
+static/*
+!static/roadstar/
+!static/fonts/
 # Virtualenv
 venv/
 env/
