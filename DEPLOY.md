@@ -12,6 +12,8 @@ Run these in the application folder, with the virtualenv active, in this order.
 
    Without the Eskiz keys no SMS is sent. Without the Soliq key, forms are filled only from clients saved before.
 
+   Set `DEBUG=False` in the same file. With `True`, error pages show visitors parts of the code and settings.
+
 2. Back up the database, then update the code and the tables. `check` prints a warning for every missing key.
 
    ```
@@ -26,18 +28,22 @@ Run these in the application folder, with the virtualenv active, in this order.
 
 3. Restart the application: `touch tmp/restart.txt`
 
-4. Add a cron job that runs every 5 minutes, with your own paths:
+4. Create a test contract with your own e-mail and phone, wait a few seconds and refresh its page.
+   Both messages must show `yuborildi`.
 
-   ```
-   */5 * * * * cd /home/USER/roadstar && /home/USER/virtualenv/bin/python manage.py send_notifications
-   ```
+## E-mail and SMS
 
-E-mail and SMS normally go out seconds after a contract is saved. Cron sends whatever was
-missed because of a provider error or a restart. If the host does not allow background
-threads, set `NOTIFICATIONS_BACKGROUND=False` and run the cron job every minute.
+There is no cron job to add. The site sends every message by itself, in the background, seconds
+after a contract is saved. If you already added a cron job for `send_notifications`, delete it.
 
-A failed message is retried after 1 minute, 5 minutes, 30 minutes and 2 hours. After that it is
+A failed message is repeated after 1 minute, 5 minutes, 30 minutes and 2 hours. After that it is
 shown in red on the contract page, with a button to send it again.
+
+Passenger can stop the site while nobody uses it. A message that was waiting to be repeated then
+goes out when somebody next opens any page.
+
+If you make a test copy of the site with the real database, set `NOTIFICATIONS_BACKGROUND=False` in
+its `.env`. Otherwise the copy also sends the waiting messages to real clients.
 
 ## What soliq.uz returns
 

@@ -26,7 +26,6 @@ The current version needs these steps on the server. The exact commands are in [
 | Set `DEBUG=False` in `.env`. With `True`, every error page shows visitors parts of the code and settings. | A wrong address, such as `/abc/`, shows “Sahifa topilmadi” in the site's own design. |
 | Run `collectstatic`. | The pages open with the new design and the search buttons on the forms work. |
 | Restart the application. | A new contract opens at once and its page shows the status of each message. |
-| Add the cron job for `send_notifications`. | The job is in `crontab -l`. |
 | Enter an e-mail address and Gmail app password for every department: **Tashkilotlar**, open the department, **Email yuborish**. Only a superuser or a profile with the SuperAdmin role sees these fields. | A new contract shows its e-mail as `yuborildi` (sent). |
 
 Remove this section when everything is done.
@@ -89,6 +88,9 @@ You need Python 3.10 or newer and PostgreSQL.
    python -c "from django.core.management.utils import get_random_secret_key as k; print(k())"
    ```
 
+   If you will load a copy of the real database, also set `NOTIFICATIONS_BACKGROUND=False`. Otherwise
+   your computer sends the waiting messages to real clients.
+
 4. Create the tables and an administrator, then start the site at http://127.0.0.1:8000.
 
    ```
@@ -123,18 +125,22 @@ All settings are read from `.env`, which is never committed.
 | `DB_CONN_MAX_AGE` | No | Seconds to keep a database connection open. Default `60` |
 | `ESKIZ_EMAIL`, `ESKIZ_PASSWORD` | For SMS | Eskiz.uz account |
 | `SOLIQ_API_KEY` | For lookup | Key for company and YATT lookup at soliq.uz |
-| `NOTIFICATIONS_BACKGROUND` | No | `False` means only cron sends messages. Default `True` |
+| `NOTIFICATIONS_BACKGROUND` | No | `False` stops the automatic sending of e-mail and SMS. Use it for a test copy that has the real database. Default `True` |
 | `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | No | Not used for contract e-mails, which go out from each department's own Gmail |
 
 ## E-mail and SMS
 
 Creating a contract does not wait for Gmail or Eskiz. The messages are saved in the database together
-with the contract and sent a few seconds later in the background. Cron runs
-`python manage.py send_notifications` and sends whatever was missed.
+with the contract, and a background thread of the web process sends them a few seconds later. No cron
+job is needed.
 
 A failed message is retried four times over about two and a half hours. After that the contract page
 shows it in red with a **Qayta yuborish** (send again) button. The admin panel lists all messages under
 Notifications, with the error for each.
+
+If the web process stops while a message is waiting, the next process continues. When Passenger has
+stopped the site because nobody uses it, that happens at the next visit to any page.
+`python manage.py send_notifications` sends everything that is due by hand.
 
 | Problem | Likely cause |
 |---|---|
@@ -144,7 +150,7 @@ Notifications, with the error for each.
 | `Soliq xizmati kalitni qabul qilmadi` | soliq.uz refused `SOLIQ_API_KEY`. Check that the new key is in `.env`. |
 | `Soliq xizmati javob bermadi` | soliq.uz is not answering. Type the details by hand or try again later. |
 | A page has no styling or its buttons do nothing | `collectstatic` was not run after the update. |
-| Messages stay at `navbatda` (queued) | The cron job is not running, or the message is waiting for its next retry. |
+| Messages stay at `navbatda` (queued) after refreshing the page | The message is waiting for its next retry, or `NOTIFICATIONS_BACKGROUND` is `False`. |
 
 ## Project structure
 

@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 
 from pathlib import Path
 import os
+import sys
 from decouple import config
 from django.contrib.messages import constants as message_constants
 
@@ -163,9 +164,12 @@ EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")  # app password
 EMAIL_TIMEOUT = 20
 
 # Contract e-mails and SMS (contracts/notifications.py).
-# True: send right after the contract is saved, in a background thread, with
-# cron as the safety net. False: only `manage.py send_notifications` sends.
+# True: the site sends them, and repeats failed ones, by itself in the background.
+# False: they wait until someone runs `manage.py send_notifications`. Use it for
+# a test copy of the site, so that it never writes to real clients.
 NOTIFICATIONS_BACKGROUND = config("NOTIFICATIONS_BACKGROUND", default=True, cast=bool)
+if 'test' in sys.argv:
+    NOTIFICATIONS_BACKGROUND = False  # the tests that need it switch it on
 ESKIZ_EMAIL = config("ESKIZ_EMAIL", default="")
 ESKIZ_PASSWORD = config("ESKIZ_PASSWORD", default="")
 

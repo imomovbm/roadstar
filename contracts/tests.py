@@ -1,5 +1,7 @@
+import runpy
 import smtplib
 import threading
+import time
 from datetime import timedelta
 from io import BytesIO
 from unittest.mock import patch
@@ -8,16 +10,17 @@ from django.contrib.auth.models import User
 from django.core import mail
 from django.core.management import call_command
 from django.db import DatabaseError, connection
+from django.http import QueryDict
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
-from eskiz_sms.exceptions import HTTPError
+from eskiz_sms.exceptions import BadRequest, HTTPError
 from openpyxl import load_workbook
 
 from contracts import notifications
 from contracts.models import ActivityLog, Agreement, ContractContext, ContractNew, Notification
-from contracts.services import parse_decimal
+from contracts.services import create_contract, parse_decimal
 from contracts.utils import num_to_uz_cyrillic_text, simplify_html
 from products.models import Mahsulot
 from users.models import Client_company, Client_Person, Department, UserProfile
@@ -141,7 +144,7 @@ class ContractCreationTests(Fixtures, TestCase):
 
 @override_settings(NOTIFICATIONS_BACKGROUND=False, ESKIZ_EMAIL='e', ESKIZ_PASSWORD='p')
 class DeliveryTests(Fixtures, TestCase):
-    def test_cron_command_sends_email_with_pdf_and_sms(self):
+    def test_command_sends_email_with_pdf_and_sms(self):
         contract = self.create()
         with patch('contracts.notifications.EskizSMS') as eskiz:
             call_command('send_notifications', verbosity=0)
@@ -167,6 +170,29 @@ class DeliveryTests(Fixtures, TestCase):
                 notifications.deliver_due()
         sms.refresh_from_db()
         self.assertEqual((sms.status, sms.attempts), ('failed', 5))
+
+    def test_only_lasting_errors_are_given_up_at_once(self):
+        self.create(email='')
+        for error, status in (
+            (BadRequest(message='Bad Gateway', status_code=502), 'pending'),
+            (BadRequest(message='Too Many Requests', status_code=429), 'pending'),
+            (BadRequest(message='wrong phone', status_code=400), 'failed'),
+            (smtplib.SMTPRecipientsRefused({'a@b.uz': (452, b'mailbox full')}), 'pending'),
+            (smtplib.SMTPRecipientsRefused({'a@b.uz': (550, b'no such user')}), 'failed'),
+        ):
+            Notification.objects.update(status='pending', attempts=0, next_attempt_at=timezone.now())
+            with patch('contracts.notifications.EskizSMS') as eskiz, self.assertLogs('contracts.notifications'):
+                eskiz.return_value.send_sms.side_effect = error
+                notifications.deliver_due()
+            self.assertEqual(Notification.objects.get().status, status, error)
+
+    def test_new_messages_go_before_repeated_ones(self):
+        self.create(phone_number='')
+        Notification.objects.update(attempts=1, next_attempt_at=timezone.now() - timedelta(hours=1))
+        self.create(email='')
+        with patch('contracts.notifications.EskizSMS') as eskiz:
+            notifications.deliver_due(limit=1)
+        eskiz.return_value.send_sms.assert_called_once()
 
     def test_one_failure_does_not_stop_the_others(self):
         contract = self.create()
@@ -213,8 +239,7 @@ class DeliveryTests(Fixtures, TestCase):
         self.assertIn('ESKIZ_PASSWORD', contract.notifications.get().last_error)
 
 
-@override_settings(ESKIZ_EMAIL='e', ESKIZ_PASSWORD='p')
-class ConcurrencyTests(Fixtures, TransactionTestCase):
+class ThreadTestCase(Fixtures, TransactionTestCase):
     def in_threads(self, target, count):
         errors = []
 
@@ -230,26 +255,138 @@ class ConcurrencyTests(Fixtures, TransactionTestCase):
         [t.join() for t in threads]
         self.assertEqual(errors, [])
 
-    @override_settings(NOTIFICATIONS_BACKGROUND=True)
-    def test_background_thread_sends_after_commit(self):
-        with patch('contracts.notifications.EskizSMS') as eskiz:
-            self.create()
-            [t.join(20) for t in threading.enumerate() if t.name == 'notifications']
-        eskiz.return_value.send_sms.assert_called_once()
-        self.assertEqual(len(mail.outbox), 1)
-        self.assertEqual(Notification.objects.filter(status='sent').count(), 2)
-
-    @override_settings(NOTIFICATIONS_BACKGROUND=False)
-    def test_simultaneous_contracts_get_different_numbers(self):
-        from contracts.services import create_contract
-        from django.http import QueryDict
-
+    def create_at_once(self, count):
         def create(i):
             post = QueryDict(mutable=True)
             for key, value in self.form(tin_number=str(100000000 + i)).items():
                 post.setlist(key, value if isinstance(value, list) else [value])
             create_contract(self.user, self.department, post, 'company')
-        self.in_threads(create, 8)
+        self.in_threads(create, count)
+
+
+@override_settings(NOTIFICATIONS_BACKGROUND=True, ESKIZ_EMAIL='e', ESKIZ_PASSWORD='p')
+class BackgroundTests(ThreadTestCase):
+    """The site sends and repeats messages by itself, without cron."""
+
+    def setUp(self):
+        super().setUp()
+        eskiz = patch('contracts.notifications.EskizSMS')
+        self.send_sms = eskiz.start().return_value.send_sms
+        self.addCleanup(eskiz.stop)
+        self.start_process()
+
+    def start_process(self):
+        """From here on, behave like a web process that has just started."""
+        self.worker = notifications.Worker()
+        for name, value in (('worker', self.worker), ('_next_check', 0)):
+            patcher = patch.object(notifications, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.addCleanup(self.worker.stop)
+
+    def wait_for(self, **counts):
+        """Wait until exactly these numbers of messages have these statuses."""
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            statuses = list(Notification.objects.values_list('status', flat=True))
+            if {status: statuses.count(status) for status in set(statuses)} == counts:
+                return
+            time.sleep(0.02)
+        self.fail(f"expected {counts}, have {statuses}")
+
+    def test_request_does_not_wait_for_a_slow_provider(self):
+        answer = threading.Event()
+        self.send_sms.side_effect = lambda *args, **kwargs: answer.wait(20)
+        contract = self.create(email='')  # returns although no answer has come yet
+        self.wait_for(sending=1)
+        self.assertEqual(self.detail(contract).status_code, 200)
+        answer.set()
+        self.wait_for(sent=1)
+
+    def test_failed_message_is_repeated_without_a_visit(self):
+        self.send_sms.side_effect = [HTTPError(message='timeout'), HTTPError(message='timeout'), None]
+        with patch.object(notifications, 'RETRY_DELAYS', [timedelta(seconds=0.3)] * 4), \
+             self.assertLogs('contracts.notifications'):
+            self.create()
+            self.wait_for(sent=2)
+        self.assertEqual(self.send_sms.call_count, 3)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_next_visit_sends_what_a_stopped_process_left(self):
+        with override_settings(NOTIFICATIONS_BACKGROUND=False):
+            self.create()
+        # The process was killed while it was sending the SMS.
+        Notification.objects.filter(channel='sms').update(status='sending', locked_at=timezone.now())
+        self.client.logout()
+        with patch.object(notifications, 'STALE_AFTER', timedelta(seconds=1)):
+            self.client.get(reverse('users:login'))
+            self.wait_for(sent=1, sending=1)
+            self.wait_for(sent=2)
+
+    def test_new_process_sends_waiting_messages_without_a_visit(self):
+        with override_settings(NOTIFICATIONS_BACKGROUND=False):
+            self.create()
+        runpy.run_module('roadstar_project.wsgi')
+        self.wait_for(sent=2)
+
+    def test_visits_look_at_the_queue_once_a_minute(self):
+        with patch.object(self.worker, 'wake') as wake, patch.object(notifications, 'time') as clock:
+            for now, looks in ((1000, 1), (1001, 1), (1059, 1), (1060, 2), (1061, 2)):
+                clock.monotonic.return_value = now
+                self.client.get(reverse('users:login'))
+                self.assertEqual(wake.call_count, looks, now)
+
+    def test_restart_finishes_the_message_being_sent(self):
+        answer = threading.Event()
+        self.send_sms.side_effect = lambda *args, **kwargs: answer.wait(20)
+        with override_settings(NOTIFICATIONS_BACKGROUND=False):
+            for i in range(3):
+                self.create(email='', tin_number=str(100000000 + i))
+        self.worker.wake()
+        self.wait_for(sending=1, pending=2)
+        threading.Timer(0.3, answer.set).start()
+        self.worker.stop()
+        self.assertEqual(Notification.objects.filter(status='sent').count(), 1)
+        self.wait_for(sent=1, pending=2)
+        self.start_process()
+        self.client.get(reverse('users:login'))
+        self.wait_for(sent=3)
+        self.assertEqual(self.send_sms.call_count, 3)
+
+    def test_database_error_does_not_end_delivery_for_good(self):
+        with patch.object(notifications, 'deliver_due', side_effect=DatabaseError), \
+             self.assertLogs('contracts.notifications', 'ERROR'):
+            self.create()
+            [t.join(20) for t in threading.enumerate() if t.name == 'notifications']
+        self.wait_for(pending=2)
+        self.worker.wake()
+        self.wait_for(sent=2)
+
+    def test_many_contracts_are_sent_one_by_one_and_once(self):
+        busy = threading.Lock()
+
+        def send(*args, **kwargs):
+            if not busy.acquire(blocking=False):
+                raise RuntimeError("two threads are sending")
+            time.sleep(0.02)
+            busy.release()
+        self.send_sms.side_effect = send
+        self.create_at_once(8)
+        self.wait_for(sent=16)
+        self.assertEqual((self.send_sms.call_count, len(mail.outbox)), (8, 8))
+
+    @override_settings(NOTIFICATIONS_BACKGROUND=False)
+    def test_switched_off(self):
+        self.create()
+        self.assertIsNone(self.worker._thread)
+        self.wait_for(pending=2)
+
+
+@override_settings(ESKIZ_EMAIL='e', ESKIZ_PASSWORD='p')
+class ConcurrencyTests(ThreadTestCase):
+    @override_settings(NOTIFICATIONS_BACKGROUND=False)
+    def test_simultaneous_contracts_get_different_numbers(self):
+        self.create_at_once(8)
         codes = sorted(int(c) for c in ContractNew.objects.values_list('code', flat=True))
         self.assertEqual(codes, list(range(1, 9)))
 
