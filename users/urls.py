@@ -35,6 +35,7 @@ urlpatterns = [
     path("client-person/edit/<int:pk>/", views.edit_client_person, name="edit_client_person"),
 
     path('api/fetch-company/', views.fetch_company_data, name='fetch_company'),
+    path("api/bank-by-mfo/", views.bank_by_mfo, name="bank_by_mfo"),
     path("api/check-company/", views.check_company, name="check_company"),
     path("api/check-person/", views.check_person, name="check_person"),
     path('create-user/', views.create_user_view, name='create_user'),
