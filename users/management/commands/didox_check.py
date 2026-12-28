@@ -1,4 +1,4 @@
-"""Check the Didox settings, and allow logging in again after a refused password."""
+"""List the fields Didox returns, without their values, so the output is safe to share."""
 from django.core.management.base import BaseCommand, CommandError
 
 from users import didox
@@ -6,21 +6,20 @@ from users.management.commands.soliq_fields import describe
 
 
 class Command(BaseCommand):
-    help = "Log in to Didox once and show which fields it returns for an INN or JSHSHIR. Values are hidden."
+    help = "Show which fields Didox returns for an INN or JSHSHIR. Values are hidden."
 
     def add_arguments(self, parser):
-        parser.add_argument('number', nargs='?', help="INN or JSHSHIR to look up")
+        parser.add_argument('number', help="INN or JSHSHIR")
 
-    def handle(self, *args, number=None, **options):
-        if not didox.is_configured():
-            raise CommandError("Set DIDOX_PARTNER_TOKEN, DIDOX_LOGIN and DIDOX_PASSWORD in .env first.")
+    def handle(self, *args, number, **options):
+        account = didox.account()
+        if not account:
+            raise CommandError("Didox is off. Turn it on at /users/didox first.")
         try:
-            didox.login(retry_refused=True)
-            self.stdout.write("Login: OK")
-            data = didox.fetch(number) if number else None
-        except (didox.DidoxError, OSError) as error:
+            data = didox.fetch(account, number)
+        except didox.DidoxError as error:
             raise CommandError(f"Didox: {error}")
-        if number and data is None:
+        if data is None:
             raise CommandError("Didox does not know this number.")
-        for path, kind in describe(data or {}):
+        for path, kind in describe(data):
             self.stdout.write(f'{path}: {kind}')

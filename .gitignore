@@ -6,7 +6,6 @@ __pycache__/
 
 # Django sqlite for development
 db.sqlite3
-tmp/cache/
 *.log
 media/
 staticfiles/

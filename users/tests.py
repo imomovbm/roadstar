@@ -1,15 +1,15 @@
 import io
+from contextlib import contextmanager
 from unittest.mock import Mock, patch
 
 import requests
 from django.contrib.auth.models import User
-from django.core.cache import caches
 from django.core.management.base import CommandError
 from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from users.models import Client_company, Client_Person, Department, UserProfile
+from users.models import Client_company, Client_Person, Department, DidoxSettings, UserProfile
 
 
 class UsersTests(TestCase):
@@ -40,7 +40,7 @@ class UsersTests(TestCase):
         self.assertTrue(response.json()['exists'])
         self.assertEqual(self.client.get(reverse('users:check_company')).status_code, 400)
 
-    @override_settings(SOLIQ_API_KEY='k', DIDOX_PASSWORD='')
+    @override_settings(SOLIQ_API_KEY='k')
     def test_fetch_company_errors_are_answers_not_crashes(self):
         url = reverse('users:fetch_company')
         self.assertEqual(self.client.get(url, {'pinfl': '123'}).status_code, 400)
@@ -103,7 +103,7 @@ def answer(data, status=200):
     return patch('users.soliq.requests.get', return_value=Mock(status_code=status, json=json))
 
 
-@override_settings(SOLIQ_API_KEY='k', DIDOX_PASSWORD='')
+@override_settings(SOLIQ_API_KEY='k')
 class SoliqLookupTests(TestCase):
     def setUp(self):
         self.client.force_login(User.objects.create_user('operator'))
@@ -143,6 +143,14 @@ class SoliqLookupTests(TestCase):
         with answer({**LIVE_COMPANY, 'companyBillingAddress': billing}):
             address = self.fetch(tin='123456789').json()['address']
         self.assertTrue(address.endswith('NAVOIY, 12-uy, 3A'), address)
+
+    def test_address_in_the_usual_alphabet_without_a_second_mahalla(self):
+        company = {**LIVE_COMPANY['company'], 'villageName': 'AXMAD DONISH'}
+        billing = {**LIVE_COMPANY['companyBillingAddress'], 'streetName': "Ahmad Donish MFY, Namuna ko'chasi, 15-uy",
+                   'district': {'name_uz_latn': 'Buxoro şahar'}}
+        with answer({**LIVE_COMPANY, 'company': company, 'companyBillingAddress': billing}):
+            address = self.fetch(tin='123456789').json()['address']
+        self.assertEqual(address, "Buxoro viloyati, Buxoro shahar, Ahmad Donish MFY, Namuna ko'chasi, 15-uy")
 
     def test_warning_about_a_company_that_is_not_active(self):
         closed = {'statusDetail': {'name_uz_latn': 'Tugatilgan', 'group': 'LIQUIDATED'}}
@@ -217,6 +225,16 @@ DIDOX_INFO = {
 class FakeDidox:
     """Answers like api-partners.didox.uz and counts the logins."""
 
+    @contextmanager
+    def answering(self, soliq=({}, 404)):
+        # users.didox and users.soliq share the requests library, so one function answers for both.
+        def get(url, **kwargs):
+            if 'didox' in url:
+                return self.get(url, **kwargs)
+            return Mock(status_code=soliq[1], json=Mock(return_value=soliq[0]))
+        with patch('requests.get', get), patch('requests.post', self.post):
+            yield
+
     def __init__(self, info=DIDOX_INFO, login=(200, {'token': 't1'}), info_status=(200,)):
         self.info, self.login, self.info_status = info, login, list(info_status)
         self.logins, self.paths = 0, []
@@ -235,25 +253,15 @@ class FakeDidox:
         return Mock(status_code=status, json=lambda: self.info)
 
 
-@override_settings(
-    SOLIQ_API_KEY='k', DIDOX_PARTNER_TOKEN='p', DIDOX_LOGIN='300000000', DIDOX_PASSWORD='s',
-    CACHES={name: {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache', 'LOCATION': name}
-            for name in ('default', 'shared')},
-)
+@override_settings(SOLIQ_API_KEY='k')
 class DidoxLookupTests(TestCase):
     def setUp(self):
-        caches['shared'].clear()
+        self.account = DidoxSettings.objects.create(
+            pk=DidoxSettings.PK, enabled=True, partner_token='p', login='300000000', password='s')
         self.client.force_login(User.objects.create_user('operator'))
 
     def fetch(self, didox, soliq=({}, 404), **params):
-        with patch('users.didox.requests.post', didox.post), patch('users.didox.requests.get') as get, \
-             patch('users.soliq.requests.get') as soliq_get:
-            # Both modules share the requests library, so one function has to answer for both.
-            def route(url, **kwargs):
-                if 'didox' in url:
-                    return didox.get(url, **kwargs)
-                return Mock(status_code=soliq[1], json=Mock(return_value=soliq[0]))
-            get.side_effect = soliq_get.side_effect = route
+        with didox.answering(soliq):
             return self.client.get(reverse('users:fetch_company'), params)
 
     def test_bank_details_are_added_to_the_soliq_answer(self):
@@ -305,41 +313,110 @@ class DidoxLookupTests(TestCase):
         self.assertEqual(self.fetch(didox, tin='123456789').status_code, 200)
         self.assertEqual(didox.logins, 2)
 
-    def test_refused_password_is_never_repeated(self):
+    def test_nothing_is_sent_while_didox_is_off(self):
+        DidoxSettings.objects.update(enabled=False)
+        didox = FakeDidox()
+        fields = self.fetch(didox, (LIVE_COMPANY, 200), tin='123456789').json()
+        self.assertEqual((fields['source'], fields.get('account_number', '')), ('soliq.uz', ''))
+        response = self.fetch(didox, pinfl='12345678901234')
+        self.assertEqual((response.status_code, response.json()['need_passport']), (400, True))
+        self.assertEqual((didox.logins, didox.paths), (0, []))
+
+    def test_refused_password_turns_didox_off(self):
         """Didox blocks the account for good after 25 wrong passwords."""
         didox = FakeDidox(login=(422, 'Incorrect login'))
         with self.assertLogs('users', 'WARNING'):
-            for _ in range(5):
-                self.assertEqual(self.fetch(didox, tin='123456789').status_code, 404)
+            for _ in range(3):
+                self.assertEqual(self.fetch(didox, (LIVE_COMPANY, 200), tin='123456789').json()['source'], 'soliq.uz')
         self.assertEqual(didox.logins, 1)
-        with override_settings(DIDOX_PASSWORD='new'):
-            didox.login = (200, {'token': 't2'})
-            self.assertEqual(self.fetch(didox, tin='123456789').status_code, 200)
+        self.account.refresh_from_db()
+        self.assertEqual((self.account.enabled, self.account.password), (False, ''))
+        self.assertIn('422', self.account.last_error)
 
-    def test_check_command_tries_a_refused_password_again(self):
-        didox = FakeDidox(login=(422, 'Incorrect login'))
-        with patch('users.didox.requests.post', didox.post), patch('users.didox.requests.get', didox.get):
-            with self.assertLogs('users.didox'), self.assertRaises(CommandError):
-                call_command('didox_check')
-            didox.login = (200, {'token': 't2'})
-            out = io.StringIO()
+    def test_login_waits_after_a_failure(self):
+        for status in (429, 500):
+            DidoxSettings.objects.update(retry_at=None)
+            didox = FakeDidox(login=(status, ''))
+            with self.subTest(status), self.assertLogs('users', 'WARNING'):
+                for _ in range(3):
+                    self.fetch(didox, (LIVE_COMPANY, 200), tin='123456789')
+                self.assertEqual(didox.logins, 1)
+                self.assertTrue(DidoxSettings.objects.get().enabled)
+
+    def test_field_list_hides_the_values(self):
+        out = io.StringIO()
+        with FakeDidox().answering():
             call_command('didox_check', '123456789', stdout=out)
-        self.assertIn('Login: OK', out.getvalue())
         self.assertIn('account: str', out.getvalue())
         self.assertNotIn('20208', out.getvalue())
-
-    def test_no_password_is_sent_when_the_cache_folder_is_closed(self):
-        for method in ('get', 'set'):
-            didox = FakeDidox()
-            closed = patch(f'django.core.cache.backends.locmem.LocMemCache.{method}', side_effect=PermissionError)
-            with self.subTest(method), closed, self.assertLogs('users.lookup'):
-                response = self.fetch(didox, (LIVE_COMPANY, 200), tin='123456789')
-                self.assertEqual(response.json()['source'], 'soliq.uz')
-                self.assertEqual(didox.logins, 0)
+        DidoxSettings.objects.update(enabled=False)
+        with self.assertRaises(CommandError):
+            call_command('didox_check', '123456789')
 
     def test_bank_by_mfo_asks_didox_for_an_unknown_bank(self):
-        didox = FakeDidox()
-        with patch('users.didox.requests.post', didox.post), patch('users.didox.requests.get', didox.get):
+        with FakeDidox().answering():
             for mfo, bank in (('00001', 'Namuna bank'), ('99999', '')):
                 response = self.client.get(reverse('users:bank_by_mfo'), {'mfo': mfo})
                 self.assertEqual(response.json(), {'bank_address': bank})
+
+
+class DidoxPageTests(TestCase):
+    def setUp(self):
+        department = Department.objects.create(tin_number='1', category='1')
+        self.user = User.objects.create_user('boss')
+        self.profile = UserProfile.objects.create(user=self.user, role='superadmin', department=department)
+        self.client.force_login(self.user)
+
+    def save(self, didox=None, **data):
+        with (didox or FakeDidox()).answering():
+            return self.client.post(reverse('users:didox'), {
+                'action': 'on', 'partner_token': 'maxfiy-token', 'login': '300000000', 'password': 'maxfiy-parol', **data,
+            }, follow=True)
+
+    def test_only_for_the_top_admin(self):
+        for role in ('moder', 'regionaladmin'):
+            UserProfile.objects.update(role=role)
+            self.assertEqual(self.client.get(reverse('users:didox')).status_code, 403)
+            self.assertEqual(self.save().status_code, 403)
+            self.assertNotContains(self.client.get(reverse('users:departments')), reverse('users:didox'))
+        self.assertFalse(DidoxSettings.objects.exists())
+        UserProfile.objects.update(role='superadmin')
+        self.assertContains(self.client.get(reverse('users:departments')), reverse('users:didox'))
+        self.client.force_login(User.objects.create_superuser('root'))
+        self.assertEqual(self.client.get(reverse('users:didox')).status_code, 200)
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse('users:didox')).status_code, 302)
+
+    def test_turn_on_and_off(self):
+        self.assertContains(self.client.get(reverse('users:didox')), "O'chirilgan")
+        didox = FakeDidox()
+        response = self.save(didox)
+        self.assertContains(response, 'Yoqilgan')
+        self.assertNotContains(response, 'maxfiy')  # saved secrets never reach the browser
+        self.assertEqual((didox.logins, didox.partner, didox.password), (1, 'maxfiy-token', 'maxfiy-parol'))
+
+        self.save(partner_token='', password='')  # empty keeps the saved ones
+        saved = DidoxSettings.objects.get()
+        self.assertEqual((saved.partner_token, saved.password, saved.enabled), ('maxfiy-token', 'maxfiy-parol', True))
+
+        didox = FakeDidox()
+        self.assertContains(self.save(didox, action='off'), "O'chirilgan")
+        saved.refresh_from_db()
+        self.assertEqual((saved.enabled, saved.partner_token, didox.logins), (False, 'maxfiy-token', 0))
+
+    def test_refused_password_has_to_be_typed_again(self):
+        didox = FakeDidox(login=(422, ''))
+        with self.assertLogs('users.didox'):
+            response = self.save(didox)
+        self.assertContains(response, 'kod 422')
+        self.assertContains(response, "O'chirilgan")
+        self.assertContains(self.save(didox, password=''), "Bu maydonni to&#x27;ldiring.")
+        self.assertEqual(didox.logins, 1)
+
+    def test_wrong_input_sends_nothing(self):
+        for data in ({'login': '123'}, {'login': '../../x'}, {'login': ''}, {'partner_token': ''}, {'password': ''}):
+            didox = FakeDidox()
+            with self.subTest(data):
+                self.assertNotContains(self.save(didox, **data), 'Yoqilgan')
+                self.assertEqual(didox.logins, 0)
+                self.assertFalse(DidoxSettings.objects.exists())

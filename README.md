@@ -54,15 +54,17 @@ The search starts by itself when the number is complete, and the message lists t
 | Field of a new client | Filled from |
 |---|---|
 | Name, address, director | soliq.uz, or Didox when soliq.uz has nothing |
-| Bank account, MFO, bank name | Didox. Without its keys staff type them, and the bank name follows from the MFO when a client of that bank was saved before |
-| Phone, e-mail | Typed by staff. A live soliq.uz answer from 28 December 2026 had neither, and Didox does not offer them. They fill in if soliq.uz sends them for another company |
+| Bank account, MFO, bank name | Didox, when it is turned on. Otherwise staff type them, and the bank name follows from the MFO when a client of that bank was saved before |
+| Phone, e-mail | Typed by staff. Live soliq.uz answers for two companies on 28 December 2026 had neither, and Didox does not offer them. They fill in if soliq.uz sends them for another company |
 
 A warning appears if soliq.uz does not list the company as active. `users/lookup.py` combines the two
 sources, `users/soliq.py` and `users/didox.py` pick the fields. `python manage.py soliq_fields INN` and
 `python manage.py didox_check INN` list what each of them returns.
 
-Didox is optional and works only with all three `DIDOX_` settings. The site then sends the INN or JSHSHIR
-that staff type to Didox. It was built from the Didox documentation and has not been tried with a real key yet.
+Didox is off until the top admin (a superuser or a SuperAdmin profile) turns it on under **Didox sozlamalari**
+(`/users/didox`), which needs a partner token from Didox. While it is off, nothing is sent to Didox and everything
+works without it. While it is on, the site sends it the INN or JSHSHIR that staff type. It was built from the
+Didox documentation and has not been tried with a real token yet.
 
 PDF and Word downloads open once the contract has a QR code. The code links to the PDF, which anyone
 with the link can open without logging in.
@@ -134,7 +136,6 @@ All settings are read from `.env`, which is never committed.
 | `DB_CONN_MAX_AGE` | No | Seconds to keep a database connection open. Default `60` |
 | `ESKIZ_EMAIL`, `ESKIZ_PASSWORD` | For SMS | Eskiz.uz account |
 | `SOLIQ_API_KEY` | For lookup | Key for company and YATT lookup at soliq.uz |
-| `DIDOX_PARTNER_TOKEN`, `DIDOX_LOGIN`, `DIDOX_PASSWORD` | No | Bank details from Didox: the partner token, and the INN or JSHSHIR and password of your Didox account. Set all three or none |
 | `NOTIFICATIONS_BACKGROUND` | No | `False` stops the automatic sending of e-mail and SMS. Use it for a test copy that has the real database. Default `True` |
 | `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | No | Not used for contract e-mails, which go out from each department's own Gmail |
 
@@ -158,7 +159,7 @@ stopped the site because nobody uses it, that happens at the next visit to any p
 | `.env faylida ESKIZ_EMAIL va ESKIZ_PASSWORD yo'q` | The Eskiz keys are missing from `.env`. |
 | `Soliq xizmati sozlanmagan` | `SOLIQ_API_KEY` is missing from `.env`. |
 | `Soliq xizmati kalitni qabul qilmadi` | soliq.uz refused `SOLIQ_API_KEY`. Check that the new key is in `.env`. |
-| Bank details are not filled in for new clients | Run `python manage.py didox_check INN` on the server. It says what Didox answered. |
+| Bank details are not filled in for new clients | Open **Didox sozlamalari**. It shows whether Didox is on and why it last refused. |
 | `Soliq xizmati javob bermadi` | soliq.uz is not answering. Type the details by hand or try again later. |
 | The search button on a client or contract form does nothing | `collectstatic` was not run after the update. |
 | Messages stay at `navbatda` (queued) after refreshing the page | The message is waiting for its next retry, or `NOTIFICATIONS_BACKGROUND` is `False`. |
