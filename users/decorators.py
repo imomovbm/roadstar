@@ -1,6 +1,7 @@
 from functools import wraps
 
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect
 
 from .models import UserProfile
@@ -21,5 +22,21 @@ def department_required(view):
         if profile is None or profile.department is None:
             return redirect('users:choose_department')
         request.profile = profile
+        return view(request, *args, **kwargs)
+    return wrapper
+
+
+def is_superadmin(user):
+    """The administrator of the whole site: a superuser, or a profile with the SuperAdmin role."""
+    return user.is_superuser or UserProfile.objects.filter(user_id=user.pk, role='superadmin').exists()
+
+
+def superadmin_required(view):
+    """Log in as a SuperAdmin. Everybody else gets the "no permission" page."""
+    @login_required
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not is_superadmin(request.user):
+            raise PermissionDenied
         return view(request, *args, **kwargs)
     return wrapper
