@@ -8,6 +8,7 @@ from django.db.models import Count, Q, Sum
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.translation import gettext as _, gettext_lazy, pgettext_lazy
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
@@ -50,7 +51,7 @@ def index(request):
 
     start, end, period_error = requested_period(request)
     if period_error:
-        messages.warning(request, "Sana noto'g'ri. Kun, oy va yilni tekshiring.")
+        messages.warning(request, _("Sana noto'g'ri. Kun, oy va yilni tekshiring."))
     if start:
         contracts = contracts.filter(created_date__gte=start)
     if end:
@@ -72,10 +73,10 @@ def index(request):
 
     if request.GET.get('export') == 'xlsx':
         return xlsx_response(
-            f'shartnomalar-{timezone.localdate()}.xlsx',
-            ['Raqami', 'Sana', 'Holati', 'Mijoz', 'INN / JSHSHIR', 'Telefon', "Summa (so'm)", "shundan QQS 12% (so'm)",
-             'Menejer', 'Muallif', 'Sotuvchi'],
-            ([c.code, c.created_date, c.status_label, c.get_client_name(), _client_number(c), c.get_phone_number(),
+            '%s-%s.xlsx' % (_('shartnomalar'), timezone.localdate()),
+            [_('Raqami'), _('Sana'), _('Holati'), _('Mijoz'), _('INN / JSHSHIR'), _('Telefon'), _("Summa (so'm)"), _("shundan QQS 12% (so'm)"),
+             _('Menejer'), _('Muallif'), _('Sotuvchi')],
+            ([c.code, c.created_date, str(c.status_label), c.get_client_name(), _client_number(c), c.get_phone_number(),
               c.summ or 0, round((c.summ or 0) / 112 * 12), c.manager, c.author.username if c.author else '',
               c.partner.department_name] for c in contracts.iterator()),
             [10, 12, 15, 40, 17, 18, 18, 20, 20, 16, 30],
@@ -87,8 +88,8 @@ def index(request):
         "summ": contracts.order_by().aggregate(total=Sum('summ'))['total'],
         "query": query,
         "status": status,
-        "tabs": [('all', 'Barchasi', counts['all'], 'files')] + [
-            (key, ContractNew.STATUS_LABELS[key], counts[key], icon) for key, icon in STATUS_ICONS.items()],
+        "tabs": [('all', _('Barchasi'), counts['all'], 'files')] + [
+            (key, label, counts[key], icon) for key, (label, icon) in STATUS_TABS.items()],
         "start": start,
         "end": end,
         "presets": period_presets(),
@@ -97,17 +98,17 @@ def index(request):
 
 
 # The tabs above the list, in this order.
-STATUS_ICONS = {
-    ContractNew.OPEN: 'clock',
-    ContractNew.CLOSED: 'check-circle',
-    ContractNew.CANCELED: 'x-circle',
+STATUS_TABS = {
+    ContractNew.OPEN: (pgettext_lazy("ko'plik", 'Ochiq'), 'clock'),
+    ContractNew.CLOSED: (pgettext_lazy("ko'plik", 'Yopilgan'), 'check-circle'),
+    ContractNew.CANCELED: (pgettext_lazy("ko'plik", 'Bekor qilingan'), 'x-circle'),
 }
 CREATE_TEMPLATES = {
     'company': 'contracts/create_contract_company.html',
     'yatt': 'contracts/create_contract_yatt.html',
     'person': 'contracts/create_contract_person.html',
 }
-SAVE_ERROR = (
+SAVE_ERROR = gettext_lazy(
     "Ma'lumotlarni saqlab bo'lmadi: INN yoki JSHSHIR boshqa mijozga tegishli "
     "yoki maydonlardan biri noto'g'ri to'ldirilgan."
 )
@@ -173,7 +174,7 @@ def _edit_contract_view(request, pk, kind):
         except (IntegrityError, DataError):
             messages.error(request, SAVE_ERROR)
             return redirect(request.path)
-        messages.success(request, f"{contract.code}-shartnoma saqlandi.")
+        messages.success(request, _("%(code)s-shartnoma saqlandi.") % {'code': contract.code})
         return redirect('contracts:detail', pk=contract.pk)
 
     rows = _item_rows(contract)
@@ -220,7 +221,7 @@ def resend_notification(request, pk):
     )
     if notification.status == Notification.FAILED:
         resend(notification)
-        messages.success(request, "Xabar navbatga qo'yildi va tez orada qayta yuboriladi.")
+        messages.success(request, _("Xabar navbatga qo'yildi va tez orada qayta yuboriladi."))
     return redirect('contracts:detail', pk=notification.contract_id)
 
 
@@ -417,7 +418,7 @@ def save_context_text(request):
                 deleted=False
             ).delete()
 
-    messages.success(request, "Band saqlandi.")
+    messages.success(request, _("Band saqlandi."))
     return redirect('contracts:context', pk=contract.pk)
 
 
@@ -461,9 +462,9 @@ def new_context(request, pk):
             contract.save()
 
         if header_obj and text_obj:
-            messages.success(request, "Yangi band qo'shildi.")
+            messages.success(request, _("Yangi band qo'shildi."))
         else:
-            messages.warning(request, "Yangi band saqlanmadi.")
+            messages.warning(request, _("Yangi band saqlanmadi."))
         return redirect('contracts:context', pk=contract.pk)
    
     return render(request, "contracts/create_new_context.html", {
@@ -476,12 +477,12 @@ def new_context(request, pk):
 def delete_contract(request, pk):
     contract = get_object_or_404(ContractNew, pk=pk)
     if contract.done_deal == True:
-        messages.warning(request, f"{contract.code}-shartnoma yopilgan, uni o'chirib bo'lmaydi.")
+        messages.warning(request, _("%(code)s-shartnoma yopilgan, uni o'chirib bo'lmaydi.") % {'code': contract.code})
         return redirect('contracts:detail', pk=contract.pk)
     contract.deleted = True
     contract.save()
     log_activity(request.user, 'delete', contract)
-    messages.success(request, f"{contract.code}-shartnoma o'chirildi.")
+    messages.success(request, _("%(code)s-shartnoma o'chirildi.") % {'code': contract.code})
     return redirect('contracts:index')
 # You can also use messages.warning, messages.info, or messages.error.
 
@@ -491,12 +492,12 @@ def delete_contract(request, pk):
 def close_contract(request, pk):
     contract = get_object_or_404(ContractNew, pk=pk)
     if contract.deleted == True:
-        messages.error(request, f"{contract.code}-shartnoma o'chirilgan.")
+        messages.error(request, _("%(code)s-shartnoma o'chirilgan.") % {'code': contract.code})
         return redirect('contracts:index')
     contract.done_deal = True
     contract.save()
     log_activity(request.user, 'edit', contract)
-    messages.success(request, f"{contract.code}-shartnoma yopildi.")
+    messages.success(request, _("%(code)s-shartnoma yopildi.") % {'code': contract.code})
     notify_contract_status(contract, "muvaffaqiyatli tasdiqlandi")
     return redirect('contracts:detail', pk=contract.pk)
 # You can also use messages.warning, messages.info, or messages.error.
@@ -505,13 +506,13 @@ def close_contract(request, pk):
 def cancel_contract(request, pk):
     contract = get_object_or_404(ContractNew, pk=pk)
     if contract.canceled == True:
-        messages.error(request, f"{contract.code}-shartnoma avval bekor qilingan.")
+        messages.error(request, _("%(code)s-shartnoma avval bekor qilingan.") % {'code': contract.code})
         return redirect('contracts:detail', pk=contract.pk)
     contract.canceled = True
     contract.save()
 
     log_activity(request.user, 'edit', contract)
-    messages.success(request, f"{contract.code}-shartnoma bekor qilindi.")
+    messages.success(request, _("%(code)s-shartnoma bekor qilindi.") % {'code': contract.code})
     notify_contract_status(contract, "bekor qilindi")
     return redirect('contracts:detail', pk=contract.pk)
 # You can also use messages.warning, messages.info, or messages.error.
@@ -523,7 +524,7 @@ def make_public_contract(request, pk):
     contract.is_public = True
     contract.save()
     log_activity(request.user, 'edit', contract)
-    messages.info(request, f"{contract.code}-shartnoma uchun QR kod yaratildi. PDF va Word tayyor.")
+    messages.info(request, _("%(code)s-shartnoma uchun QR kod yaratildi. PDF va Word tayyor.") % {'code': contract.code})
     return redirect('contracts:detail', pk=contract.pk)
 # You can also use messages.warning, messages.info, or messages.error.
 
@@ -549,7 +550,7 @@ def contract_canceled_pdf_view(request, token):
 def public_contract_pdf_view(request, token):
     contract = get_object_or_404(ContractNew, public_token=token, is_public=True, deleted=False)
     if not contract.is_public:
-        return HttpResponse("Ushbu shartnoma ommaviy ko‘rinishda emas.", status=403)
+        return HttpResponse(_("Ushbu shartnoma ommaviy ko‘rinishda emas."), status=403)
     return generate_contract_pdf(contract.pk)
 
 @login_required
@@ -559,7 +560,7 @@ def add_additional_view(request, pk):
     subparagraphs_to_edit = []
 
     if not request.POST.getlist('items[]'):
-        messages.warning(request, "Qo'shimcha kelishuv uchun kamida bitta bandni tanlang.")
+        messages.warning(request, _("Qo'shimcha kelishuv uchun kamida bitta bandni tanlang."))
         return redirect('contracts:detail', pk=contract.pk)
 
     if request.method == "POST":
@@ -612,7 +613,7 @@ def save_additional_view(request, pk):
         if text:
             clauses.append((f"{match[1]}.{match[2]}", text))
     if not clauses:
-        messages.warning(request, "Kelishuv saqlanmadi: bandlar matni bo'sh.")
+        messages.warning(request, _("Kelishuv saqlanmadi: bandlar matni bo'sh."))
         return redirect('contracts:detail', pk=contract.pk)
 
     with transaction.atomic():
@@ -622,7 +623,7 @@ def save_additional_view(request, pk):
             AgreementContext(agreement_num=agreement, paragraph_number=number, paragraph_text=text)
             for number, text in clauses
         ])
-    messages.success(request, "Qo'shimcha kelishuv saqlandi.")
+    messages.success(request, _("Qo'shimcha kelishuv saqlandi."))
     return redirect('contracts:additional', pk=contract.pk, num=agreement.pk)
 
 
@@ -656,7 +657,7 @@ def public_agreement_pdf_view(request, token, num):
     contract = get_object_or_404(ContractNew, public_token=token, is_public=True, deleted=False)
     additional = get_object_or_404(Agreement, contract=contract, pk=num, deleted=False)
     if not additional.is_public:
-        return HttpResponse("Ushbu shartnoma ommaviy ko‘rinishda emas.", status=403)
+        return HttpResponse(_("Ushbu shartnoma ommaviy ko‘rinishda emas."), status=403)
     return generate_agreement_pdf(contract.pk, additional.pk)
 
 
@@ -671,6 +672,6 @@ def make_public_agreement(request, pk, num):
     additional.is_public = True
     additional.save()
 
-    messages.success(request, f"{additional.code}-kelishuv uchun QR kod yaratildi. PDF tayyor.")
+    messages.success(request, _("%(code)s-kelishuv uchun QR kod yaratildi. PDF tayyor.") % {'code': additional.code})
     return redirect('contracts:additional', pk=contract.pk, num=additional.pk)
 # You can also use messages.warning, messages.info, or messages.error.

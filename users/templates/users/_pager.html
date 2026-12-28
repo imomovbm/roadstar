@@ -1,15 +1,15 @@
-{% load ui %}
+{% load ui i18n %}
 <div class="pager">
-  <span>{{ page.start_index }}–{{ page.end_index }}, jami {{ page.paginator.count|money }} ta</span>
+  <span>{% blocktranslate with first=page.start_index last=page.end_index total=page.paginator.count|money %}{{ first }}–{{ last }}, jami {{ total }} ta{% endblocktranslate %}</span>
   {% if page.has_other_pages %}
-  <nav aria-label="Sahifalar">
-    {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}" aria-label="Oldingi sahifa"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>{% endif %}
+  <nav aria-label="{% translate "Sahifalar" %}">
+    {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}" aria-label="{% translate "Oldingi sahifa" %}"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>{% endif %}
     {% for number in page.numbers %}
       {% if number == page.number %}<span aria-current="page">{{ number }}</span>
       {% elif number == page.paginator.ELLIPSIS %}<span>…</span>
       {% else %}<a href="{% querystring page=number %}">{{ number }}</a>{% endif %}
     {% endfor %}
-    {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}" aria-label="Keyingi sahifa"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>{% endif %}
+    {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}" aria-label="{% translate "Keyingi sahifa" %}"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>{% endif %}
   </nav>
   {% endif %}
 </div>

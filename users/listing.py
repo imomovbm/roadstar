@@ -7,6 +7,7 @@ from django.http import HttpResponse
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.utils.http import content_disposition_header
+from django.utils.translation import gettext as _
 from openpyxl import Workbook
 from openpyxl.cell import WriteOnlyCell
 from openpyxl.styles import Font
@@ -51,17 +52,17 @@ def period_presets():
     month = today.replace(day=1)
     previous_end = month - timedelta(days=1)
     return [
-        ('Bugun', today, today),
-        ('Shu oy', month, today),
-        ("O'tgan oy", previous_end.replace(day=1), previous_end),
-        ('Shu yil', today.replace(month=1, day=1), today),
+        (_('Bugun'), today, today),
+        (_('Shu oy'), month, today),
+        (_("O'tgan oy"), previous_end.replace(day=1), previous_end),
+        (_('Shu yil'), today.replace(month=1, day=1), today),
     ]
 
 
 def xlsx_response(filename, headers, rows, widths=()):
     """Excel file built row by row, so a long list does not fill the memory."""
     book = Workbook(write_only=True)
-    sheet = book.create_sheet('Ro\'yxat')
+    sheet = book.create_sheet(_('Ro\'yxat'))
     sheet.freeze_panes = 'A2'
     for index, width in enumerate(widths):
         sheet.column_dimensions[chr(ord('A') + index)].width = width

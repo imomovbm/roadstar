@@ -1,25 +1,26 @@
 {% extends "users/layout.html" %}
+{% load i18n %}
 {% load custom_filters %}
-{% block title %}{{ contract.code }}-shartnoma matni{% endblock %}
+{% block title %}{% blocktranslate with code=contract.code %}{{ code }}-shartnoma matni{% endblocktranslate %}{% endblock %}
 {% block crumbs %}
-<li><a href="{% url 'contracts:index' %}">Shartnomalar</a></li>
+<li><a href="{% url 'contracts:index' %}">{% translate "Shartnomalar" %}</a></li>
 <li><a href="{% url 'contracts:detail' contract.pk %}">№ {{ contract.code }}</a></li>
 {% endblock %}
-{% block heading %}Shartnoma matni{% endblock %}
+{% block heading %}{% translate "Shartnoma matni" %}{% endblock %}
 {% block actions %}
-<a href="{% url 'contracts:new_context' contract.pk %}" class="btn btn-quiet"><i class="bi bi-plus-lg" aria-hidden="true"></i>Band qo'shish</a>
-<a href="{% url 'contracts:detail' contract.pk %}" class="btn btn-primary">Shartnomaga qaytish</a>
+<a href="{% url 'contracts:new_context' contract.pk %}" class="btn btn-quiet"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Band qo'shish" %}</a>
+<a href="{% url 'contracts:detail' contract.pk %}" class="btn btn-primary">{% translate "Shartnomaga qaytish" %}</a>
 {% endblock %}
 {% block content %}
 <article class="paper" lang="uz-Cyrl">
   {% for paragraph in paragraphs %}
   <section class="clause-block">
     <h3 class="clause-edit"><span>{{ paragraph.number }}. {{ paragraph.header|default_if_none:'' }}</span>
-      <a href="{% url 'contracts:context_text' contract.pk paragraph.number %}" class="btn btn-outline-secondary btn-sm no-print" lang="uz" style="font-family: var(--body)" aria-label="{{ paragraph.number }}-bandni o'zgartirish"><i class="bi bi-pencil" aria-hidden="true"></i>O'zgartirish</a>
+      <a href="{% url 'contracts:context_text' contract.pk paragraph.number %}" class="btn btn-outline-secondary btn-sm no-print" lang="{{ request.LANGUAGE_CODE }}" style="font-family: var(--body)" aria-label="{% blocktranslate with number=paragraph.number %}{{ number }}-bandni o'zgartirish{% endblocktranslate %}"><i class="bi bi-pencil" aria-hidden="true"></i>{% translate "O'zgartirish" %}</a>
     </h3>
     {% for subkey, text in paragraph.text.items %}<div class="clause">{% numbered_clause text paragraph.number subkey %}</div>{% endfor %}
   </section>
   {% endfor %}
 </article>
 {% endblock %}
-{% block here %}Matni{% endblock %}
+{% block here %}{% translate "Matni" %}{% endblock %}

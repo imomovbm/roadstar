@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 class Department(models.Model):
     department_name = models.CharField(max_length=100, blank=True, null=True)  # Only needed for regional/subadmins
@@ -13,8 +14,8 @@ class Department(models.Model):
     app_password = models.CharField(max_length=100, blank=True, null=True)
     head_of_company = models.CharField(max_length=100, blank=True, null=True)
     DEPARTMENT_CATEGORY = [
-        ('1', 'Avtosalon'),
-        ('2', 'Avtoehtiyot qismlari'),
+        ('1', _('Avtosalon')),
+        ('2', _('Avtoehtiyot qismlari')),
     ]
     category = models.CharField(max_length=20, choices=DEPARTMENT_CATEGORY)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -66,9 +67,9 @@ class Client_Person(models.Model):
 
 class UserProfile(models.Model):
     ROLE_CHOICES = [
-        ('superadmin', 'SuperAdmin'),
-        ('regionaladmin', 'Filial'),
-        ('moder', 'Moder'),
+        ('superadmin', _('SuperAdmin')),
+        ('regionaladmin', _('Filial')),
+        ('moder', _('Moder')),
     ]
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES)

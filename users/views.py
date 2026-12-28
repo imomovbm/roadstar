@@ -10,6 +10,7 @@ from django.db.models import Count, F, Q, Sum
 from django.shortcuts import get_object_or_404, render, redirect
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _, pgettext
 from .decorators import department_required
 from .listing import paginate, xlsx_response
 from .templatetags.ui import CLIENT_KINDS
@@ -131,7 +132,7 @@ def login_view(request):
             return redirect("users:choose_department")
         else:
             return render(request, "users/pages-login.html", {
-                "message": "Login yoki parol noto'g'ri",
+                "message": _("Login yoki parol noto'g'ri"),
                 "username": username_post,
             })
     return render(request, "users/pages-login.html")
@@ -156,7 +157,7 @@ def choose_department(request):
             profile.department = get_object_or_404(Department, pk=pk)
             profile.save()
             return redirect('users:index')
-        error = "Iltimos, tashkilotni tanlang."
+        error = _("Iltimos, tashkilotni tanlang.")
 
     return render(request, "users/choose_department.html", {
         "profile": profile,
@@ -180,7 +181,7 @@ def create_user_view(request):
         form = CustomUserForm(request.POST)
         if form.is_valid():
             form.save()
-            messages.success(request, "Yangi foydalanuvchi qo'shildi.")
+            messages.success(request, _("Yangi foydalanuvchi qo'shildi."))
             return redirect('users:index')
     else:
         form = CustomUserForm()
@@ -193,7 +194,7 @@ def save_profile(request):
     if request.method == "POST":
         user_id = request.POST.get("id")
         if str(request.user.id) != user_id:
-            messages.error(request, "Bu profilni o'zgartirishga ruxsatingiz yo'q.")
+            messages.error(request, _("Bu profilni o'zgartirishga ruxsatingiz yo'q."))
             return redirect("users:user_profile")
         
         if user_id:
@@ -209,9 +210,9 @@ def save_profile(request):
             profile.phone = request.POST.get("phone", "").strip()
             profile.save()
 
-            messages.success(request, "Ma'lumotlar saqlandi.")
+            messages.success(request, _("Ma'lumotlar saqlandi."))
         else:
-            messages.error(request, "Foydalanuvchi topilmadi.")
+            messages.error(request, _("Foydalanuvchi topilmadi."))
 
     return redirect("users:user_profile")
 
@@ -222,7 +223,7 @@ def save_password(request):
         user_id = request.POST.get("id")
         
         if str(request.user.id) != user_id:
-            messages.error(request, "Bu profilni o'zgartirishga ruxsatingiz yo'q.")
+            messages.error(request, _("Bu profilni o'zgartirishga ruxsatingiz yo'q."))
             return redirect("users:user_profile")
 
         user = get_object_or_404(User, id=user_id)
@@ -234,16 +235,16 @@ def save_password(request):
 
         # Check current password
         if not user.check_password(current_password):
-            messages.error(request, "Joriy parol noto'g'ri.")
+            messages.error(request, _("Joriy parol noto'g'ri."))
             return redirect("users:user_profile")
 
         if not new_password:
-            messages.error(request, "Yangi parolni kiriting.")
+            messages.error(request, _("Yangi parolni kiriting."))
             return redirect("users:user_profile")
 
         # Check new passwords match
         if new_password != re_new_password:
-            messages.error(request, "Yangi parollar bir xil emas.")
+            messages.error(request, _("Yangi parollar bir xil emas."))
             return redirect("users:user_profile")
 
         # Set new password
@@ -251,7 +252,7 @@ def save_password(request):
         user.save()
         update_session_auth_hash(request, user)  # stay logged in
 
-        messages.success(request, "Parol yangilandi.")
+        messages.success(request, _("Parol yangilandi."))
 
     return redirect("users:user_profile")
 
@@ -287,7 +288,7 @@ def _client_list(request, model, contracts_name, template, export_columns):
 
     if request.GET.get('export') == 'xlsx':
         headers, widths, row = export_columns
-        return xlsx_response(f'mijozlar-{timezone.localdate()}.xlsx', headers, map(row, clients.iterator()), widths)
+        return xlsx_response('%s-%s.xlsx' % (_('mijozlar'), timezone.localdate()), headers, map(row, clients.iterator()), widths)
 
     clients = clients.annotate(contract_count=Count(
         contracts_name, filter=Q(**{f'{contracts_name}__deleted': False})))
@@ -295,19 +296,19 @@ def _client_list(request, model, contracts_name, template, export_columns):
         "page": paginate(request, clients),
         "query": query,
         "verified_status": verified,
-        "tabs": [('all', 'Barchasi', counts['all']), ('true', 'Tekshirilgan', counts['true']),
-                 ('false', 'Tekshirilmagan', counts['false'])],
+        "tabs": [('all', _('Barchasi'), counts['all']), ('true', pgettext("ko'plik", 'Tekshirilgan'), counts['true']),
+                 ('false', pgettext("ko'plik", 'Tekshirilmagan'), counts['false'])],
     })
 
 
 def _yes_no(value):
-    return 'Ha' if value else "Yo'q"
+    return _('Ha') if value else _("Yo'q")
 
 
 @login_required
 def client_person(request):
     return _client_list(request, Client_Person, 'contracts_as_person', "users/person.html", (
-        ['F.I.O', 'JSHSHIR', 'INN', 'Pasport', 'Telefon', 'Email', 'Manzil', 'Tekshirilgan'],
+        [_('F.I.O'), _('JSHSHIR'), _('INN'), _('Pasport'), _('Telefon'), 'Email', _('Manzil'), _('Tekshirilgan')],
         [38, 18, 14, 14, 18, 28, 44, 14],
         lambda p: [p.client_name, p.pinfl, p.tin_number, p.passport_number, p.phone_number, p.email,
                    p.address, _yes_no(p.verified)],
@@ -317,10 +318,10 @@ def client_person(request):
 @login_required
 def client_company(request):
     return _client_list(request, Client_company, 'contracts_as_company', "users/company.html", (
-        ['Nomi', 'Turi', 'INN', 'JSHSHIR (YATT)', 'Direktor', 'Telefon', 'Email', 'Hisob raqami', 'MFO',
-         'Bank', 'Manzil', 'Tekshirilgan'],
+        [_('Nomi'), _('Turi'), _('INN'), _('JSHSHIR (YATT)'), _('Direktor'), _('Telefon'), 'Email', _('Hisob raqami'), _('MFO'),
+         _('Bank'), _('Manzil'), _('Tekshirilgan')],
         [40, 14, 14, 18, 32, 18, 28, 26, 9, 34, 44, 14],
-        lambda c: [c.client_name, 'YATT' if c.kind == 'yatt' else 'Yuridik shaxs', c.tin_number,
+        lambda c: [c.client_name, _('YATT') if c.kind == 'yatt' else _('Yuridik shaxs'), c.tin_number,
                    c.pinfl_number_if_yatt, c.head_of_company, c.phone_number, c.email, c.account_number, c.mfo,
                    c.bank_address, c.address, _yes_no(c.verified)],
     ))
@@ -365,21 +366,21 @@ def global_search(request):
     )
     for contract in contracts:
         results.append({
-            'group': 'Shartnomalar', 'icon': 'file-earmark-text',
+            'group': _('Shartnomalar'), 'icon': 'file-earmark-text',
             'title': f"№ {contract.code}", 'text': contract.get_client_name() or '',
             'note': contract.status_label, 'url': reverse('contracts:detail', args=[contract.pk]),
         })
     if len(query) >= 2:
         for company in search_clients(Client_company, query).order_by('client_name')[:5]:
             results.append({
-                'group': 'Yuridik shaxs va YATT', 'icon': CLIENT_KINDS[company.kind][0], 'kind': company.kind,
-                'title': company.client_name or '', 'text': f"INN {company.tin_number}" if company.tin_number else '',
+                'group': _('Yuridik shaxs va YATT'), 'icon': CLIENT_KINDS[company.kind][0], 'kind': company.kind,
+                'title': company.client_name or '', 'text': '%s %s' % (_('INN'), company.tin_number) if company.tin_number else '',
                 'note': company.phone_number or '', 'url': reverse('users:edit_client_company', args=[company.pk]),
             })
         for person in search_clients(Client_Person, query).order_by('client_name')[:5]:
             results.append({
-                'group': 'Jismoniy shaxslar', 'icon': CLIENT_KINDS['person'][0], 'kind': 'person',
-                'title': person.client_name or '', 'text': f"JSHSHIR {person.pinfl}",
+                'group': _('Jismoniy shaxslar'), 'icon': CLIENT_KINDS['person'][0], 'kind': 'person',
+                'title': person.client_name or '', 'text': '%s %s' % (_('JSHSHIR'), person.pinfl),
                 'note': person.phone_number or '', 'url': reverse('users:edit_client_person', args=[person.pk]),
             })
         products = Mahsulot.objects.filter(
@@ -387,7 +388,7 @@ def global_search(request):
             deleted=False, category=request.profile.department.category)
         for product in products.order_by('item_name')[:5]:
             results.append({
-                'group': 'Mahsulotlar', 'icon': 'box-seam',
+                'group': _('Mahsulotlar'), 'icon': 'box-seam',
                 'title': product.item_name or '', 'text': product.code or '',
                 'note': '', 'url': reverse('products:edit', args=[product.pk]),
             })
@@ -418,7 +419,7 @@ def _save_unique(request, client):
         with transaction.atomic():
             client.save()
     except IntegrityError:
-        messages.error(request, "Saqlanmadi: bu INN yoki JSHSHIR boshqa mijozga tegishli.")
+        messages.error(request, _("Saqlanmadi: bu INN yoki JSHSHIR boshqa mijozga tegishli."))
         return False
     return True
 
@@ -457,9 +458,9 @@ def save_client_person(request):
             return redirect(request.META.get('HTTP_REFERER') or "users:client_person")
 
         if created:
-            messages.success(request, "Yangi mijoz saqlandi.")
+            messages.success(request, _("Yangi mijoz saqlandi."))
         else:
-            messages.info(request, "Mijoz ma'lumotlari yangilandi.")
+            messages.info(request, _("Mijoz ma'lumotlari yangilandi."))
 
     return redirect("users:client_person")
     
@@ -526,9 +527,9 @@ def save_client_company(request):
             return redirect(request.META.get('HTTP_REFERER') or "users:client_company")
 
         if created:
-            messages.success(request, "Yangi mijoz saqlandi.")
+            messages.success(request, _("Yangi mijoz saqlandi."))
         else:
-            messages.info(request, "Mijoz ma'lumotlari yangilandi.")
+            messages.info(request, _("Mijoz ma'lumotlari yangilandi."))
 
     return redirect("users:client_company")
 
@@ -561,7 +562,7 @@ def fetch_company_data(request):
             return JsonResponse(lookup.find('company', tin))
     except lookup.LookupFailed as error:
         return JsonResponse({'error': str(error), 'need_passport': error.need_passport}, status=error.status)
-    return JsonResponse({'error': "INN, JSHSHIR yoki pasport noto'g'ri kiritilgan."}, status=400)
+    return JsonResponse({'error': _("INN, JSHSHIR yoki pasport noto'g'ri kiritilgan.")}, status=400)
 
 
 @login_required
@@ -584,7 +585,7 @@ def check_company(request):
     if company:
         return JsonResponse({
             'exists': True, 
-            'type': 'Yuridik shaxs', 
+            'type': _('Yuridik shaxs'), 
             'pinfl_number': company.pinfl_number_if_yatt, 
             'passport_series': company.passport_series_number_if_yatt,
             'tin_number': company.tin_number, 
@@ -613,7 +614,7 @@ def check_person(request):
         person = Client_Person.objects.get(pinfl=pinfl)
         return JsonResponse({
             'exists': True, 
-            'type': 'Jismoniy shaxs', 
+            'type': _('Jismoniy shaxs'), 
             'name': person.client_name, 
             'address': person.address, 
             'pinfl_number': person.pinfl, 
@@ -686,9 +687,9 @@ def save_department(request):
         department.save()
 
         if created:
-            messages.success(request, "Yangi tashkilot saqlandi.")
+            messages.success(request, _("Yangi tashkilot saqlandi."))
         else:
-            messages.info(request, "Tashkilot ma'lumotlari yangilandi.")
+            messages.info(request, _("Tashkilot ma'lumotlari yangilandi."))
     return redirect("users:departments")
 
 @login_required

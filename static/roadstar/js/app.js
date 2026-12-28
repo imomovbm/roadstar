@@ -2,6 +2,13 @@
 (function () {
   'use strict';
 
+  // The texts of the chosen language come from /texts/….js. Without that file they stay Uzbek.
+  if (!window.gettext) {
+    window.gettext = (text) => text;
+    window.ngettext = (one, many, count) => (count === 1 ? one : many);
+    window.interpolate = (text, values) => values.reduce((result, value) => result.replace('%s', () => value), text);
+  }
+
   const root = document.documentElement;
   const $ = (selector, scope) => (scope || document).querySelector(selector);
   const $$ = (selector, scope) => Array.from((scope || document).querySelectorAll(selector));
@@ -30,7 +37,7 @@
   }
   function toast(text, type) {
     type = ICONS[type] ? type : 'info';
-    const close = el('button', { type: 'button', ariaLabel: 'Yopish' }, icon('x-lg'));
+    const close = el('button', { type: 'button', ariaLabel: gettext('Yopish') }, icon('x-lg'));
     const note = el('div', { className: `toast-note toast-${type}` }, icon(ICONS[type]), el('div', { textContent: text }), close);
     $('#toasts').append(note);
     arm(note);
@@ -40,10 +47,10 @@
   /* ---- Confirmation. <form data-confirm="question" data-confirm-title data-confirm-button data-confirm-tone="danger"> ---- */
   function ask(options) {
     const dialog = $('#ask');
-    $('h2', dialog).textContent = options.title || 'Tasdiqlaysizmi?';
+    $('h2', dialog).textContent = options.title || gettext('Tasdiqlaysizmi?');
     $('p', dialog).textContent = options.text;
     const yes = $('[value="yes"]', dialog);
-    yes.textContent = options.button || 'Tasdiqlash';
+    yes.textContent = options.button || gettext('Tasdiqlash');
     yes.className = `btn ${options.tone === 'danger' ? 'btn-bad' : options.tone === 'good' ? 'btn-good' : 'btn-primary'}`;
     dialog.returnValue = '';
     dialog.showModal();
@@ -111,7 +118,7 @@
   /* ---- The new password typed twice: <input data-same-as="id of the first"> ---- */
   $$('input[data-same-as]').forEach((again) => {
     const first = document.getElementById(again.dataset.sameAs);
-    const compare = () => again.setCustomValidity(again.value && again.value !== first.value ? 'Parollar bir xil emas' : '');
+    const compare = () => again.setCustomValidity(again.value && again.value !== first.value ? gettext('Parollar bir xil emas') : '');
     first.addEventListener('input', compare);
     again.addEventListener('input', compare);
   });
@@ -126,15 +133,15 @@
     ['dragleave', 'drop'].forEach((type) => area.addEventListener(type, () => area.classList.remove('is-over')));
   });
 
-  /* ---- Validation in Uzbek, next to the field: <form data-validate> ---- */
+  /* ---- Validation in the page's language, next to the field: <form data-validate> ---- */
   function problem(field) {
     const v = field.validity;
     if (v.valid) return '';
-    if (v.valueMissing) return field.tagName === 'SELECT' ? "Ro'yxatdan tanlang" : "Bu maydonni to'ldiring";
-    if (v.typeMismatch && field.type === 'email') return "Email noto'g'ri. Masalan: ism@mail.uz";
-    if (v.patternMismatch) return field.dataset.error || field.title || "Format noto'g'ri";
+    if (v.valueMissing) return field.tagName === 'SELECT' ? gettext("Ro'yxatdan tanlang") : gettext("Bu maydonni to'ldiring");
+    if (v.typeMismatch && field.type === 'email') return gettext("Email noto'g'ri. Masalan: ism@mail.uz");
+    if (v.patternMismatch) return field.dataset.error || field.title || gettext("Format noto'g'ri");
     if (v.customError) return field.validationMessage;
-    return "Qiymat noto'g'ri";
+    return gettext("Qiymat noto'g'ri");
   }
   function showProblem(field) {
     const text = problem(field);
@@ -158,7 +165,7 @@
     const first = wrong[0];
     (first.tomselect ? first.tomselect.control_input : first).focus();
     first.closest('[data-field]')?.scrollIntoView({ block: 'center' });
-    toast(wrong.length === 1 ? '1 ta maydonni tekshiring.' : `${wrong.length} ta maydonni tekshiring.`, 'danger');
+    toast(interpolate(gettext('%s ta maydonni tekshiring.'), [wrong.length]), 'danger');
     return false;
   }
   $$('form[data-validate]').forEach((form) => { form.noValidate = true; });
@@ -179,6 +186,7 @@
   document.addEventListener('submit', async (event) => {
     const form = event.target;
     if (event.defaultPrevented || form.method === 'dialog') return;
+    if ('language' in form.dataset) return; // unsaved changes elsewhere on the page still ask first
     if (form.dataset.sent) { event.preventDefault(); return; }
     if (form.hasAttribute('data-validate') && !validate(form)) {
       event.preventDefault();
@@ -218,7 +226,7 @@
   /* ---- Downloads: say that the file is being prepared ---- */
   document.addEventListener('click', (event) => {
     const link = event.target.closest('a[data-download]');
-    if (link) toast(link.dataset.download || 'Fayl tayyorlanmoqda…', 'info');
+    if (link) toast(link.dataset.download || gettext('Fayl tayyorlanmoqda…'), 'info');
   });
 
   /* ---- Leaving a form with unsaved changes: <form data-guard> ---- */
@@ -245,9 +253,9 @@
     if (!button) return;
     try {
       await navigator.clipboard.writeText(button.dataset.copy);
-      toast('Havola nusxalandi. Uni mijozga yuborishingiz mumkin.', 'success');
+      toast(gettext('Havola nusxalandi. Uni mijozga yuborishingiz mumkin.'), 'success');
     } catch {
-      prompt('Havolani nusxalang:', button.dataset.copy);
+      prompt(gettext('Havolani nusxalang:'), button.dataset.copy);
     }
   });
   document.addEventListener('click', (event) => {
@@ -256,7 +264,7 @@
     const input = $('input', button.parentElement);
     const show = input.type === 'password';
     input.type = show ? 'text' : 'password';
-    button.ariaLabel = show ? 'Parolni yashirish' : "Parolni ko'rsatish";
+    button.ariaLabel = show ? gettext('Parolni yashirish') : gettext("Parolni ko'rsatish");
     button.firstElementChild.className = `bi bi-eye${show ? '-slash' : ''}`;
   });
   /* ---- Filters above a list: <form data-live-list> reloads every [data-live] part while typing ---- */
@@ -347,7 +355,7 @@
         const hit = el('a', { className: `search-hit${result.kind ? ` is-${result.kind}` : ''}`, href: result.url, id: `hit-${index}`, role: 'option' }, icon(result.icon), text, el('small', { textContent: result.note }));
         list.append(hit);
       });
-      if (!results.length) list.append(el('div', { className: 'search-empty', textContent: `“${query}” bo'yicha hech narsa topilmadi.` }));
+      if (!results.length) list.append(el('div', { className: 'search-empty', textContent: interpolate(gettext("“%s” bo'yicha hech narsa topilmadi."), [query]) }));
       list.hidden = false;
       active = -1;
       input.setAttribute('aria-expanded', 'true');

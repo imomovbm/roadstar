@@ -1,6 +1,7 @@
 {% extends "users/_client_form.html" %}
-{% block crumbs %}<li><a href="{% url 'users:client_company' %}">Yuridik shaxs va YATT</a></li>{% endblock %}
-{% block actions %}{% if client %}<a class="btn btn-primary" href="{% url 'contracts:create_contract_yatt' %}?client={{ client.pk }}"><i class="bi bi-file-earmark-plus" aria-hidden="true"></i>Shartnoma tuzish</a>{% endif %}{% endblock %}
+{% load i18n %}
+{% block crumbs %}<li><a href="{% url 'users:client_company' %}">{% translate "Yuridik shaxs va YATT" %}</a></li>{% endblock %}
+{% block actions %}{% if client %}<a class="btn btn-primary" href="{% url 'contracts:create_contract_yatt' %}?client={{ client.pk }}"><i class="bi bi-file-earmark-plus" aria-hidden="true"></i>{% translate "Shartnoma tuzish" %}</a>{% endif %}{% endblock %}
 {% block form_attributes %}action="{% url 'users:save_client_company' %}" data-client-lookup="yatt"{% endblock %}
 {% block fields %}
 <input type="hidden" name="client_id" value="{{ client.id|default:'' }}">

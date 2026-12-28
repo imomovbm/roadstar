@@ -1,23 +1,24 @@
 from django import forms
 from django.contrib.auth.models import User
 from django.db import transaction
+from django.utils.translation import gettext_lazy as _
 from .models import Department, UserProfile
 
 class CustomUserForm(forms.ModelForm):
-    role = forms.ChoiceField(label="Roli", choices=UserProfile.ROLE_CHOICES, initial='moder')
+    role = forms.ChoiceField(label=_("Roli"), choices=UserProfile.ROLE_CHOICES, initial='moder')
     department = forms.ModelChoiceField(
-        label="Tashkilot", queryset=Department.objects.order_by('department_name'), required=False,
-        empty_label="Kirganda o'zi tanlaydi")
+        label=_("Tashkilot"), queryset=Department.objects.order_by('department_name'), required=False,
+        empty_label=_("Kirganda o'zi tanlaydi"))
 
     class Meta:
         model = User
         fields = ['username', 'email', 'password']
-        labels = {'username': "Login", 'email': "Email", 'password': "Parol"}
-        help_texts = {'username': "Lotin harflari, raqamlar va @ . + - _ belgilari."}
+        labels = {'username': _("Login"), 'email': "Email", 'password': _("Parol")}
+        help_texts = {'username': _("Lotin harflari, raqamlar va @ . + - _ belgilari.")}
         error_messages = {
             'username': {
-                'unique': "Bu login band. Boshqasini tanlang.",
-                'invalid': "Faqat lotin harflari, raqamlar va @ . + - _ belgilari mumkin.",
+                'unique': _("Bu login band. Boshqasini tanlang."),
+                'invalid': _("Faqat lotin harflari, raqamlar va @ . + - _ belgilari mumkin."),
             },
         }
         widgets = {'password': forms.PasswordInput(attrs={'autocomplete': 'new-password'})}
@@ -25,7 +26,7 @@ class CustomUserForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
-            field.error_messages['required'] = "Bu maydonni to'ldiring."
+            field.error_messages['required'] = _("Bu maydonni to'ldiring.")
             select = isinstance(field.widget, forms.Select)
             field.widget.attrs['class'] = 'form-select' if select else 'form-control'
 

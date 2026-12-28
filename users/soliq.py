@@ -4,6 +4,7 @@ import re
 
 import requests
 from django.conf import settings
+from django.utils.translation import gettext_lazy as _
 
 logger = logging.getLogger(__name__)
 
@@ -77,7 +78,7 @@ def lookup_entrepreneur(pinfl, passport):
 def _get(path, params):
     if not settings.SOLIQ_API_KEY:
         logger.error("SOLIQ_API_KEY is missing from .env")
-        raise SoliqError("Soliq xizmati sozlanmagan", 503)
+        raise SoliqError(_("Soliq xizmati sozlanmagan"), 503)
     kind = path.split('/')[0]  # the full path holds a JSHSHIR: keep it out of the log
     try:
         response = requests.get(
@@ -86,11 +87,11 @@ def _get(path, params):
         )
     except requests.RequestException as error:
         logger.error("soliq.uz %s lookup failed: %s", kind, type(error).__name__)
-        raise SoliqError("Soliq xizmati javob bermadi", 502) from None
+        raise SoliqError(_("Soliq xizmati javob bermadi"), 502) from None
 
     if response.status_code in (401, 403):
         logger.error("soliq.uz refused SOLIQ_API_KEY (HTTP %s)", response.status_code)
-        raise SoliqError("Soliq xizmati kalitni qabul qilmadi", 502)
+        raise SoliqError(_("Soliq xizmati kalitni qabul qilmadi"), 502)
     if response.status_code in (400, 404, 422):
         raise _not_found()
     try:
@@ -99,12 +100,12 @@ def _get(path, params):
         data = None
     if response.status_code != 200 or not isinstance(data, dict):
         logger.error("soliq.uz %s lookup: unexpected answer (HTTP %s)", kind, response.status_code)
-        raise SoliqError("Soliq xizmati noto'g'ri javob qaytardi", 502)
+        raise SoliqError(_("Soliq xizmati noto'g'ri javob qaytardi"), 502)
     return data
 
 
 def _not_found():
-    return SoliqError("Soliq bazasida topilmadi", 404)
+    return SoliqError(_("Soliq bazasida topilmadi"), 404)
 
 
 def _found(name, fields):
@@ -145,7 +146,7 @@ def _inactive(company):
     status = _dict(company, 'statusDetail')
     if _text(status.get('group')) in ('', 'ACTIVE') and not company.get('liquidationDate'):
         return ''
-    return _latin(status.get('name_uz_latn')) or 'faol emas'
+    return _latin(status.get('name_uz_latn')) or _('faol emas')
 
 
 def _full_name(person):

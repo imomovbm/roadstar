@@ -13,6 +13,7 @@ from datetime import timedelta
 import requests
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 
 from .models import DidoxSettings
 
@@ -25,7 +26,10 @@ BANKS_LIFE = timedelta(days=7)
 
 
 class DidoxError(Exception):
-    """Didox could not be asked. The text is for the admin and the log, not for the operator."""
+    """
+    Didox could not be asked. The text is for the admin and the log, not for the operator.
+    It is Uzbek, because it is also saved: translate_stored() shows it in the admin's language.
+    """
 
 
 def account():
@@ -81,7 +85,7 @@ def login(account):
     # the password is sent, so an attempt can never be repeated unnoticed.
     may_try = DidoxSettings.objects.filter(pk=account.pk, enabled=True).filter(Q(retry_at=None) | Q(retry_at__lte=now))
     if not may_try.update(retry_at=now + timedelta(minutes=1)):
-        raise DidoxError("Didox hozircha kutishni so'ragan. Birozdan keyin qayta urinib ko'ring.")
+        raise DidoxError(gettext_noop("Didox hozircha kutishni so'ragan. Birozdan keyin qayta urinib ko'ring."))
     try:
         response = requests.post(
             f'{URL}/v1/auth/{account.login}/password/ru',
@@ -89,7 +93,7 @@ def login(account):
         )
     except requests.RequestException as error:
         logger.warning("Didox login: %s", type(error).__name__)
-        raise DidoxError("Didox javob bermadi. Keyinroq qayta urinib ko'ring.") from None
+        raise DidoxError(gettext_noop("Didox javob bermadi. Keyinroq qayta urinib ko'ring.")) from None
 
     data = _json(response) if response.status_code == 200 else None
     token = data.get('token') if isinstance(data, dict) else None
@@ -99,12 +103,15 @@ def login(account):
     status = response.status_code
     logger.error("Didox refused the login (HTTP %s)", status)
     if status >= 500:
-        raise DidoxError(f"Didox xizmatida nosozlik (kod {status}). Keyinroq qayta urinib ko'ring.")
+        raise DidoxError(gettext_noop(
+            "Didox xizmatida nosozlik (kod %(status)s). Keyinroq qayta urinib ko'ring.") % {'status': status})
     if status == 429:
-        _save(account, retry_at=now + timedelta(hours=1), last_error="Didox juda ko'p urinish deb javob berdi (kod 429).")
+        _save(account, retry_at=now + timedelta(hours=1), last_error=gettext_noop(
+            "Didox juda ko'p urinish deb javob berdi (kod %(status)s).") % {'status': status})
         raise DidoxError(account.last_error)
-    reason = "Didox hisobi bloklangan (kod 423). Didox bilan bog'laning." if status == 423 else (
-        f"Didox kirishga ruxsat bermadi (kod {status}). Token, INN yoki parol noto'g'ri.")
+    reason = gettext_noop("Didox hisobi bloklangan (kod %(status)s). Didox bilan bog'laning.") if status == 423 else (
+        gettext_noop("Didox kirishga ruxsat bermadi (kod %(status)s). Token, INN yoki parol noto'g'ri."))
+    reason %= {'status': status}
     # Without the password it cannot be sent again by mistake: the admin has to type it.
     _save(account, enabled=False, password='', retry_at=None, last_error=reason)
     raise DidoxError(reason)

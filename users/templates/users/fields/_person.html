@@ -1,17 +1,17 @@
-{# Fields of a natural person. Expects `person` and `pinfl_field`: "pinfl" on the client form, "pinfl_number" on the contract form. #}
+{% load i18n %}{# Fields of a natural person. Expects `person` and `pinfl_field`: "pinfl" on the client form, "pinfl_number" on the contract form. #}
 <div class="col-12" data-field>
-  <label for="{{ pinfl_field }}" class="form-label">JSHSHIR <span class="req" aria-hidden="true"></span></label>
+  <label for="{{ pinfl_field }}" class="form-label">{% translate "JSHSHIR" %} <span class="req" aria-hidden="true"></span></label>
   <div class="lookup">
     <input type="text" class="form-control" name="{{ pinfl_field }}" id="{{ pinfl_field }}" value="{{ person.pinfl|default:'' }}" required
-      pattern="\d{14}" maxlength="14" inputmode="numeric" data-mask="digits" data-error="JSHSHIR 14 ta raqam bo'lishi kerak" autocomplete="off">
+      pattern="\d{14}" maxlength="14" inputmode="numeric" data-mask="digits" data-error="{% translate "JSHSHIR 14 ta raqam bo'lishi kerak" %}" autocomplete="off">
     {% include "users/fields/_lookup_button.html" %}
   </div>
-  <div class="form-text">14 ta raqam. Mijoz tizimda bo'lsa, “Topish” qolgan maydonlarni to'ldiradi.</div>
+  <div class="form-text">{% translate "14 ta raqam. Mijoz tizimda bo'lsa, “Topish” qolgan maydonlarni to'ldiradi." %}</div>
 </div>
-{% include "users/fields/_input.html" with id="client_name" label="F.I.O" value=person.client_name required=True only %}
-{% include "users/fields/_input.html" with id="address" label="Yashash manzili" value=person.address required=True only %}
-{% include "users/fields/_input.html" with id="passport_number" label="Pasport seriyasi va raqami" value=person.passport_number pattern="[A-Z]{2}[0-9]{7}" maxlength="9" mask="passport" error="Pasport AA1234567 ko'rinishida bo'lishi kerak" placeholder="AA1234567" col="col-md-6" only %}
-{% include "users/fields/_input.html" with id="tin_number" label="INN" value=person.tin_number pattern="\d{9,10}" maxlength="10" mask="digits" mode="numeric" error="INN 9 yoki 10 ta raqam bo'lishi kerak" col="col-md-6" only %}
-{% include "users/fields/_input.html" with id="phone_number" label="Telefon" value=person.phone_number required=True pattern="\+998[0-9]{9}" mask="phone" mode="tel" type="tel" error="Telefon +998 va 9 ta raqam bo'lishi kerak" placeholder="+998901234567" col="col-md-6" only %}
-{% include "users/fields/_input.html" with id="email" label="Email" value=person.email type="email" hint="Shartnoma PDF shu manzilga yuboriladi." col="col-md-6" only %}
-{% include "users/fields/_input.html" with id="head_of_company" label="Direktor" value=person.head_of_company hint="Shartnomada imzo qo'yuvchi shaxs. Bo'sh qoldirish mumkin." only %}
+{% include "users/fields/_input.html" with id="client_name" label=_("F.I.O") value=person.client_name required=True only %}
+{% include "users/fields/_input.html" with id="address" label=_("Yashash manzili") value=person.address required=True only %}
+{% include "users/fields/_input.html" with id="passport_number" label=_("Pasport seriyasi va raqami") value=person.passport_number pattern="[A-Z]{2}[0-9]{7}" maxlength="9" mask="passport" error=_("Pasport AA1234567 ko'rinishida bo'lishi kerak") placeholder="AA1234567" col="col-md-6" only %}
+{% include "users/fields/_input.html" with id="tin_number" label=_("INN") value=person.tin_number pattern="\d{9,10}" maxlength="10" mask="digits" mode="numeric" error=_("INN 9 yoki 10 ta raqam bo'lishi kerak") col="col-md-6" only %}
+{% include "users/fields/_input.html" with id="phone_number" label=_("Telefon") value=person.phone_number required=True pattern="\+998[0-9]{9}" mask="phone" mode="tel" type="tel" error=_("Telefon +998 va 9 ta raqam bo'lishi kerak") placeholder="+998901234567" col="col-md-6" only %}
+{% include "users/fields/_input.html" with id="email" label="Email" value=person.email type="email" hint=_("Shartnoma PDF shu manzilga yuboriladi.") col="col-md-6" only %}
+{% include "users/fields/_input.html" with id="head_of_company" label=_("Direktor") value=person.head_of_company hint=_("Shartnomada imzo qo'yuvchi shaxs. Bo'sh qoldirish mumkin.") only %}

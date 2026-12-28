@@ -1,24 +1,25 @@
 {% extends "users/layout.html" %}
+{% load i18n %}
 {% load ui %}
 {# The contract form. create_contract_company/yatt/person.html set `kind` and the client fields. #}
 {% block styles %}<link rel="stylesheet" href="{% asset 'roadstar/vendor/tom-select/tom-select.bootstrap5.min.css' %}">{% endblock %}
-{% block title %}{% if contract %}{{ contract.code }}-shartnomani o'zgartirish{% else %}Yangi shartnoma{% endif %}{% endblock %}
+{% block title %}{% if contract %}{% blocktranslate with code=contract.code %}{{ code }}-shartnomani o'zgartirish{% endblocktranslate %}{% else %}{% translate "Yangi shartnoma" %}{% endif %}{% endblock %}
 {% block crumbs %}
-<li><a href="{% url 'contracts:index' %}">Shartnomalar</a></li>
+<li><a href="{% url 'contracts:index' %}">{% translate "Shartnomalar" %}</a></li>
 {% if contract %}<li><a href="{% url 'contracts:detail' contract.pk %}">№ {{ contract.code }}</a></li>{% endif %}
 {% endblock %}
-{% block heading %}{% if contract %}{{ contract.code }}-shartnomani o'zgartirish{% else %}Yangi shartnoma{% endif %}{% endblock %}
+{% block heading %}{% if contract %}{% blocktranslate with code=contract.code %}{{ code }}-shartnomani o'zgartirish{% endblocktranslate %}{% else %}{% translate "Yangi shartnoma" %}{% endif %}{% endblock %}
 
 {% block content %}
 {% if not contract %}
-<nav class="seg mb-3" aria-label="Mijoz turi">
-  <a href="{% url 'contracts:create_contract_company' %}" {% if kind == 'company' %}aria-current="page"{% endif %}><i class="bi bi-building" aria-hidden="true"></i>Yuridik shaxs</a>
-  <a href="{% url 'contracts:create_contract_yatt' %}" {% if kind == 'yatt' %}aria-current="page"{% endif %}><i class="bi bi-shop" aria-hidden="true"></i>YATT</a>
-  <a href="{% url 'contracts:create_contract_person' %}" {% if kind == 'person' %}aria-current="page"{% endif %}><i class="bi bi-person" aria-hidden="true"></i>Jismoniy shaxs</a>
+<nav class="seg mb-3" aria-label="{% translate "Mijoz turi" %}">
+  <a href="{% url 'contracts:create_contract_company' %}" {% if kind == 'company' %}aria-current="page"{% endif %}><i class="bi bi-building" aria-hidden="true"></i>{% translate "Yuridik shaxs" %}</a>
+  <a href="{% url 'contracts:create_contract_yatt' %}" {% if kind == 'yatt' %}aria-current="page"{% endif %}><i class="bi bi-shop" aria-hidden="true"></i>{% translate "YATT" %}</a>
+  <a href="{% url 'contracts:create_contract_person' %}" {% if kind == 'person' %}aria-current="page"{% endif %}><i class="bi bi-person" aria-hidden="true"></i>{% translate "Jismoniy shaxs" %}</a>
 </nav>
 {% endif %}
 {% if copied_from %}
-<div class="alert alert-info"><i class="bi bi-copy" aria-hidden="true"></i><div>№ {{ copied_from.code }} shartnomadan nusxa olindi. Mijoz va mahsulotlarni tekshirib, kerakli joyini o'zgartiring.</div></div>
+<div class="alert alert-info"><i class="bi bi-copy" aria-hidden="true"></i><div>{% blocktranslate with code=copied_from.code %}№ {{ code }} shartnomadan nusxa olindi. Mijoz va mahsulotlarni tekshirib, kerakli joyini o'zgartiring.{% endblocktranslate %}</div></div>
 {% endif %}
 
 <form method="post" id="contract-form" data-validate data-guard data-kind="{{ kind }}"
@@ -34,69 +35,69 @@
   <div class="with-aside">
     <div class="card">
       <section class="form-section">
-        <h2>Mijoz</h2>
+        <h2>{% translate "Mijoz" %}</h2>
         {% if contract %}
-        <p class="lead-text">Shartnomaga mijozning o'z sahifasidagi ma'lumotlar yoziladi.</p>
+        <p class="lead-text">{% translate "Shartnomaga mijozning o'z sahifasidagi ma'lumotlar yoziladi." %}</p>
         <div class="client-card">
           <div>
             <b id="chosen-name">{{ contract.get_client_name }}</b>
-            <div class="muted small" id="chosen-text">{% if contract.get_tin_number %}INN {{ contract.get_tin_number }}{% if contract.get_phone_number %}, {% endif %}{% endif %}{{ contract.get_phone_number|default_if_none:'' }}</div>
+            <div class="muted small" id="chosen-text">{% if contract.get_tin_number %}{% translate "INN" %} {{ contract.get_tin_number }}{% if contract.get_phone_number %}, {% endif %}{% endif %}{{ contract.get_phone_number|default_if_none:'' }}</div>
           </div>
-          <a class="btn btn-quiet btn-sm" id="chosen-link" href="{% if contract.client_person %}{% url 'users:edit_client_person' contract.client_person_id %}{% elif contract.client_company %}{% url 'users:edit_client_company' contract.client_company_id %}{% endif %}"><i class="bi bi-pencil" aria-hidden="true"></i>Mijoz ma'lumotlari</a>
+          <a class="btn btn-quiet btn-sm" id="chosen-link" href="{% if contract.client_person %}{% url 'users:edit_client_person' contract.client_person_id %}{% elif contract.client_company %}{% url 'users:edit_client_company' contract.client_company_id %}{% endif %}"><i class="bi bi-pencil" aria-hidden="true"></i>{% translate "Mijoz ma'lumotlari" %}</a>
         </div>
         <div class="mt-3" data-field>
-          <label class="form-label" for="client-search">Boshqa mijozga almashtirish</label>
-          <select id="client-search" aria-label="Mijozni qidirish" data-url="{% url 'users:client_options' %}" data-options="{% if kind == 'person' %}person{% else %}any{% endif %}"
-            data-client-url="{% if kind == 'person' %}{% url 'users:edit_client_person' 0 %}{% else %}{% url 'users:edit_client_company' 0 %}{% endif %}" placeholder="Nomi, INN yoki telefon"></select>
+          <label class="form-label" for="client-search">{% translate "Boshqa mijozga almashtirish" %}</label>
+          <select id="client-search" aria-label="{% translate "Mijozni qidirish" %}" data-url="{% url 'users:client_options' %}" data-options="{% if kind == 'person' %}person{% else %}any{% endif %}"
+            data-client-url="{% if kind == 'person' %}{% url 'users:edit_client_person' 0 %}{% else %}{% url 'users:edit_client_company' 0 %}{% endif %}" placeholder="{% translate "Nomi, INN yoki telefon" %}"></select>
         </div>
         {% else %}
-        <p class="lead-text">Saqlangan mijozni tanlang yoki yangi mijoz ma'lumotlarini kiriting.</p>
+        <p class="lead-text">{% translate "Saqlangan mijozni tanlang yoki yangi mijoz ma'lumotlarini kiriting." %}</p>
         <div class="mb-3" data-field>
-          <label class="form-label" for="client-search">Saqlangan mijozni qidirish</label>
-          <select id="client-search" aria-label="Mijozni qidirish" data-url="{% url 'users:client_options' %}" data-options="{{ kind }}" placeholder="Nomi, INN, JSHSHIR yoki telefon"></select>
+          <label class="form-label" for="client-search">{% translate "Saqlangan mijozni qidirish" %}</label>
+          <select id="client-search" aria-label="{% translate "Mijozni qidirish" %}" data-url="{% url 'users:client_options' %}" data-options="{{ kind }}" placeholder="{% translate "Nomi, INN, JSHSHIR yoki telefon" %}"></select>
         </div>
         <div class="row g-3">
           {% block client_fields %}{% endblock %}
-          <div class="col-12"><button type="button" class="btn btn-edit btn-sm" id="edit-btn">Qo'lda o'zgartirish</button></div>
+          <div class="col-12"><button type="button" class="btn btn-edit btn-sm" id="edit-btn">{% translate "Qo'lda o'zgartirish" %}</button></div>
         </div>
         <input type="hidden" id="verified" name="verified" value="{% if client.verified or person.verified %}true{% endif %}">
         {% endif %}
       </section>
 
       <section class="form-section">
-        <h2>Mahsulotlar</h2>
-        <p class="lead-text">Narx QQS bilan kiritiladi.</p>
-        <div class="item-head" aria-hidden="true"><span>№</span><span>Mahsulot</span><span>Narxi, so'm</span><span>Soni</span><span>Jami, so'm</span><span></span></div>
+        <h2>{% translate "Mahsulotlar" %}</h2>
+        <p class="lead-text">{% translate "Narx QQS bilan kiritiladi." %}</p>
+        <div class="item-head" aria-hidden="true"><span>№</span><span>{% translate "Mahsulot" %}</span><span>{% translate "Narxi, so'm" %}</span><span>{% translate "Soni" %}</span><span>{% translate "Jami, so'm" %}</span><span></span></div>
         <div id="item-container">
           {% for row in rows %}{% include "contracts/_item_row.html" with number=forloop.counter %}{% endfor %}
         </div>
-        <button type="button" class="btn btn-quiet btn-sm mt-2" id="add-item"><i class="bi bi-plus-lg" aria-hidden="true"></i>Mahsulot qo'shish</button>
+        <button type="button" class="btn btn-quiet btn-sm mt-2" id="add-item"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Mahsulot qo'shish" %}</button>
       </section>
     </div>
 
     <div class="aside">
       <div class="card summary">
         <div class="card-body">
-          <h2 class="card-title mb-3">Shartnoma summasi</h2>
+          <h2 class="card-title mb-3">{% translate "Shartnoma summasi" %}</h2>
           <dl>
-            <dt>Mahsulotlar</dt><dd id="sum-count">0 ta</dd>
-            <dt>QQS siz</dt><dd id="sum-net">0</dd>
-            <dt>QQS 12%</dt><dd id="sum-vat">0</dd>
-            <dt class="total">Jami</dt><dd class="total" id="sum-total">0</dd>
+            <dt>{% translate "Mahsulotlar" %}</dt><dd id="sum-count">0</dd>
+            <dt>{% translate "QQS siz" %}</dt><dd id="sum-net">0</dd>
+            <dt>{% translate "QQS 12%" %}</dt><dd id="sum-vat">0</dd>
+            <dt class="total">{% translate "Jami" %}</dt><dd class="total" id="sum-total">0</dd>
           </dl>
           <div class="mb-3" data-field>
-            <label for="manager" class="form-label">Menejer</label>
+            <label for="manager" class="form-label">{% translate "Menejer" %}</label>
             <input type="text" class="form-control" name="manager" id="manager" maxlength="50" value="{{ contract.manager|default:'' }}" autocomplete="off">
           </div>
           {% if not contract %}
           <label class="switch-card mb-3">
             <input class="form-check-input" type="checkbox" name="is_public" value="true" checked>
-            <span>QR kod yaratish<small>PDF, Word va mijozga boradigan SMS havolasi uchun kerak.</small></span>
+            <span>{% translate "QR kod yaratish" %}<small>{% translate "PDF, Word va mijozga boradigan SMS havolasi uchun kerak." %}</small></span>
           </label>
           {% endif %}
-          <button type="submit" class="btn btn-primary btn-block">{% if contract %}Saqlash{% else %}Shartnoma tuzish{% endif %}</button>
-          {% if contract %}<a class="btn btn-link btn-block" href="{% url 'contracts:detail' contract.pk %}">Ortga</a>
-          {% else %}<button type="button" class="btn btn-link btn-block" id="clear-form">Formani tozalash</button>{% endif %}
+          <button type="submit" class="btn btn-primary btn-block">{% if contract %}{% translate "Saqlash" %}{% else %}{% translate "Shartnoma tuzish" %}{% endif %}</button>
+          {% if contract %}<a class="btn btn-link btn-block" href="{% url 'contracts:detail' contract.pk %}">{% translate "Ortga" %}</a>
+          {% else %}<button type="button" class="btn btn-link btn-block" id="clear-form">{% translate "Formani tozalash" %}</button>{% endif %}
         </div>
       </div>
     </div>
@@ -112,4 +113,4 @@
 <script src="{% asset 'roadstar/js/contract-form.js' %}"></script>
 {% if not contract %}<script src="{% asset 'roadstar/js/client-lookup.js' %}"></script>{% endif %}
 {% endblock %}
-{% block here %}{% if contract %}Mijoz va mahsulotlar{% else %}Yangi shartnoma{% endif %}{% endblock %}
+{% block here %}{% if contract %}{% translate "Mijoz va mahsulotlar" %}{% else %}{% translate "Yangi shartnoma" %}{% endif %}{% endblock %}
