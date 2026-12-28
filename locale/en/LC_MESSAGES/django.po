@@ -2,6 +2,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 20:13+0500\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -47,12 +49,41 @@ msgstr "The organisation has no email or app password"
 msgid ".env faylida ESKIZ_EMAIL va ESKIZ_PASSWORD yo'q"
 msgstr "ESKIZ_EMAIL and ESKIZ_PASSWORD are missing from the .env file"
 
+msgid "Matn to'liq kelmadi. Sahifani yangilab, qayta urinib ko'ring."
+msgstr "The text did not arrive in full. Reload the page and try again."
+
+msgid "Bo'limlar juda ko'p."
+msgstr "There are too many sections."
+
+msgid "Shartnomada kamida bitta bo'lim bo'lishi kerak."
+msgstr "The contract needs at least one section."
+
+#, python-format
+msgid "%(number)s-bo'limning sarlavhasi bo'sh."
+msgstr "Section %(number)s has no heading."
+
+#, python-format
+msgid "%(number)s-bo'limning sarlavhasi juda uzun."
+msgstr "The heading of section %(number)s is too long."
+
+#, python-format
+msgid "%(number)s-bo'limda band yo'q. Band qo'shing yoki bo'limni o'chiring."
+msgstr "Section %(number)s has no clauses. Add a clause or delete the section."
+
+#, python-format
+msgid "%(number)s-bo'limda bandlar juda ko'p."
+msgstr "Section %(number)s has too many clauses."
+
+#, python-format
+msgid "%(number)s-band bo'sh. Matn yozing yoki bandni o'chiring."
+msgstr "Clause %(number)s is empty. Write its text or delete the clause."
+
 #, python-format
 msgid "%(number)s-band matni"
 msgstr "Text of clause %(number)s"
 
-msgid "Band matni"
-msgstr "Clause text"
+msgid "Matnni kiriting"
+msgstr "Type the text"
 
 msgid "Matnni formatlash"
 msgstr "Text formatting"
@@ -116,9 +147,6 @@ msgstr "Justify"
 
 msgid "Formatni tozalash"
 msgstr "Clear formatting"
-
-msgid "Matnni kiriting"
-msgstr "Type the text"
 
 #, python-format
 msgid "%(code)s-shartnomani o'zgartirish"
@@ -277,6 +305,70 @@ msgstr "QR code"
 msgid "Shartnoma %(code)s"
 msgstr "Contract %(code)s"
 
+msgid "Band matnini yozing"
+msgstr "Write the clause"
+
+msgid "Yuqoriga"
+msgstr "Up"
+
+msgid "Bandni yuqoriga surish"
+msgstr "Move the clause up"
+
+msgid "Pastga"
+msgstr "Down"
+
+msgid "Bandni pastga surish"
+msgstr "Move the clause down"
+
+msgid "O'chirish"
+msgstr "Delete"
+
+msgid "Bandni o'chirish"
+msgstr "Delete the clause"
+
+msgid "Yana"
+msgstr "More"
+
+msgid "Band uchun boshqa amallar"
+msgstr "Other actions for this clause"
+
+msgid "Pastiga band qo'shish"
+msgstr "Add a clause below"
+
+msgid "Tayyor bandlarga saqlash"
+msgstr "Save to ready-made clauses"
+
+msgid "Standart matnga qaytarish"
+msgstr "Restore the standard text"
+
+#, python-format
+msgid "%(number)s-bo'lim sarlavhasi"
+msgstr "Heading of section %(number)s"
+
+msgid "Bo'lim sarlavhasi"
+msgstr "Section heading"
+
+msgid "Bo'limni yuqoriga"
+msgstr "Section up"
+
+msgid "Bo'limni yuqoriga surish"
+msgstr "Move the section up"
+
+msgid "Bo'limni pastga"
+msgstr "Section down"
+
+msgid "Bo'limni pastga surish"
+msgstr "Move the section down"
+
+msgid "Bo'limni o'chirish"
+msgstr "Delete the section"
+
+msgid "Band qo'shish"
+msgstr "Add a clause"
+
+msgid "Tayyor band qo'shish"
+msgstr "Add a ready-made clause"
+
 #, python-format
 msgid "%(contract_code)s-shartnomaga %(code)s-kelishuv"
 msgstr "Agreement %(code)s to contract %(contract_code)s"
@@ -317,25 +409,33 @@ msgstr "Text of contract %(code)s"
 msgid "Shartnoma matni"
 msgstr "Contract text"
 
-msgid "Band qo'shish"
-msgstr "Add a clause"
+msgid "Bu shartnomaning qo'shimcha kelishuvi bor. Kelishuvda bandlar raqami bilan yozilgan, shuning uchun bandlar tartibini o'zgartirmaganingiz ma'qul."
+msgstr "This contract has an additional agreement. It names clauses by their numbers, so it is better to keep their order."
 
 #, python-format
-msgid "%(number)s-bandni o'zgartirish"
-msgstr "Edit clause %(number)s"
+msgid "Mahsulotlar jadvali. Uni <a href=\"%(goods_url)s\">Mijoz va mahsulotlar</a> sahifasida o'zgartirasiz."
+msgstr "The table of products. You can change it on the page <a href=\"%(goods_url)s\">Client and products</a>."
 
-msgid "O'zgartirish"
-msgstr "Edit"
+msgid "Yangi bo'lim qo'shish"
+msgstr "Add a section"
+
+msgid "Tashkilot va mijoz ma'lumotlaridan o'zi yoziladi."
+msgstr "Filled in automatically from the details of the organisation and the client."
+
+msgid "Ko'rish"
+msgstr "Preview"
+
+msgid "Shartnoma shunday ko'rinadi"
+msgstr "How the contract will look"
+
+msgid "Matndan qidirish"
+msgstr "Search the text"
+
+msgid "Tayyor bandlardan qidirish"
+msgstr "Search the ready-made clauses"
 
 msgid "Matni"
 msgstr "Text"
-
-#, python-format
-msgid "%(number)s-band"
-msgstr "Clause %(number)s"
-
-msgid "Band sarlavhasi"
-msgstr "Clause heading"
 
 msgid "Qo'shimcha kelishuv"
 msgstr "Additional agreement"
@@ -351,13 +451,6 @@ msgstr "Save the agreement"
 
 msgid "Yangi kelishuv"
 msgstr "New agreement"
-
-msgid "Yangi band"
-msgstr "New clause"
-
-#, python-format
-msgid "Yangi %(number)s-band"
-msgstr "New clause %(number)s"
 
 msgid "Sahifa yo'li"
 msgstr "Breadcrumbs"
@@ -423,6 +516,9 @@ msgstr "Download Word"
 msgid "PDF, Word va mijoz uchun havola QR kod yaratilgandan keyin ochiladi."
 msgstr "PDF, Word and the client's link become available once the QR code is created."
 
+msgid "O'zgartirish"
+msgstr "Edit"
+
 msgid "Qo'shimcha kelishuv tuzish"
 msgstr "New additional agreement"
 
@@ -445,9 +541,6 @@ msgstr "The contract is removed from the list."
 #, python-format
 msgid "%(code)s-shartnomani o'chirasizmi?"
 msgstr "Delete contract %(code)s?"
-
-msgid "O'chirish"
-msgstr "Delete"
 
 msgid "Shartnomani o'chirish"
 msgstr "Delete the contract"
@@ -590,14 +683,18 @@ msgstr "Contract %(code)s has been saved."
 msgid "Xabar navbatga qo'yildi va tez orada qayta yuboriladi."
 msgstr "The message is queued and will be sent again shortly."
 
-msgid "Band saqlandi."
-msgstr "The clause has been saved."
+#, python-format
+msgid "%(code)s-shartnoma ochiq emas, matnini o'zgartirib bo'lmaydi."
+msgstr "Contract %(code)s is not open, so its text cannot be changed."
 
-msgid "Yangi band qo'shildi."
-msgstr "The new clause has been added."
+msgid "Siz yozayotganda bu matnni boshqa xodim ham o'zgartirdi. Quyida sizning matningiz. Saqlasangiz, ularning o'zgarishlari o'rniga shu yoziladi."
+msgstr "Someone else changed this text while you were writing. Your version is below. If you save it, it replaces their changes."
 
-msgid "Yangi band saqlanmadi."
-msgstr "The new clause was not saved."
+msgid "Shartnoma matni saqlandi."
+msgstr "The contract text is saved."
+
+msgid "Band bo'sh."
+msgstr "The clause is empty."
 
 #, python-format
 msgid "%(code)s-shartnoma yopilgan, uni o'chirib bo'lmaydi."

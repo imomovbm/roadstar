@@ -32,6 +32,8 @@ class ContractNew(models.Model):
         default=default_paragraph_numbers,
         blank=True
     )
+    # The text saved by the points editor. None: the standard text with the changes in ContractContext (sections.py).
+    sections = models.JSONField(null=True, blank=True, editable=False)
     
     # Optional foreign keys to either one of the client types
     client_company = models.ForeignKey(
@@ -123,6 +125,16 @@ class ContractContext(models.Model):
 
     def __str__(self):
         return f"{self.contract.pk} - Paragraflar {self.paragraph_number}"
+
+class SavedClause(models.Model):
+    """A text that staff keep, to insert it into other contracts."""
+    text = models.TextField()
+    author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Saqlangan band {self.pk}"
+
 
 class Agreement(models.Model):
     contract = models.ForeignKey(ContractNew, on_delete=models.CASCADE, related_name="agreement")

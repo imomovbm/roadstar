@@ -38,7 +38,7 @@ Remove this section when everything is done.
 |---|---|
 | Bosh sahifa | See this month's contracts, open and closed totals, the last six months, best-selling products and recent activity, for the chosen department or for all. |
 | Shartnomalar | Create a contract with a company, a sole trader (YATT) or a person, or copy an older one. Search by number, client, INN or phone, filter by date and status, and download the list to Excel. |
-| Contract page | See which stage the contract has reached, edit clauses, add new ones, make additional agreements, mark the contract as signed, cancel or delete it, download PDF and Word, and see whether each message was sent. |
+| Contract page | See which stage the contract has reached, edit its text, make additional agreements, mark the contract as signed, cancel or delete it, download PDF and Word, and see whether each message was sent. |
 | Yuridik shaxs va YATT, Jismoniy shaxslar | Keep the client lists, search them, download them to Excel and start a contract from a client's page. |
 | Bizning tashkilotlar | Keep the departments that sell. Each has its own bank details and contract numbers. |
 | Mahsulotlar | Keep the products, their units and default prices. An archived product is not offered in new contracts, and old contracts keep it. |
@@ -70,7 +70,13 @@ Didox is off until the top admin (a superuser or a SuperAdmin profile) turns it 
 works without it. While it is on, the site sends it the INN or JSHSHIR that staff type. It was built from the
 Didox documentation and has not been tried with a real token yet.
 
-The clause editor offers bold, italic, underline, strikethrough, superscript and subscript, lists and
+**Shartnoma matni** shows the whole text of an open contract on one page. Staff can add, remove and move points
+and sections there, put back the standard text of one point or of the whole contract, keep a text to use it in
+other contracts, and see the finished contract before saving. The numbers follow from the order. If another
+point mentions a number that changed ("2.1-банд"), the page shows where and updates it with one click. Section 1 (the goods) and the last
+one (the parties) are written by the site.
+
+The editor offers bold, italic, underline, strikethrough, superscript and subscript, lists and
 alignment. The page, the PDF and the Word file show the same result. Text pasted from Word keeps these
 formats and loses its fonts and colours.
 
@@ -212,6 +218,7 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `contracts/services.py` | Creating and editing a contract, contract numbers |
 | `contracts/notifications.py` | The e-mail and SMS queue |
 | `contracts/utils.py` | PDF, Word and QR code files, default clause texts |
+| `contracts/sections.py` | The sections and points of a contract: standard, changed before the points editor came, or saved by it |
 | `contracts/clauses.py` | Reads the text from the clause editor and writes it to the page, the PDF and the Word file |
 | `users/` | Login, staff profiles, departments, clients, soliq.uz lookup, dashboard |
 | `products/` | Products |
@@ -223,7 +230,8 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `static/roadstar/` | The design of the site: `css/app.css`, and `js/app.js` for all pages |
 | `static/roadstar/js/contract-form.js` | Product rows, totals and client search on the contract form |
 | `static/roadstar/js/client-lookup.js` | Fills the client fields on all forms |
-| `static/roadstar/js/editor.js` | The clause editor |
+| `static/roadstar/js/points.js` | Adds, removes and moves the points of a contract, and follows their numbers |
+| `static/roadstar/js/editor.js` | The formatting buttons above the text |
 | `static/roadstar/js/road-chart.js` | The 3D chart on the home page. It uses `vendor/three/`, a small build of three.js. Without 3D support the page shows plain columns |
 | `static/roadstar/js/gate-truck.js` | The 3D lorry on the sign-in page. The form works without it |
 | `static/roadstar/js/lorries.js` | The 3D lorry models used by the two files above |
@@ -247,6 +255,8 @@ top right.
   new database, make the first product a placeholder.
 - **Access:** every logged-in user can choose any department. The role in a profile limits one
   thing: only SuperAdmin and superusers can change a department's e-mail and app password.
+- **Standard contract text:** it is in `get_default_paragraph_text` in `contracts/utils.py`. A contract whose text was never
+  saved in the points editor reads it from there, so a change there also changes those older contracts, with their PDF.
 - **New format in the clause editor:** add it to `contracts/clauses.py` first, for the page, the PDF and the Word
   file. Everything that file does not know is removed when the text is saved.
 - **Cancelled contracts:** the QR code of a cancelled contract opens its PDF without a login, marked as cancelled.

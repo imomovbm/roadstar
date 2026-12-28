@@ -1,6 +1,5 @@
 {% extends "users/layout.html" %}
-{% load i18n %}
-{% load custom_filters %}
+{% load i18n ui %}
 {% block title %}{% blocktranslate with code=contract.code %}{{ code }}-shartnoma matni{% endblocktranslate %}{% endblock %}
 {% block crumbs %}
 <li><a href="{% url 'contracts:index' %}">{% translate "Shartnomalar" %}</a></li>
@@ -8,19 +7,50 @@
 {% endblock %}
 {% block heading %}{% translate "Shartnoma matni" %}{% endblock %}
 {% block actions %}
-<a href="{% url 'contracts:new_context' contract.pk %}" class="btn btn-quiet"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Band qo'shish" %}</a>
-<a href="{% url 'contracts:detail' contract.pk %}" class="btn btn-primary">{% translate "Shartnomaga qaytish" %}</a>
+<button type="button" class="btn btn-quiet" id="all-standard"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>{% translate "Standart matnga qaytarish" %}</button>
 {% endblock %}
 {% block content %}
-<article class="paper" lang="uz-Cyrl">
-  {% for paragraph in paragraphs %}
-  <section class="clause-block">
-    <h3 class="clause-edit"><span>{{ paragraph.number }}. {{ paragraph.header|default_if_none:'' }}</span>
-      <a href="{% url 'contracts:context_text' contract.pk paragraph.number %}" class="btn btn-outline-secondary btn-sm no-print" lang="{{ request.LANGUAGE_CODE }}" style="font-family: var(--body)" aria-label="{% blocktranslate with number=paragraph.number %}{{ number }}-bandni o'zgartirish{% endblocktranslate %}"><i class="bi bi-pencil" aria-hidden="true"></i>{% translate "O'zgartirish" %}</a>
-    </h3>
-    {% for subkey, text in paragraph.text.items %}<div class="clause">{% numbered_clause text paragraph.number subkey %}</div>{% endfor %}
-  </section>
-  {% endfor %}
-</article>
+{% if agreements %}
+<div class="alert alert-warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><div>{% translate "Bu shartnomaning qo'shimcha kelishuvi bor. Kelishuvda bandlar raqami bilan yozilgan, shuning uchun bandlar tartibini o'zgartirmaganingiz ma'qul." %}</div></div>
+{% endif %}
+<form method="post" action="{% url 'contracts:context' contract.pk %}" id="points" class="points" data-guard{% if unsaved %} data-unsaved{% endif %}
+  data-preview="{% url 'contracts:preview_context' contract.pk %}" data-keep="{% url 'contracts:save_clause' %}" data-forget="{% url 'contracts:delete_clause' 0 %}">
+  {% csrf_token %}
+  <input type="hidden" name="version" value="{{ version }}">
+  {% include "contracts/_editor_bar.html" only %}
+  <div class="paper points-paper" lang="uz-Cyrl">
+    <p class="points-fixed"><b>1. ШАРТНОМА ПРЕДМЕТИ</b><span lang="{{ request.LANGUAGE_CODE }}">{% blocktranslate %}Mahsulotlar jadvali. Uni <a href="{{ goods_url }}">Mijoz va mahsulotlar</a> sahifasida o'zgartirasiz.{% endblocktranslate %}</span></p>
+    <div id="sections">
+      {% for section in sections %}{% include "contracts/_section.html" with section=section only %}{% endfor %}
+    </div>
+    <div class="points-add points-add-section" lang="{{ request.LANGUAGE_CODE }}"><button type="button" class="btn btn-quiet" data-do="add-section"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Yangi bo'lim qo'shish" %}</button></div>
+    <p class="points-fixed"><b><span id="last-number">{{ last }}</span>. ТОМОНЛАРНИНГ ЮРИДИК МАНЗИЛИ ВА РЕКВИЗИТЛАРИ</b><span lang="{{ request.LANGUAGE_CODE }}">{% translate "Tashkilot va mijoz ma'lumotlaridan o'zi yoziladi." %}</span></p>
+  </div>
+  <div class="points-foot">
+    <div class="points-refs" id="refs" role="status" hidden></div>
+    <div class="points-save">
+      <button type="submit" class="btn btn-primary">{% translate "Saqlash" %}</button>
+      <button type="button" class="btn btn-quiet" id="preview"><i class="bi bi-eye" aria-hidden="true"></i>{% translate "Ko'rish" %}</button>
+      <a href="{% url 'contracts:detail' contract.pk %}" class="btn btn-link">{% translate "Ortga" %}</a>
+    </div>
+  </div>
+</form>
+<div class="visually-hidden" id="said" role="status"></div>
+
+<template id="new-section">{% include "contracts/_section.html" with section=None only %}</template>
+<template id="new-point">{% include "contracts/_point.html" with clause=None only %}</template>
+{{ standard|json_script:"standard" }}
+{{ saved|json_script:"saved" }}
+
+<dialog class="sheet" id="preview-dialog" aria-labelledby="preview-title">
+  <div class="sheet-head"><h2 id="preview-title">{% translate "Shartnoma shunday ko'rinadi" %}</h2><button type="button" class="btn-close" data-close aria-label="{% translate "Yopish" %}"></button></div>
+  <div class="sheet-body"></div>
+</dialog>
+<dialog class="sheet sheet-narrow" id="picker" aria-labelledby="picker-title">
+  <div class="sheet-head"><h2 id="picker-title">{% translate "Tayyor band qo'shish" %}</h2><button type="button" class="btn-close" data-close aria-label="{% translate "Yopish" %}"></button></div>
+  <div class="sheet-search"><input type="search" class="form-control" placeholder="{% translate "Matndan qidirish" %}" aria-label="{% translate "Tayyor bandlardan qidirish" %}" autocomplete="off" autofocus></div>
+  <div class="sheet-body"></div>
+</dialog>
 {% endblock %}
 {% block here %}{% translate "Matni" %}{% endblock %}
+{% block scripts %}<script src="{% asset 'roadstar/js/editor.js' %}" defer></script><script src="{% asset 'roadstar/js/points.js' %}" defer></script>{% endblock %}
