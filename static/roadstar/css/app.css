@@ -415,7 +415,7 @@ a.plate:hover { color: #2f40d0; background: #eceffe; }
 .data .with-kind { padding-left: 3.45rem; }
 .data .with-kind > .kind { left: 1rem; }
 .option.with-kind, .ts-dropdown .with-kind { padding-left: 3rem; } .ts-dropdown .with-kind > .kind { left: .6rem; }
-h1 > .kind { width: 2.4rem; height: 2.4rem; margin-right: .65rem; font-size: 1.25rem; vertical-align: middle; }
+h1 > .kind { width: 2rem; height: 2rem; margin: -.2rem .55rem .15rem 0; font-size: 1.1rem; vertical-align: middle; }
 .search-hit.is-company .bi { color: #2b4fc4; } .search-hit.is-yatt .bi { color: #c26100; } .search-hit.is-person .bi { color: #198754; }
 [data-bs-theme="dark"] .search-hit.is-company .bi { color: #a9b9ff; } [data-bs-theme="dark"] .search-hit.is-yatt .bi { color: #ffc078; } [data-bs-theme="dark"] .search-hit.is-person .bi { color: #7fdcab; }
 .data .main-cell small { display: block; font-weight: 400; color: var(--ink-3); }
