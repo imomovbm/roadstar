@@ -2,6 +2,7 @@
 <html lang="{{ LANGUAGE_CODE }}" data-bs-theme="light">
 <head>
   {% include "users/_head.html" %}
+  {% block styles %}{% endblock %}
   <link rel="stylesheet" href="{% asset 'roadstar/css/app.css' %}">
   <title>{% block title %}{% translate "Tizimga kirish" %}{% endblock %} · Roadstar.uz</title>
 </head>

@@ -1,0 +1,15 @@
+{% load i18n ui %}
+{# Our organisations as a street, above the table with the same rows. The lorry waits at the organisation the person works for now; street.js drives it. #}
+<nav class="card street" data-street aria-label="{% translate "Tashkilotlar ko'chasi" %}">
+  <div class="street-row">
+    {% for d in department %}
+    <a class="plot plot-{% if d.category == '2' %}parts{% else %}salon{% endif %}" href="{% url 'users:edit_department' d.pk %}" data-plot="{{ d.pk }}"{% if d.pk == profile.department_id %} data-home{% endif %}>
+      <span class="plot-sign">{{ d.department_name|default:_("Nomi kiritilmagan") }}{% if d.pk == profile.department_id %} <small class="tag">{% translate "hozirgi" %}</small>{% endif %}</span>
+      <span class="plot-shop">{% thing d|shop_of %}</span>
+      <span class="plot-count">{% blocktranslate with total=d.contract_count|money %}<b>{{ total }}</b> ta shartnoma{% endblocktranslate %}</span>
+    </a>
+    {% endfor %}
+    <span class="street-road" aria-hidden="true"></span>
+    <span class="street-lorry" aria-hidden="true">{% thing 'lorry' %}</span>
+  </div>
+</nav>

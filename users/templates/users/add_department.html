@@ -4,8 +4,10 @@
 {% block title %}{{ department.department_name|default:_("Yangi tashkilot") }}{% endblock %}
 {% block crumbs %}<li><a href="{% url 'users:departments' %}">{% translate "Bizning tashkilotlar" %}</a></li>{% endblock %}
 {% block heading %}{{ department.department_name|default:_("Yangi tashkilot") }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% asset 'roadstar/css/things.css' %}">{% endblock %}
 {% block content %}
-<form method="post" class="card narrow" action="{% url 'users:save_department' %}" data-client-lookup="department" data-validate data-guard>
+<div class="with-aside">
+<form method="post" class="card" action="{% url 'users:save_department' %}" data-client-lookup="department" data-validate data-guard>
   {% csrf_token %}
   <input type="hidden" name="department_id" value="{{ department.id|default:'' }}">
   <section class="form-section">
@@ -59,6 +61,29 @@
     <a class="btn btn-link" href="{% url 'users:departments' %}">{% translate "Ortga" %}</a>
   </div>
 </form>
+
+{# The gate opens step by step as the form is filled in, see department-form.js. #}
+<aside class="aside showroom-side">
+  <section class="card showroom" data-building="{{ department|shop_of }}" aria-label="{% translate "Tashkilot binosi" %}">
+    <div class="building">
+      <div class="plot plot-{% if department.category == '2' %}parts{% else %}salon{% endif %}">
+        <span class="plot-sign" data-empty="{% translate "Yangi tashkilot" %}">{{ department.department_name|default:_("Yangi tashkilot") }}</span>
+        <span class="plot-shop" aria-hidden="true">{% thing department|shop_of %}</span>
+      </div>
+      <div class="building-road" aria-hidden="true"></div>
+    </div>
+    <div class="filled">
+      <div class="filled-bar" aria-hidden="true"><i></i></div>
+      <p data-filled></p>
+    </div>
+  </section>
+</aside>
+</div>
 {% endblock %}
-{% block scripts %}<script src="{% asset 'roadstar/js/client-lookup.js' %}"></script>{% endblock %}
+{% block scripts %}
+<template data-thing="salon">{% thing 'salon' %}</template>
+<template data-thing="parts-shop">{% thing 'parts-shop' %}</template>
+<script src="{% asset 'roadstar/js/department-form.js' %}"></script>
+<script src="{% asset 'roadstar/js/client-lookup.js' %}"></script>
+{% endblock %}
 {% block here %}{% if department %}{% translate "Ma'lumotlarini o'zgartirish" %}{% else %}{% translate "Yangi tashkilot" %}{% endif %}{% endblock %}
