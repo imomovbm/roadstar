@@ -761,6 +761,9 @@ a.tile:hover { color: var(--ink); box-shadow: 0 .4rem 1.9rem rgb(1 41 112 / .18)
   .page-actions, .page-actions .btn, .page-actions .dropdown { flex: 1 1 auto; }
   .page-actions .dropdown > .btn { width: 100%; }
   .page-actions .btn { --bs-btn-padding-x: .6rem; }
+  .page-actions { max-width: 100%; }
+  .page-actions .seg a { padding-inline: .5rem; font-size: .9375rem; }
+  .data td.account { white-space: normal; overflow-wrap: anywhere; }
 }
 
 @media (prefers-reduced-motion: reduce) {
