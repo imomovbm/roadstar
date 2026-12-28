@@ -70,7 +70,7 @@
                         <div class="tab-pane fade show active">
 
                             <!-- Floating Labels Form -->
-                            <form class="row g-3" method="post"
+                            <form class="row g-3" method="post" data-client-lookup="person"
                                 action="{% if contract %}{% url 'contracts:edit_contract_person' contract.pk %}{% else %}{% url 'contracts:create_contract_person' %}{% endif %}">
                                 {% csrf_token %}
                                 <input type="hidden" name="person_id" id="person_id" value="{{ person.id|default:'' }}">
@@ -338,98 +338,6 @@
           });
   });
 </script>
-<script>
-    const fieldsToLockLocal = ['tin_number','client_name', 'address', 'passport_number', 'phone_number', 'email', 'head_of_company'];
-  const fieldsToLock = ['phone_number', 'email', 'address', 'passport_number'];
-  const editBtn = document.getElementById('edit-btn');
-  const pinfl = document.getElementById('pinfl_number');
-  const spinner = document.getElementById('spinner');
-
-  document.getElementById('fetch-btn').addEventListener('click', async function () {
-    if (pinfl) {
-      var idValue = document.getElementById('pinfl_number').value;
-      if (!idValue) {
-        alert("Iltimos, JSHSHIR kiriting.");
-        return;
-      }
-    }
-    spinner.style.display = 'inline-block';
-
-    try {
-      // First try to fetch from our database
-      const localResponse = await fetch(`/users/api/check-person/?pinfl=${idValue}`);
-      const localData = await localResponse.json();
-
-      if (localData.exists) {
-          const fieldsToSet = {
-        'pinfl_number': localData.pinfl_number,
-        'tin_number': localData.tin_number,
-        'client_name': localData.name,
-        'address': localData.address,
-        'passport_number': localData.passport_number,
-        'phone_number': localData.phone_number,
-        'head_of_company': localData.head_of_company,
-        'email': localData.email,
-        'verified': localData.verified,
-        'person_id': localData.id
-        };
-        
-              // Safely set all field values
-          Object.entries(fieldsToSet).forEach(([id, value]) => {
-              const field = document.getElementById(id);
-              if (field) {
-                  field.value = value || ''; // Convert null/undefined to empty string
-              }
-          });
-      
-          $('.product-select, .cost-input, input[name="amount[]"]').prop('disabled', false);
-
-        alert(`Mijoz topildi (${localData.type}): ${localData.name}`);
-        // Lock fields
-        fieldsToLockLocal.forEach(id => {
-          const field = document.getElementById(id);
-          field.setAttribute('readonly', true);
-          field.classList.add('locked-field');
-        });
-        
-        editBtn.textContent = "Tahrirlash";
-        editBtn.dataset.mode = "edit";
-        return;
-      }else{
-        document.getElementById('person_id').value = '';
-        alert("Tizimda bunday shaxs mavjud emas!");
-      }
-
-      
-      editBtn.textContent = "Tahrirlash";
-      editBtn.dataset.mode = "edit";
-
-    } catch (error) {
-      console.error("Xatolik:", error);
-      alert("Ma'lumot olishda xatolik yuz berdi.");
-    } finally {
-      spinner.style.display = 'none';
-    }
-  });
-
-  // Toggle editable fields
-  editBtn.addEventListener('click', function () {
-    const isEditMode = editBtn.dataset.mode !== "locked";
-
-    fieldsToLock.forEach(id => {
-      const field = document.getElementById(id);
-      if (isEditMode) {
-        field.removeAttribute('readonly');
-        field.classList.remove('locked-field');
-      } else {
-        field.setAttribute('readonly', true);
-        field.classList.add('locked-field');
-      }
-    });
-
-    editBtn.textContent = isEditMode ? "Qayta qulflash" : "Tahrirlash";
-    editBtn.dataset.mode = isEditMode ? "locked" : "edit";
-  });
-</script>
+<script src="{% static 'roadstar/js/client-lookup.js' %}"></script>
 {% include "contracts/_submit_once.html" %}
 {% endblock main %}

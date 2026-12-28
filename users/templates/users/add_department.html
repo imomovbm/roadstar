@@ -43,7 +43,7 @@
           <h5 class="card-title"> {% if department %}Tashkilot ma'lumotlarini tahrirlash{% else %}Yangi Tashkilot{% endif %}</h5>
 
           <!-- Floating Labels Form -->
-          <form class="row g-3" method="post" action="{% url 'users:save_department' %}">
+          <form class="row g-3" method="post" data-client-lookup="department" action="{% url 'users:save_department' %}">
             {% csrf_token %}
             <input type="hidden" name="department_id" value="{{ department.id|default:'' }}">
             
@@ -152,82 +152,7 @@
 </section>
 </main><!-- End #main -->
 
-<script>
-  const fieldsToLock = ['department', 'address', 'phone_number', 'email', 'head_of_company'];
-  const editBtn = document.getElementById('edit-btn');
-  const spinner = document.getElementById('spinner');
-
-  document.getElementById('fetch-btn').addEventListener('click', async function () {  
-    let url = "";
-      const tin = document.getElementById('tin_number').value;
-      if (!tin) {
-        alert("Iltimos, INN kiriting.");
-        return;
-      }
-      url = `/users/api/fetch-company/?tin=${tin}`;
-
-    spinner.style.display = 'inline-block';
-
-    try {
-      const response = await fetch(url);
-      if (!response.ok) {
-        alert("Ma'lumot topilmadi yoki xatolik yuz berdi.");
-        return;
-      }
-
-      const data = await response.json();
-
-        document.getElementById('department').value = data.company?.name || "";
-        document.getElementById('address').value = data.company?.streetName || "";
-        document.getElementById('phone_number').value = data.companyContact?.phone || "";
-        // Fill contact info (fallback to director if companyContact is missing)
-        const companyPhone = data.companyContact?.phone;
-        const directorPhone = data.directorContact?.phone;
-        document.getElementById('phone_number').value = companyPhone || directorPhone || "";
-
-
-        const director = data.director;
-        if (director) {
-          const fullName = [director.lastName, director.firstName, director.middleName].filter(Boolean).join(" ");
-          document.getElementById('head_of_company').value = fullName;
-        }
-      // Lock fields
-      fieldsToLock.forEach(id => {
-        const field = document.getElementById(id);
-        field.setAttribute('readonly', true);
-        field.classList.add('locked-field');
-      });
-
-      editBtn.textContent = "Tahrirlash";
-      editBtn.dataset.mode = "edit";
-
-    } catch (error) {
-      console.error("Xatolik:", error);
-      alert("Ma'lumot olishda xatolik yuz berdi.");
-    } finally {
-      spinner.style.display = 'none';
-    }
-  });
-
-  // Toggle editable fields
-  editBtn.addEventListener('click', function () {
-    const isEditMode = editBtn.dataset.mode !== "locked";
-
-    fieldsToLock.forEach(id => {
-      const field = document.getElementById(id);
-      if (isEditMode) {
-        field.removeAttribute('readonly');
-        field.classList.remove('locked-field');
-      } else {
-        field.setAttribute('readonly', true);
-        field.classList.add('locked-field');
-      }
-    });
-
-    editBtn.textContent = isEditMode ? "Yopish" : "Tahrirlash";
-    editBtn.dataset.mode = isEditMode ? "locked" : "edit";
-  });
-</script>
+<script src="{% static 'roadstar/js/client-lookup.js' %}"></script>
 
 {% endblock main %}
 
