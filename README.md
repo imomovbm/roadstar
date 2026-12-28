@@ -47,7 +47,13 @@ How client details are filled in today:
 |---|---|---|
 | Company | INN | Saved clients first, then soliq.uz |
 | YATT | JSHSHIR and passport | Saved clients first, then soliq.uz |
-| Person | JSHSHIR | Saved clients only |
+| Person | JSHSHIR | Saved clients. A person registered as a YATT can also be found at soliq.uz, with the passport number |
+| Department | INN | soliq.uz |
+
+The search starts by itself when the number is complete, and the message lists the fields left to type.
+soliq.uz is not known to supply the bank account, MFO or bank name. The bank name is filled in from the MFO
+when a client of that bank was saved before. `users/soliq.py` picks the fields, and
+`python manage.py soliq_fields INN` lists everything soliq.uz returns.
 
 PDF and Word downloads open once the contract has a QR code. The code links to the PDF, which anyone
 with the link can open without logging in.
@@ -133,7 +139,10 @@ Notifications, with the error for each.
 |---|---|
 | `Tashkilot uchun email yoki app parol kiritilmagan` | The department has no e-mail or Gmail app password. Add both in the admin panel, because the site's own form does not have these fields. |
 | `.env faylida ESKIZ_EMAIL va ESKIZ_PASSWORD yo'q` | The Eskiz keys are missing from `.env`. |
-| `Ma'lumot topilmadi!` for a client that exists at soliq.uz | `SOLIQ_API_KEY` is missing or wrong, or soliq.uz is not answering. The application log has the reason. |
+| `Soliq xizmati sozlanmagan` | `SOLIQ_API_KEY` is missing from `.env`. |
+| `Soliq xizmati kalitni qabul qilmadi` | soliq.uz refused `SOLIQ_API_KEY`. Check that the new key is in `.env`. |
+| `Soliq xizmati javob bermadi` | soliq.uz is not answering. Type the details by hand or try again later. |
+| The search button on a client or contract form does nothing | `collectstatic` was not run after the update. |
 | Messages stay at `navbatda` (queued) | The cron job is not running, or the message is waiting for its next retry. |
 
 ## Project structure
@@ -149,6 +158,7 @@ Notifications, with the error for each.
 | `sms_gate/` | The Excel page |
 | `roadstar_project/` | Settings and main URLs |
 | `static/fonts/` | Fonts for the PDF files |
+| `static/roadstar/js/client-lookup.js` | Fills the client fields on all forms |
 | `passenger_wsgi.py`, `tmp/restart.txt` | Start and restart the application under Passenger |
 
 Addresses that are not in the menu: `/admin-panel/` is the admin panel, and `/users/create-user/` adds a
