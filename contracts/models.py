@@ -36,6 +36,8 @@ class ContractNew(models.Model):
     # Copied from the organisation's template when the contract is made, then changed by the points editor. None: a contract
     # from before the templates, whose text nobody edited, see sections.py.
     sections = models.JSONField(null=True, blank=True, editable=False)
+    # The same for the columns of the product table, see columns.py. None: the table as it always was.
+    columns = models.JSONField(null=True, blank=True, editable=False)
     
     # Optional foreign keys to either one of the client types
     client_company = models.ForeignKey(
@@ -137,6 +139,7 @@ class ContractTemplate(models.Model):
     """The text that new contracts of an organisation start with. No row yet: the standard text of the site (sections.py)."""
     department = models.OneToOneField(Department, on_delete=models.CASCADE, related_name='contract_template')
     sections = models.JSONField()
+    columns = models.JSONField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):

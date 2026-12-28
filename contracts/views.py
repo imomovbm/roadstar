@@ -19,6 +19,7 @@ from users.listing import paginate, period_presets, requested_period, xlsx_respo
 from users.models import Client_company, Client_Person, Department, UserProfile
 from . import activity
 from .clauses import clean_clause, plain_text, simplify_html
+from .columns import SAMPLE, columns_for_editor, read_columns
 from .goods import contract_columns, contract_lines, goods_table
 from .message_views import page_before
 from .models import (
@@ -27,8 +28,8 @@ from .models import (
 from .notifications import notify_contract_status, resend
 from .paper import parties
 from .sections import (
-    SectionsError, contract_sections, last_number, numbered_sections, plain_sections, read_posted, read_for_saving,
-    standard_for_editor, standard_sections, template_sections, version, with_keys,
+    SectionsError, check_version, contract_sections, last_number, numbered_sections, read_posted,
+    standard_for_editor, standard_sections, template_of, version, with_keys,
 )
 from .services import create_contract, update_contract
 from .utils import (
@@ -296,46 +297,59 @@ def _paper(request, contract, sections, lines=None):
 
 
 def _points_editor(request, template, current, standard, typed=None, **context):
-    """The page of the points editor. `typed` is a text that is not saved yet, instead of the current one."""
-    shown = numbered_sections(typed) if typed else current
+    """
+    The page of the points editor. `current` is what is stored: (sections, columns), and `typed` the same from
+    a user whose text is not saved yet. `standard` is the template with what the user can go back to.
+    """
+    sections, columns = (numbered_sections(typed[0]), typed[1]) if typed else current
     return render(request, template, {
-        "sections": shown,
-        "version": version(current),
-        "last": last_number(shown),
+        "sections": sections,
+        "columns": columns_for_editor(columns, standard.columns),
+        "version": version(*current),
+        "last": last_number(sections),
         "unsaved": bool(typed),
-        "standard": standard_for_editor(standard),
+        "standard": standard_for_editor(standard.sections),
         "saved": [_saved_clause(clause) for clause in SavedClause.objects.order_by('-pk')[:200]],
         **context,
     })
 
 
+def _posted(request, current, standard):
+    """(sections, columns) as the points editor sent them, checked. Raises SectionsError."""
+    sections, columns = current
+    if 'columns' in request.POST:  # a page opened before the table could be edited does not send them
+        columns = read_columns(request.POST['columns'])
+    return read_posted(request.POST, sections, standard.sections), columns
+
+
 @login_required
 def contract_context(request, pk):
-    """The points editor: the whole text of a contract on one page."""
+    """The points editor: the whole text of a contract and the columns of its table on one page."""
     contract = _contract(request, pk, deleted=False)
     if contract.status != ContractNew.OPEN:
         messages.warning(request, _("%(code)s-shartnoma ochiq emas, matnini o'zgartirib bo'lmaydi.") % {'code': contract.code})
         return redirect('contracts:detail', pk=contract.pk)
 
-    current, standard, typed = contract_sections(contract), template_sections(contract.partner), None
+    standard, typed = template_of(contract.partner), None
     if request.method == 'POST':
         try:
             with transaction.atomic():
                 contract = ContractNew.objects.select_for_update().get(pk=contract.pk)
-                current = contract_sections(contract)
-                posted = read_for_saving(request.POST, current, standard)
-                if posted != plain_sections(current):
-                    contract.sections = posted
-                    contract.save(update_fields=['sections', 'updated_at'])
-                    activity.record(contract, changes=activity.text_changes(current, numbered_sections(posted)))
+                current = contract_sections(contract), contract.columns
+                typed = _posted(request, current, standard)
+                check_version(request.POST, *current)
+                changes = activity.document_changes(current, typed)
+                if changes:
+                    contract.sections, contract.columns = typed
+                    contract.save(update_fields=['sections', 'columns', 'updated_at'])
+                    activity.record(contract, changes=changes)
             messages.success(request, _("Shartnoma matni saqlandi."))
             return redirect('contracts:detail', pk=contract.pk)
         except SectionsError as error:
             messages.error(request, str(error))
-            typed = error.typed
 
     return _points_editor(
-        request, "contracts/context.html", current, standard, typed,
+        request, "contracts/context.html", (contract_sections(contract), contract.columns), standard, typed,
         contract=contract,
         agreements=contract.agreement.filter(deleted=False).count(),
         goods_url=reverse('contracts:edit_contract_person' if contract.client_person_id else 'contracts:edit_contract_company',
@@ -350,46 +364,51 @@ def contract_context(request, pk):
 @require_POST
 @login_required
 def preview_context(request, pk):
-    """The contract with the text that is still in the editor. Nothing is saved."""
+    """The contract with the text and the table that are still in the editor. Nothing is saved."""
     contract = _contract(request, pk, deleted=False)
     try:
-        posted = read_posted(request.POST, contract_sections(contract), template_sections(contract.partner))
+        sections, columns = _posted(request, (contract_sections(contract), contract.columns), template_of(contract.partner))
     except SectionsError as error:
         return JsonResponse({'message': str(error)}, status=400)
-    return _paper(request, contract, numbered_sections(posted))
+    contract.columns = columns
+    return _paper(request, contract, numbered_sections(sections))
 
 
 @login_required
 def contract_template(request, pk):
-    """The points editor for the text that new contracts of an organisation start with. Contracts made before keep theirs."""
+    """The points editor for what new contracts of an organisation start with. Contracts made before keep theirs."""
     departments = departments_of(request.user)
     department = get_object_or_404(departments, pk=pk)
-    current, standard, typed = numbered_sections(template_sections(department)), standard_sections(), None
+    standard, typed = ContractTemplate(sections=standard_sections()), None
     if request.method == 'POST':
         try:
             with transaction.atomic():
                 Department.objects.select_for_update(no_key=True).get(pk=pk)  # two people may save at the same moment
-                current = numbered_sections(template_sections(department))
-                posted = read_for_saving(request.POST, current, standard)
-                if posted != plain_sections(current):
-                    template, _new = ContractTemplate.objects.update_or_create(
-                        department=department, defaults={'sections': with_keys(posted)})
-                    activity.record(template, changes=activity.text_changes(current, numbered_sections(posted)))
+                template = template_of(department)
+                current = numbered_sections(template.sections), template.columns
+                typed = _posted(request, current, standard)
+                check_version(request.POST, *current)
+                changes = activity.document_changes(current, typed)
+                if changes:
+                    template.sections, template.columns = with_keys(typed[0]), typed[1]
+                    template.save()
+                    activity.record(template, changes=changes)
             messages.success(request, _("Shablon saqlandi. Endi yangi shartnomalar shu matn bilan tuziladi."))
             return redirect('users:edit_department', pk=pk)
         except SectionsError as error:
             messages.error(request, str(error))
-            typed = error.typed
 
     others = departments.filter(contract_template__isnull=False).exclude(pk=pk).order_by('department_name')
     source = request.GET.get('from', '')
     if request.method == 'GET' and source.isdecimal():
-        source = get_object_or_404(others, pk=source)
-        typed = template_sections(source)
-        messages.info(request, _("Quyida %(name)s shabloni. Tekshirib, “Saqlash” tugmasini bosing.") % {'name': source.department_name})
+        source = template_of(get_object_or_404(others, pk=source))
+        typed = source.sections, source.columns
+        messages.info(request, _("Quyida %(name)s shabloni. Tekshirib, “Saqlash” tugmasini bosing.") % {
+            'name': source.department.department_name})
 
+    template = template_of(department)
     return _points_editor(
-        request, "contracts/template.html", current, standard, typed,
+        request, "contracts/template.html", (numbered_sections(template.sections), template.columns), standard, typed,
         department=department,
         others=others,
         save_url=reverse('contracts:template', args=[pk]),
@@ -402,17 +421,18 @@ def contract_template(request, pk):
 @require_POST
 @login_required
 def preview_template(request, pk):
-    """A contract without a client and goods, with the text that is still in the editor. Nothing is saved."""
+    """A sample contract with the text and the table that are still in the editor. Nothing is saved."""
     department = get_object_or_404(departments_of(request.user), pk=pk)
     try:
-        posted = read_posted(request.POST, template_sections(department), standard_sections())
+        template = template_of(department)
+        sections, columns = _posted(request, (template.sections, template.columns), ContractTemplate(sections=standard_sections()))
     except SectionsError as error:
         return JsonResponse({'message': str(error)}, status=400)
     blank = '_' * 12
-    contract = ContractNew(code='___', partner=department, summ=0, client_company=Client_company(
+    contract = ContractNew(code='___', partner=department, summ=SAMPLE.total, columns=columns, client_company=Client_company(
         client_name=blank, address=blank, tin_number=blank, account_number=blank, bank_address=blank, mfo=blank,
         phone_number=blank, head_of_company=blank))
-    return _paper(request, contract, numbered_sections(posted), lines=[])
+    return _paper(request, contract, numbered_sections(sections), lines=[SAMPLE])
 
 
 def _saved_clause(clause):

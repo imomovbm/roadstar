@@ -22,7 +22,9 @@
   <input type="hidden" name="version" value="{{ version }}">
   {% include "contracts/_editor_bar.html" only %}
   <div class="paper points-paper" lang="uz-Cyrl">
-    <p class="points-fixed"><b>1. ШАРТНОМА ПРЕДМЕТИ</b><span lang="{{ request.LANGUAGE_CODE }}">{% block goods %}{% blocktranslate %}Mahsulotlar jadvali. Uni <a href="{{ goods_url }}">Mijoz va mahsulotlar</a> sahifasida o'zgartirasiz.{% endblocktranslate %}{% endblock %}</span></p>
+    <div class="points-fixed"><b>1. ШАРТНОМА ПРЕДМЕТИ</b><span lang="{{ request.LANGUAGE_CODE }}">{% block goods %}{% blocktranslate %}Mahsulotlar jadvali. Mahsulotlarni <a href="{{ goods_url }}">Mijoz va mahsulotlar</a> sahifasida, ustunlarni shu yerda o'zgartirasiz.{% endblocktranslate %}{% endblock %}</span>
+      {% include "contracts/_columns.html" with columns=columns only %}
+    </div>
     <div id="sections">
       {% for section in sections %}{% include "contracts/_section.html" with section=section put_back=put_back only %}{% endfor %}
     </div>
@@ -56,4 +58,4 @@
 </dialog>
 {% endblock %}
 {% block here %}{% translate "Matni" %}{% endblock %}
-{% block scripts %}<script src="{% asset 'roadstar/js/editor.js' %}" defer></script><script src="{% asset 'roadstar/js/points.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% asset 'roadstar/js/editor.js' %}" defer></script><script src="{% asset 'roadstar/js/columns.js' %}" defer></script><script src="{% asset 'roadstar/js/points.js' %}" defer></script>{% endblock %}

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 02:04+0500\n"
+"POT-Creation-Date: 2026-12-29 02:43+0500\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -168,6 +168,9 @@ msgstr "Contract text"
 msgid "Tashkilotlari"
 msgstr "Organisations"
 
+msgid "Jadval ustunlari"
+msgstr "Table columns"
+
 msgid "Dona"
 msgstr "Piece"
 
@@ -192,6 +195,46 @@ msgstr "%(count)s more"
 
 msgid "Tafsilotlar"
 msgstr "Details"
+
+msgid "Tartib raqami"
+msgstr "Row number"
+
+msgid "Mahsulot nomi va izohi"
+msgstr "Product name and note"
+
+msgid "Shtrix kod"
+msgstr "Barcode"
+
+msgid "Miqdori"
+msgstr "Quantity"
+
+msgid "Bittasining narxi, QQSsiz"
+msgstr "Unit price, without VAT"
+
+msgid "Bittasining narxi, QQS bilan"
+msgstr "Unit price, with VAT"
+
+msgid "Jami summa, QQSsiz"
+msgstr "Total without VAT"
+
+msgid "QQS stavkasi"
+msgstr "VAT rate"
+
+msgid "QQS summasi"
+msgstr "VAT amount"
+
+msgid "Jami summa, QQS bilan"
+msgstr "Total with VAT"
+
+msgid "Matn to'liq kelmadi. Sahifani yangilab, qayta urinib ko'ring."
+msgstr "The text did not arrive in full. Reload the page and try again."
+
+#, python-format
+msgid "Jadval ustuniga nom yozing, ko'pi bilan %(count)s ta belgi."
+msgstr "Enter a name for the column, at most %(count)s characters."
+
+msgid "Jadvalda mahsulot nomi bo'lishi kerak."
+msgstr "The table must show the product name."
 
 msgctxt "ko'plik"
 msgid "O'qilmagan"
@@ -265,9 +308,6 @@ msgstr "The organisation has no email or app password"
 msgid ".env faylida ESKIZ_EMAIL va ESKIZ_PASSWORD yo'q"
 msgstr "ESKIZ_EMAIL and ESKIZ_PASSWORD are missing from the .env file"
 
-msgid "Matn to'liq kelmadi. Sahifani yangilab, qayta urinib ko'ring."
-msgstr "The text did not arrive in full. Reload the page and try again."
-
 msgid "Bo'limlar juda ko'p."
 msgstr "There are too many sections."
 
@@ -311,6 +351,15 @@ msgstr "All is well, no new errors."
 
 msgid "Barcha xabarlar tarixi"
 msgstr "History of all messages"
+
+msgid "Jadval ustunlarini o'zgartirish"
+msgstr "Change the table columns"
+
+msgid "Ustun qo'shing, o'chiring, suring, nomini va unda nima chiqishini o'zgartiring."
+msgstr "Add, delete and move columns, and change their names and what they show."
+
+msgid "Ustun qo'shish"
+msgstr "Add a column"
 
 #, python-format
 msgid "%(number)s-band matni"
@@ -653,8 +702,8 @@ msgid "Bu shartnomaning qo'shimcha kelishuvi bor. Kelishuvda bandlar raqami bila
 msgstr "This contract has an additional agreement. It names clauses by their numbers, so it is better to keep their order."
 
 #, python-format
-msgid "Mahsulotlar jadvali. Uni <a href=\"%(goods_url)s\">Mijoz va mahsulotlar</a> sahifasida o'zgartirasiz."
-msgstr "The table of products. You can change it on the page <a href=\"%(goods_url)s\">Client and products</a>."
+msgid "Mahsulotlar jadvali. Mahsulotlarni <a href=\"%(goods_url)s\">Mijoz va mahsulotlar</a> sahifasida, ustunlarni shu yerda o'zgartirasiz."
+msgstr "The table of products. Change the products on the page <a href=\"%(goods_url)s\">Client and products</a>, and the columns here."
 
 msgid "Yangi bo'lim qo'shish"
 msgstr "Add a section"
@@ -1090,9 +1139,6 @@ msgstr "IKPU code and name"
 
 msgid "Yagona elektron milliy katalogdagi (tasnif.soliq.uz) kod."
 msgstr "The code from the national electronic catalogue (tasnif.soliq.uz)."
-
-msgid "Shtrix kod"
-msgstr "Barcode"
 
 msgid "Boshqa rasm tanlash"
 msgstr "Choose another picture"

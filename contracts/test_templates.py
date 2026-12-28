@@ -8,7 +8,7 @@ from django.urls import reverse
 from docx import Document
 
 from contracts.models import ActivityLog, ContractNew, ContractTemplate
-from contracts.sections import contract_sections, standard_sections, template_sections
+from contracts.sections import contract_sections, standard_sections, template_of
 from contracts.tests import Fixtures, editor_text
 from users.models import Department, UserProfile
 
@@ -52,7 +52,7 @@ class TemplateTests(Fixtures, TestCase):
         self.assertIn('2.1. Bizning shart', [paragraph.text for paragraph in Document(BytesIO(word.content)).paragraphs])
         self.assertEqual(self.client.get(reverse('contracts:pdf', args=[contract.public_token])).status_code, 200)
 
-        self.assertEqual(template_sections(self.other), standard_sections())
+        self.assertEqual(template_of(self.other).sections, standard_sections())
         UserProfile.objects.filter(user=self.user).update(department=self.other)
         self.assertEqual(self.create().sections, standard_sections())
 
@@ -125,9 +125,9 @@ class TemplateTests(Fixtures, TestCase):
         answer = self.save(mine, page=page)
         self.assertContains(answer, 'boshqa xodim')
         self.assertContains(answer, '>Meniki</div>')
-        self.assertEqual(template_sections(self.department)[0]['clauses'][0]['text'], 'Ularniki')
+        self.assertEqual(template_of(self.department).sections[0]['clauses'][0]['text'], 'Ularniki')
         self.save(mine, page=answer)
-        self.assertEqual(template_sections(self.department)[0]['clauses'][1]['text'], 'Meniki')
+        self.assertEqual(template_of(self.department).sections[0]['clauses'][1]['text'], 'Meniki')
 
     def test_preview_needs_no_contract_and_saves_nothing(self):
         sections = editor_text(self.page())
@@ -144,9 +144,9 @@ class TemplateTests(Fixtures, TestCase):
         page = self.page(self.other, **{'from': self.department.pk})
         self.assertTrue(page.context['unsaved'])
         self.assertContains(page, 'Birinchi tashkilot sharti')
-        self.assertEqual(template_sections(self.other), standard_sections())  # not before "Saqlash"
+        self.assertEqual(template_of(self.other).sections, standard_sections())  # not before "Saqlash"
         self.save(editor_text(page), self.other, page)
-        texts = lambda department: [c['text'] for s in template_sections(department) for c in s['clauses']]
+        texts = lambda department: [c['text'] for s in template_of(department).sections for c in s['clauses']]
         self.assertEqual(texts(self.other), texts(self.department))
         self.assertEqual(self.page(self.other, **{'from': '999'}).status_code, 404)
         self.assertEqual(self.page(self.other, **{'from': 'x'}).status_code, 200)

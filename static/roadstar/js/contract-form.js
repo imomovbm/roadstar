@@ -22,7 +22,7 @@
   function prepare(row) {
     const select = row.querySelector('.product-select');
     new window.TomSelect(select, {
-      options: products,
+      options: products.map((product) => ({ ...product })), // Tom Select keeps its <option> in them, so rows must not share them
       items: select.value ? [select.value] : [],
       valueField: 'id',
       labelField: 'name',

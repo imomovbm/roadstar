@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 02:04+0500\n"
+"POT-Creation-Date: 2026-12-29 02:43+0500\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -168,6 +168,9 @@ msgstr "Текст договора"
 msgid "Tashkilotlari"
 msgstr "Организации"
 
+msgid "Jadval ustunlari"
+msgstr "Столбцы таблицы"
+
 msgid "Dona"
 msgstr "Штука"
 
@@ -192,6 +195,46 @@ msgstr "Ещё %(count)s"
 
 msgid "Tafsilotlar"
 msgstr "Подробности"
+
+msgid "Tartib raqami"
+msgstr "Порядковый номер"
+
+msgid "Mahsulot nomi va izohi"
+msgstr "Название товара и примечание"
+
+msgid "Shtrix kod"
+msgstr "Штрихкод"
+
+msgid "Miqdori"
+msgstr "Количество"
+
+msgid "Bittasining narxi, QQSsiz"
+msgstr "Цена за единицу, без НДС"
+
+msgid "Bittasining narxi, QQS bilan"
+msgstr "Цена за единицу, с НДС"
+
+msgid "Jami summa, QQSsiz"
+msgstr "Сумма без НДС"
+
+msgid "QQS stavkasi"
+msgstr "Ставка НДС"
+
+msgid "QQS summasi"
+msgstr "Сумма НДС"
+
+msgid "Jami summa, QQS bilan"
+msgstr "Сумма с НДС"
+
+msgid "Matn to'liq kelmadi. Sahifani yangilab, qayta urinib ko'ring."
+msgstr "Текст получен не полностью. Обновите страницу и попробуйте ещё раз."
+
+#, python-format
+msgid "Jadval ustuniga nom yozing, ko'pi bilan %(count)s ta belgi."
+msgstr "Введите название столбца, не больше %(count)s символов."
+
+msgid "Jadvalda mahsulot nomi bo'lishi kerak."
+msgstr "В таблице должно быть название товара."
 
 msgctxt "ko'plik"
 msgid "O'qilmagan"
@@ -265,9 +308,6 @@ msgstr "Для организации не указан email или парол�
 msgid ".env faylida ESKIZ_EMAIL va ESKIZ_PASSWORD yo'q"
 msgstr "В файле .env нет ESKIZ_EMAIL и ESKIZ_PASSWORD"
 
-msgid "Matn to'liq kelmadi. Sahifani yangilab, qayta urinib ko'ring."
-msgstr "Текст получен не полностью. Обновите страницу и попробуйте ещё раз."
-
 msgid "Bo'limlar juda ko'p."
 msgstr "Слишком много разделов."
 
@@ -311,6 +351,15 @@ msgstr "Всё в порядке, новых ошибок нет."
 
 msgid "Barcha xabarlar tarixi"
 msgstr "История всех сообщений"
+
+msgid "Jadval ustunlarini o'zgartirish"
+msgstr "Изменить столбцы таблицы"
+
+msgid "Ustun qo'shing, o'chiring, suring, nomini va unda nima chiqishini o'zgartiring."
+msgstr "Добавляйте, удаляйте и переставляйте столбцы, меняйте их названия и содержимое."
+
+msgid "Ustun qo'shish"
+msgstr "Добавить столбец"
 
 #, python-format
 msgid "%(number)s-band matni"
@@ -653,8 +702,8 @@ msgid "Bu shartnomaning qo'shimcha kelishuvi bor. Kelishuvda bandlar raqami bila
 msgstr "У этого договора есть дополнительное соглашение. Пункты в нём указаны по номерам, поэтому порядок пунктов лучше не менять."
 
 #, python-format
-msgid "Mahsulotlar jadvali. Uni <a href=\"%(goods_url)s\">Mijoz va mahsulotlar</a> sahifasida o'zgartirasiz."
-msgstr "Таблица товаров. Её можно изменить на странице <a href=\"%(goods_url)s\">Клиент и товары</a>."
+msgid "Mahsulotlar jadvali. Mahsulotlarni <a href=\"%(goods_url)s\">Mijoz va mahsulotlar</a> sahifasida, ustunlarni shu yerda o'zgartirasiz."
+msgstr "Таблица товаров. Товары меняются на странице <a href=\"%(goods_url)s\">Клиент и товары</a>, а столбцы здесь."
 
 msgid "Yangi bo'lim qo'shish"
 msgstr "Добавить раздел"
@@ -1090,9 +1139,6 @@ msgstr "Код и название ИКПУ"
 
 msgid "Yagona elektron milliy katalogdagi (tasnif.soliq.uz) kod."
 msgstr "Код из Единого электронного национального каталога (tasnif.soliq.uz)."
-
-msgid "Shtrix kod"
-msgstr "Штрихкод"
 
 msgid "Boshqa rasm tanlash"
 msgstr "Выбрать другую картинку"
