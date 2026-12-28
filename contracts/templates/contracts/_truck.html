@@ -1,26 +1,7 @@
 {# The lorry on the contract road (js/road-truck.js): from the side on a computer, from above on a phone #}
 {% load ui %}
 <li class="road-truck" aria-hidden="true">
-  <svg class="truck-side" viewBox="0 0 126 46" focusable="false">
-    <g class="truck-body">
-      <path d="M121 33l24-5v11z" class="truck-beam"/>
-      <rect x="3" y="33" width="112" height="4" rx="1" fill="#0d151d"/>
-      <rect x="1" y="3" width="80" height="29" rx="1.6" fill="#22376b" stroke="#4b64a6" stroke-width=".8"/>
-      <path d="M1 27.5h26M55 27.5h26M1 7.5h26M55 7.5h26" stroke="#e8a660" stroke-width="1.6"/>
-      <image href="{% asset 'roadstar/img/logo.svg' %}" x="23" y="5" width="36" height="25"/>
-      <path d="M86 33V11.5Q86 8 89.5 8H105q3 0 4 3l4.6 10.6q1.4.6 1.4 2.4v9z" fill="#f4f6fb"/>
-      <path d="M86 8.6Q87 3 93 3h10l3 5z" fill="#e8a660"/>
-      <path d="M99 11.5h5.6q1.2 0 1.7 1.2l3.4 8.3H99z" fill="#1d3a63"/><path d="M101 13l3 7" stroke="#6f8fc4" stroke-width="1.4"/>
-      <path d="M97 10v22M99.5 24h3" stroke="#b9c3d6" stroke-width=".9"/>
-      <rect x="112" y="25" width="3.6" height="4" rx="1" fill="#ffe08a"/><rect x="110" y="31" width="6.5" height="4.5" rx="1" fill="#39465a"/>
-      <circle class="truck-hazard" cx="110" cy="27" r="1.9"/><circle class="truck-hazard" cx="3.4" cy="30" r="1.9"/>
-      <rect x="82.5" y="6" width="1.8" height="26" fill="#93a0b8"/>
-    </g>
-    <g transform="translate(14 38.5)"><g class="truck-wheel"><circle r="6.2" fill="#10161d" stroke="#2f3b48" stroke-width="1"/><circle r="3" fill="#cfd6e2"/><path d="M-3 0h6M0-3v6" stroke="#5e6b7e" stroke-width="1.1"/></g></g>
-    <g transform="translate(27 38.5)"><g class="truck-wheel"><circle r="6.2" fill="#10161d" stroke="#2f3b48" stroke-width="1"/><circle r="3" fill="#cfd6e2"/><path d="M-3 0h6M0-3v6" stroke="#5e6b7e" stroke-width="1.1"/></g></g>
-    <g transform="translate(91 38.5)"><g class="truck-wheel"><circle r="6.2" fill="#10161d" stroke="#2f3b48" stroke-width="1"/><circle r="3" fill="#cfd6e2"/><path d="M-3 0h6M0-3v6" stroke="#5e6b7e" stroke-width="1.1"/></g></g>
-    <g transform="translate(106 38.5)"><g class="truck-wheel"><circle r="6.2" fill="#10161d" stroke="#2f3b48" stroke-width="1"/><circle r="3" fill="#cfd6e2"/><path d="M-3 0h6M0-3v6" stroke="#5e6b7e" stroke-width="1.1"/></g></g>
-  </svg>
+  {% include "users/_truck_side.html" only %}
   <svg class="truck-top" viewBox="0 0 20 44" focusable="false">
     <rect x="2" y="1" width="16" height="28" rx="1.4" fill="#22376b" stroke="#4b64a6" stroke-width=".8"/><path d="M5 1v28M15 1v28" stroke="#e8a660" stroke-width="1.3"/>
     <rect x="2.6" y="31" width="14.8" height="11.5" rx="2.4" fill="#f4f6fb"/><path d="M4 37.6h12l-1 3.2H5z" fill="#1d3a63"/><rect x="5" y="32" width="10" height="4.2" rx="1" fill="#e8a660"/>

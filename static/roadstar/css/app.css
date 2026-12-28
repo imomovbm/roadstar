@@ -306,7 +306,7 @@ a.plate:hover { color: #2f40d0; background: #eceffe; }
 .seg a, .seg button { display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .9rem; border: 0; border-radius: .375rem; background: none; color: var(--sign); font-weight: 600; text-decoration: none; white-space: nowrap; transition: background .15s; }
 .seg a:hover, .seg button:hover { background: var(--sign-wash); }
 .seg [aria-current], .seg [aria-selected="true"], .seg [aria-current]:hover { background: #4154f1; color: #fff; }
-.seg small { font-variant-numeric: tabular-nums; font-weight: 600; opacity: .85; }
+.seg small { font-variant-numeric: tabular-nums; font-weight: 600; }
 .seg a:not([aria-current]) small { color: var(--ink-2); opacity: 1; }
 .seg-soft [aria-current], .seg-soft [aria-current]:hover { background: var(--sign-wash); color: var(--sign); }
 .seg .bi-check-circle { color: #198754; } .seg .bi-exclamation-triangle { color: #c98500; } .seg .bi-x-circle { color: #dc3545; } .seg [aria-current] .bi { color: #fff; }
@@ -383,6 +383,7 @@ a.plate:hover { color: #2f40d0; background: #eceffe; }
 .filters-tall .toolbar { flex-basis: 100%; justify-content: flex-start; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
 .toolbar .search { min-width: 14rem; max-width: 24rem; }
+.filters .toolbar, .toolbar .dates, .toolbar .dates input { min-width: 0; }
 .toolbar .search input { background: var(--surface); border-color: var(--line-strong); padding-right: .75rem; }
 .toolbar .push { margin-left: auto; }
 .dates { display: flex; align-items: center; gap: .4rem; }
@@ -469,8 +470,9 @@ a.plate:hover { color: #2f40d0; background: #eceffe; }
 .is-parked.is-stuck .truck-hazard { animation: hazard 1s steps(1) infinite; }
 @keyframes hazard { 0% { opacity: 1; } 50% { opacity: 0; } }
 
-.action-list { display: grid; gap: .5rem; }
-.action-list .btn { justify-content: flex-start; }
+.action-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+.action-list .btn { justify-content: flex-start; white-space: normal; text-align: left; }
+.contract-aside .action-list { padding-inline: 1rem; }
 .action-list .btn.btn-block-center { justify-content: center; }
 .action-list hr { margin: .4rem 0; border-color: var(--line); opacity: 1; }
 .message-row { padding: .65rem 0; border-top: 1px solid var(--line); }
@@ -479,7 +481,7 @@ a.plate:hover { color: #2f40d0; background: #eceffe; }
 .message-row .why { display: block; margin: .3rem 0 .5rem; color: var(--bad); font-size: .8125rem; overflow-wrap: anywhere; }
 
 /* The document itself is always black on white paper, like the PDF. */
-.paper { padding: clamp(1.25rem, 3.4vw, 3.5rem); border: 1px solid var(--line); border-radius: .35rem; background: #fff; color: #111; box-shadow: var(--shadow-1);
+.paper { padding: clamp(1.25rem, 2.3vw, 3.5rem); border: 1px solid var(--line); border-radius: .35rem; background: #fff; color: #111; box-shadow: var(--shadow-1);
   font-family: 'Times New Roman', Times, serif; font-size: 1.03rem; line-height: 1.5; color-scheme: light; overflow-wrap: anywhere; }
 .paper h2, .paper h3 { font-family: inherit; color: inherit; font-size: 1.05rem; text-align: center; margin: 1.5rem 0 .75rem; }
 .paper h2 { font-size: 1.2rem; margin-top: 0; }
@@ -489,7 +491,7 @@ a.plate:hover { color: #2f40d0; background: #eceffe; }
 .paper .between { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 1rem; }
 .paper .scroll { container-type: inline-size; overflow-x: auto; margin: .75rem calc(-1 * clamp(0rem, 1.6vw, 1.5rem)) 1rem; }
 .paper table { color: inherit; }
-.paper .goods { width: 100%; font-size: clamp(.66rem, 1.6cqi, .75rem); border-collapse: collapse; text-align: center; }
+.paper .goods { width: 100%; font-size: clamp(.66rem, 1.5cqi, .75rem); border-collapse: collapse; text-align: center; }
 .paper .goods th, .paper .goods td { border: 1px solid #555; padding: .25rem .2rem; overflow-wrap: normal; line-height: 1.3; }
 .paper .goods .code { min-width: 4.5rem; overflow-wrap: anywhere; }
 .paper .goods thead { background: #f2f2f2; }
@@ -606,7 +608,13 @@ a.tile:hover { color: var(--ink); box-shadow: 0 .4rem 1.9rem rgb(1 41 112 / .18)
 .load-bar { position: fixed; left: 0; top: 0; z-index: 2000; width: 100%; height: .2rem; background: var(--lane); transform: scaleX(0); transform-origin: left; opacity: 0; }
 .load-bar.is-on { opacity: 1; transform: scaleX(.92); transition: transform 8s cubic-bezier(.05, .7, .1, 1); }
 @keyframes spin { to { transform: rotate(1turn); } }
-@keyframes drive { to { transform: translateX(9rem); } }
+@keyframes drive { from { transform: translateX(9rem); } }
+/* the road runs under the lorry, so it only sways and turns its wheels */
+.gate-road .truck-side { position: absolute; left: 50%; bottom: calc(50% - .1rem); z-index: 1; width: 9.5rem; height: 3.47rem; margin-left: -4.75rem; overflow: visible; }
+.gate-road { overflow-x: clip; overflow-y: visible; }
+.gate-road .truck-wheel { animation: spin .5s linear infinite; }
+.gate-road .truck-body { animation: rumble .2s linear infinite; }
+.gate-road .truck-beam { opacity: .3; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(.5rem); } }
 @keyframes grow { from { transform: scaleY(0); } }
@@ -619,6 +627,10 @@ a.tile:hover { color: var(--ink); box-shadow: 0 .4rem 1.9rem rgb(1 41 112 / .18)
   .with-aside { grid-template-columns: minmax(0, 1fr) 18rem; }
   .with-aside.aside-first { grid-template-columns: 18rem minmax(0, 1fr); }
   :root { --side: 16.25rem; }
+}
+@media (min-width: 992px) and (max-width: 1359.98px) {
+  .with-aside:has(.paper) { grid-template-columns: minmax(0, 1fr) 16.25rem; gap: 1rem; }
+  .paper .goods { font-size: clamp(.6rem, 1.5cqi, .75rem); }
 }
 @media (max-width: 1199.98px) {
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -708,7 +720,7 @@ a.tile:hover { color: var(--ink); box-shadow: 0 .4rem 1.9rem rgb(1 41 112 / .18)
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
 }
 
 /* ---------- Print: the contract only ---------- */

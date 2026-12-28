@@ -12,7 +12,7 @@
   <a class="brand" href="{% url 'users:login' %}"><img src="{% asset 'roadstar/img/logo.svg' %}" alt="Road Star"></a>
   <div class="card gate-card">{% block content %}{% endblock %}</div>
 </main>
-<div class="gate-road" aria-hidden="true"></div>
+<div class="gate-road" aria-hidden="true">{% include "users/_truck_side.html" only %}</div>
 {% endblock main %}
 {% include "users/_overlays.html" %}
 <script src="{% asset 'roadstar/vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
