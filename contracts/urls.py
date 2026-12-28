@@ -1,7 +1,7 @@
 from django.urls import path
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect
-from . import views
+from . import message_views, views
 
 app_name = "contracts"
 
@@ -33,6 +33,9 @@ urlpatterns = [
     path("edit/yatt/<int:pk>/", login_required(views.edit_contract_company), name="edit_contract_yatt"),
     path("edit/person/<int:pk>/", login_required(views.edit_contract_person), name="edit_contract_person"),
 
+    path("notifications/", message_views.index, name="messages"),
+    path("notifications/read/", message_views.mark_read, name="read_all_messages"),
+    path("notifications/<int:pk>/read/", message_views.mark_read, name="read_message"),
     path("notifications/<int:pk>/resend/", login_required(views.resend_notification), name="resend_notification"),
 
     path("public/<int:pk>/", login_required(views.make_public_contract), name="public_contract"),

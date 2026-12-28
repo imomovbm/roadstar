@@ -27,19 +27,7 @@
     <i class="bi bi-search" aria-hidden="true"></i>
     <input type="search" name="q" value="{{ query }}" placeholder="{% translate "Raqam, mijoz, INN yoki telefon" %}" aria-label="{% translate "Shartnomalardan qidirish" %}">
   </div>
-  <div class="dates">
-    <input type="date" class="form-control" name="from" value="{{ start|date:'Y-m-d' }}" aria-label="{% translate "Boshlanish sanasi" %}">
-    <span class="muted">–</span>
-    <input type="date" class="form-control" name="to" value="{{ end|date:'Y-m-d' }}" aria-label="{% translate "Tugash sanasi" %}">
-  </div>
-  <div class="dropdown">
-    <button type="button" class="btn btn-quiet" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-calendar3" aria-hidden="true"></i>{% translate "Davr" %}</button>
-    <ul class="dropdown-menu" data-live>
-      {% for label, first, last in presets %}
-      <li><a class="dropdown-item" href="{% querystring from=first|date:'Y-m-d' to=last|date:'Y-m-d' date_range=None page=None %}" {% if first == start and last == end %}aria-current="true"{% endif %}>{{ label }}</a></li>
-      {% endfor %}
-    </ul>
-  </div>
+  {% include "users/_period.html" %}
   <noscript><button class="btn btn-primary">{% translate "Ko'rsatish" %}</button></noscript>
   <span data-live>{% if is_filtered %}<a class="btn btn-quiet" href="{% url 'contracts:index' %}"><i class="bi bi-trash" aria-hidden="true"></i>{% translate "Tozalash" %}</a>{% endif %}</span>
 </form>

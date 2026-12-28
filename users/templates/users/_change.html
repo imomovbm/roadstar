@@ -1,0 +1,2 @@
+{# One change in the log: line.name, line.old, line.new. Without both values it is a secret or only its look changed. #}
+{% load i18n %}<li><span>{{ line.name }}</span> {% if line.old is None and line.new is None %}{% translate "yangilandi" %}{% else %}{% if line.old is not None %}<del>{{ line.old }}</del>{% endif %}{% if line.old is not None and line.new is not None %} <i class="bi bi-arrow-right" aria-hidden="true"></i> {% endif %}{% if line.new is not None %}<ins>{{ line.new }}</ins>{% endif %}{% endif %}</li>

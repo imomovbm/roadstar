@@ -169,22 +169,37 @@ class ContractItem(models.Model):
 
 
 class ActivityLog(models.Model):
+    """Who did what, and when. Written by activity.py, shown to a SuperAdmin on users/activity."""
     EVENT_CHOICES = [
         ('create', _('yaratildi')),
         ('edit', _('o\'zgartirildi')),
         ('delete', _('o\'chirildi')),
+        ('close', _('yopildi')),
+        ('cancel', _('bekor qilindi')),
+        ('archive', _('arxivga olindi')),
+        ('restore', _('qaytarildi')),
+        ('resend', _('xabar qayta yuborildi')),
+        ('login', _('saytga kirdi')),
     ]
 
-    author = models.ForeignKey(User, on_delete=models.CASCADE)
+    # None: nobody was signed in, for example a command on the server.
+    author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    author_name = models.CharField(max_length=150, blank=True)  # stays when the account is deleted
+    department = models.ForeignKey(Department, on_delete=models.SET_NULL, null=True, blank=True)
     event = models.CharField(max_length=10, choices=EVENT_CHOICES)
     # For "what object was changed":
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
     object_id = models.PositiveIntegerField()
     content_object = GenericForeignKey('content_type', 'object_id')
+    label = models.CharField(max_length=255, blank=True)  # its name at that time
+    changes = models.JSONField(default=list, blank=True)  # [[field, old, new], ...]
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        indexes = [models.Index(fields=['content_type', 'object_id'], name='activity_object_idx')]
+
     def __str__(self):
-        return f"{self.content_object} {self.event} by {self.author.username}"
+        return f"{self.label} {self.event} by {self.author_name}"
 
 
 class Notification(models.Model):
@@ -217,9 +232,17 @@ class Notification(models.Model):
     last_error = models.CharField(max_length=500, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     sent_at = models.DateTimeField(blank=True, null=True)
+    # A failed message rings the bell of its organisation until one of the staff marks it as read.
+    read_at = models.DateTimeField(blank=True, null=True)
+    read_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+
+    UNREAD = models.Q(status=FAILED, read_at=None, contract__deleted=False)
 
     class Meta:
-        indexes = [models.Index(fields=['status', 'next_attempt_at'], name='notification_due_idx')]
+        indexes = [
+            models.Index(fields=['status', 'next_attempt_at'], name='notification_due_idx'),
+            models.Index(fields=['-id'], condition=models.Q(status='failed', read_at=None), name='notification_unread_idx'),
+        ]
 
     def __str__(self):
         return f"{self.get_channel_display()} {self.recipient}: {self.get_status_display()}"

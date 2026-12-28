@@ -15,6 +15,7 @@ from .decorators import department_required, is_superadmin
 from .listing import paginate, xlsx_response
 from .templatetags.ui import CLIENT_KINDS
 from .models import UserProfile, Client_company, Client_Person, Department
+from contracts.activity import describe
 from contracts.models import ContractNew, ContractItem, ActivityLog
 from products.models import Mahsulot
 from .forms import CustomUserForm
@@ -91,13 +92,11 @@ def index(request):
     for row in top_products:
         row['width'] = round((row['summ'] or 0) / best * 100, 1)
 
-    logs = ActivityLog.objects.filter(content_type__app_label='contracts', content_type__model='contractnew')
+    sees_log = is_superadmin(request.user)
+    logs = ActivityLog.objects.filter(event__in=['create', 'edit', 'delete', 'close', 'cancel', 'restore', 'archive'])
     if not everyone:
-        logs = logs.filter(object_id__in=ContractNew.objects.filter(partner=profile.department).values('pk'))
-    logs = list(logs.select_related('author').order_by('-created_at')[:8])
-    logged = ContractNew.objects.in_bulk([log.object_id for log in logs])
-    for log in logs:
-        log.contract = logged.get(log.object_id)
+        logs = logs.filter(department=profile.department)
+    logs = describe(logs.select_related('author', 'content_type').order_by('-pk')[:8]) if sees_log else []
 
     return render(request, "users/index.html", {
         "profile": profile,
@@ -109,6 +108,7 @@ def index(request):
         "tallest": tallest,
         "top_products": top_products,
         "recent": contracts.select_related('client_company', 'client_person', 'partner').order_by('-id')[:8],
+        "sees_log": sees_log,
         "logs": logs,
     })
 
