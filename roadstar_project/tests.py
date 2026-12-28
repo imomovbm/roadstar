@@ -33,11 +33,11 @@ from users.models import Client_company, Client_Person, Department, DidoxSetting
 SAME = {
     'roadstar', 'uz', 'ru', 'road', 'star', 'sms', 'pdf', 'word', 'excel', 'xls', 'xlsx', 'qr', 'email', 'mail', 'gmail',
     'com', 'firma', 'google', 'didox', 'soliq', 'tasnif', 'ctrl', 'esc', 'aa', 'ab', 'ism', 'o', 'zbekcha', 'english', 'eskiz',
-    'ikpu', 'http', 'testserver', 'b', 'i', 'u', 'z', 'y', 'm', 'h', 'n', 'a', 'j', 'k',
+    'ikpu', 'http', 'testserver', 'b', 'i', 'u', 'z', 'y', 'm', 'h', 'n', 'a', 'j', 'k', 'd',  # d as in 3D
 }
 TEXT_ATTRIBUTES = {
     'title', 'aria-label', 'placeholder', 'alt', 'data-label', 'data-error', 'data-download', 'data-placeholder',
-    'data-confirm', 'data-confirm-title', 'data-confirm-button',
+    'data-confirm', 'data-confirm-title', 'data-confirm-button', 'data-plain',
 }
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 LOCALE = Path(settings.BASE_DIR) / 'locale'

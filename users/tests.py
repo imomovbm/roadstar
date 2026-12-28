@@ -87,6 +87,12 @@ class PagesTests(TestCase):
         User.objects.filter(pk=self.user.pk).update(is_superuser=True)
         self.assertContains(self.client.get(reverse('users:index')), link)
 
+    def test_every_month_on_the_home_page_has_its_own_tower(self):
+        page = self.client.get(reverse('users:index'))
+        self.assertEqual(len({month['look'] for month in page.context['monthly']}), 6)
+        self.assertContains(page, 'data-look="', count=6)
+        self.assertContains(page, 'data-chart="', count=2)  # the city and the line graph
+
     def test_sign_in_page_works_without_the_lorry(self):
         self.client.logout()
         url = reverse('users:login')

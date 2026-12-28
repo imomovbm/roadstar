@@ -30,6 +30,19 @@
       </div>
       {% include "users/fields/_input.html" with id="code" label=_("MXIK kodi va nomi") value=product.code maxlength="255" hint=_("Yagona elektron milliy katalogdagi (tasnif.soliq.uz) kod.") only %}
       {% include "users/fields/_input.html" with id="cypher_code" label=_("Shtrix kod") value=product.cypher_code maxlength="255" only %}
+      <div class="col-12">
+        {# showroom.js shows only the pictures of the chosen category, and takes the flat picture from here. #}
+        <details class="pictures" {% if product.picture %}open{% endif %}>
+          <summary>{% translate "Boshqa rasm tanlash" %}</summary>
+          <p class="form-text">{% translate "“Avtomatik” tanlansa, rasm mahsulot nomiga qarab o'zgaradi." %}</p>
+          <div class="picture-grid" role="radiogroup" aria-label="{% translate "Mahsulot rasmi" %}">
+            <label class="picture"><input type="radio" name="picture" value="" {% if not product.picture %}checked{% endif %}><i class="bi bi-magic" aria-hidden="true"></i><span>{% translate "Avtomatik" %}</span></label>
+            {% for one in kinds %}
+            <label class="picture" data-thing="{{ one.slug }}"><input type="radio" name="picture" value="{{ one.slug }}" {% if one.slug == product.picture %}checked{% endif %}>{% thing one.slug %}<span>{{ one.name }}</span></label>
+            {% endfor %}
+          </div>
+        </details>
+      </div>
     </div>
   </div>
   <div class="form-foot">
@@ -51,7 +64,7 @@
     <div class="price-tag">
       <b data-name="{% translate "Nomsiz mahsulot" %}">{{ product.item_name|default:_("Nomsiz mahsulot") }}</b>
       <strong>{% blocktranslate with cost=product.default_cost|money %}<span data-price>{{ cost }}</span> so'm{% endblocktranslate %}</strong>
-      <p>{% translate "Rasm mahsulot nomiga qarab o'zi tanlanadi va shartnomaga chiqmaydi." %}</p>
+      <p>{% translate "Rasm faqat saytda ko'rinadi, shartnomaga chiqmaydi." %}</p>
     </div>
   </section>
 </aside>
@@ -59,8 +72,6 @@
 {% endblock %}
 {% block scripts %}
 {{ kinds|json_script:"product-kinds" }}
-{% for kind in kinds %}<template data-thing="{{ kind.slug }}">{% thing kind.slug %}</template>
-{% endfor %}
 <script type="module" src="{% asset 'roadstar/js/showroom.js' %}"></script>
 {% endblock %}
 {% block here %}{% if product %}{% translate "Ma'lumotlarini o'zgartirish" %}{% else %}{% translate "Yangi mahsulot" %}{% endif %}{% endblock %}

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:06+0500\n"
+"POT-Creation-Date: 2026-12-28 23:34+0500\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -845,8 +845,17 @@ msgstr "Код из Единого электронного национальн
 msgid "Shtrix kod"
 msgstr "Штрихкод"
 
+msgid "Boshqa rasm tanlash"
+msgstr "Выбрать другую картинку"
+
+msgid "“Avtomatik” tanlansa, rasm mahsulot nomiga qarab o'zgaradi."
+msgstr "С вариантом «Автоматически» картинка меняется вместе с названием товара."
+
 msgid "Mahsulot rasmi"
 msgstr "Картинка товара"
+
+msgid "Avtomatik"
+msgstr "Автоматически"
 
 msgid "Harakatini ko'rsatish"
 msgstr "Показать в движении"
@@ -858,8 +867,8 @@ msgstr "Товар без названия"
 msgid "<span data-price>%(cost)s</span> so'm"
 msgstr "<span data-price>%(cost)s</span> сум"
 
-msgid "Rasm mahsulot nomiga qarab o'zi tanlanadi va shartnomaga chiqmaydi."
-msgstr "Картинка подбирается по названию товара и в договор не попадает."
+msgid "Rasm faqat saytda ko'rinadi, shartnomaga chiqmaydi."
+msgstr "Картинка видна только на сайте, в договор она не попадает."
 
 msgid "Ma'lumotlarini o'zgartirish"
 msgstr "Изменение данных"
@@ -1582,9 +1591,24 @@ msgstr "договоров: <b>%(this)s</b>, в прошлом месяце: %(l
 msgid "So'nggi 6 oydagi shartnomalar"
 msgstr "Договоры за последние 6 месяцев"
 
+msgid "Grafik ko'rinishi"
+msgstr "Вид графика"
+
+msgid "Ustunlar"
+msgstr "Столбцы"
+
+msgid "3D shahar"
+msgstr "3D-город"
+
+msgid "Chiziqli grafik"
+msgstr "Линейный график"
+
 #, python-format
 msgid "%(month)s: %(closed)s yopilgan, %(open)s ochiq, %(canceled)s bekor qilingan, %(summ)s so'm"
 msgstr "%(month)s: закрыто %(closed)s, открыто %(open)s, отменено %(canceled)s, %(summ)s сум"
+
+msgid "Bu oy hali tugamagan"
+msgstr "Этот месяц ещё не закончился"
 
 msgid "Jadval ko'rinishida"
 msgstr "Показать таблицей"
