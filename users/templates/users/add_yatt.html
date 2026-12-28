@@ -43,7 +43,7 @@
           <h5 class="card-title"> {% if client %}Yuridik shaxs ma'lumotlarini tahrirlash{% else %}Yangi yuridik shaxs{% endif %}</h5>
 
           <!-- Floating Labels Form -->
-          <form class="row g-3" method="post" action="{% url 'users:save_client_company' %}">
+          <form class="row g-3" method="post" data-client-lookup="yatt" action="{% url 'users:save_client_company' %}">
             {% csrf_token %}
             <input type="hidden" name="client_id" value="{{ client.id|default:'' }}">
            
@@ -236,82 +236,7 @@
     </div>
 </section>
 </main><!-- End #main -->
-<script>
-  const fieldsToLock = ['client_name', 'address', 'phone_number', 'email', 'head_of_company'];
-  const editBtn = document.getElementById('edit-btn');
-  const spinner = document.getElementById('spinner');
-
-  document.getElementById('fetch-btn').addEventListener('click', async function () {
-    const pinfl = document.getElementById('pinfl_number').value.trim();
-    const passport_series = document.getElementById('passport_series').value.trim();
-    let url = "";
-
-    if (pinfl && passport_series) {
-      url = `/users/api/fetch-company/?pinfl=${encodeURIComponent(pinfl)}&passport_series=${encodeURIComponent(passport_series)}`;
-    } else {
-      alert("Iltimos, JSHSHIR va Passport seriasini kiriting.");
-      return;
-    }
-
-    spinner.style.display = 'inline-block';
-
-    try {
-      const response = await fetch(url);
-      if (!response.ok) {
-        alert("Ma'lumot topilmadi yoki xatolik yuz berdi.");
-        return;
-      }
-
-      const data = await response.json();
-
-      const head = data.entrepreneurshipDirector || {};
-      const fullName = [head.lastName, head.firstName, head.middleName].filter(Boolean).join(" ");
-
-      document.getElementById('head_of_company').value = fullName;
-      document.getElementById('client_name').value = `"${fullName}" ${data.formName?.uz || ""}`;
-      document.getElementById('tin_number').value = data.tin || "";
-      document.getElementById('address').value = data.entrepreneurshipAddress?.address || "";
-      document.getElementById('phone_number').value = data.phoneNumber || "";
-
-      document.querySelector('input[name="verified"]').checked = true;
-
-      // Lock fields
-      fieldsToLock.forEach(id => {
-        const field = document.getElementById(id);
-        field.setAttribute('readonly', true);
-        field.classList.add('locked-field');
-      });
-
-      editBtn.textContent = "Tahrirlash";
-      editBtn.dataset.mode = "locked";
-
-    } catch (error) {
-      console.error("Xatolik:", error);
-      alert("Ma'lumot olishda xatolik yuz berdi.");
-    } finally {
-      spinner.style.display = 'none';
-    }
-  });
-
-  // Toggle editable fields
-  editBtn.addEventListener('click', function () {
-    const isLocked = editBtn.dataset.mode === "locked";
-
-    fieldsToLock.forEach(id => {
-      const field = document.getElementById(id);
-      if (isLocked) {
-        field.removeAttribute('readonly');
-        field.classList.remove('locked-field');
-      } else {
-        field.setAttribute('readonly', true);
-        field.classList.add('locked-field');
-      }
-    });
-
-    editBtn.textContent = isLocked ? "Qayta qulflash" : "Tahrirlash";
-    editBtn.dataset.mode = isLocked ? "edit" : "locked";
-  });
-</script>
+<script src="{% static 'roadstar/js/client-lookup.js' %}"></script>
 
 
 {% endblock main %}
