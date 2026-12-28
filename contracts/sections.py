@@ -31,11 +31,7 @@ MAX_SECTIONS, MAX_CLAUSES, MAX_HEADER = 60, 100, 500
 
 
 class SectionsError(ValueError):
-    """The text cannot be saved. The message is for the user, `typed` is the text to keep in the editor."""
-
-    def __init__(self, message, typed=None):
-        super().__init__(message)
-        self.typed = typed
+    """The text or the table cannot be saved. The message is for the user."""
 
 
 def standard_sections():
@@ -49,10 +45,10 @@ def standard_sections():
     return sections
 
 
-def template_sections(department):
-    """The text that new contracts of this organisation start with."""
+def template_of(department):
+    """What new contracts of this organisation start with. Not in the database until somebody changes it."""
     template = ContractTemplate.objects.filter(department=department).first() if department else None
-    return template.sections if template else standard_sections()
+    return template or ContractTemplate(department=department, sections=standard_sections())
 
 
 def with_keys(sections):
@@ -125,9 +121,9 @@ def plain_sections(sections):
     } for section in sections]
 
 
-def version(sections):
-    """Changes when the text changes. Tells the editor that somebody else saved in the meantime."""
-    return hashlib.sha256(json.dumps(plain_sections(sections), sort_keys=True).encode()).hexdigest()[:16]
+def version(sections, columns=None):
+    """Changes when the text or the table changes. Tells the editor that somebody else saved in the meantime."""
+    return hashlib.sha256(json.dumps([plain_sections(sections), columns], sort_keys=True).encode()).hexdigest()[:16]
 
 
 def read_posted(post, current, standard):
@@ -173,13 +169,11 @@ def read_posted(post, current, standard):
     return sections
 
 
-def read_for_saving(post, current, standard):
-    """read_posted() for saving: also refuses to write over what somebody else saved in the meantime."""
-    posted = read_posted(post, current, standard)
-    if post.get('version') != version(current):
+def check_version(post, sections, columns):
+    """Raises SectionsError when the text or the table in the database is not the one that this user began with."""
+    if post.get('version') != version(sections, columns):
         raise SectionsError(_("Siz yozayotganda bu matnni boshqa xodim ham o'zgartirdi. Quyida sizning "
-                              "matningiz. Saqlasangiz, ularning o'zgarishlari o'rniga shu yoziladi."), typed=posted)
-    return posted
+                              "matningiz. Saqlasangiz, ularning o'zgarishlari o'rniga shu yoziladi."))
 
 
 def standard_for_editor(sections):

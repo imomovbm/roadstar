@@ -50,6 +50,10 @@ class Line:
         return (self.total * 100 / (100 + VAT_PERCENT)).quantize(Decimal('0.01'), ROUND_HALF_UP)
 
     @property
+    def cost_net(self):
+        return (Decimal(self.cost) * 100 / (100 + VAT_PERCENT)).quantize(Decimal('0.01'), ROUND_HALF_UP)
+
+    @property
     def vat(self):
         return self.total - self.net
 
@@ -69,6 +73,7 @@ COLUMNS = {
     'cypher_code': Kind('Товар/ хизмат штрих коди', lambda line: line.cypher_code),
     'unit': Kind('Ўлчов бирлиги', lambda line: MEASUREMENTS.get(line.measurement, line.measurement)),
     'amount': Kind('Миқдори', lambda line: number(line.amount, 0)),
+    'cost_net': Kind('Нарх (ҚҚС сиз)', lambda line: number(line.cost_net), 'right'),
     'cost': Kind('Нарх (ҚҚС билан)', lambda line: number(line.cost), 'right'),
     'net': Kind('Етказиб бериш қиймати (ҚҚС сиз)', lambda line: number(line.net), 'right', 'net'),
     'vat_rate': Kind('ҚҚС ставка', lambda line: f'{VAT_PERCENT}%'),
@@ -77,11 +82,12 @@ COLUMNS = {
     'text': Kind('', None),  # a free text, typed for each line and kept in Line.extra
 }
 TEXT = 'text'
+STANDARD = ('number', 'name', 'code', 'cypher_code', 'unit', 'amount', 'cost', 'net', 'vat_rate', 'vat', 'total')
 
 
 def standard_columns():
     """The columns that contracts have always had."""
-    return [{'data': data, 'title': kind.title} for data, kind in COLUMNS.items() if data != TEXT]
+    return [{'data': data, 'title': COLUMNS[data].title} for data in STANDARD]
 
 
 class Column(NamedTuple):
@@ -144,4 +150,4 @@ def contract_lines(contract):
 
 def contract_columns(contract):
     """The columns of this contract's table. None: the standard ones."""
-    return None
+    return contract.columns

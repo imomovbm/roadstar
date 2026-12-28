@@ -7,9 +7,10 @@ from django.utils import timezone
 
 from users.models import Client_company, Client_Person, Department
 from . import activity
+from .columns import read_extras
 from .models import ContractItem, ContractNew
 from .notifications import notify_contract_created
-from .sections import template_sections
+from .sections import template_of
 
 COMPANY_FIELDS = [
     'client_name', 'address', 'account_number', 'bank_address',
@@ -38,12 +39,13 @@ def parse_decimal(value):
     return number if number.is_finite() else Decimal(0)
 
 
-def parse_items(post):
-    """Return ([{item_id, cost, amount, note}], total) from the submitted rows."""
+def parse_items(post, columns=None):
+    """Return ([{item_id, cost, amount, note, extra}], total) from the submitted rows. `columns` are those of the table."""
     rows, total = [], Decimal(0)
     products = post.getlist('product[]')
     notes = post.getlist('note[]') or [''] * len(products)  # a form opened before the update has no notes
-    for pid, cost_text, amount_text, note in zip(products, post.getlist('cost[]'), post.getlist('amount[]'), notes):
+    for pid, cost_text, amount_text, note, extra in zip(
+            products, post.getlist('cost[]'), post.getlist('amount[]'), notes, read_extras(post, columns)):
         if not pid.isdigit():
             continue
         cost = parse_decimal(cost_text)
@@ -51,7 +53,8 @@ def parse_items(post):
             amount = int(re.sub(r'\s', '', amount_text))
         except ValueError:
             amount = 0
-        rows.append({'item_id': int(pid), 'cost': cost, 'amount': amount, 'note': ' '.join(note.split())[:NOTE_LENGTH]})
+        rows.append({'item_id': int(pid), 'cost': cost, 'amount': amount, 'note': ' '.join(note.split())[:NOTE_LENGTH],
+                     'extra': extra})
         total += cost * amount
     return rows, total
 
@@ -164,7 +167,8 @@ def create_contract(user, department, post, kind):
     Save the client, contract and items in one transaction and queue the e-mail
     and SMS. No network call happens here.
     """
-    rows, total = parse_items(post)
+    template = template_of(department)
+    rows, total = parse_items(post, template.columns)
     today = timezone.localdate()
     with transaction.atomic():
         if kind == 'person':
@@ -179,7 +183,8 @@ def create_contract(user, department, post, kind):
             created_date=today,
             code=next_contract_code(department, today.year),
             summ=total,
-            sections=template_sections(department),
+            sections=template.sections,
+            columns=template.columns,
             **client,
         )
         _save_items(contract, rows)
@@ -190,7 +195,7 @@ def create_contract(user, department, post, kind):
 
 def update_contract(department, contract, post, kind):
     """Save the client and the items. The contract keeps its department and number, whichever department is chosen."""
-    rows, total = parse_items(post)
+    rows, total = parse_items(post, contract.columns)
     with transaction.atomic():
         if kind == 'person':
             contract.client_person = _by_pk(Client_Person, post.get('person_id')) or contract.client_person

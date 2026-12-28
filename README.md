@@ -93,7 +93,11 @@ it in the same editor. Everybody who may work in the department can do this, and
   does not change any contract that exists, and changing a contract does not change the template.
 - **A department without its own template yet** uses the standard text of the site.
 - **Another department's template** can be copied with **Boshqa tashkilotdan ko'chirish** and then changed.
-- **Not in the template:** the title, the introduction, section 1 (the goods) and the last section (the parties). The site writes them.
+- **The table of products** in section 1 is changed there too, under **Jadval ustunlarini o'zgartirish**: add, delete, move and
+  rename columns, and choose what each one shows. A column can also be **Qo'lda yoziladi** (typed by hand), for example the
+  colour or the year: then the contract form asks for it for every product. The table has up to 14 columns, and the
+  product's name is always one of them. A single contract can have other columns: change them on its **Shartnoma matni** page.
+- **Not in the template:** the title, the introduction, the text of section 1 and the last section (the parties). The site writes them.
 
 ## Run it on your computer
 
@@ -234,6 +238,7 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `contracts/utils.py` | What each document says, QR codes, default clause texts |
 | `contracts/paper.py` | How a document is drawn. `PdfPaper` and `WordPaper` have the same methods, so one description gives both files |
 | `contracts/goods.py` | The table of products: its lines, columns and totals, for the page, the PDF and the Word file |
+| `contracts/columns.py` | Which columns the table of products has, in a template and in a contract |
 | `contracts/sections.py` | The sections and points of a contract and of the templates |
 | `contracts/clauses.py` | Reads the text from the clause editor and writes it to the page, the PDF and the Word file |
 | `users/` | Login, staff profiles, departments, clients, soliq.uz lookup, dashboard |
@@ -246,6 +251,7 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `static/roadstar/` | The design of the site: `css/app.css`, and `js/app.js` for all pages |
 | `static/roadstar/js/contract-form.js` | Product rows, totals and client search on the contract form |
 | `static/roadstar/js/client-lookup.js` | Fills the client fields on all forms |
+| `static/roadstar/js/columns.js` | The columns of the table of products, on the same page as the points |
 | `static/roadstar/js/points.js` | Adds, removes and moves the points of a contract, and follows their numbers |
 | `static/roadstar/js/editor.js` | The formatting buttons above the text |
 | `static/roadstar/js/city-chart.js` | The 3D city on the home page: a tower for every month and lorries on the streets. It uses `vendor/three/`, a small build of three.js |

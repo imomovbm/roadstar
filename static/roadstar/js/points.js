@@ -15,12 +15,12 @@
   const WORDS = form.hasAttribute('data-template') ? {
     back: gettext("%s-band boshlang'ich matnga qaytarildi."),
     allBack: gettext("Boshlang'ich matnga qaytarilsinmi?"),
-    allBackText: gettext("Hamma bo'lim va band saytning boshlang'ich matnidagidek bo'ladi. “Saqlash” tugmasini bosmaguningizcha shablon o'zgarmaydi."),
+    allBackText: gettext("Hamma bo'lim, band va jadval ustunlari saytning boshlang'ich shartnomasidagidek bo'ladi. “Saqlash” tugmasini bosmaguningizcha shablon o'zgarmaydi."),
     missing: gettext("Shablondan olib tashlangan boshlang'ich bandlar"),
   } : {
     back: gettext('%s-band shablonga qaytarildi.'),
     allBack: gettext('Shablonga qaytarilsinmi?'),
-    allBackText: gettext("Hamma bo'lim va band tashkilot shablonidagidek bo'ladi. “Saqlash” tugmasini bosmaguningizcha shartnoma o'zgarmaydi."),
+    allBackText: gettext("Hamma bo'lim, band va jadval ustunlari tashkilot shablonidagidek bo'ladi. “Saqlash” tugmasini bosmaguningizcha shartnoma o'zgarmaydi."),
     missing: gettext("Shablonda bor, bu shartnomada yo'q bandlar"),
   };
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -307,6 +307,7 @@
       section.querySelector('[data-points]').append(...row.clauses.map((key) => newPoint(standard.clauses[key], key)));
       return section;
     })));
+    form.dispatchEvent(new Event('put-back')); // the table, columns.js
     start();
   });
 
@@ -393,7 +394,7 @@
     if (!complete()) return;
     previewButton.disabled = true;
     try {
-      const response = await send(form.dataset.preview, { sections: collect() });
+      const response = await send(form.dataset.preview, Object.fromEntries(new FormData(form))); // with the columns of the table, columns.js
       if (!response.ok) throw new Error((await response.json().catch(() => ({}))).message || gettext("Ko'rsatib bo'lmadi. Qayta urinib ko'ring."));
       const body = preview.querySelector('.sheet-body');
       body.innerHTML = await response.text(); // our own page part, cleaned by the server
@@ -434,7 +435,7 @@
         : gettext("Shartnomada kamida bitta bo'lim bo'lishi kerak."), 'danger');
       return false;
     }
-    return true;
+    return window.RS.columnsComplete();
   }
   let sure = false;
   form.addEventListener('submit', async (event) => {

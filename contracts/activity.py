@@ -26,7 +26,9 @@ from products.kinds import KINDS as PICTURES
 from products.models import Mahsulot
 from users.models import Client_company, Client_Person, Department, DidoxSettings, UserProfile
 from .clauses import plain_text
+from .goods import standard_columns
 from .models import ActivityLog, Agreement, ContractNew, ContractTemplate, SavedClause
+from .sections import numbered_sections, plain_sections
 
 logger = logging.getLogger(__name__)
 
@@ -310,9 +312,10 @@ def connect():
 
 def goods(contract):
     """The rows of a contract as text: 'Damas (oq): 2 × 1 000 000'."""
-    rows = contract.contract_items.order_by('pk').values_list('item__item_name', 'note', 'amount', 'cost')
-    return [f"{name or '—'}{f' ({note})' if note else ''}: {amount or 0} × " + f"{cost or 0:,}".replace(',', '\u00a0')
-            for name, note, amount, cost in rows]
+    rows = contract.contract_items.order_by('pk').values_list('item__item_name', 'note', 'extra', 'amount', 'cost')
+    texts = [(name, ', '.join(filter(None, [note, *extra.values()])), amount, cost) for name, note, extra, amount, cost in rows]
+    return [f"{name or '—'}{f' ({more})' if more else ''}: {amount or 0} × " + f"{cost or 0:,}".replace(',', '\u00a0')
+            for name, more, amount, cost in texts]
 
 
 def goods_changes(before, after):
@@ -341,6 +344,16 @@ def text_changes(before, after):
     return changes or [['text', None, None]]  # only the formatting changed
 
 
+def document_changes(before, after):
+    """What differs between two (sections, columns) of a contract or a template. Empty: nothing."""
+    (old_text, old_columns), (new_text, new_columns) = before, after
+    changes = [] if plain_sections(old_text) == new_text else text_changes(old_text, numbered_sections(new_text))
+    if old_columns != new_columns:
+        changes.append(['columns', *(', '.join(column['title'] for column in columns or standard_columns())
+                                     for columns in (old_columns, new_columns))])
+    return changes
+
+
 # --------------------------------------------------------------------------
 # The log page
 # --------------------------------------------------------------------------
@@ -357,6 +370,7 @@ def _name(entry, field):
         return (gettext("%(number)s-band") if '.' in number else gettext("%(number)s-bo'lim")) % {'number': number}
     return _names(entry).get(field) or {
         'goods': _("Mahsulot"), 'text': _("Shartnoma matni"), 'departments': _("Tashkilotlari"),
+        'columns': _("Jadval ustunlari"),
         'sms': 'SMS', 'email': 'Email',
     }.get(field, field)
 

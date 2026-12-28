@@ -13,6 +13,8 @@
   /* ---- Product rows ---- */
   const rows = () => Array.from(container.querySelectorAll('.item-row'));
 
+  const extras = (row) => [...row.querySelectorAll('.item-extra input')]; // the table's own columns, contracts/columns.py
+
   function setCost(row, value) {
     const cost = row.querySelector('.cost-input');
     cost.value = value === null || value === undefined ? '' : String(value);
@@ -22,7 +24,7 @@
   function prepare(row) {
     const select = row.querySelector('.product-select');
     new window.TomSelect(select, {
-      options: products,
+      options: products.map((product) => ({ ...product })), // Tom Select keeps its <option> in them, so rows must not share them
       items: select.value ? [select.value] : [],
       valueField: 'id',
       labelField: 'name',
@@ -62,6 +64,7 @@
     if (values) {
       row.querySelector('.amount-input').value = values.amount;
       row.querySelector('.note-input').value = values.note || '';
+      extras(row).forEach((input) => { input.value = values.extras?.[input.name] || ''; });
       setCost(row, values.cost);
     }
     refresh();
@@ -103,7 +106,7 @@
   container.addEventListener('change', refresh);
   // Enter in a price, an amount or a note adds the next product instead of sending the form.
   container.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' || !event.target.matches('.cost-input, .amount-input, .note-input')) return;
+    if (event.key !== 'Enter' || !event.target.matches('.cost-input, .amount-input, .item-more input')) return;
     event.preventDefault();
     if (event.target.closest('.item-row') === rows().at(-1)) document.getElementById('add-item').click();
   });
@@ -157,12 +160,13 @@
 
   function saveDraft() {
     const data = new FormData(form);
-    const fields = Array.from(data.entries()).filter(([name]) => !skipped.includes(name));
+    const fields = Array.from(data.entries()).filter(([name]) => !skipped.includes(name) && !name.startsWith('extra-'));
     const items = rows().map((row) => ({
       id: row.querySelector('.product-select').value,
       cost: row.querySelector('.cost-input').value,
       amount: row.querySelector('.amount-input').value,
       note: row.querySelector('.note-input').value,
+      extras: Object.fromEntries(extras(row).map((input) => [input.name, input.value])),
     }));
     try { sessionStorage.setItem(DRAFT, JSON.stringify({ fields, items })); } catch { /* storage is off */ }
   }
