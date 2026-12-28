@@ -3,7 +3,7 @@
    the site, so staff find everything where it was. Search, filters, stages,
    phone cards and the dark theme are the new part.
    Sections: tokens, base, layout, navigation, components, forms, tables,
-   contract, dashboard, sign-in, motion, print. */
+   contract, dashboard, admin panel, sign-in, motion, print. */
 
 /* ---------- Tokens ---------- */
 :root,
@@ -313,7 +313,7 @@ a.plate:hover { color: #2f40d0; background: #eceffe; }
 .seg small { font-variant-numeric: tabular-nums; font-weight: 600; }
 .seg a:not([aria-current]) small { color: var(--ink-2); opacity: 1; }
 .seg-soft [aria-current], .seg-soft [aria-current]:hover { background: var(--sign-wash); color: var(--sign); }
-.seg .bi-check-circle { color: #198754; } .seg .bi-exclamation-triangle { color: #c98500; } .seg .bi-x-circle { color: #dc3545; } .seg [aria-current] .bi { color: #fff; }
+.seg .bi-check-circle { color: #198754; } .seg .bi-exclamation-triangle { color: #c98500; } .seg .bi-x-circle { color: #dc3545; } .seg:not(.seg-soft) [aria-current] .bi { color: #fff; }
 
 .empty { padding: 3rem 1.5rem; text-align: center; color: var(--ink-2); }
 .empty .bi { display: block; margin-bottom: .75rem; font-size: 2rem; color: var(--line-strong); }
@@ -702,6 +702,31 @@ a.tile:hover { color: var(--ink); box-shadow: 0 .4rem 1.9rem rgb(1 41 112 / .18)
 .bars .bar { display: block; height: .5rem; border-radius: 0 4px 4px 0; background: var(--sign); transform-origin: left; animation: grow-x .5s cubic-bezier(.2, .8, .3, 1) backwards; }
 .bars small { color: var(--ink-3); }
 
+/* ---------- Admin panel ---------- */
+.data .with-avatar { position: relative; padding-left: 4.1rem; }
+.with-avatar > .avatar { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); }
+.choice-list { display: grid; gap: .6rem; }
+.choice-list .switch-card .form-check-input { flex: none; }
+.staff-departments { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .5rem 1rem; margin-top: 1rem; }
+.staff-departments .form-check { margin: 0; }
+.staff-departments small { display: block; }
+.staff-facts { grid-template-columns: 7rem minmax(0, 1fr); }
+.staff-departments .invalid-feedback { grid-column: 1 / -1; }
+/* SuperAdmin works everywhere, and "all organisations" needs no list */
+.staff-form:has([name="role"][value="superadmin"]:checked) .staff-scope,
+.staff-form:has([name="scope"][value="all"]:checked) .staff-departments { display: none; }
+.panel-tabs .seg { flex-wrap: wrap; }
+.lookup:has(> .password-field) { flex-wrap: wrap; }
+.lookup > .password-field { flex: 1 1 13rem; }
+.people { display: flex; flex-wrap: wrap; gap: .35rem; }
+.person-chip { display: inline-flex; align-items: center; gap: .4rem; padding: .2rem .6rem .2rem .25rem; border-radius: 1rem; background: var(--surface-2); color: var(--ink); font-size: .8125rem; font-weight: 600; text-decoration: none; }
+.person-chip:hover { background: var(--sign-wash); color: var(--sign); }
+.person-chip .avatar { width: 1.5rem; height: 1.5rem; font-size: .625rem; }
+.person-add { padding-left: .6rem; background: none; color: var(--ink-2); }
+.table-note { margin: 0; padding: .85rem 1.25rem; border-top: 1px solid var(--line); color: var(--ink-2); font-size: .875rem; }
+.login-facts { align-items: baseline; padding: 1rem 1.1rem; border-radius: .375rem; background: var(--surface-2); }
+.login-facts code { color: var(--head); font-size: 1.1rem; font-weight: 600; letter-spacing: .03em; user-select: all; }
+
 /* ---------- Sign-in ---------- */
 .gate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); min-height: 100vh; background: var(--surface); }
 .gate-road { --road: clamp(6rem, 13vw, 12rem); --edge: clamp(1.5rem, 4vw, 4rem); position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
@@ -793,6 +818,7 @@ a.tile:hover { color: var(--ink); box-shadow: 0 .4rem 1.9rem rgb(1 41 112 / .18)
   .data td, .data .end { display: block; padding: 0; border: 0; text-align: left; }
   .data td.main-cell { flex: 1 0 100%; order: -1; }
   .data .with-kind { padding-left: 2.6rem; } .data .with-kind > .kind { left: 0; }
+  .data .with-avatar { padding-left: 3rem; } .with-avatar > .avatar { left: 0; }
   .data td.late { order: 1; }
   .data td.end { order: 2; }
   .data td.end:last-child { margin-left: auto; }

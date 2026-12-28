@@ -1,0 +1,25 @@
+{% extends "users/layout.html" %}
+{% load i18n %}
+{% block title %}{% translate "Keyingi shartnoma raqami" %}{% endblock %}
+{% block crumbs %}<li><a href="{% url 'panel:users' %}">{% translate "Boshqaruv paneli" %}</a></li><li><a href="{% url 'panel:companies' %}">{% translate "Tashkilotlar" %}</a></li>{% endblock %}
+{% block heading %}{{ department.department_name|default:_("Nomi kiritilmagan") }}{% endblock %}
+{% block here %}{% translate "Keyingi shartnoma raqami" %}{% endblock %}
+{% block content %}
+<form class="card narrow" method="post" data-validate data-guard>
+  {% csrf_token %}
+  <div class="card-body">
+    <p>{% if last %}{% blocktranslate %}{{ year }}-yildagi eng katta raqam: <b>{{ last }}</b>.{% endblocktranslate %}{% else %}{% blocktranslate %}{{ year }}-yilda hali shartnoma yo'q.{% endblocktranslate %}{% endif %}
+      {% translate "Raqamlar o'zi davom etadi va har yili 1 dan boshlanadi. Bu yerda faqat tartib buzilganda o'zgartiring, masalan sinov shartnomasini o'chirgandan keyin." %}</p>
+    <div data-field>
+      <label for="{{ form.number.id_for_label }}" class="form-label">{{ form.number.label }} <span class="req" aria-hidden="true"></span></label>
+      {{ form.number }}
+      {% if form.number.errors %}<div class="invalid-feedback d-block">{{ form.number.errors|join:" " }}</div>{% endif %}
+    </div>
+    <p class="small muted mt-3 mb-0">{% translate "Tuzilgan shartnomalarning raqami o'zgarmaydi." %}</p>
+  </div>
+  <div class="form-foot">
+    <button type="submit" class="btn btn-primary">{% translate "Saqlash" %}</button>
+    <a class="btn btn-link" href="{% url 'panel:companies' %}">{% translate "Ortga" %}</a>
+  </div>
+</form>
+{% endblock %}

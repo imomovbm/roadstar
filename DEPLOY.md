@@ -31,8 +31,13 @@ Run these in the application folder, with the virtualenv active, in this order.
 4. Create a test contract with your own e-mail and phone, wait a few seconds and refresh its page.
    Both messages must show `yuborildi`.
 
-   The test contract takes the next contract number. To give the number back, delete the contract in `/admin-panel/`.
-   A contract deleted on the site itself keeps its number.
+   The test contract takes the next contract number, and keeps it when you delete the contract. To use the number
+   again, open **Boshqaruv paneli** in the menu under your name, then **Tashkilotlar**, and set the next number there.
+
+5. Open **Boshqaruv paneli** and check the list of users: give every person the right role, and block those who have left.
+   Django's own admin panel is gone. Somebody who used it without being a superuser needs the SuperAdmin role.
+
+If no administrator can sign in any more, set a new password on the server: `python manage.py changepassword LOGIN`.
 
 ## Which static folders to keep
 
@@ -61,7 +66,7 @@ its `.env`. Otherwise the copy also sends the waiting messages to real clients.
 Nothing has to be done for this. The site works without Didox, and it is off after an update.
 
 If you get a partner token from Didox (https://t.me/Didox_account or +998 50 122 05 18), log in as the top
-admin, open **Didox sozlamalari** in the menu under your name, and enter the token with the INN or JSHSHIR and the password of
+admin, open **Boshqaruv paneli** in the menu under your name, then **Didox**, and enter the token with the INN or JSHSHIR and the password of
 your Didox account. The forms then also fill in the bank account, MFO and bank name of a new client.
 
 Didox blocks an account for 10 minutes after 3 wrong passwords in a minute, for 24 hours after 10, and for good

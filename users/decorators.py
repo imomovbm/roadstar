@@ -40,3 +40,10 @@ def superadmin_required(view):
             raise PermissionDenied
         return view(request, *args, **kwargs)
     return wrapper
+
+
+def may_open(user, department_id):
+    """False when the admin panel limits this person to other organisations."""
+    profile = UserProfile.objects.select_related('user').filter(user_id=user.pk).first()
+    limit = profile.department_ids() if profile else None
+    return limit is None or department_id in limit

@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.db import DataError, IntegrityError, transaction
 from django.db.models import Count, Q, Sum
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -14,7 +14,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from products.models import Mahsulot
-from users.decorators import department_required
+from users.decorators import department_required, may_open
 from users.listing import paginate, period_presets, requested_period, xlsx_response
 from users.models import Client_company, Client_Person, UserProfile
 from .clauses import clean_clause, simplify_html
@@ -39,6 +39,14 @@ CONTRACT_SEARCH = [
     'client_company__client_name', 'client_company__tin_number', 'client_company__phone_number',
     'client_person__client_name', 'client_person__pinfl', 'client_person__tin_number', 'client_person__phone_number',
 ]
+
+
+def _contract(request, pk, **conditions):
+    """The contract, or "not found" when it belongs to an organisation that this person may not open."""
+    contract = get_object_or_404(ContractNew, pk=pk, **conditions)
+    if not may_open(request.user, contract.partner_id):
+        raise Http404
+    return contract
 
 
 def _client_number(contract):
@@ -164,6 +172,8 @@ def _new_contract_context(request, profile, kind):
     client_id = request.GET.get('client', '')
     if source.isdigit():
         contract = ContractNew.objects.filter(pk=source, deleted=False).first()
+        if contract and not may_open(request.user, contract.partner_id):
+            contract = None
         client = contract and (contract.client_person if kind == 'person' else contract.client_company)
         if client:
             context.update({name: client, 'rows': _item_rows(contract) or context['rows'], 'copied_from': contract})
@@ -178,7 +188,7 @@ def _new_contract_context(request, profile, kind):
 
 def _edit_contract_view(request, pk, kind):
     profile = request.profile
-    contract = get_object_or_404(ContractNew, pk=pk)
+    contract = _contract(request, pk)
     if contract.done_deal:
         return redirect('contracts:detail', pk=contract.pk)
 
@@ -233,6 +243,8 @@ def resend_notification(request, pk):
     notification = get_object_or_404(
         Notification.objects.select_related('contract'), pk=pk, contract__deleted=False
     )
+    if not may_open(request.user, notification.contract.partner_id):
+        raise Http404
     if notification.status == Notification.FAILED:
         resend(notification)
         messages.success(request, _("Xabar navbatga qo'yildi va tez orada qayta yuboriladi."))
@@ -245,7 +257,7 @@ def contract_detail(request, pk):
     profile = UserProfile.objects.select_related('user').get(user=request.user)
     # print(ContractNew.objects.filter(pk=pk))
         # Only fetch contracts that are not deleted
-    contract = get_object_or_404(ContractNew, pk=pk, deleted=False)
+    contract = _contract(request, pk, deleted=False)
     sections = contract_sections(contract)
     sales = ContractItem.objects.filter(
         deleted=False,
@@ -287,7 +299,7 @@ def _paper(request, contract, sections):
 @login_required
 def contract_context(request, pk):
     """The points editor: the whole text of a contract on one page."""
-    contract = get_object_or_404(ContractNew, pk=pk, deleted=False)
+    contract = _contract(request, pk, deleted=False)
     if contract.status != ContractNew.OPEN:
         messages.warning(request, _("%(code)s-shartnoma ochiq emas, matnini o'zgartirib bo'lmaydi.") % {'code': contract.code})
         return redirect('contracts:detail', pk=contract.pk)
@@ -332,7 +344,7 @@ def contract_context(request, pk):
 @login_required
 def preview_context(request, pk):
     """The contract with the text that is still in the editor. Nothing is saved."""
-    contract = get_object_or_404(ContractNew, pk=pk, deleted=False)
+    contract = _contract(request, pk, deleted=False)
     try:
         posted = read_posted(request.POST.get('sections'), contract_sections(contract))
     except SectionsError as error:
@@ -363,7 +375,7 @@ def delete_clause(request, pk):
 
 @require_POST
 def delete_contract(request, pk):
-    contract = get_object_or_404(ContractNew, pk=pk)
+    contract = _contract(request, pk)
     if contract.done_deal == True:
         messages.warning(request, _("%(code)s-shartnoma yopilgan, uni o'chirib bo'lmaydi.") % {'code': contract.code})
         return redirect('contracts:detail', pk=contract.pk)
@@ -378,7 +390,7 @@ def delete_contract(request, pk):
 
 @require_POST
 def close_contract(request, pk):
-    contract = get_object_or_404(ContractNew, pk=pk)
+    contract = _contract(request, pk)
     if contract.deleted == True:
         messages.error(request, _("%(code)s-shartnoma o'chirilgan.") % {'code': contract.code})
         return redirect('contracts:index')
@@ -392,7 +404,7 @@ def close_contract(request, pk):
 
 @require_POST
 def cancel_contract(request, pk):
-    contract = get_object_or_404(ContractNew, pk=pk)
+    contract = _contract(request, pk)
     if contract.canceled == True:
         messages.error(request, _("%(code)s-shartnoma avval bekor qilingan.") % {'code': contract.code})
         return redirect('contracts:detail', pk=contract.pk)
@@ -408,7 +420,7 @@ def cancel_contract(request, pk):
 
 @login_required
 def make_public_contract(request, pk):
-    contract = get_object_or_404(ContractNew, pk=pk)
+    contract = _contract(request, pk)
     contract.is_public = True
     contract.save()
     log_activity(request.user, 'edit', contract)
@@ -444,7 +456,7 @@ def public_contract_pdf_view(request, token):
 @login_required
 def add_additional_view(request, pk):
     profile = UserProfile.objects.select_related('user').get(user=request.user)
-    contract = get_object_or_404(ContractNew, pk=pk, deleted=False)
+    contract = _contract(request, pk, deleted=False)
     subparagraphs_to_edit = []
 
     if not request.POST.getlist('items[]'):
@@ -476,7 +488,7 @@ def add_additional_view(request, pk):
 
 @login_required
 def save_additional_view(request, pk):
-    contract = get_object_or_404(ContractNew, pk=pk, deleted=False)
+    contract = _contract(request, pk, deleted=False)
     if request.method != 'POST':
         return redirect('contracts:detail', pk=contract.pk)
 
@@ -504,7 +516,7 @@ def save_additional_view(request, pk):
 @login_required
 def additional_view(request, pk, num):
     profile = UserProfile.objects.select_related('user').get(user=request.user)
-    contract = get_object_or_404(ContractNew, pk=pk, deleted=False)
+    contract = _contract(request, pk, deleted=False)
     additional = get_object_or_404(Agreement, contract=contract, pk=num, deleted=False)
     context_of_additional = AgreementContext.objects.filter(agreement_num=additional, deleted=False)
 
@@ -537,7 +549,7 @@ def public_agreement_pdf_view(request, token, num):
 
 @login_required
 def make_public_agreement(request, pk, num):
-    contract = get_object_or_404(ContractNew, pk=pk)
+    contract = _contract(request, pk)
     if not contract.is_public:
         contract.is_public = True
         contract.save()

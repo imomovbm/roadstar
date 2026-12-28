@@ -254,9 +254,9 @@
     if (!button) return;
     try {
       await navigator.clipboard.writeText(button.dataset.copy);
-      toast(gettext('Havola nusxalandi. Uni mijozga yuborishingiz mumkin.'), 'success');
+      toast(button.dataset.copied || gettext('Havola nusxalandi. Uni mijozga yuborishingiz mumkin.'), 'success');
     } catch {
-      prompt(gettext('Havolani nusxalang:'), button.dataset.copy);
+      prompt(gettext('Matnni nusxalang:'), button.dataset.copy);
     }
   });
   document.addEventListener('click', (event) => {

@@ -33,7 +33,7 @@ from users.models import Client_company, Client_Person, Department, DidoxSetting
 SAME = {
     'roadstar', 'uz', 'ru', 'road', 'star', 'sms', 'pdf', 'word', 'excel', 'xls', 'xlsx', 'qr', 'email', 'mail', 'gmail',
     'com', 'firma', 'google', 'didox', 'soliq', 'tasnif', 'ctrl', 'esc', 'aa', 'ab', 'ism', 'o', 'zbekcha', 'english', 'eskiz',
-    'ikpu', 'b', 'i', 'u', 'z', 'y', 'm', 'h', 'n', 'a', 'j', 'k',
+    'ikpu', 'http', 'testserver', 'b', 'i', 'u', 'z', 'y', 'm', 'h', 'n', 'a', 'j', 'k',
 }
 TEXT_ATTRIBUTES = {
     'title', 'aria-label', 'placeholder', 'alt', 'data-label', 'data-error', 'data-download', 'data-placeholder',
@@ -212,6 +212,10 @@ class TranslatedPagesTests(TestCase):
         cls.other = Department.objects.create(department_name='Вторая фирма', category='2')
         cls.user = User.objects.create_superuser('оператор', password='pass', first_name='Анвар', last_name='Каримов')
         UserProfile.objects.create(user=cls.user, role='superadmin', department=cls.department)
+        cls.clerk = User.objects.create_user('кассир', first_name='Лола')
+        UserProfile.objects.create(user=cls.clerk, role='moder').departments.add(cls.department)
+        cls.root = User.objects.create_superuser('директор')
+        cls.gone = User.objects.create_user('ушёл', is_active=False)  # without a profile
         Mahsulot.objects.create(item_name='Услуга', category='1')
         cls.product = Mahsulot.objects.create(
             item_name='Дамас', category='1', measurement='1', default_cost=1000, code='1 масло')
@@ -258,7 +262,8 @@ class TranslatedPagesTests(TestCase):
             yield reverse('contracts:detail', args=[item.pk])
         for name in ('users:index', 'users:choose_department', 'users:user_profile', 'users:departments',
                      'users:create_department', 'users:didox', 'users:client_company', 'users:create_client_company',
-                     'users:create_client_yatt', 'users:client_person', 'users:create_client_person', 'users:create_user',
+                     'users:create_client_yatt', 'users:client_person', 'users:create_client_person',
+                     'panel:users', 'panel:create_user', 'panel:companies',
                      'contracts:index', 'contracts:create_contract_company', 'contracts:create_contract_yatt',
                      'contracts:create_contract_person', 'products:index', 'products:create', 'sms_gate:index'):
             yield reverse(name)
@@ -269,7 +274,9 @@ class TranslatedPagesTests(TestCase):
             ('contracts:additional', [pk, self.agreement.pk]), ('contracts:additional', [pk, self.agreement_draft.pk]),
             ('contracts:edit_contract_company', [pk]), ('contracts:edit_contract_yatt', [self.closed.pk]),
             ('contracts:edit_contract_person', [self.draft.pk]), ('contracts:edit_contract_company', [self.foreign.pk]),
-            ('products:edit', [self.product.pk]),
+            ('products:edit', [self.product.pk]), ('panel:edit_user', [self.user.pk]), ('panel:edit_user', [self.clerk.pk]),
+            ('panel:edit_user', [self.root.pk]), ('panel:edit_user', [self.gone.pk]),
+            ('panel:contract_number', [self.department.pk]), ('panel:contract_number', [self.other.pk]),
         ):
             yield reverse(name, args=args)
         yield reverse('contracts:create_contract_company') + f'?copy={pk}'
@@ -277,6 +284,7 @@ class TranslatedPagesTests(TestCase):
         for name in ('users:client_company', 'users:client_person', 'contracts:index', 'products:index'):
             yield reverse(name) + '?q=нет+такого'
         yield reverse('products:index') + '?status=archived'
+        yield reverse('panel:users') + '?q=нет'
         yield reverse('contracts:index') + '?from=xx'
         yield '/no/such/page/'
 
@@ -323,7 +331,19 @@ class TranslatedPagesTests(TestCase):
             (reverse('users:save_client_company'), {'client_name': 'Дельта', 'tin_number': '1'}),
             (reverse('users:save_client_person'), {'client_name': 'Эта', 'pinfl': '1'}),
             (reverse('users:save_department'), {'department': 'Третья', 'tin_number': '1', 'category': '1'}),
-            (reverse('users:create_user'), {'username': 'a b', 'password': ''}), (reverse('users:didox'), {'action': 'save'}),
+            (reverse('users:didox'), {'action': 'save'}),
+            (reverse('panel:create_user'), {'username': 'а б', 'password': '', 'scope': 'some'}),
+            (reverse('panel:create_user'), {'username': 'кассир', 'email': 'а', 'role': 'moder', 'scope': 'all', 'password': '12345678'}),
+            (reverse('panel:create_user'), {'username': 'кассир2', 'role': 'moder', 'scope': 'all', 'password': 'кассир23'}),
+            (reverse('panel:edit_user', args=[self.clerk.pk]), {'username': 'кассир', 'role': 'moder', 'scope': 'all'}),
+            (reverse('panel:set_password', args=[self.clerk.pk]), {'password': 'я2'}),
+            (reverse('panel:set_password', args=[self.clerk.pk]), {'password': 'кмтр-7483'}),
+            (reverse('panel:set_active', args=[self.clerk.pk]), {'active': '0'}),
+            (reverse('panel:set_active', args=[self.clerk.pk]), {'active': '1'}),
+            (reverse('panel:contract_number', args=[self.department.pk]), {'number': '1'}),
+            (reverse('panel:contract_number', args=[self.department.pk]), {'number': 'я'}),
+            (reverse('panel:contract_number', args=[self.department.pk]), {'number': '1000000'}),
+            (reverse('panel:contract_number', args=[self.department.pk]), {'number': '10'}),
             (reverse('sms_gate:send_sms'), empty),
             (reverse('sms_gate:send_sms'), {'excel_file': lambda: SimpleUploadedFile('a.xlsx', b'?')}),
         ]
