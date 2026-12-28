@@ -1,6 +1,6 @@
 from django.urls import path
 from django.contrib.auth.decorators import login_required
-from . import views
+from . import didox_views, views
 
 app_name = "users"
 
@@ -18,6 +18,7 @@ urlpatterns = [
     path("departments/save/", login_required(views.save_department), name="save_department"), 
     
     path("departments/edit/<int:pk>/", login_required(views.edit_department), name="edit_department"),  
+    path("didox", didox_views.settings_page, name="didox"),
     
     # Company Routes
     path("client-company", login_required(views.client_company), name="client_company"), 

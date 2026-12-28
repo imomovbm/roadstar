@@ -43,16 +43,14 @@
         <li><a class="dropdown-item" href="{% url 'users:user_profile' %}"><i class="bi bi-person" aria-hidden="true"></i>Shaxsiy kabinet</a></li>
         <li><a class="dropdown-item" href="{% url 'users:choose_department' %}"><i class="bi bi-building" aria-hidden="true"></i>Tashkilotni almashtirish</a></li>
         <li class="d-sm-none"><button type="button" class="dropdown-item" data-theme-toggle><i class="bi bi-circle-half" aria-hidden="true"></i>Yorug' yoki qorong'i ko'rinish</button></li>
-        {# The address of the Didox page comes with PR 6; without it the item stays away #}
-        {% url 'users:didox' as didox_url %}
-        {% if request.user.is_superuser or request.user.is_staff or didox_url and profile.role == 'superadmin' %}
+        {% if request.user.is_superuser or request.user.is_staff or profile.role == 'superadmin' %}
         <li><hr class="dropdown-divider"></li>
         {% if request.user.is_superuser %}
         <li><a class="dropdown-item" href="{% url 'users:create_user' %}"><i class="bi bi-person-plus" aria-hidden="true"></i>Yangi foydalanuvchi</a></li>
         {% endif %}
-        {% if didox_url %}{% if request.user.is_superuser or profile.role == 'superadmin' %}
-        <li><a class="dropdown-item" href="{{ didox_url }}"><i class="bi bi-bank" aria-hidden="true"></i>Didox sozlamalari</a></li>
-        {% endif %}{% endif %}
+        {% if request.user.is_superuser or profile.role == 'superadmin' %}
+        <li><a class="dropdown-item" href="{% url 'users:didox' %}"><i class="bi bi-bank" aria-hidden="true"></i>Didox sozlamalari</a></li>
+        {% endif %}
         {% if request.user.is_staff %}
         <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear" aria-hidden="true"></i>Admin panel</a></li>
         {% endif %}

@@ -45,6 +45,21 @@ goes out when somebody next opens any page.
 If you make a test copy of the site with the real database, set `NOTIFICATIONS_BACKGROUND=False` in
 its `.env`. Otherwise the copy also sends the waiting messages to real clients.
 
+## Bank details from Didox (optional)
+
+Nothing has to be done for this. The site works without Didox, and it is off after an update.
+
+If you get a partner token from Didox (https://t.me/Didox_account or +998 50 122 05 18), log in as the top
+admin, open **Didox sozlamalari** in the menu under your name, and enter the token with the INN or JSHSHIR and the password of
+your Didox account. The forms then also fill in the bank account, MFO and bank name of a new client.
+
+Didox blocks an account for 10 minutes after 3 wrong passwords in a minute, for 24 hours after 10, and for good
+after 25. So the site sends a password once. If Didox refuses it, Didox is turned off and the password has to be
+typed again.
+
+`python manage.py didox_check 123456789` (any INN) lists the names of the fields that Didox returns. The values
+are hidden.
+
 ## What soliq.uz returns
 
 `python manage.py soliq_fields 123456789` (an INN), or `python manage.py soliq_fields JSHSHIR PASSPORT`

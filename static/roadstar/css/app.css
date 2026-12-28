@@ -282,6 +282,7 @@ a { text-underline-offset: .18em; }
 .state .bi { font-size: .8em; }
 .state-open, .state-pending, .state-sending { background: var(--wait-wash); color: var(--wait); }
 .state-closed, .state-sent { background: var(--good-wash); color: var(--good); }
+.state-off { background: var(--surface-2); color: var(--ink-2); }
 .state-canceled, .state-failed { background: var(--bad-wash); color: var(--bad); }
 .tag { display: inline-block; flex: none; white-space: nowrap; font-weight: 400; padding: .05rem .45rem; border: 1px solid var(--line-strong); border-radius: .3rem; font-size: .75rem; color: var(--ink-2); }
 
