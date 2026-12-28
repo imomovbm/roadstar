@@ -19,21 +19,13 @@ Russian and English.
 
 ## Server steps still to do
 
-The current version needs these steps on the server. The exact commands are in [DEPLOY.md](DEPLOY.md).
-Do them before 1 January 2027 if you can: the old version does not start the contract numbers again, so somebody
-would have to change them by hand once more.
+One update of the server is left. It brings everything in this repository to the live site in one go.
+[DEPLOY.md](DEPLOY.md) has all the steps in order, with a way to check each one.
 
-| Step | How to check that it is done |
-|---|---|
-| Replace the old Eskiz, soliq.uz and ibnux (SMS gateway) keys at the provider. They are in the git history, so treat them as public. | The old keys no longer work. |
-| Add `ESKIZ_EMAIL`, `ESKIZ_PASSWORD` and `SOLIQ_API_KEY` to `.env`. | `python manage.py check` prints no `contracts.W001` warning. |
-| Back up the database, update the code, install the requirements and migrate. | `python manage.py showmigrations` shows `[X]` on every line. |
-| Set `DEBUG=False` in `.env`. With `True`, every error page shows visitors parts of the code and settings. | A wrong address, such as `/abc/`, shows “Sahifa topilmadi” in the site's own design. |
-| Run `collectstatic`. | The pages open with the new design and the search buttons on the forms work. |
-| Restart the application. | A new contract opens at once and its page shows the status of each message. |
-| Enter an e-mail address and Gmail app password for every department: **Bizning tashkilotlar**, open the department, **Email yuborish**. Only a superuser or a profile with the SuperAdmin role sees these fields. | A new contract shows its e-mail as `yuborildi` (sent). |
+Do it before 1 January 2027: the version without it does not start the contract numbers again in the new year, so
+somebody would have to change them by hand once more.
 
-Remove this section when everything is done.
+Remove this section when the update is done.
 
 ## What it does
 

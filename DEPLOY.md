@@ -1,48 +1,96 @@
 # Updating the server
 
-Run these in the application folder, with the virtualenv active, in this order.
+One update of the server is left. It brings everything that was changed so far in one go. Do it before
+1 January 2027: the version without it does not start the contract numbers again in the new year.
 
-1. Add the new keys to `.env` (see `.env.example`). They are no longer in the code:
+Choose a time when nobody is working on the site, because saving can fail between steps 3 and 4. Run the commands in
+the application folder, with the virtualenv active, in this order.
 
-   ```
-   ESKIZ_EMAIL=...
-   ESKIZ_PASSWORD=...
-   SOLIQ_API_KEY=...
-   ```
-
-   Without the Eskiz keys no SMS is sent. Without the Soliq key, forms are filled only from clients saved before.
-
-   Set `DEBUG=False` in the same file. With `True`, error pages show visitors parts of the code and settings.
-
-2. Back up the database, then update the code and the tables. `check` prints a warning for every missing key.
+1. **Check `.env` on the server.** These names need a value:
 
    ```
-   git pull
+   DJANGO_SECRET_KEY, DB_NAME, DB_USER, DB_PASSWORD
+   ESKIZ_EMAIL, ESKIZ_PASSWORD    without them no SMS is sent
+   SOLIQ_API_KEY                  without it forms are filled only from clients saved before
+   DEBUG=False                    with True, error pages show visitors parts of the code and settings
+   ```
+
+   Use the new Eskiz and soliq.uz keys, not the ones that used to be in the code. `DJANGO_SECRET_KEY` and `DB_PASSWORD`
+   were in the code once too. If they are still the same, change them now:
+
+   - `DJANGO_SECRET_KEY`: put the output of this command in `.env`. Everybody has to sign in again once.
+
+     ```
+     python -c "from django.core.management.utils import get_random_secret_key as k; print(k())"
+     ```
+
+   - `DB_PASSWORD`: change it in PostgreSQL and in `.env`, then run `touch tmp/restart.txt`. The site does not open
+     until all three are done.
+
+2. **Back up the database.** Use the names from `.env`. The command asks for `DB_PASSWORD`.
+
+   ```
+   pg_dump -h localhost -U DB_USER -f ~/roadstar-backup.sql DB_NAME
+   ```
+
+3. **Update the code, the tables and the design.**
+
+   ```
+   git status --short -uno
+   git fetch origin
+   git reset --hard origin/main
    pip install -r requirements.txt
    python manage.py check
    python manage.py migrate
    python manage.py collectstatic --noinput
    ```
 
-   `collectstatic` copies the design of the site (`static/roadstar/`). Run it after every update.
+   `git status` must print nothing. If it lists files, they were changed on the server itself, and `git reset` would
+   throw those changes away. Save them first with `git diff HEAD > ~/server-changes.patch`. A plain `git pull` does not
+   work this time, because the history on GitHub was replaced. `.env` and the database are not touched.
 
-3. Restart the application: `touch tmp/restart.txt`
+   The repository is private now, so `git fetch` may ask you to sign in. Enter your GitHub username, and as the password a
+   [fine-grained token](https://github.com/settings/personal-access-tokens/new) for the `roadstar` repository with the
+   permission **Contents: Read-only**.
 
-4. Create a test contract with your own e-mail and phone, wait a few seconds and refresh its page.
-   Both messages must show `yuborildi`.
+   `check` must say `System check identified no issues`. If it says that a name is missing from `.env`, go back to step 1.
+
+4. **Restart the application:** `touch tmp/restart.txt`
+
+5. **Look at the site.** The pages have the new design. A wrong address, such as `/abc/`, shows `Sahifa topilmadi` and
+   no code.
+
+6. **Check the e-mail of every organisation:** **Bizning tashkilotlar**, open the organisation, **Email yuborish**. It needs a
+   Gmail address and its app password. Only a superuser or a SuperAdmin sees these fields.
+
+   A Gmail app password was in the code once too. If you have not replaced it, delete it in the
+   [Google account](https://myaccount.google.com/apppasswords), make a new one and enter it here.
+
+7. **Check the users:** open **Boshqaruv paneli** in the menu under your name, give every person the right role, and block
+   those who have left. Django's own admin panel is gone. Somebody who used it without being a superuser needs the
+   SuperAdmin role.
+
+8. **Create a test contract** with your own e-mail and phone, wait a few seconds and refresh its page. Both messages
+   must show `yuborildi`.
 
    The test contract takes the next contract number, and keeps it when you delete the contract. To use the number
-   again, open **Boshqaruv paneli** in the menu under your name, then **Tashkilotlar**, and set the next number there.
+   again, open **Boshqaruv paneli**, then **Tashkilotlar**, and set the next number there.
 
-5. Open **Boshqaruv paneli** and check the list of users: give every person the right role, and block those who have left.
-   Django's own admin panel is gone. Somebody who used it without being a superuser needs the SuperAdmin role.
+9. **Remove the old code history from the server,** when everything works. It still holds the old keys.
+
+   ```
+   git reflog expire --expire=now --all
+   git gc --prune=now
+   ```
+
+Later updates need only steps 2 to 5.
 
 If no administrator can sign in any more, set a new password on the server: `python manage.py changepassword LOGIN`.
 
 ## Which static folders to keep
 
 Keep `static/`. Inside it, `static/roadstar/` (the design) and `static/fonts/` (the fonts of the PDF files) come with
-`git pull`, and the site needs both.
+the code from GitHub, and the site needs both.
 
 `static/assets/` holds the files of the old design. No page uses it any more. Once the new design is live and you have
 checked a few pages and a PDF, you can delete it and its copy `staticfiles/assets/`. Before that, the live site still needs it.
