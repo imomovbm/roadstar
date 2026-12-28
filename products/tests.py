@@ -48,7 +48,23 @@ class ProductTests(TestCase):
         self.assertContains(page, 'Samosval: ')  # for people who do not see the picture
         page = self.client.get(reverse('products:edit', args=[self.product.pk]))
         self.assertContains(page, 'data-kind="lorry"')
-        self.assertContains(page, '<template data-thing=', count=len(kinds.KINDS))
+        self.assertContains(page, '<label class="picture" data-thing=', count=len(kinds.KINDS))
+
+    def test_picture_chosen_by_hand(self):
+        def save(**values):
+            self.client.post(reverse('products:save'), {
+                'product_id': self.product.pk, 'name': 'Isuzu NPR', 'category': '1', 'cost': '5', **values})
+            self.product.refresh_from_db()
+            return kinds.kind_of(self.product).slug
+
+        self.assertEqual(save(picture='bus'), 'bus')
+        self.assertContains(self.client.get(reverse('products:index')), 'thing-bus')
+        self.assertContains(self.client.get(reverse('products:edit', args=[self.product.pk])), 'value="bus" checked')
+        self.assertEqual(save(), 'bus')  # a form opened before the update has no such field
+        self.assertEqual(save(category='2'), 'part')  # a bus is no part
+        self.assertEqual(save(picture='tyre'), 'lorry')
+        self.assertEqual(save(picture='no such picture'), 'lorry')
+        self.assertEqual((save(picture=''), self.product.picture), ('lorry', ''))
 
     def test_product_page_without_an_organisation(self):
         UserProfile.objects.update(department=None)

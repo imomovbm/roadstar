@@ -1,4 +1,4 @@
-/* The 3D lorries, shared by the home page chart (road-chart.js) and the sign-in page (gate-truck.js).
+/* The 3D lorries, shared by the city on the home page (city-chart.js) and the sign-in page (gate-truck.js).
  *
  * Every lorry looks along +x and stands on y = 0. `rolling` collects the wheels, so that the page
  * can turn them by the distance driven. The three.js classes are handed in as `T`.

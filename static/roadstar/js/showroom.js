@@ -1,6 +1,7 @@
 /* The product page: the picture beside the form follows the name, the category and the price while they
- * are typed. When the page is idle, a 3D model on a turntable takes the place of the flat picture.
- * It turns with the mouse or a finger, and a click shows what the thing does (models.js).
+ * are typed. A picture chosen by hand stays. When the page is idle, a 3D model on a turntable takes the
+ * place of the flat picture. It turns with the mouse or a finger, and a click shows what the thing does
+ * (models.js).
  *
  * It only draws while something moves. Without 3D, with "save data" or on a very slow computer the
  * flat picture stays, and it moves with the same button.
@@ -16,10 +17,20 @@ const kinds = JSON.parse(document.getElementById('product-kinds').textContent)
   .map((kind) => ({ ...kind, words: kind.pattern && new RegExp(kind.pattern) }));
 const form = document.querySelector('form[data-validate]');
 const field = (name) => form.elements[name];
+const choices = new Map([...form.querySelectorAll('.picture')].map((el) => [el.dataset.thing || '', el]));
+
+/* Only the pictures of the chosen category. Back to "automatic" when the chosen one is not among them. */
+function offer() {
+  const category = field('category').value;
+  kinds.forEach((kind) => { choices.get(kind.slug).hidden = !kind.categories.includes(category); });
+  if (choices.get(field('picture').value).hidden) choices.get('').querySelector('input').checked = true;
+}
 
 function kindNow() {
   const name = field('name').value.toLowerCase().replace(/[ʻʼ‘’`´]/g, "'");
   const category = field('category').value;
+  const chosen = field('picture').value;
+  if (chosen) return kinds.find((kind) => kind.slug === chosen);
   const found = kinds.find((kind) => kind.words && kind.categories.includes(category) && kind.words.test(name));
   if (found) return found;
   const usual = category === '2' ? (field('measurement').value === '2' ? 'oil' : 'part') : 'lorry';
@@ -35,18 +46,20 @@ let shown = stage.dataset.kind;
 let room3d = null;
 
 function follow() {
+  offer();
   $('[data-name]').textContent = field('name').value.trim() || noName;
   $('[data-price]').textContent = RS.money(RS.toNumber(field('cost').value));
   const kind = kindNow();
   if (kind.slug === shown) return;
   shown = kind.slug;
   label.textContent = kind.name;
-  picture.replaceChildren(document.querySelector(`template[data-thing="${kind.slug}"]`).content.cloneNode(true));
+  picture.replaceChildren(choices.get(kind.slug).querySelector('.thing').cloneNode(true));
   picture.classList.remove('is-new');
   void picture.offsetWidth; // start the animation again
   picture.classList.add('is-new');
   room3d?.show(kind.slug);
 }
+offer();
 form.addEventListener('input', follow);
 form.addEventListener('change', follow);
 

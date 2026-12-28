@@ -81,6 +81,8 @@ def save_product(request):
         product.cypher_code     = request.POST.get("cypher_code")
         product.measurement     = request.POST.get("measurement")
         product.default_cost = int(parse_decimal(request.POST.get("cost")))
+        picture = request.POST.get("picture", product.picture)
+        product.picture = picture if kinds.fits(picture, product.category) else ''
         product.save()
 
         if created:
