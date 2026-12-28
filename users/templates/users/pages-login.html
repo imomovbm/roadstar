@@ -11,6 +11,7 @@
 
 <form action="{% url 'users:login' %}" method="post" data-validate>
   {% csrf_token %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
   <div class="mb-3" data-field>
     <label for="yourUsername" class="form-label">{% translate "Login" %}</label>
     <input type="text" name="username" class="form-control" id="yourUsername" value="{{ username|default:'' }}" autocomplete="username" autocapitalize="none" spellcheck="false" required {% if not username %}autofocus{% endif %}>

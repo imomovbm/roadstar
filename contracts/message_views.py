@@ -5,12 +5,12 @@ from django.http import Http404
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
-from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _, gettext_lazy, pgettext_lazy
 from django.views.decorators.http import require_POST
 
 from users.decorators import department_required
 from users.listing import paginate, period_presets, requested_period
+from users.saving import page_before
 from .models import Notification
 from .notifications import bell
 
@@ -90,9 +90,3 @@ def mark_read(request, pk=None):
     if request.headers.get('X-Requested-With') == 'fetch':  # app.js puts it in place of the old list
         return render(request, 'contracts/_bell.html', {'bell': bell(request.profile.department_id)})
     return redirect(page_before(request, 'contracts:messages'))
-
-
-def page_before(request, otherwise):
-    """The page of this site that the button was on."""
-    address = request.META.get('HTTP_REFERER', '')
-    return address if url_has_allowed_host_and_scheme(address, {request.get_host()}) else otherwise

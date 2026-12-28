@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 02:44+0500\n"
+"POT-Creation-Date: 2026-12-29 03:05+0500\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -366,6 +366,12 @@ msgstr "Clause %(number)s is empty. Write its text or delete the clause."
 
 msgid "Siz yozayotganda bu matnni boshqa xodim ham o'zgartirdi. Quyida sizning matningiz. Saqlasangiz, ularning o'zgarishlari o'rniga shu yoziladi."
 msgstr "Someone else changed this text while you were writing. Your version is below. If you save it, it replaces their changes."
+
+msgid "Har bir mahsulotning soni kamida 1 bo'lsin, narxi esa manfiy bo'lmasin."
+msgstr "Each product needs a quantity of at least 1, and its price cannot be negative."
+
+msgid "Shartnomaga kamida bitta mahsulot qo'shing."
+msgstr "Add at least one product to the contract."
 
 msgid "Mijozga yetib bormagan xabarlar"
 msgstr "Messages that did not reach the client"
@@ -1084,6 +1090,10 @@ msgid "Shartnoma hali tuzilmadi: bu forma ochilgandan keyin boshqa tashkilot tan
 msgstr "The contract has not been created yet: another organisation was chosen after this form was opened. The contract will now be made in the name of %(name)s. If that is right, press “Create contract” again."
 
 #, python-format
+msgid "%(code)s-shartnoma ochiq emas, uni o'zgartirib bo'lmaydi."
+msgstr "Contract %(code)s is not open, so it cannot be changed."
+
+#, python-format
 msgid "%(code)s-shartnoma saqlandi."
 msgstr "Contract %(code)s has been saved."
 
@@ -1114,6 +1124,10 @@ msgid "Band bo'sh."
 msgstr "The clause is empty."
 
 #, python-format
+msgid "%(code)s-shartnoma o'chirilgan."
+msgstr "Contract %(code)s was deleted earlier."
+
+#, python-format
 msgid "%(code)s-shartnoma yopilgan, uni o'chirib bo'lmaydi."
 msgstr "Contract %(code)s is closed and cannot be deleted."
 
@@ -1122,16 +1136,16 @@ msgid "%(code)s-shartnoma o'chirildi."
 msgstr "Contract %(code)s has been deleted."
 
 #, python-format
-msgid "%(code)s-shartnoma o'chirilgan."
-msgstr "Contract %(code)s was deleted earlier."
+msgid "%(code)s-shartnoma avval bekor qilingan."
+msgstr "Contract %(code)s was cancelled earlier."
+
+#, python-format
+msgid "%(code)s-shartnoma avval yopilgan."
+msgstr "Contract %(code)s was closed earlier."
 
 #, python-format
 msgid "%(code)s-shartnoma yopildi."
 msgstr "Contract %(code)s has been closed."
-
-#, python-format
-msgid "%(code)s-shartnoma avval bekor qilingan."
-msgstr "Contract %(code)s was cancelled earlier."
 
 #, python-format
 msgid "%(code)s-shartnoma bekor qilindi."
@@ -1541,6 +1555,12 @@ msgstr "%(name)s is blocked and signed out."
 #, python-format
 msgid "%(name)s: keyingi shartnoma raqami %(number)s."
 msgstr "%(name)s: the next contract gets number %(number)s."
+
+msgid "Saqlanmadi: maydonlardan biri noto'g'ri to'ldirilgan."
+msgstr "Not saved: one of the fields is filled in wrongly."
+
+msgid "Saqlanmadi: maydonlardan biri juda uzun yoki raqam juda katta."
+msgstr "Not saved: the text in one of the fields is too long, or a number is too large."
 
 msgid "Soliq xizmati sozlanmagan"
 msgstr "The tax service is not set up"
@@ -2268,6 +2288,9 @@ msgstr "PINFL (sole trader)"
 msgid "Saqlanmadi: bu INN yoki JSHSHIR boshqa mijozga tegishli."
 msgstr "Not saved: this TIN or PINFL belongs to another client."
 
+msgid "JSHSHIRni kiriting."
+msgstr "Enter the PINFL."
+
 msgid "Yangi mijoz saqlandi."
 msgstr "The new client has been saved."
 
@@ -2276,6 +2299,9 @@ msgstr "The client has been updated."
 
 msgid "INN, JSHSHIR yoki pasport noto'g'ri kiritilgan."
 msgstr "The TIN, PINFL or passport is wrong."
+
+msgid "Saqlanmadi: bu INN boshqa tashkilotga tegishli yoki maydonlardan biri to'ldirilmagan."
+msgstr "Not saved: this TIN belongs to another organisation, or one of the fields is empty."
 
 msgid "Yangi tashkilot saqlandi."
 msgstr "The new organisation has been saved."

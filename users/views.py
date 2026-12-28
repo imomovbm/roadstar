@@ -4,7 +4,6 @@ from datetime import timedelta
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.db import IntegrityError, transaction
 from django.db.models.functions import TruncMonth
 from django.db.models import Count, Q, Sum
 from django.shortcuts import get_object_or_404, render, redirect
@@ -12,7 +11,9 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _, pgettext
 from .decorators import department_required, is_superadmin
+from .forms import PasswordForm
 from .listing import paginate, xlsx_response
+from .saving import own_address, page_before, save_checked
 from .templatetags.ui import CLIENT_KINDS
 from .models import UserProfile, Client_company, Client_Person, Department
 from contracts.activity import describe
@@ -110,13 +111,18 @@ def index(request):
     })
 
 
+def _page_after_login(request):
+    """The page that asked for the login, or None."""
+    return own_address(request, request.POST.get('next') or request.GET.get('next') or '')
+
+
 def login_view(request):
     if request.user.is_authenticated:
-        return redirect("users:choose_department")
+        return redirect(_page_after_login(request) or "users:choose_department")
 
     if request.method == "POST":
-        username_post = request.POST["username"]    
-        password_post = request.POST["password"] 
+        username_post = request.POST.get("username", "")
+        password_post = request.POST.get("password", "")
         remember = request.POST.get('remember_me')   
         user = authenticate(request, username = username_post, password = password_post)
         if user is not None:
@@ -126,13 +132,14 @@ def login_view(request):
             else:
                 request.session.set_expiry(0)  # until the browser is closed
 
-            return redirect("users:choose_department")
+            return redirect(_page_after_login(request) or "users:choose_department")
         else:
             return render(request, "users/pages-login.html", {
                 "message": _("Login yoki parol noto'g'ri"),
                 "username": username_post,
+                "next": _page_after_login(request),
             })
-    return render(request, "users/pages-login.html")
+    return render(request, "users/pages-login.html", {"next": _page_after_login(request)})
 
 def logout_view(request):
     logout(request)
@@ -149,8 +156,8 @@ def choose_department(request):
 
     error = None
     if request.method == 'POST':
-        pk = request.POST.get('department')
-        if pk:
+        pk = request.POST.get('department', '')
+        if pk.isdecimal():
             profile.department = get_object_or_404(profile.allowed_departments(), pk=pk)
             profile.save()
             return redirect('users:index')
@@ -185,13 +192,9 @@ def save_profile(request):
             profile.user.first_name = request.POST.get("first_name", "").strip()
             profile.user.last_name = request.POST.get("last_name", "").strip()
             profile.user.email = request.POST.get("email", "").strip()
-            profile.user.save()
-
-            # ✅ Update profile fields
             profile.phone = request.POST.get("phone", "").strip()
-            profile.save()
-
-            messages.success(request, _("Ma'lumotlar saqlandi."))
+            if save_checked(request, profile.user, profile):
+                messages.success(request, _("Ma'lumotlar saqlandi."))
         else:
             messages.error(request, _("Foydalanuvchi topilmadi."))
 
@@ -226,6 +229,11 @@ def save_password(request):
         # Check new passwords match
         if new_password != re_new_password:
             messages.error(request, _("Yangi parollar bir xil emas."))
+            return redirect("users:user_profile")
+
+        form = PasswordForm({'password': new_password}, user=user)
+        if not form.is_valid():
+            messages.error(request, ' '.join(form.errors['password']))
             return redirect("users:user_profile")
 
         # Set new password
@@ -394,28 +402,24 @@ def create_client_yatt(request):
         "profile": profile
     }) 
 
-def _save_unique(request, client):
-    """Save, or explain that the INN or JSHSHIR is taken instead of failing with an error page."""
-    try:
-        with transaction.atomic():
-            client.save()
-    except IntegrityError:
-        messages.error(request, _("Saqlanmadi: bu INN yoki JSHSHIR boshqa mijozga tegishli."))
-        return False
-    return True
+def _save_client(request, client):
+    return save_checked(request, client, taken=_("Saqlanmadi: bu INN yoki JSHSHIR boshqa mijozga tegishli."))
 
 
 @login_required
 def save_client_person(request):
     if request.method == "POST":
         person_id = request.POST.get("person_id")
-        pinfl = request.POST.get("pinfl")  # primary lookup now
+        pinfl = request.POST.get("pinfl", "").strip()  # primary lookup now
         tin = request.POST.get("tin_number") or None
 
         if person_id:
             # Editing existing person
             person = get_object_or_404(Client_Person, pk=person_id)
             created = False
+        elif not pinfl:  # else two persons without it would be one
+            messages.error(request, _("JSHSHIRni kiriting."))
+            return redirect(page_before(request, "users:client_person"))
         else:
             # Try to find by PINFL only (primary unique field)
             person = Client_Person.objects.filter(pinfl=pinfl).first()
@@ -435,8 +439,8 @@ def save_client_person(request):
         person.head_of_company = request.POST.get("head_of_company")
         person.verified = request.POST.get("verified") == "true"
 
-        if not _save_unique(request, person):
-            return redirect(request.META.get('HTTP_REFERER') or "users:client_person")
+        if not _save_client(request, person):
+            return redirect(page_before(request, "users:client_person"))
 
         if created:
             messages.success(request, _("Yangi mijoz saqlandi."))
@@ -478,10 +482,8 @@ def save_client_company(request):
         if client_id:
             client = get_object_or_404(Client_company, pk=client_id)
         else:
-            client = None
-            if tin:
-                client = Client_company.objects.filter(tin_number=tin).first()
-            elif yatt_pinfl:  # a YATT without INN is known by JSHSHIR
+            client = Client_company.objects.filter(tin_number=tin).first() if tin else None
+            if client is None and yatt_pinfl:  # a YATT that had no INN until now, or has none
                 client = Client_company.objects.filter(pinfl_number_if_yatt=yatt_pinfl).first()
             client = client or Client_company(tin_number=tin)
         created = client.pk is None
@@ -504,8 +506,8 @@ def save_client_company(request):
         if pinfl:
             client.pinfl_number_if_yatt = pinfl
             client.passport_series_number_if_yatt = passport_series
-        if not _save_unique(request, client):
-            return redirect(request.META.get('HTTP_REFERER') or "users:client_company")
+        if not _save_client(request, client):
+            return redirect(page_before(request, "users:client_company"))
 
         if created:
             messages.success(request, _("Yangi mijoz saqlandi."))
@@ -641,7 +643,7 @@ def save_department(request):
     if request.method == "POST":
         profile = get_object_or_404(UserProfile, user=request.user)
         department_id = request.POST.get("department_id")
-        tin = request.POST.get("tin_number")
+        tin = request.POST.get("tin_number", "").strip() or None
 
         if department_id:
             department = get_object_or_404(profile.allowed_departments(), pk=department_id)
@@ -649,7 +651,8 @@ def save_department(request):
         elif profile.department_ids() is not None:  # the panel limits this person to some organisations
             raise PermissionDenied
         else:
-            department, created = Department.objects.get_or_create(tin_number=tin)
+            department = Department.objects.filter(tin_number=tin).first() or Department()
+            created = department.pk is None
 
         # ✅ Update fields
         department.tin_number = tin
@@ -667,7 +670,8 @@ def save_department(request):
             app_password = request.POST.get("app_password", "").replace(" ", "")
             if app_password:
                 department.app_password = app_password
-        department.save()
+        if not save_checked(request, department, taken=_("Saqlanmadi: bu INN boshqa tashkilotga tegishli yoki maydonlardan biri to'ldirilmagan.")):
+            return redirect(page_before(request, "users:departments"))
 
         if created:
             messages.success(request, _("Yangi tashkilot saqlandi."))

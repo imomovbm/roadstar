@@ -309,6 +309,8 @@ def _write_agreement(kind, pk, num):
     # the product table needs the width of the page, like in the contract
     paper = kind(name, seller and seller.department_name, footer=name,
                  **({'size': 10, 'margin': 12} if agreement.changes_goods else {'size': 11, 'margin': 25}))
+    if contract.canceled:
+        paper.stamp(CANCELED)
     paper.title(*text["title"])
     paper.between(text["date"], text["place"])
     paper.text(text["intro"])

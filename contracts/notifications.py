@@ -22,7 +22,7 @@ import re
 import smtplib
 import threading
 import time
-from datetime import date, timedelta
+from datetime import timedelta
 
 from django.conf import settings
 from django.core.mail import EmailMessage, get_connection
@@ -73,7 +73,7 @@ def notify_contract_created(contract):
     client = contract.get_client()
     if client is None:
         return
-    today = date.today()
+    today = contract.created_date
     department = contract.partner.department_name
     rows = []
     if client.email:
@@ -122,7 +122,7 @@ def notify_contract_status(contract, status_text):
         subject=f"{contract.code} shartnoma",
         body=(
             f"Hurmatli {client.client_name} sizning {contract.partner.department_name} bilan "
-            f"{contract.code} raqamli, {contract.summ} so'mli shartnomangiz {status_text}."
+            f"{contract.code} raqamli, {contract.current_summ} so'mli shartnomangiz {status_text}."
         ),
     )])
 

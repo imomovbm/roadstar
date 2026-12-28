@@ -15,12 +15,12 @@ from products.models import Mahsulot
 from users.decorators import department_required, departments_of, is_superadmin, may_open
 from users.listing import paginate, period_presets, requested_period, xlsx_response
 from users.models import Client_company, Client_Person, Department, UserProfile
+from users.saving import page_before
 from . import activity
-from .agreements import may_change
+from .agreements import PLACEHOLDER, may_change
 from .clauses import clean_clause, plain_text, simplify_html
 from .columns import SAMPLE, columns_for_editor, read_columns
 from .goods import contract_columns, contract_lines, goods_table
-from .message_views import page_before
 from .models import (
     ContractNew, ContractTemplate, Notification, SavedClause,
 )
@@ -30,7 +30,7 @@ from .sections import (
     SectionsError, check_version, contract_sections, last_number, numbered_sections, read_posted,
     standard_for_editor, standard_sections, template_of, version, with_keys,
 )
-from .services import create_contract, update_contract
+from .services import GoodsError, create_contract, update_contract
 from .utils import (
     PLACE, SUBJECT, SUBJECT_CLAUSES, contract_qr_url, generate_contract_canceled_pdf, generate_contract_docx, generate_contract_pdf, intro_text, qr_base64, total_text,
 )
@@ -43,9 +43,13 @@ CONTRACT_SEARCH = [
 ]
 
 
-def _contract(request, pk, **conditions):
-    """The contract, or "not found" when it belongs to an organisation that this person may not open."""
-    contract = get_object_or_404(ContractNew, pk=pk, **conditions)
+def _contract(request, pk, lock=False, **conditions):
+    """
+    The contract, or "not found" when it belongs to an organisation that this person may not open.
+    `lock`: inside a transaction, nobody else changes it before the end. A second click waits and sees the new state.
+    """
+    contracts = ContractNew.objects.select_for_update(no_key=True) if lock else ContractNew
+    contract = get_object_or_404(contracts, pk=pk, **conditions)
     if not may_open(request.user, contract.partner_id):
         raise Http404
     return contract
@@ -143,6 +147,9 @@ def _create_contract_view(request, kind):
             return redirect(request.path)
         try:
             contract = create_contract(request.user, profile.department, request.POST, kind)
+        except GoodsError as error:
+            messages.error(request, str(error))
+            return redirect(request.path)
         except (IntegrityError, DataError):
             messages.error(request, SAVE_ERROR)
             return redirect(request.path)
@@ -153,7 +160,10 @@ def _create_contract_view(request, kind):
     })
 
 
-def product_options(products):
+def product_options(products, used=()):
+    """The products to choose from. The placeholder is never printed, so it is offered only where it was chosen before."""
+    if PLACEHOLDER not in used:
+        products = products.exclude(pk=PLACEHOLDER)
     return [{'id': p.pk, 'name': p.item_name or '', 'code': p.code or p.cypher_code or '', 'cost': p.default_cost}
             for p in products.order_by('item_name')]
 
@@ -176,38 +186,45 @@ def _new_contract_context(request, profile, kind):
     model, name = (Client_Person, 'person') if kind == 'person' else (Client_company, 'client')
     source = request.GET.get('copy', '')
     client_id = request.GET.get('client', '')
-    if source.isdigit():
+    if source.isdecimal():
         contract = ContractNew.objects.filter(pk=source, deleted=False).first()
         if contract and not may_open(request.user, contract.partner_id):
             contract = None
         client = contract and (contract.client_person if kind == 'person' else contract.client_company)
         if client:
             context.update({name: client, 'rows': _contract_rows(contract) or context['rows'], 'copied_from': contract})
-    elif client_id.isdigit():
+    elif client_id.isdecimal():
         context[name] = model.objects.filter(pk=client_id).first()
 
     used = [row['id'] for row in context['rows'] if row.get('id')]
     context['products'] = product_options(Mahsulot.objects.filter(
-        Q(deleted=False, category=profile.department.category) | Q(pk__in=used)))
+        Q(deleted=False, category=profile.department.category) | Q(pk__in=used)), used)
     return context
 
 
 def _edit_contract_view(request, pk, kind):
     profile = request.profile
-    contract = _contract(request, pk)
-    if contract.done_deal:
+    try:
+        with transaction.atomic():
+            contract = _contract(request, pk, lock=request.method == 'POST', deleted=False)
+            is_open = contract.status == ContractNew.OPEN
+            if is_open and request.method == 'POST':
+                update_contract(profile.department, contract, request.POST, kind)
+    except GoodsError as error:
+        messages.error(request, str(error))
+        return redirect(request.path)
+    except (IntegrityError, DataError):
+        messages.error(request, SAVE_ERROR)
+        return redirect(request.path)
+    if not is_open:
+        messages.warning(request, _("%(code)s-shartnoma ochiq emas, uni o'zgartirib bo'lmaydi.") % {'code': contract.code})
         return redirect('contracts:detail', pk=contract.pk)
-
     if request.method == 'POST':
-        try:
-            update_contract(profile.department, contract, request.POST, kind)
-        except (IntegrityError, DataError):
-            messages.error(request, SAVE_ERROR)
-            return redirect(request.path)
         messages.success(request, _("%(code)s-shartnoma saqlandi.") % {'code': contract.code})
         return redirect('contracts:detail', pk=contract.pk)
 
     rows = _contract_rows(contract)
+    used = [row['id'] for row in rows]
     return render(request, CREATE_TEMPLATES[kind], {
         "profile": profile,
         "kind": kind,
@@ -215,7 +232,7 @@ def _edit_contract_view(request, pk, kind):
         "client": contract.client_company,
         "person": contract.client_person,
         "rows": rows or [{'amount': 1}],
-        "products": product_options(Mahsulot.objects.filter(Q(deleted=False) | Q(pk__in=[row['id'] for row in rows]))),
+        "products": product_options(Mahsulot.objects.filter(Q(deleted=False) | Q(pk__in=used)), used),
     })
 
 
@@ -459,46 +476,58 @@ def delete_clause(request, pk):
     return JsonResponse({})
 
 
+def _deleted(request, contract):
+    messages.error(request, _("%(code)s-shartnoma o'chirilgan.") % {'code': contract.code})
+    return redirect('contracts:index')
+
+
 @require_POST
+@transaction.atomic
 def delete_contract(request, pk):
-    contract = _contract(request, pk)
-    if contract.done_deal == True:
+    contract = _contract(request, pk, lock=True)
+    if contract.deleted:
+        return _deleted(request, contract)
+    if contract.done_deal:
         messages.warning(request, _("%(code)s-shartnoma yopilgan, uni o'chirib bo'lmaydi.") % {'code': contract.code})
         return redirect('contracts:detail', pk=contract.pk)
     contract.deleted = True
-    contract.save()
+    contract.save(update_fields=['deleted', 'updated_at'])
     messages.success(request, _("%(code)s-shartnoma o'chirildi.") % {'code': contract.code})
     return redirect('contracts:index')
-# You can also use messages.warning, messages.info, or messages.error.
 
-    
 
 @require_POST
+@transaction.atomic
 def close_contract(request, pk):
-    contract = _contract(request, pk)
-    if contract.deleted == True:
-        messages.error(request, _("%(code)s-shartnoma o'chirilgan.") % {'code': contract.code})
-        return redirect('contracts:index')
-    contract.done_deal = True
-    contract.save()
-    messages.success(request, _("%(code)s-shartnoma yopildi.") % {'code': contract.code})
-    notify_contract_status(contract, "muvaffaqiyatli tasdiqlandi")
+    contract = _contract(request, pk, lock=True)
+    if contract.deleted:
+        return _deleted(request, contract)
+    if contract.status == ContractNew.CANCELED:
+        messages.error(request, _("%(code)s-shartnoma avval bekor qilingan.") % {'code': contract.code})
+    elif contract.status == ContractNew.CLOSED:
+        messages.warning(request, _("%(code)s-shartnoma avval yopilgan.") % {'code': contract.code})
+    else:
+        contract.done_deal = True
+        contract.save(update_fields=['done_deal', 'updated_at'])
+        messages.success(request, _("%(code)s-shartnoma yopildi.") % {'code': contract.code})
+        notify_contract_status(contract, "muvaffaqiyatli tasdiqlandi")
     return redirect('contracts:detail', pk=contract.pk)
-# You can also use messages.warning, messages.info, or messages.error.
+
 
 @require_POST
+@transaction.atomic
 def cancel_contract(request, pk):
-    contract = _contract(request, pk)
-    if contract.canceled == True:
+    contract = _contract(request, pk, lock=True)
+    if contract.deleted:
+        return _deleted(request, contract)
+    if contract.canceled:
         messages.error(request, _("%(code)s-shartnoma avval bekor qilingan.") % {'code': contract.code})
-        return redirect('contracts:detail', pk=contract.pk)
-    contract.canceled = True
-    contract.save()
-
-    messages.success(request, _("%(code)s-shartnoma bekor qilindi.") % {'code': contract.code})
-    notify_contract_status(contract, "bekor qilindi")
+    else:
+        contract.canceled = True
+        contract.save(update_fields=['canceled', 'updated_at'])
+        messages.success(request, _("%(code)s-shartnoma bekor qilindi.") % {'code': contract.code})
+        notify_contract_status(contract, "bekor qilindi")
     return redirect('contracts:detail', pk=contract.pk)
-# You can also use messages.warning, messages.info, or messages.error.
 
 
 @login_required

@@ -1,9 +1,10 @@
 """Contract creation and editing, shared by the company, YATT and person forms."""
 import re
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _, gettext_lazy
 
 from users.models import Client_company, Client_Person, Department
 from . import activity
@@ -15,7 +16,15 @@ COMPANY_FIELDS = [
     'client_name', 'address', 'account_number', 'bank_address',
     'mfo', 'phone_number', 'email', 'head_of_company',
 ]
+PERSON_FIELDS = ['client_name', 'address', 'passport_number', 'phone_number', 'head_of_company', 'email']
 NOTE_LENGTH = ContractItem._meta.get_field('note').max_length
+
+
+BAD_ITEM = gettext_lazy("Har bir mahsulotning soni kamida 1 bo'lsin, narxi esa manfiy bo'lmasin.")
+
+
+class GoodsError(ValueError):
+    """The products of the form cannot be saved. The message is for the user."""
 
 
 def _text(post, name):
@@ -23,7 +32,7 @@ def _text(post, name):
 
 
 def _by_pk(model, pk):
-    return model.objects.filter(pk=pk).first() if pk and pk.isdigit() else None
+    return model.objects.filter(pk=pk).first() if pk and pk.isdecimal() else None
 
 
 def parse_decimal(value):
@@ -32,27 +41,35 @@ def parse_decimal(value):
     if re.fullmatch(r'\d{1,3}(,\d{3})+(\.\d+)?', value):
         value = value.replace(',', '')
     try:
-        number = Decimal(value)
+        return Decimal(value) if re.fullmatch(r'[+-]?[\d.]+', value) else Decimal(0)  # no '1e999999999'
     except InvalidOperation:
         return Decimal(0)
-    return number if number.is_finite() else Decimal(0)
 
 
 def parse_items(post):
     """Return ([{item_id, cost, amount, note}], total) from the submitted rows."""
-    rows, total = [], Decimal(0)
+    rows, total = [], 0
     products = post.getlist('product[]')
     notes = post.getlist('note[]') or [''] * len(products)  # a form opened before the update has no notes
     for pid, cost_text, amount_text, note in zip(products, post.getlist('cost[]'), post.getlist('amount[]'), notes):
-        if not pid.isdigit():
+        if not pid.isdecimal():
             continue
-        cost = parse_decimal(cost_text)
+        cost = int(parse_decimal(cost_text).to_integral_value(ROUND_HALF_UP))  # whole so'm, like the documents
         try:
             amount = int(re.sub(r'\s', '', amount_text))
         except ValueError:
             amount = 0
         rows.append({'item_id': int(pid), 'cost': cost, 'amount': amount, 'note': ' '.join(note.split())[:NOTE_LENGTH]})
         total += cost * amount
+    return rows, total
+
+
+def _parse_goods(post):
+    rows, total = parse_items(post)
+    if not rows:
+        raise GoodsError(_("Shartnomaga kamida bitta mahsulot qo'shing."))
+    if any(row['amount'] < 1 or row['cost'] < 0 for row in rows):
+        raise GoodsError(BAD_ITEM)
     return rows, total
 
 
@@ -149,17 +166,17 @@ def get_or_create_person_client(post):
     if person is None and tin:
         person = Client_Person.objects.filter(tin_number=tin).first()
     if person is None:
-        person = Client_Person.objects.create(
-            client_name=_text(post, 'client_name'),
-            address=_text(post, 'address'),
-            tin_number=tin,
-            passport_number=_text(post, 'passport_number'),
-            phone_number=_text(post, 'phone_number'),
-            head_of_company=_text(post, 'head_of_company'),
-            email=_text(post, 'email'),
-            verified=post.get('verified', 'false').lower() == 'true',
-            pinfl=pinfl,
-        )
+        return Client_Person.objects.create(
+            tin_number=tin, pinfl=pinfl, verified=post.get('verified', 'false').lower() == 'true',
+            **{field: _text(post, field) for field in PERSON_FIELDS})
+
+    # The message goes to the phone and the e-mail typed now. An empty field keeps what is known.
+    typed = {field: _text(post, field) for field in PERSON_FIELDS} | {'tin_number': tin}
+    changed = {field: value for field, value in typed.items() if value and value != getattr(person, field)}
+    if changed:
+        for field, value in changed.items():
+            setattr(person, field, value)
+        person.save(update_fields=[*changed, 'updated_at'])
     return person
 
 
@@ -168,7 +185,7 @@ def create_contract(user, department, post, kind):
     Save the client, contract and items in one transaction and queue the e-mail
     and SMS. No network call happens here.
     """
-    rows, total = parse_items(post)
+    rows, total = _parse_goods(post)
     today = timezone.localdate()
     with transaction.atomic():
         if kind == 'person':
@@ -196,7 +213,7 @@ def create_contract(user, department, post, kind):
 
 def update_contract(department, contract, post, kind):
     """Save the client and the items. The contract keeps its department and number, whichever department is chosen."""
-    rows, total = parse_items(post)
+    rows, total = _parse_goods(post)
     with transaction.atomic():
         if kind == 'person':
             contract.client_person = _by_pk(Client_Person, post.get('person_id')) or contract.client_person

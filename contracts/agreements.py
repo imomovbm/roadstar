@@ -18,7 +18,7 @@ from . import activity
 from .clauses import clean_clause, plain_text
 from .models import Agreement, AgreementContext, AgreementItem, ContractItem, ContractNew
 from .sections import contract_sections
-from .services import parse_items
+from .services import BAD_ITEM, parse_items
 
 PLACEHOLDER = 1  # this product is never shown in a document, see goods.contract_lines()
 
@@ -128,6 +128,8 @@ def save_agreement(contract, post, agreement=None):
         contract = ContractNew.objects.select_for_update(of=('self',)).get(pk=contract.pk)
         if agreement is not None and agreement != last_agreement(contract):
             raise AgreementError(_("Faqat oxirgi kelishuvni o'zgartirish mumkin."))
+        if any(row.amount < 1 or row.cost < 0 for row in goods):
+            raise AgreementError(BAD_ITEM)
         wanted = {row.item_id for row in goods}
         if Mahsulot.objects.filter(pk__in=wanted).count() != len(wanted):
             raise AgreementError(_("Tanlangan mahsulot topilmadi. Sahifani yangilab, qayta urinib ko'ring."))
@@ -158,10 +160,12 @@ def save_agreement(contract, post, agreement=None):
         _put_in_force(contract)
 
         after = agreement_goods(agreement) or goods_before(contract, agreement)
-        activity.record(agreement, changes=activity.goods_changes(activity.goods(before), activity.goods(after)) + [
+        changes = activity.goods_changes(activity.goods(before), activity.goods(after)) + [
             [f'point {number}', plain_text(old_points[number]) if number in old_points else None,
              plain_text(points[number]) if number in points else None]
-            for number in dict.fromkeys([*old_points, *points]) if old_points.get(number) != points.get(number)])
+            for number in dict.fromkeys([*old_points, *points]) if old_points.get(number) != points.get(number)]
+        if changes:
+            activity.record(agreement, changes=changes)
     return agreement
 
 
@@ -212,7 +216,7 @@ def goods_sold(contracts):
     ]
     sold = {}
     for rows in sources:
-        for row in (rows.filter(deleted=False).values('item', name=F('item__item_name'))
+        for row in (rows.filter(deleted=False).exclude(item=PLACEHOLDER).values('item', name=F('item__item_name'))
                     .annotate(pieces=Sum('amount'), summ=Sum(F('cost') * F('amount')))):
             product = sold.setdefault(row['name'], {'name': row['name'], 'items': set(), 'pieces': 0, 'summ': 0})
             product['items'].add(row['item'])
