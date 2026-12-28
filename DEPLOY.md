@@ -31,6 +31,14 @@ Run these in the application folder, with the virtualenv active, in this order.
 4. Create a test contract with your own e-mail and phone, wait a few seconds and refresh its page.
    Both messages must show `yuborildi`.
 
+## Which static folders to keep
+
+Keep `static/`. Inside it, `static/roadstar/` (the design) and `static/fonts/` (the fonts of the PDF files) come with
+`git pull`, and the site needs both.
+
+`static/assets/` holds the files of the old design. No page uses it any more. Once the new design is live and you have
+checked a few pages and a PDF, you can delete it and its copy `staticfiles/assets/`. Before that, the live site still needs it.
+
 ## E-mail and SMS
 
 There is no cron job to add. The site sends every message by itself, in the background, seconds

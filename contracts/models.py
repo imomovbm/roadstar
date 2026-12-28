@@ -50,7 +50,7 @@ class ContractNew(models.Model):
         CLOSED: models.Q(done_deal=True, canceled=False),
         CANCELED: models.Q(canceled=True),
     }
-    STATUS_LABELS = {OPEN: 'Yopilmadi', CLOSED: 'Yopildi', CANCELED: 'Bekor qilingan'}
+    STATUS_LABELS = {OPEN: 'Ochiq', CLOSED: 'Yopilgan', CANCELED: 'Bekor qilingan'}
 
     def __str__(self):
         return f"{self.code} raqamli yangi shartnoma"

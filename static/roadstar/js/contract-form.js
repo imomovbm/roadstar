@@ -140,8 +140,8 @@
     },
     onItemAdd(id) { choose(this.options[id]); this.blur(); },
     render: {
-      option: (data, escape) => `<div>${escape(data.name)}<br><small>${escape([data.tin && `INN ${data.tin}`, data.pinfl && `JSHSHIR ${data.pinfl}`, data.phone].filter(Boolean).join(', '))}</small></div>`,
-      no_results: () => '<div class="no-results">Bunday mijoz topilmadi. Ma’lumotlarni quyida kiriting.</div>',
+      option: (data, escape) => `<div class="with-kind"><span class="kind kind-${escape(data.kind)}"><i class="bi bi-${escape(data.icon)}" aria-hidden="true"></i></span>${escape(data.name)}<br><small>${escape([data.tin && `INN ${data.tin}`, data.pinfl && `JSHSHIR ${data.pinfl}`, data.phone].filter(Boolean).join(', '))}</small></div>`,
+      no_results: () => `<div class="no-results">Bunday mijoz topilmadi. Ma'lumotlarni quyida kiriting.</div>`,
       not_loading: () => null,
       loading: () => '<div class="spinner">Qidirilmoqda…</div>',
     },
@@ -173,14 +173,14 @@
     if (publicBox) publicBox.checked = draft.fields.some(([name]) => name === 'is_public');
     rows().forEach((row) => { row.querySelector('.product-select').tomselect.destroy(); row.remove(); });
     draft.items.forEach(addRow);
-    toast('Kiritgan ma’lumotlaringiz tiklandi.', 'info');
+    toast("Kiritgan ma'lumotlaringiz tiklandi.", 'info');
   }
   form.addEventListener('submit', saveDraft);
   restoreDraft();
   refresh();
 
   document.getElementById('clear-form')?.addEventListener('click', async () => {
-    if (await window.RS.ask({ title: 'Formani tozalash', text: 'Kiritilgan barcha ma’lumotlar o‘chadi.', button: 'Tozalash', tone: 'danger' })) {
+    if (await window.RS.ask({ title: 'Formani tozalash', text: "Kiritilgan barcha ma'lumotlar o'chadi.", button: 'Tozalash', tone: 'danger' })) {
       window.RS.leaving = true;
       location.href = location.pathname;
     }

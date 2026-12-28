@@ -26,7 +26,7 @@ The current version needs these steps on the server. The exact commands are in [
 | Set `DEBUG=False` in `.env`. With `True`, every error page shows visitors parts of the code and settings. | A wrong address, such as `/abc/`, shows “Sahifa topilmadi” in the site's own design. |
 | Run `collectstatic`. | The pages open with the new design and the search buttons on the forms work. |
 | Restart the application. | A new contract opens at once and its page shows the status of each message. |
-| Enter an e-mail address and Gmail app password for every department: **Tashkilotlar**, open the department, **Email yuborish**. Only a superuser or a profile with the SuperAdmin role sees these fields. | A new contract shows its e-mail as `yuborildi` (sent). |
+| Enter an e-mail address and Gmail app password for every department: **Bizning tashkilotlar**, open the department, **Email yuborish**. Only a superuser or a profile with the SuperAdmin role sees these fields. | A new contract shows its e-mail as `yuborildi` (sent). |
 
 Remove this section when everything is done.
 
@@ -38,9 +38,9 @@ Remove this section when everything is done.
 | Shartnomalar | Create a contract with a company, a sole trader (YATT) or a person, or copy an older one. Search by number, client, INN or phone, filter by date and status, and download the list to Excel. |
 | Contract page | See which stage the contract has reached, edit clauses, add new ones, make additional agreements, mark the contract as signed, cancel or delete it, download PDF and Word, and see whether each message was sent. |
 | Yuridik shaxs va YATT, Jismoniy shaxslar | Keep the client lists, search them, download them to Excel and start a contract from a client's page. |
-| Tashkilotlar | Keep the departments that sell. Each has its own bank details and contract numbers. |
+| Bizning tashkilotlar | Keep the departments that sell. Each has its own bank details and contract numbers. |
 | Mahsulotlar | Keep the products, their units and default prices. An archived product is not offered in new contracts, and old contracts keep it. |
-| SMS yuborish | Read an Excel file and list the contracts with a debt or advance of 1,000,000 or more. Both `.xls` and `.xlsx` work. It does not send SMS yet. |
+| Qarzdorlar | Read an Excel file and list the contracts with a debt or advance of 1,000,000 or more. Both `.xls` and `.xlsx` work. It does not send SMS yet. |
 
 How client details are filled in today:
 
@@ -118,7 +118,7 @@ You need Python 3.10 or newer and PostgreSQL.
 5. In a new database, open `/admin-panel/` first and add a department. Then log in on the site and choose it.
 
 The design is in `static/roadstar/` and needs no internet connection: Bootstrap, icons and fonts are stored
-there too. The older `static/assets/` on the server is no longer used by any page.
+there too. The older `static/assets/` on the server is no longer used by any page. DEPLOY.md says when it can be deleted.
 
 ### Tests
 
@@ -160,7 +160,7 @@ stopped the site because nobody uses it, that happens at the next visit to any p
 
 | Problem | Likely cause |
 |---|---|
-| `Tashkilot uchun email yoki app parol kiritilmagan` | The department has no e-mail or Gmail app password. Add both under **Tashkilotlar**, as a superuser or SuperAdmin. |
+| `Tashkilot uchun email yoki app parol kiritilmagan` | The department has no e-mail or Gmail app password. Add both under **Bizning tashkilotlar**, as a superuser or SuperAdmin. |
 | `.env faylida ESKIZ_EMAIL va ESKIZ_PASSWORD yo'q` | The Eskiz keys are missing from `.env`. |
 | `Soliq xizmati sozlanmagan` | `SOLIQ_API_KEY` is missing from `.env`. |
 | `Soliq xizmati kalitni qabul qilmadi` | soliq.uz refused `SOLIQ_API_KEY`. Check that the new key is in `.env`. |

@@ -1,8 +1,9 @@
 {% extends "users/layout.html" %}
 {% load ui %}
-{% block title %}Tashkilotlar{% endblock %}
-{% block heading %}Tashkilotlar{% endblock %}
-{% block actions %}<a class="btn btn-good" href="{% url 'users:create_department' %}"><i class="bi bi-building-add" aria-hidden="true"></i>Yangi tashkilot qo'shish</a>{% endblock %}
+{% block title %}Bizning tashkilotlar{% endblock %}
+{% block here %}Bizning tashkilotlar{% endblock %}
+{% block heading %}Bizning tashkilotlar{% endblock %}
+{% block actions %}<a class="btn btn-primary" href="{% url 'users:create_department' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Yangi tashkilot</a>{% endblock %}
 {% block content %}
 <div class="card">
   {% if department %}

@@ -6,6 +6,7 @@ from django import template
 from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.templatetags.static import static
+from django.utils.html import format_html
 
 register = template.Library()
 
@@ -28,6 +29,24 @@ def asset(path):
     """Static URL that changes when the file changes, so browsers never show an old one."""
     version = _content_hash(path) if settings.DEBUG else _cached_hash(path)
     return f"{static(path)}?v={version}" if version else static(path)
+
+
+CLIENT_KINDS = {
+    'company': ('building', 'Yuridik shaxs'),
+    'yatt': ('shop', 'YATT'),
+    'person': ('person', 'Jismoniy shaxs'),
+}
+
+
+@register.simple_tag
+def client_kind(client):
+    """The icon that tells a company, a sole trader (YATT) and a natural person apart."""
+    if not client:
+        return ''
+    icon, name = CLIENT_KINDS[client.kind]
+    return format_html(
+        '<span class="kind kind-{}" title="{}"><i class="bi bi-{}" aria-hidden="true"></i>'
+        '<span class="visually-hidden">{}: </span></span>', client.kind, name, icon, name)
 
 
 @register.filter

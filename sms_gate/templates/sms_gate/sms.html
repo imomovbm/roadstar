@@ -1,13 +1,13 @@
 {% extends "users/layout.html" %}
 {% load ui %}
-{% block title %}SMS yuborish{% endblock %}
-{% block heading %}Qarzdorlik faylini tekshirish{% endblock %}
+{% block title %}Qarzdorlar{% endblock %}
+{% block heading %}Qarzdorlar{% endblock %}
 {% block content %}
 <div class="stack">
   <form class="card" method="post" action="{% url 'sms_gate:send_sms' %}" enctype="multipart/form-data" data-validate>
     {% csrf_token %}
     <div class="card-body">
-      <p class="muted">Buxgalteriya dasturidan olingan Excel faylni yuklang. Qarzi yoki avansi 1 000 000 so'mdan ko'p mijozlar ro'yxati chiqadi. SMS hozircha yuborilmaydi.</p>
+      <p class="muted">Buxgalteriya dasturidan olingan Excel faylni yuklang. Qarzi yoki avansi 1 000 000 so'mdan ko'p mijozlar ro'yxati chiqadi. Bu sahifa SMS yubormaydi.</p>
       <label class="drop" data-drop>
         <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>
         <span><b data-drop-name>Faylni shu yerga tashlang yoki tanlang</b><small>.xls yoki .xlsx. A ustunida shartnoma, J ustunida qarz, K ustunida avans.</small></span>
@@ -37,4 +37,4 @@
   {% endif %}
 </div>
 {% endblock %}
-{% block here %}SMS yuborish{% endblock %}
+{% block here %}Qarzdorlar{% endblock %}
