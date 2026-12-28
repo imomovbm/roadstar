@@ -9,6 +9,8 @@ class Mahsulot(models.Model):
     measurement = models.CharField(max_length=255, blank=True, null=True)
     category = models.CharField(max_length=25, blank=True, null=True)
     default_cost = models.BigIntegerField(blank=True, null=True)
+    # A slug from products/kinds.py. Empty: the picture is guessed from the name.
+    picture = models.CharField(max_length=20, blank=True, default='')
     deleted = models.BooleanField(default=False)  
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
