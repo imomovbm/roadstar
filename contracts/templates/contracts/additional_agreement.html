@@ -72,7 +72,7 @@
             {% else %}
             {% if change.old.amount != change.new.amount %}<span>{% translate "Soni" %}: <s>{{ change.old.amount|money }}</s> {{ change.new.amount|money }}</span>{% endif %}
             {% if change.old.cost != change.new.cost %}<span>{% translate "Narxi" %}: <s>{{ change.old.cost|money }}</s> {{ change.new.cost|money }}</span>{% endif %}
-            {% for title, old, new in change.texts %}<span>{{ title }}: {% if old %}<s>{{ old }}</s>{% endif %} {{ new }}</span>{% endfor %}
+            {% if change.old.note != change.new.note %}<span>{% translate "Izoh" %}: {% if change.old.note %}<s>{{ change.old.note }}</s>{% endif %} {{ change.new.note }}</span>{% endif %}
             {% endif %}
           </li>
           {% endfor %}

@@ -16,8 +16,6 @@ from django.utils.translation import gettext as _
 from products.models import Mahsulot
 from . import activity
 from .clauses import clean_clause, plain_text
-from .columns import extra_inputs
-from .goods import contract_columns
 from .models import Agreement, AgreementContext, AgreementItem, ContractItem, ContractNew
 from .sections import contract_sections
 from .services import parse_items
@@ -111,23 +109,20 @@ def read_points(post):
     return points
 
 
-def read_goods(contract, post):
-    return [row for row in parse_items(post, contract_columns(contract))[0] if row['item_id'] != PLACEHOLDER]
+def read_goods(post):
+    return [AgreementItem(**row) for row in parse_items(post)[0] if row['item_id'] != PLACEHOLDER]
 
 
-def _says(row, columns):
-    """What a product row says in a table with these columns: rows that say the same are the same."""
-    return {'item': row.item_id, 'cost': row.cost or 0, 'amount': row.amount or 0, 'note': row.note or '',
-            'extras': extra_inputs(columns, row.extra)}
-
-
-def _differ(new, old, columns):
-    return [_says(row, columns) for row in new] != [_says(row, columns) for row in old]
+def _differ(new, old):
+    """Whether two lists of product rows say anything else than each other."""
+    def says(rows):
+        return [(row.item_id, row.cost or 0, row.amount or 0, row.note or '') for row in rows]
+    return says(new) != says(old)
 
 
 def save_agreement(contract, post, agreement=None):
     """Make an agreement, or change the last one. Raises AgreementError when it would change nothing."""
-    goods, points = [AgreementItem(**row) for row in read_goods(contract, post)], read_points(post)
+    goods, points = read_goods(post), read_points(post)
     with transaction.atomic():
         # two people at the same moment get different numbers
         contract = ContractNew.objects.select_for_update(of=('self',)).get(pk=contract.pk)
@@ -137,7 +132,7 @@ def save_agreement(contract, post, agreement=None):
         if Mahsulot.objects.filter(pk__in=wanted).count() != len(wanted):
             raise AgreementError(_("Tanlangan mahsulot topilmadi. Sahifani yangilab, qayta urinib ko'ring."))
         before = goods_before(contract, agreement)
-        changes_goods = bool(goods) and _differ(goods, before, contract_columns(contract))
+        changes_goods = bool(goods) and _differ(goods, before)
         if not changes_goods and not points:
             raise AgreementError(_("Hech narsa o'zgarmadi. Mahsulotlar jadvalini o'zgartiring yoki kamida bitta bandni tanlang."))
 
@@ -189,11 +184,10 @@ def _put_in_force(contract):
 # What changed, for the staff
 # --------------------------------------------------------------------------
 
-def compare_goods(before, after, columns):
+def compare_goods(before, after):
     """
-    [{'name', 'old', 'new', 'texts'}] for every product that differs. `old` and `new` are product rows, None for a
-    product that was added or removed. `texts` are the note and the contract's own columns that differ, each as
-    (title, old, new). Rows of the same product are paired in their order.
+    [{'name', 'old', 'new'}] for every product that differs. `old` and `new` are product rows, None for a
+    product that was added or removed. Rows of the same product are paired in their order.
     """
     old = defaultdict(list)
     for row in before:
@@ -201,16 +195,9 @@ def compare_goods(before, after, columns):
     changes = []
     for row in after:
         was = old[row.item_id].pop(0) if old[row.item_id] else None
-        if was is None or _differ([was], [row], columns):
-            changes.append({'name': row.item.item_name, 'old': was, 'new': row, 'texts': was and _texts(was, row, columns)})
+        if was is None or _differ([was], [row]):
+            changes.append({'name': row.item.item_name, 'old': was, 'new': row})
     return changes + [{'name': row.item.item_name, 'old': row, 'new': None} for rows in old.values() for row in rows]
-
-
-def _texts(old, new, columns):
-    pairs = [(_("Izoh"), old.note, new.note)] + [
-        (was['title'], was['value'], now['value'])
-        for was, now in zip(extra_inputs(columns, old.extra), extra_inputs(columns, new.extra))]
-    return [pair for pair in pairs if pair[1] != pair[2]]
 
 
 # --------------------------------------------------------------------------

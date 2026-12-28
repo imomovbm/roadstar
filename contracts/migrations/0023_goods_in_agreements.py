@@ -44,7 +44,6 @@ class Migration(migrations.Migration):
                 ("cost", models.BigIntegerField(blank=True, null=True)),
                 ("amount", models.IntegerField(blank=True, null=True)),
                 ("note", models.CharField(blank=True, default="", max_length=300)),
-                ("extra", models.JSONField(blank=True, default=dict)),
                 ("deleted", models.BooleanField(default=False)),
                 (
                     "agreement",

@@ -312,9 +312,8 @@ def connect():
 
 def goods(rows):
     """Product rows of a contract or an agreement as text: 'Damas (oq): 2 × 1 000 000'."""
-    texts = [(row, ', '.join(filter(None, [row.note, *row.extra.values()]))) for row in rows]
-    return [f"{row.item.item_name or '—'}{f' ({more})' if more else ''}: {row.amount or 0} × "
-            + f"{row.cost or 0:,}".replace(',', '\u00a0') for row, more in texts]
+    return [f"{row.item.item_name or '—'}{f' ({row.note})' if row.note else ''}: {row.amount or 0} × "
+            + f"{row.cost or 0:,}".replace(',', '\u00a0') for row in rows]
 
 
 def goods_changes(before, after):

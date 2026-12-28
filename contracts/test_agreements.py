@@ -112,33 +112,21 @@ class ProductTableTests(AgreementTestCase):
 
     def test_compare_goods(self):
         self.agree(**{'product[]': ['2', '3'], 'cost[]': ['1000000', '5'], 'amount[]': ['3', '1'], 'note[]': ['', '']})
-        changes = compare_goods(goods_before(self.contract, self.last()), goods_before(self.contract), None)
+        changes = compare_goods(goods_before(self.contract, self.last()), goods_before(self.contract))
         self.assertEqual([(c['name'], c['old'] and c['old'].amount, c['new'] and c['new'].amount) for c in changes],
                          [('Damas <2024> & Labo', 2, 3), ('Labo', None, 1), ('Damas <2024> & Labo', 1, None)])
 
 
-    def test_own_columns_of_the_contract(self):
-        year, colour = 'a' * 12, 'b' * 12
-        self.contract.columns = [{'data': 'name', 'title': 'Товар'}, {'data': 'text', 'id': year, 'title': 'Йили'},
-                                 {'data': 'text', 'id': colour, 'title': 'Ранги'}, {'data': 'total', 'title': 'Жами'}]
+    def test_columns_of_the_contract(self):
+        self.contract.columns = [{'data': 'name', 'title': 'Товар'}, {'data': 'amount', 'title': 'Сони'}, {'data': 'total', 'title': 'Жами'}]
         self.contract.save()
-        self.contract.contract_items.update(extra={year: '2025', colour: 'oq', 'c' * 12: 'a column that is gone'})
-        page = self.client.get(reverse('contracts:add_additional', args=[self.contract.pk]))
-        self.assertContains(page, f'name="extra-{year}[]"', count=3)  # two rows, and the empty one for a new product
-        self.assertEqual(page.context['before'][0]['extras'], {f'extra-{year}[]': '2025', f'extra-{colour}[]': 'oq'})
-        typed = {**SAME, f'extra-{year}[]': ['2025', '2025'], f'extra-{colour}[]': ['oq', 'oq']}
-        self.assertContains(self.agree(**typed), 'Hech narsa o&#x27;zgarmadi')
-
-        page = self.agree(**{**typed, f'extra-{year}[]': ['2026', '2025']})
-        self.assertEqual([row[1:3] for row in self.table(page)], [['2026', 'oq'], ['2025', 'oq']])
-        self.assertEqual([change['texts'] for change in page.context['changes']], [[('Йили', '2025', '2026')]])
-        self.assertContains(page, 'Йили: <s>2025</s> 2026')
-        agreement = self.last()
-        self.client.get(reverse('contracts:public_agreement', args=[self.contract.pk, agreement.pk]))
+        page = self.agree(**MORE)
+        self.assertEqual(self.table(page), [['Damas <2024> & Labo oq', '5', '5 000 000.00'], ['Damas <2024> & Labo', '1', '2 500 000.00']])
+        self.client.get(reverse('contracts:public_agreement', args=[self.contract.pk, self.last().pk]))
         self.contract.refresh_from_db()
-        word = self.document('agreement_docx', self.contract.public_token, agreement.pk)
-        self.assertEqual([cell.text for cell in word.tables[0].rows[0].cells], ['Товар', 'Йили', 'Ранги', 'Жами'])
-        self.assertIn('2026', ' '.join(self.pdf(self.contract, 'agreement_pdf', agreement.pk)))
+        word = self.document('agreement_docx', self.contract.public_token, self.last().pk)
+        self.assertEqual([cell.text for cell in word.tables[0].rows[0].cells], ['Товар', 'Сони', 'Жами'])
+        self.assertIn('Сони', ' '.join(self.pdf(self.contract, 'agreement_pdf', self.last().pk)))
 
 
 class OrderOfAgreementsTests(AgreementTestCase):

@@ -13,8 +13,7 @@
 
   /* ---- The product table ---- */
   const same = (row, old) => String(row.id) === String(old.id) && toNumber(row.cost) === toNumber(old.cost ?? 0)
-    && toNumber(row.amount) === toNumber(old.amount ?? 0) && row.note.trim() === (old.note || '')
-    && Object.entries(row.extras).every(([name, text]) => text.trim() === (old.extras[name] || ''));
+    && toNumber(row.amount) === toNumber(old.amount ?? 0) && row.note.trim() === (old.note || '');
 
   function compare(total) {
     const rows = window.RS.goods.read();

@@ -15,11 +15,10 @@ from .agreements import (
     PLACEHOLDER, AgreementError, agreement_goods, agreement_points, compare_goods, delete_agreement, goods_before,
     last_agreement, may_change, points_for_form, read_goods, read_points, save_agreement, total,
 )
-from .goods import contract_columns
-from .models import Agreement, AgreementItem, ContractNew
+from .models import Agreement, ContractNew
 from .paper import parties
 from .utils import agreement_qr_url, agreement_text, generate_agreement_docx, generate_agreement_pdf, qr_base64
-from .views import SAVE_ERROR, _contract, blank_row, item_rows, product_options
+from .views import SAVE_ERROR, _contract, item_rows, product_options
 
 
 def _agreement(contract, num):
@@ -42,7 +41,7 @@ def edit_agreement(request, pk, num=None):
         messages.warning(request, _("Faqat oxirgi kelishuvni o'zgartirish mumkin."))
         return redirect('contracts:additional', pk=contract.pk, num=agreement.pk)
 
-    columns, before = contract_columns(contract), goods_before(contract, agreement)
+    before = goods_before(contract, agreement)
     if request.method == 'POST':
         try:
             saved = save_agreement(contract, request.POST, agreement)
@@ -53,11 +52,11 @@ def edit_agreement(request, pk, num=None):
         except (IntegrityError, DataError):
             messages.warning(request, SAVE_ERROR)
         points = read_points(request.POST)
-        typed = [AgreementItem(**row) for row in read_goods(contract, request.POST)]
+        typed = read_goods(request.POST)
         known = Mahsulot.objects.in_bulk([row.item_id for row in typed])
-        rows = item_rows([row for row in typed if row.item_id in known] or before, columns)
+        rows = item_rows([row for row in typed if row.item_id in known] or before)
     else:
-        rows = item_rows(agreement and agreement_goods(agreement) or before, columns)
+        rows = item_rows(agreement and agreement_goods(agreement) or before)
         points = dict(agreement_points(agreement)) if agreement else {}
 
     products = Mahsulot.objects.filter(Q(deleted=False) | Q(pk__in=[row['id'] for row in rows]))
@@ -66,8 +65,7 @@ def edit_agreement(request, pk, num=None):
         "contract": contract,
         "agreement": agreement,
         "rows": rows,
-        "blank_row": blank_row(columns),
-        "before": [{**row, 'extras': {extra['name']: extra['value'] for extra in row['extras']}} for row in item_rows(before, columns)],
+        "before": item_rows(before),
         "summ_before": total(before),
         "products": product_options(products.exclude(pk=PLACEHOLDER)),
         "sections": points_for_form(contract, agreement, points),
@@ -80,7 +78,7 @@ def show_agreement(request, pk, num):
     agreement = _agreement(contract, num)
     changes = []
     if agreement.changes_goods:
-        changes = compare_goods(goods_before(contract, agreement), agreement_goods(agreement), contract_columns(contract))
+        changes = compare_goods(goods_before(contract, agreement), agreement_goods(agreement))
     return render(request, "contracts/additional_agreement.html", {
         "profile": UserProfile.objects.select_related('department').get(user=request.user),
         "contract": contract,
