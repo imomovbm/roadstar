@@ -3,15 +3,57 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:34+0500\n"
+"POT-Creation-Date: 2026-12-28 23:37+0500\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
 
-msgid "Ochiq"
-msgstr "Открыт"
+msgid "Nomi"
+msgstr "Название"
+
+msgid "Manzil"
+msgstr "Адрес"
+
+msgid "INN"
+msgstr "ИНН"
+
+msgid "Telefon"
+msgstr "Телефон"
+
+msgid "Direktor"
+msgstr "Директор"
+
+msgid "Tekshirilgan"
+msgstr "Проверен"
+
+msgid "Hisob raqami"
+msgstr "Расчётный счёт"
+
+msgid "Bank"
+msgstr "Банк"
+
+msgid "MFO"
+msgstr "МФО"
+
+msgid "Raqami"
+msgstr "Номер"
+
+msgid "Summa"
+msgstr "Сумма"
+
+msgid "Tashkilot"
+msgstr "Организация"
+
+msgid "Menejer"
+msgstr "Менеджер"
+
+msgid "Mijoz"
+msgstr "Клиент"
+
+msgid "QR kod"
+msgstr "QR-код"
 
 msgid "Yopilgan"
 msgstr "Закрыт"
@@ -19,14 +61,185 @@ msgstr "Закрыт"
 msgid "Bekor qilingan"
 msgstr "Отменён"
 
+msgid "O'chirilgan"
+msgstr "Выключен"
+
+msgid "JSHSHIR"
+msgstr "ПИНФЛ"
+
+msgid "Pasport"
+msgstr "Паспорт"
+
+msgid "MXIK kodi"
+msgstr "Код ИКПУ"
+
+msgid "Shifr kodi"
+msgstr "Шифр"
+
+msgid "Turi"
+msgstr "Тип"
+
+msgid "O'lchov birligi"
+msgstr "Единица измерения"
+
+msgid "Narxi"
+msgstr "Цена"
+
+msgid "Mahsulot rasmi"
+msgstr "Картинка товара"
+
+msgid "Arxiv"
+msgstr "Архив"
+
+msgid "Gmail ilova paroli"
+msgstr "Пароль приложения Gmail"
+
+msgid "Keyingi shartnoma raqami"
+msgstr "Номер следующего договора"
+
+msgid "Login"
+msgstr "Логин"
+
+msgid "Ism"
+msgstr "Имя"
+
+msgid "Familiya"
+msgstr "Фамилия"
+
+msgid "Parol"
+msgstr "Пароль"
+
+msgid "Faol"
+msgstr "Активен"
+
+msgid "Superuser"
+msgstr "Суперпользователь"
+
+msgid "Roli"
+msgstr "Роль"
+
+msgid "Matn"
+msgstr "Текст"
+
+msgid "Yoqilgan"
+msgstr "Включён"
+
+msgid "Hamkor tokeni"
+msgstr "Партнёрский токен"
+
+msgid "Shartnoma"
+msgstr "Договор"
+
+msgid "Qo'shimcha kelishuv"
+msgstr "Дополнительное соглашение"
+
+msgid "Yuridik shaxs yoki YATT"
+msgstr "Юридическое лицо или ИП"
+
+msgid "Jismoniy shaxs"
+msgstr "Физическое лицо"
+
+msgid "Mahsulot"
+msgstr "Товар"
+
+msgid "Foydalanuvchi"
+msgstr "Пользователь"
+
+msgid "Tayyor band"
+msgstr "Готовый пункт"
+
+msgid "Didox sozlamalari"
+msgstr "Настройки Didox"
+
+#, python-format
+msgid "%(number)s-band"
+msgstr "Пункт %(number)s"
+
+#, python-format
+msgid "%(number)s-bo'lim"
+msgstr "Раздел %(number)s"
+
+msgid "Shartnoma matni"
+msgstr "Текст договора"
+
+msgid "Tashkilotlari"
+msgstr "Организации"
+
+msgid "Dona"
+msgstr "Штука"
+
+msgid "Litr"
+msgstr "Литр"
+
+msgid "Barcha tashkilotlar"
+msgstr "Все организации"
+
+msgid "Ha"
+msgstr "Да"
+
+msgid "Yo'q"
+msgstr "Нет"
+
+msgid "Sayt o'zi"
+msgstr "Сам сайт"
+
+#, python-format
+msgid "Yana %(count)s ta"
+msgstr "Ещё %(count)s"
+
+msgid "Tafsilotlar"
+msgstr "Подробности"
+
+msgctxt "ko'plik"
+msgid "O'qilmagan"
+msgstr "Непрочитанные"
+
+msgctxt "ko'plik"
+msgid "Yuborilgan"
+msgstr "Отправленные"
+
+msgctxt "ko'plik"
+msgid "Yetib bormagan"
+msgstr "Недоставленные"
+
+msgid "Navbatda"
+msgstr "В очереди"
+
+msgid "Sana noto'g'ri. Kun, oy va yilni tekshiring."
+msgstr "Неверная дата. Проверьте день, месяц и год."
+
+msgid "Barchasi"
+msgstr "Все"
+
+msgid "Ochiq"
+msgstr "Открыт"
+
 msgid "yaratildi"
-msgstr "создан"
+msgstr "создано"
 
 msgid "o'zgartirildi"
-msgstr "изменён"
+msgstr "изменено"
 
 msgid "o'chirildi"
-msgstr "удалён"
+msgstr "удалено"
+
+msgid "yopildi"
+msgstr "закрыто"
+
+msgid "bekor qilindi"
+msgstr "отменено"
+
+msgid "arxivga olindi"
+msgstr "перенесено в архив"
+
+msgid "qaytarildi"
+msgstr "восстановлено"
+
+msgid "xabar qayta yuborildi"
+msgstr "сообщение отправлено ещё раз"
+
+msgid "saytga kirdi"
+msgstr "вход на сайт"
 
 msgid "navbatda"
 msgstr "в очереди"
@@ -77,6 +290,21 @@ msgstr "В разделе %(number)s слишком много пунктов."
 #, python-format
 msgid "%(number)s-band bo'sh. Matn yozing yoki bandni o'chiring."
 msgstr "Пункт %(number)s пуст. Напишите текст или удалите пункт."
+
+msgid "Mijozga yetib bormagan xabarlar"
+msgstr "Сообщения, которые не дошли до клиента"
+
+msgid "Hammasi o'qildi"
+msgstr "Прочитать все"
+
+msgid "Mijoz ko'rsatilmagan"
+msgstr "Клиент не указан"
+
+msgid "Hammasi joyida, yangi xatolik yo'q."
+msgstr "Всё в порядке, новых ошибок нет."
+
+msgid "Barcha xabarlar tarixi"
+msgstr "История всех сообщений"
 
 #, python-format
 msgid "%(number)s-band matni"
@@ -148,6 +376,12 @@ msgstr "По ширине"
 msgid "Formatni tozalash"
 msgstr "Очистить форматирование"
 
+msgid "Qayta yuborish"
+msgstr "Отправить ещё раз"
+
+msgid "O'qildi"
+msgstr "Прочитано"
+
 #, python-format
 msgid "%(code)s-shartnomani o'zgartirish"
 msgstr "Изменить договор %(code)s"
@@ -167,21 +401,12 @@ msgstr "Юридическое лицо"
 msgid "YATT"
 msgstr "ИП"
 
-msgid "Jismoniy shaxs"
-msgstr "Физическое лицо"
-
 #, python-format
 msgid "№ %(code)s shartnomadan nusxa olindi. Mijoz va mahsulotlarni tekshirib, kerakli joyini o'zgartiring."
 msgstr "Скопировано из договора № %(code)s. Проверьте клиента и товары и измените то, что нужно."
 
-msgid "Mijoz"
-msgstr "Клиент"
-
 msgid "Shartnomaga mijozning o'z sahifasidagi ma'lumotlar yoziladi."
 msgstr "В договор попадают данные со страницы клиента."
-
-msgid "INN"
-msgstr "ИНН"
 
 msgid "Mijoz ma'lumotlari"
 msgstr "Данные клиента"
@@ -213,9 +438,6 @@ msgstr "Товары"
 msgid "Narx QQS bilan kiritiladi."
 msgstr "Цена указывается с НДС."
 
-msgid "Mahsulot"
-msgstr "Товар"
-
 msgid "Narxi, so'm"
 msgstr "Цена, сум"
 
@@ -241,9 +463,6 @@ msgstr "НДС 12%%"
 msgid "Jami"
 msgstr "Итого"
 
-msgid "Menejer"
-msgstr "Менеджер"
-
 msgid "QR kod yaratish"
 msgstr "Создать QR-код"
 
@@ -264,9 +483,6 @@ msgstr "Очистить форму"
 
 msgid "Mijoz va mahsulotlar"
 msgstr "Клиент и товары"
-
-msgid "Narxi"
-msgstr "Цена"
 
 msgid "Kamida 1"
 msgstr "Не меньше 1"
@@ -297,9 +513,6 @@ msgstr "С физическим лицом"
 
 msgid "JSHSHIR bo'yicha"
 msgstr "По ПИНФЛ"
-
-msgid "QR kod"
-msgstr "QR-код"
 
 #, python-format
 msgid "Shartnoma %(code)s"
@@ -369,6 +582,12 @@ msgstr "Добавить пункт"
 msgid "Tayyor band qo'shish"
 msgstr "Добавить готовый пункт"
 
+msgid "O'qilmagan deb belgilash"
+msgstr "Отметить как непрочитанное"
+
+msgid "O'qilgan deb belgilash"
+msgstr "Отметить как прочитанное"
+
 #, python-format
 msgid "Bu shartnoma %(own)s nomidan tuzilgan."
 msgstr "Этот договор создан от имени %(own)s."
@@ -417,9 +636,6 @@ msgstr "Соглашение %(code)s"
 msgid "%(code)s-shartnoma matni"
 msgstr "Текст договора %(code)s"
 
-msgid "Shartnoma matni"
-msgstr "Текст договора"
-
 msgid "Bu shartnomaning qo'shimcha kelishuvi bor. Kelishuvda bandlar raqami bilan yozilgan, shuning uchun bandlar tartibini o'zgartirmaganingiz ma'qul."
 msgstr "У этого договора есть дополнительное соглашение. Пункты в нём указаны по номерам, поэтому порядок пунктов лучше не менять."
 
@@ -448,9 +664,6 @@ msgstr "Поиск по готовым пунктам"
 msgid "Matni"
 msgstr "Текст"
 
-msgid "Qo'shimcha kelishuv"
-msgstr "Дополнительное соглашение"
-
 msgid "Yangi qo'shimcha kelishuv"
 msgstr "Новое дополнительное соглашение"
 
@@ -468,9 +681,6 @@ msgstr "Путь к странице"
 
 msgid "Bosh sahifa"
 msgstr "Главная"
-
-msgid "Mijoz ko'rsatilmagan"
-msgstr "Клиент не указан"
 
 msgid "so'm, QQS bilan"
 msgstr "сум, с НДС"
@@ -495,9 +705,6 @@ msgstr "Не отправлено"
 
 msgid "Yuborildi"
 msgstr "Отправлено"
-
-msgid "Navbatda"
-msgstr "В очереди"
 
 msgid "Xabar yo'q"
 msgstr "Сообщений нет"
@@ -566,14 +773,14 @@ msgstr "Отменить договор %(code)s?"
 msgid "Shartnomani bekor qilish"
 msgstr "Отменить договор"
 
+msgid "O'zgarishlar tarixi"
+msgstr "История изменений"
+
 msgid "Qo'shimcha kelishuvlar"
 msgstr "Дополнительные соглашения"
 
 msgid "Mijozga xabarlar"
 msgstr "Сообщения клиенту"
-
-msgid "Qayta yuborish"
-msgstr "Отправить ещё раз"
 
 msgid "Qaysi bandlar o'zgaradi?"
 msgstr "Какие пункты меняются?"
@@ -599,26 +806,11 @@ msgstr "Номер, клиент, ИНН или телефон"
 msgid "Shartnomalardan qidirish"
 msgstr "Поиск по договорам"
 
-msgid "Boshlanish sanasi"
-msgstr "Дата начала"
-
-msgid "Tugash sanasi"
-msgstr "Дата окончания"
-
-msgid "Davr"
-msgstr "Период"
-
 msgid "Ko'rsatish"
 msgstr "Показать"
 
 msgid "Tozalash"
 msgstr "Очистить"
-
-msgid "Raqami"
-msgstr "Номер"
-
-msgid "Telefon"
-msgstr "Телефон"
 
 msgid "Sana"
 msgstr "Дата"
@@ -648,8 +840,38 @@ msgstr "Договоров пока нет"
 msgid "Birinchi shartnomani tuzish uchun mijoz turini tanlang."
 msgstr "Чтобы создать первый договор, выберите тип клиента."
 
-msgid "Sana noto'g'ri. Kun, oy va yilni tekshiring."
-msgstr "Неверная дата. Проверьте день, месяц и год."
+msgid "Xabarlar tarixi"
+msgstr "История сообщений"
+
+msgid "Hammasini o'qilgan deb belgilash"
+msgstr "Отметить все как прочитанные"
+
+msgid "Shartnoma, mijoz, telefon yoki email"
+msgstr "Договор, клиент, телефон или email"
+
+msgid "Xabarlardan qidirish"
+msgstr "Поиск по сообщениям"
+
+msgid "Vaqti"
+msgstr "Время"
+
+msgid "Xabar"
+msgstr "Сообщение"
+
+msgid "Xabar matni"
+msgstr "Текст сообщения"
+
+msgid "Mos xabar topilmadi"
+msgstr "Подходящих сообщений нет"
+
+msgid "Barcha xabarlar"
+msgstr "Все сообщения"
+
+msgid "Hali xabar yo'q"
+msgstr "Сообщений пока нет"
+
+msgid "Shartnoma tuzilganda mijozga yuborilgan email va SMS shu yerda ko'rinadi."
+msgstr "Здесь видны email и SMS, отправленные клиентам по договорам."
 
 msgid "shartnomalar"
 msgstr "dogovory"
@@ -668,9 +890,6 @@ msgstr "Автор"
 
 msgid "Sotuvchi"
 msgstr "Продавец"
-
-msgid "Barchasi"
-msgstr "Все"
 
 msgctxt "ko'plik"
 msgid "Ochiq"
@@ -821,15 +1040,6 @@ msgstr "Название товара"
 msgid "QQS bilan. Shartnomada o'zgartirish mumkin."
 msgstr "С НДС. В договоре её можно изменить."
 
-msgid "O'lchov birligi"
-msgstr "Единица измерения"
-
-msgid "Dona"
-msgstr "Штука"
-
-msgid "Litr"
-msgstr "Литр"
-
 msgid "Kategoriya"
 msgstr "Категория"
 
@@ -850,9 +1060,6 @@ msgstr "Выбрать другую картинку"
 
 msgid "“Avtomatik” tanlansa, rasm mahsulot nomiga qarab o'zgaradi."
 msgstr "С вариантом «Автоматически» картинка меняется вместе с названием товара."
-
-msgid "Mahsulot rasmi"
-msgstr "Картинка товара"
 
 msgid "Avtomatik"
 msgstr "Автоматически"
@@ -881,12 +1088,6 @@ msgstr "Поиск по товарам"
 
 msgid "Qidirish"
 msgstr "Найти"
-
-msgid "Nomi"
-msgstr "Название"
-
-msgid "MXIK kodi"
-msgstr "Код ИКПУ"
 
 msgid "O'zgartirilgan"
 msgstr "Изменён"
@@ -931,9 +1132,6 @@ msgstr "Сначала добавьте товар, чтобы включить 
 msgid "Sotuvda"
 msgstr "В продаже"
 
-msgid "Arxiv"
-msgstr "Архив"
-
 #, python-format
 msgid "%(name)s arxivga olindi."
 msgstr "Товар «%(name)s» перенесён в архив."
@@ -970,9 +1168,6 @@ msgstr "Проверить файл"
 msgid "%(total)s ta mijoz"
 msgstr "Клиентов: %(total)s"
 
-msgid "Shartnoma"
-msgstr "Договор"
-
 msgid "Qarz, so'm"
 msgstr "Долг, сум"
 
@@ -1004,6 +1199,24 @@ msgstr "Не удалось прочитать файл. Проверьте, ч�
 msgid "%(total)s ta mijoz topildi."
 msgstr "Найдено клиентов: %(total)s."
 
+msgid "Kim"
+msgstr "Кто"
+
+msgid "Barcha xodimlar"
+msgstr "Все сотрудники"
+
+msgid "Harakat"
+msgstr "Действие"
+
+msgid "Barcha harakatlar"
+msgstr "Все действия"
+
+msgid "Nima"
+msgstr "Что"
+
+msgid "Barcha ma'lumotlar"
+msgstr "Все данные"
+
 msgid "Didox hozircha kutishni so'ragan. Birozdan keyin qayta urinib ko'ring."
 msgstr "Didox просит подождать. Попробуйте ещё раз немного позже."
 
@@ -1025,9 +1238,6 @@ msgstr "Аккаунт Didox заблокирован (код %(status)s). Св�
 #, python-format
 msgid "Didox kirishga ruxsat bermadi (kod %(status)s). Token, INN yoki parol noto'g'ri."
 msgstr "Didox не разрешил вход (код %(status)s). Неверный токен, ИНН или пароль."
-
-msgid "Hamkor tokeni"
-msgstr "Партнёрский токен"
 
 msgid "Didox hisobining INN yoki JSHSHIR raqami"
 msgstr "ИНН или ПИНФЛ аккаунта Didox"
@@ -1077,23 +1287,8 @@ msgstr "Пароль слишком похож на логин или имя."
 msgid "Yangi parol"
 msgstr "Новый пароль"
 
-msgid "Roli"
-msgstr "Роль"
-
-msgid "Barcha tashkilotlar"
-msgstr "Все организации"
-
 msgid "Faqat tanlanganlari"
 msgstr "Только выбранные"
-
-msgid "Login"
-msgstr "Логин"
-
-msgid "Ism"
-msgstr "Имя"
-
-msgid "Familiya"
-msgstr "Фамилия"
 
 msgid "Harflar, raqamlar va @ . + - _ belgilari."
 msgstr "Буквы, цифры и символы @ . + - _."
@@ -1107,14 +1302,8 @@ msgstr "Можно использовать только буквы, цифры 
 msgid "Email noto'g'ri. Masalan: ism@mail.uz"
 msgstr "Неверный email. Пример: ism@mail.uz"
 
-msgid "Parol"
-msgstr "Пароль"
-
 msgid "Kamida bitta tashkilotni tanlang."
 msgstr "Выберите хотя бы одну организацию."
-
-msgid "Keyingi shartnoma raqami"
-msgstr "Номер следующего договора"
 
 msgid "Butun son yozing."
 msgstr "Введите целое число."
@@ -1231,6 +1420,9 @@ msgstr "Ошибка на сервере"
 msgid "Birozdan keyin qayta urinib ko'ring. Xato takrorlansa, administratorga xabar bering."
 msgstr "Попробуйте ещё раз немного позже. Если ошибка повторится, сообщите администратору."
 
+msgid "yangilandi"
+msgstr "обновлено"
+
 msgid "Tekshirilganligi bo'yicha"
 msgstr "По проверке"
 
@@ -1294,6 +1486,15 @@ msgstr "Предыдущая страница"
 msgid "Keyingi sahifa"
 msgstr "Следующая страница"
 
+msgid "Boshlanish sanasi"
+msgstr "Дата начала"
+
+msgid "Tugash sanasi"
+msgstr "Дата окончания"
+
+msgid "Davr"
+msgstr "Период"
+
 msgid "Tashkilotlar ko'chasi"
 msgstr "Улица организаций"
 
@@ -1307,11 +1508,32 @@ msgstr "текущая"
 msgid "<b>%(total)s</b> ta shartnoma"
 msgstr "Договоров: <b>%(total)s</b>"
 
-msgid "Tekshirilgan"
-msgstr "Проверен"
-
 msgid "Tekshirilmagan"
 msgstr "Не проверен"
+
+msgid "Harakatlar tarixi"
+msgstr "Журнал действий"
+
+msgid "Boshqaruv paneli"
+msgstr "Панель управления"
+
+msgid "Shartnoma raqami, nomi yoki xodim"
+msgstr "Номер договора, название или сотрудник"
+
+msgid "Harakatlardan qidirish"
+msgstr "Поиск по журналу"
+
+msgid "O'zgarishlar"
+msgstr "Изменения"
+
+msgid "Mos harakat topilmadi"
+msgstr "Подходящих действий нет"
+
+msgid "Hali harakat yo'q"
+msgstr "Действий пока нет"
+
+msgid "Kim nimani yaratgani, o'zgartirgani yoki o'chirgani shu yerda ko'rinadi."
+msgstr "Здесь видно, кто и что создал, изменил или удалил."
 
 msgid "Yuridik shaxs va YATT"
 msgstr "Юрлица и ИП"
@@ -1334,9 +1556,6 @@ msgstr "В ИНН должно быть 9 или 10 цифр"
 msgid "Tashkilot nomi"
 msgstr "Название организации"
 
-msgid "Manzil"
-msgstr "Адрес"
-
 msgid "Telefon 998 va 9 ta raqam bo'lishi kerak"
 msgstr "В телефоне должно быть 998 и ещё 9 цифр"
 
@@ -1349,9 +1568,6 @@ msgstr "Что продаёт"
 msgid "Yuk mashinalari (avtosalon)"
 msgstr "Грузовики (автосалон)"
 
-msgid "Direktor"
-msgstr "Директор"
-
 msgid "Email yuborish"
 msgstr "Отправка email"
 
@@ -1363,9 +1579,6 @@ msgstr "Адрес Gmail"
 
 msgid "tashkilot@gmail.com"
 msgstr "firma@gmail.com"
-
-msgid "Gmail ilova paroli"
-msgstr "Пароль приложения Gmail"
 
 msgid "16 ta harf"
 msgstr "16 букв"
@@ -1407,9 +1620,6 @@ msgstr "Войти как другой пользователь"
 msgid "Hisob raqami, MFO"
 msgstr "Расчётный счёт, МФО"
 
-msgid "Hisob raqami"
-msgstr "Расчётный счёт"
-
 msgid "Sozlangan"
 msgstr "Настроена"
 
@@ -1419,20 +1629,8 @@ msgstr "Не настроена"
 msgid "Shartnomalar tashkilot nomidan tuziladi, shuning uchun avval uni qo'shing."
 msgstr "Договоры создаются от имени организации, поэтому сначала добавьте её."
 
-msgid "Didox sozlamalari"
-msgstr "Настройки Didox"
-
-msgid "Boshqaruv paneli"
-msgstr "Панель управления"
-
 msgid "Holati:"
 msgstr "Состояние:"
-
-msgid "Yoqilgan"
-msgstr "Включён"
-
-msgid "O'chirilgan"
-msgstr "Выключен"
 
 msgid "Didox yangi mijozning hisob raqami, MFO va bank nomini INN bo'yicha to'ldiradi. Buning uchun Didoxdan hamkor tokeni kerak. U bo'lmasa, sayt hozirgidek ishlaydi va bu maydonlar qo'lda yoziladi."
 msgstr "Didox заполняет расчётный счёт, МФО и название банка нового клиента по ИНН. Для этого нужен партнёрский токен от Didox. Без него сайт работает как сейчас, а эти поля заполняются вручную."
@@ -1449,9 +1647,6 @@ msgstr "Сохранить и включить"
 msgctxt "Didox"
 msgid "O'chirish"
 msgstr "Выключить"
-
-msgid "MFO"
-msgstr "МФО"
 
 msgid "MFO faqat raqamlardan iborat, odatda 5 ta"
 msgstr "МФО состоит только из цифр, обычно их 5"
@@ -1479,9 +1674,6 @@ msgstr "Найти"
 
 msgid "Qidirilmoqda…"
 msgstr "Идёт поиск…"
-
-msgid "JSHSHIR"
-msgstr "ПИНФЛ"
 
 msgid "JSHSHIR 14 ta raqam bo'lishi kerak"
 msgstr "В ПИНФЛ должно быть 14 цифр"
@@ -1540,14 +1732,8 @@ msgstr "Организация не выбрана"
 msgid "Yorug' yoki qorong'i ko'rinish"
 msgstr "Светлый или тёмный вид"
 
-msgid "Yuborilmagan xabarlar"
-msgstr "Неотправленные сообщения"
-
-msgid "Mijozga yetib bormagan xabarlar"
-msgstr "Сообщения, которые не дошли до клиента"
-
-msgid "Hammasi joyida. So'nggi 30 kunda xatolik bo'lmagan."
-msgstr "Всё в порядке. За последние 30 дней ошибок не было."
+msgid "Yetib bormagan xabarlar"
+msgstr "Недоставленные сообщения"
 
 msgid "Foydalanuvchi menyusi"
 msgstr "Меню пользователя"
@@ -1616,18 +1802,14 @@ msgstr "Показать таблицей"
 msgid "Oy"
 msgstr "Месяц"
 
-msgid "Summa"
-msgstr "Сумма"
-
 msgid "So'nggi shartnomalar"
 msgstr "Последние договоры"
 
 msgid "So'nggi o'zgarishlar"
 msgstr "Последние изменения"
 
-#, python-format
-msgid "%(code)s-shartnoma"
-msgstr "Договор %(code)s"
+msgid "Hammasi"
+msgstr "Все"
 
 msgid "Hali o'zgarish yo'q."
 msgstr "Изменений пока нет."
@@ -1678,9 +1860,6 @@ msgstr "Забыли пароль? Администратор выдаст ва�
 msgid "O'ylab topish"
 msgstr "Придумать"
 
-msgid "Faol"
-msgstr "Активен"
-
 msgid "Bloklangan"
 msgstr "Заблокирован"
 
@@ -1689,9 +1868,6 @@ msgstr "Пользователи"
 
 msgid "Tashkilotlar"
 msgstr "Организации"
-
-msgid "Tashkilot"
-msgstr "Организация"
 
 msgid "Biriktirilgan foydalanuvchilar"
 msgstr "Закреплённые пользователи"
@@ -1776,9 +1952,6 @@ msgstr "Суперадмин. Свою роль нельзя изменить с
 msgid "Bosh administrator. Unga har doim hamma narsa ochiq."
 msgstr "Главный администратор. Ему всегда доступно всё."
 
-msgid "Tashkilotlari"
-msgstr "Организации"
-
 msgid "Foydalanuvchi faqat shu tashkilotlarning shartnomalari va rekvizitlarini ko'radi. Mijozlar va mahsulotlar hammaga umumiy."
 msgstr "Пользователь видит договоры и реквизиты только этих организаций. Клиенты и товары общие для всех."
 
@@ -1818,6 +1991,9 @@ msgstr "Регистрация"
 msgid "Tuzgan shartnomalari"
 msgstr "Создано договоров"
 
+msgid "Harakatlari"
+msgstr "Действия пользователя"
+
 msgid "O'z parolimni almashtirish"
 msgstr "Сменить свой пароль"
 
@@ -1839,9 +2015,6 @@ msgstr "Имя, логин или телефон"
 msgid "Foydalanuvchilardan qidirish"
 msgstr "Поиск среди пользователей"
 
-msgid "Foydalanuvchi"
-msgstr "Пользователь"
-
 msgid "siz"
 msgstr "вы"
 
@@ -1856,9 +2029,6 @@ msgstr "Показать всех"
 
 msgid "F.I.O, JSHSHIR, pasport yoki telefon"
 msgstr "Ф. И. О., ПИНФЛ, паспорт или телефон"
-
-msgid "Pasport"
-msgstr "Паспорт"
 
 msgid "Ismi kiritilmagan"
 msgstr "Имя не указано"
@@ -1934,20 +2104,8 @@ msgctxt "ko'plik"
 msgid "Tekshirilmagan"
 msgstr "Непроверенные"
 
-msgid "Ha"
-msgstr "Да"
-
-msgid "Yo'q"
-msgstr "Нет"
-
-msgid "Turi"
-msgstr "Тип"
-
 msgid "JSHSHIR (YATT)"
 msgstr "ПИНФЛ (ИП)"
-
-msgid "Bank"
-msgstr "Банк"
 
 msgid "Saqlanmadi: bu INN yoki JSHSHIR boshqa mijozga tegishli."
 msgstr "Не сохранено: этот ИНН или ПИНФЛ принадлежит другому клиенту."

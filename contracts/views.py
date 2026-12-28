@@ -14,10 +14,12 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from products.models import Mahsulot
-from users.decorators import department_required, may_open
+from users.decorators import department_required, is_superadmin, may_open
 from users.listing import paginate, period_presets, requested_period, xlsx_response
 from users.models import Client_company, Client_Person, UserProfile
-from .clauses import clean_clause, simplify_html
+from . import activity
+from .clauses import clean_clause, plain_text, simplify_html
+from .message_views import page_before
 from .models import (
     Agreement, AgreementContext, ContractItem, ContractNew, Notification, SavedClause,
 )
@@ -26,7 +28,7 @@ from .sections import (
     SectionsError, contract_sections, last_number, numbered_sections, plain_sections, read_posted,
     standard_for_editor, version,
 )
-from .services import create_contract, log_activity, update_contract
+from .services import create_contract, update_contract
 from .utils import (
     generate_agreement_pdf, generate_contract_canceled_pdf,
     generate_contract_docx, generate_contract_pdf,
@@ -194,7 +196,7 @@ def _edit_contract_view(request, pk, kind):
 
     if request.method == 'POST':
         try:
-            update_contract(request.user, profile.department, contract, request.POST, kind)
+            update_contract(profile.department, contract, request.POST, kind)
         except (IntegrityError, DataError):
             messages.error(request, SAVE_ERROR)
             return redirect(request.path)
@@ -248,7 +250,7 @@ def resend_notification(request, pk):
     if notification.status == Notification.FAILED:
         resend(notification)
         messages.success(request, _("Xabar navbatga qo'yildi va tez orada qayta yuboriladi."))
-    return redirect('contracts:detail', pk=notification.contract_id)
+    return redirect(page_before(request, reverse('contracts:detail', args=[notification.contract_id])))
 
 
 @login_required
@@ -268,7 +270,7 @@ def contract_detail(request, pk):
     if contract.is_public and contract.public_token:
         qr = get_qr_image_base64(contract.pk)
 
-    notifications = list(contract.notifications.order_by('pk'))
+    notifications = list(contract.notifications.select_related('read_by').order_by('pk'))
     client_kind = 'person' if contract.client_person else 'company'
     if contract.client_company and contract.client_company.pinfl_number_if_yatt:
         client_kind = 'yatt'
@@ -277,9 +279,11 @@ def contract_detail(request, pk):
         "notifications": notifications,
         "messages_sent": any(n.status == Notification.SENT for n in notifications),
         "messages_failed": any(n.status == Notification.FAILED for n in notifications),
+        "messages_unread": any(n.status == Notification.FAILED and not n.read_at for n in notifications),
         "agreements": contract.agreement.filter(deleted=False).order_by('pk'),
         "client_kind": client_kind,
         "profile": profile,
+        "sees_log": is_superadmin(request.user),
         "contract": contract,
         "sales": sales,
         "sections": sections,
@@ -320,7 +324,7 @@ def contract_context(request, pk):
                 if posted != plain_sections(current):
                     contract.sections = posted
                     contract.save(update_fields=['sections', 'updated_at'])
-                    log_activity(request.user, 'edit', contract)
+                    activity.record(contract, changes=activity.text_changes(current, numbered_sections(posted)))
             messages.success(request, _("Shartnoma matni saqlandi."))
             return redirect('contracts:detail', pk=contract.pk)
         except SectionsError as error:
@@ -381,7 +385,6 @@ def delete_contract(request, pk):
         return redirect('contracts:detail', pk=contract.pk)
     contract.deleted = True
     contract.save()
-    log_activity(request.user, 'delete', contract)
     messages.success(request, _("%(code)s-shartnoma o'chirildi.") % {'code': contract.code})
     return redirect('contracts:index')
 # You can also use messages.warning, messages.info, or messages.error.
@@ -396,7 +399,6 @@ def close_contract(request, pk):
         return redirect('contracts:index')
     contract.done_deal = True
     contract.save()
-    log_activity(request.user, 'edit', contract)
     messages.success(request, _("%(code)s-shartnoma yopildi.") % {'code': contract.code})
     notify_contract_status(contract, "muvaffaqiyatli tasdiqlandi")
     return redirect('contracts:detail', pk=contract.pk)
@@ -411,7 +413,6 @@ def cancel_contract(request, pk):
     contract.canceled = True
     contract.save()
 
-    log_activity(request.user, 'edit', contract)
     messages.success(request, _("%(code)s-shartnoma bekor qilindi.") % {'code': contract.code})
     notify_contract_status(contract, "bekor qilindi")
     return redirect('contracts:detail', pk=contract.pk)
@@ -423,7 +424,6 @@ def make_public_contract(request, pk):
     contract = _contract(request, pk)
     contract.is_public = True
     contract.save()
-    log_activity(request.user, 'edit', contract)
     messages.info(request, _("%(code)s-shartnoma uchun QR kod yaratildi. PDF va Word tayyor.") % {'code': contract.code})
     return redirect('contracts:detail', pk=contract.pk)
 # You can also use messages.warning, messages.info, or messages.error.
@@ -509,6 +509,7 @@ def save_additional_view(request, pk):
             AgreementContext(agreement_num=agreement, paragraph_number=number, paragraph_text=text)
             for number, text in clauses
         ])
+        activity.record(agreement, changes=[[f'point {number}', None, plain_text(text)] for number, text in clauses])
     messages.success(request, _("Qo'shimcha kelishuv saqlandi."))
     return redirect('contracts:additional', pk=contract.pk, num=agreement.pk)
 

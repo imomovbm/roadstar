@@ -282,6 +282,36 @@
     return page;
   }
 
+  /* ---- Two ticks on a failed message: <form data-read>. The answer is the new list for the bell. ---- */
+  document.addEventListener('submit', async (event) => {
+    const form = event.target;
+    if (!form.matches('form[data-read]')) return;
+    event.preventDefault();
+    const button = $('button', form);
+    if (button.disabled) return;
+    button.disabled = true;
+    button.classList.toggle('is-read');
+    const bell = $('#bell');
+    const mine = bell.contains(form) && (form.closest('.bell-row') || bell);
+    try {
+      const response = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'fetch' } });
+      if (!response.ok || response.redirected) throw new Error('not saved');
+      const list = await response.text();
+      if (mine) {
+        (mine === bell ? $$('.bell-row', bell) : [mine]).forEach((row) => row.classList.add('is-leaving'));
+        await new Promise((resolve) => { setTimeout(resolve, 260); });
+      }
+      bell.innerHTML = list;
+      const badge = $('#bell-count');
+      badge.textContent = $('[data-count]', bell).dataset.count;
+      badge.hidden = badge.textContent === '0';
+      if (mine) ($('.tick', bell) || $('.bell-foot', bell)).focus();
+      if ($('[data-live]')) await reload(location.href); // the same message can be on the page too
+    } catch {
+      form.submit(); // the usual way, with a new page
+    }
+  }, true);
+
   /* ---- Filters above a list: <form data-live-list> reloads the list while typing ---- */
   $$('form[data-live-list]').forEach((form) => {
     let request;

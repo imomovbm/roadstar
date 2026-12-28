@@ -4,7 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from contracts.models import ContractNew
+from contracts.models import ActivityLog, ContractNew
 from contracts.services import next_contract_code
 from contracts.tests import Fixtures
 from users.models import Department, UserProfile
@@ -155,6 +155,45 @@ class StaffTests(PanelCase):
         people = {d.department_name: [user.username for user in d.people] for d in page.context['departments']}
         self.assertEqual(people, {'Birinchi': ['operator'], 'Ikkinchi': []})
         self.assertEqual(page.context['everywhere'], 1)
+
+
+class LogTests(PanelCase):
+    """What an administrator does here is in the activity log (contracts/activity.py)."""
+
+    def log(self):
+        found = [(row.author, row.label, row.changes) for row in ActivityLog.objects.order_by('pk')]
+        ActivityLog.objects.all().delete()
+        return found
+
+    def test_changes_of_a_person(self):
+        self.save(self.clerk)
+        self.log()
+        self.save(self.clerk)
+        self.assertEqual(self.log(), [])
+        self.save(self.clerk, role='regionaladmin', scope='some', departments=[self.first.pk, self.second.pk])
+        self.assertEqual(self.log(), [(self.admin, 'operator', [
+            ['role', 'moder', 'regionaladmin'], ['departments', 'all', 'Birinchi, Ikkinchi']])])
+        page = self.save_and_read_log(scope='all', role='regionaladmin')
+        self.assertContains(page, 'Barcha tashkilotlar</ins>')
+        self.assertContains(page, reverse('panel:edit_user', args=[self.clerk.pk]))
+        self.log()
+        self.client.post(reverse('panel:set_active', args=[self.clerk.pk]), {'active': '0'})
+        self.assertEqual(self.log(), [(self.admin, 'operator', [['is_active', True, False]])])
+
+    def save_and_read_log(self, **changes):
+        self.save(self.clerk, **changes)
+        return self.client.get(reverse('users:activity'), {'user': self.admin.pk})
+
+    def test_next_number(self):
+        self.log()
+        self.client.post(reverse('panel:contract_number', args=[self.first.pk]), {'number': '50'})
+        self.assertEqual(self.log(), [(self.admin, 'Birinchi', [['next_number', None, 50]])])
+
+    def test_the_log_is_a_page_of_the_panel(self):
+        for page in ('panel:users', 'users:activity'):
+            self.assertContains(self.client.get(reverse(page)), f'href="{reverse("users:activity")}"')
+        self.assertContains(self.client.get(reverse('panel:edit_user', args=[self.clerk.pk])),
+                            f'{reverse("users:activity")}?user={self.clerk.pk}')
 
 
 class EmptySiteTests(TestCase):

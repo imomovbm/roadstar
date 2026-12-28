@@ -8,5 +8,7 @@ class ContractsConfig(AppConfig):
 
     def ready(self):
         from . import checks  # noqa: F401  (registers the checks)
+        from . import activity
         from .notifications import check_queue
+        activity.connect()
         request_finished.connect(check_queue, dispatch_uid='contracts.notifications')

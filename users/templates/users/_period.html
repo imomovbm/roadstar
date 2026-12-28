@@ -1,0 +1,15 @@
+{# The two dates and the ready-made periods of a filter form. In the page: start, end, presets (users/listing.py) #}
+{% load i18n %}
+<div class="dates">
+  <input type="date" class="form-control" name="from" value="{{ start|date:'Y-m-d' }}" aria-label="{% translate "Boshlanish sanasi" %}">
+  <span class="muted">–</span>
+  <input type="date" class="form-control" name="to" value="{{ end|date:'Y-m-d' }}" aria-label="{% translate "Tugash sanasi" %}">
+</div>
+<div class="dropdown">
+  <button type="button" class="btn btn-quiet" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-calendar3" aria-hidden="true"></i>{% translate "Davr" %}</button>
+  <ul class="dropdown-menu" data-live>
+    {% for label, first, last in presets %}
+    <li><a class="dropdown-item" href="{% querystring from=first|date:'Y-m-d' to=last|date:'Y-m-d' date_range=None page=None %}" {% if first == start and last == end %}aria-current="true"{% endif %}>{{ label }}</a></li>
+    {% endfor %}
+  </ul>
+</div>

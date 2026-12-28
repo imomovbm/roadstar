@@ -33,6 +33,7 @@ from django.utils.translation import gettext_noop
 from eskiz_sms import EskizSMS
 from eskiz_sms.exceptions import BadRequest, InvalidCredentials
 
+from . import activity
 from .models import Notification
 
 logger = logging.getLogger(__name__)
@@ -136,7 +137,9 @@ def resend(notification):
     notification.attempts = 0
     notification.next_attempt_at = timezone.now()
     notification.last_error = ''
+    notification.read_at = notification.read_by = None  # another failure is news again
     notification.save()
+    activity.record(notification.contract, 'resend', [[notification.channel, None, notification.recipient]])
     start_background_delivery()
 
 
@@ -144,6 +147,22 @@ def start_background_delivery():
     """Send as soon as the current transaction has committed."""
     if settings.NOTIFICATIONS_BACKGROUND:
         transaction.on_commit(worker.wake, robust=True)
+
+
+# --------------------------------------------------------------------------
+# The bell: failed messages that nobody has marked as read
+# --------------------------------------------------------------------------
+
+BELL_SIZE = 20
+
+
+def bell(department_id):
+    """{'rows': the latest ones, 'count': how many in all, 'now': the time of this list}"""
+    now = timezone.now()
+    unread = Notification.objects.filter(Notification.UNREAD, contract__partner_id=department_id)
+    rows = list(unread.select_related(
+        'contract__client_company', 'contract__client_person').order_by('-pk')[:BELL_SIZE]) if department_id else []
+    return {'rows': rows, 'count': len(rows) if len(rows) < BELL_SIZE else unread.count(), 'now': now}
 
 
 # --------------------------------------------------------------------------

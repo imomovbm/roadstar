@@ -5,6 +5,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
+from contracts import activity
 from .models import Department, UserProfile
 
 ROLE_TEXTS = {
@@ -48,6 +49,12 @@ class PasswordForm(forms.Form):
     def clean_password(self):
         _check_password(self.cleaned_data['password'], self.user)
         return self.cleaned_data['password']
+
+
+def _department_names(profile):
+    """What the activity log keeps about the organisations of a person."""
+    names = profile.departments.order_by('department_name').values_list('department_name', flat=True)
+    return ', '.join(name or '—' for name in names) or activity.EVERYWHERE
 
 
 class StaffForm(forms.ModelForm):
@@ -138,7 +145,11 @@ class StaffForm(forms.ModelForm):
             # With one organisation there is nothing to choose; otherwise the site asks at the next click.
             profile.department = chosen[0] if len(chosen) == 1 else None
         profile.save()
+        before = _department_names(profile)
         profile.departments.set(chosen)
+        after = _department_names(profile)
+        if before != after:
+            activity.record(user, changes=[['departments', before, after]])
         return user
 
 

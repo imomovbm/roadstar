@@ -12,17 +12,20 @@ from unittest.mock import patch
 import requests
 from django.conf import settings
 from django.contrib.auth.models import User
+from django.contrib.contenttypes.models import ContentType
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
-from django.utils import translation
+from django.utils import timezone, translation
 from docx import Document
 from openpyxl import Workbook, load_workbook
 from reportlab.platypus import Paragraph
 
-from contracts.models import Agreement, AgreementContext, ContractNew, Notification
+from contracts import activity
+from contracts.activity import SECRET, TRACKED
+from contracts.models import ActivityLog, Agreement, AgreementContext, ContractNew, Notification
 from contracts.sections import contract_sections, version
 from contracts.tests import Fixtures
 from products.models import Mahsulot
@@ -244,8 +247,23 @@ class TranslatedPagesTests(TestCase):
             for channel in ('sms', 'email'):
                 Notification.objects.create(
                     contract=cls.opened, channel=channel, recipient='+998901234567', body='матн', status=status, last_error=error)
+        cls.opened.notifications.filter(channel='email').update(read_at=timezone.now(), read_by=cls.user)
         DidoxSettings.objects.create(
             pk=DidoxSettings.PK, enabled=True, last_error="Didox javob bermadi. Keyinroq qayta urinib ko'ring.")
+        # every kind of entry in the log, with every field
+        for model, _name in activity.KINDS.values():
+            names = [*TRACKED[model], *(TRACKED[UserProfile] if model is User else [])]
+            for event, _title in ActivityLog.EVENT_CHOICES:
+                ActivityLog.objects.create(
+                    author=cls.user, event=event, label='Имя', object_id=1,
+                    content_type=ContentType.objects.get_for_model(model),
+                    changes=[[name, None if name in SECRET else True, None if name in SECRET else 'я' * 200] for name in names])
+        ActivityLog.objects.create(event='edit', label='№ 1', object_id=1, content_type=ContentType.objects.get_for_model(ContractNew),
+                                   changes=[['point 2', 'я', 'ю'], ['point 2.1', 'я', None], ['goods', None, 'я'], ['text', None, None]])
+        ActivityLog.objects.create(event='edit', label='я', object_id=1, content_type=ContentType.objects.get_for_model(Mahsulot),
+                                   changes=[['category', '1', '2'], ['measurement', '1', '2']])
+        ActivityLog.objects.create(event='edit', label='я', object_id=1, content_type=ContentType.objects.get_for_model(User),
+                                   changes=[['role', 'moder', 'regionaladmin'], ['is_active', False, True]])
 
     def setUp(self):
         self.client.force_login(self.user)
@@ -263,7 +281,7 @@ class TranslatedPagesTests(TestCase):
         for name in ('users:index', 'users:choose_department', 'users:user_profile', 'users:departments',
                      'users:create_department', 'users:didox', 'users:client_company', 'users:create_client_company',
                      'users:create_client_yatt', 'users:client_person', 'users:create_client_person',
-                     'panel:users', 'panel:create_user', 'panel:companies',
+                     'panel:users', 'panel:create_user', 'panel:companies', 'users:activity', 'contracts:messages',
                      'contracts:index', 'contracts:create_contract_company', 'contracts:create_contract_yatt',
                      'contracts:create_contract_person', 'products:index', 'products:create', 'sms_gate:index'):
             yield reverse(name)
@@ -281,8 +299,11 @@ class TranslatedPagesTests(TestCase):
             yield reverse(name, args=args)
         yield reverse('contracts:create_contract_company') + f'?copy={pk}'
         yield reverse('users:index') + '?scope=all'
-        for name in ('users:client_company', 'users:client_person', 'contracts:index', 'products:index'):
+        for name in ('users:client_company', 'users:client_person', 'contracts:index', 'products:index',
+                     'users:activity', 'contracts:messages'):
             yield reverse(name) + '?q=нет+такого'
+        for page in (2, 3):
+            yield reverse('users:activity') + f'?page={page}'
         yield reverse('products:index') + '?status=archived'
         yield reverse('panel:users') + '?q=нет'
         yield reverse('contracts:index') + '?from=xx'
