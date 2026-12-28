@@ -1,5 +1,5 @@
-{% load ui %}<!DOCTYPE html>
-<html lang="uz" data-bs-theme="light">
+{% load ui i18n %}{% get_current_language as LANGUAGE_CODE %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" data-bs-theme="light">
 <head>
   {% include "users/_head.html" %}
   {% block styles %}{% endblock %}
@@ -43,6 +43,7 @@
 
 {% include "users/_overlays.html" %}
 <script src="{% asset 'roadstar/vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% js_texts %}"></script>
 <script src="{% asset 'roadstar/js/app.js' %}"></script>
 {% block scripts %}{% endblock %}
 </body>

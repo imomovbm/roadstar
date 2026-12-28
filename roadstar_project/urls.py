@@ -16,7 +16,8 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include, re_path
-from . import views
+from django.views.i18n import set_language
+from . import language, views
 
 urlpatterns = [
     path('', views.index, name="index"),
@@ -25,6 +26,8 @@ urlpatterns = [
     path('users/', include("users.urls")),
     path('contracts/', include("contracts.urls")),
     path('sms/', include("sms_gate.urls")),
+    path('language/', set_language, name='set_language'),
+    path('texts/<str:language>.js', language.js_texts, name='js_texts'),
     # Apache serves /static/ from the collected files. This answers only for our
     # own files that `collectstatic` has not copied there yet.
     re_path(r'^static/(?P<path>roadstar/.+)$', views.uncollected_static),

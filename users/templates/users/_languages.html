@@ -1,0 +1,10 @@
+{# The language switch. Parameter: look ("menu" for a dropdown, "row" for three buttons side by side) #}
+{% load i18n ui %}{% get_current_language as current %}{% languages as all %}
+{% if request %}
+<form class="languages languages-{{ look }}" action="{% url 'set_language' %}" method="post" data-language aria-label="{% translate 'Sayt tili' %}">
+  {% csrf_token %}
+  {% for code, name in all %}
+  <button type="submit" name="language" value="{{ code }}" lang="{{ code }}" {% if look == 'menu' %}class="dropdown-item"{% endif %} {% if code == current %}aria-current="true"{% endif %}>{{ name }}{% if look == 'menu' and code == current %}<i class="bi bi-check-lg ms-auto" aria-hidden="true"></i>{% endif %}</button>
+  {% endfor %}
+</form>
+{% endif %}
