@@ -1,0 +1,78 @@
+{% load custom_filters %}
+<article class="paper" lang="uz-Cyrl">
+  {% if contract.canceled %}<div class="text-center"><span class="stamp">Шартнома бекор қилинган</span></div>{% endif %}
+  <h2>ОЛДИ-СОТДИ ШАРТНОМАСИ<br>Шартнома № {{ contract.code }}</h2>
+  <div class="between"><span>Бухоро вилояти</span><span>{{ contract.created_date|date:"d.m.Y" }}</span></div>
+
+  <p style="text-indent: 3em">
+    <b>{{ contract.partner.department_name }}</b> (бундан буён - "Бажарувчи" деб аталади) номидан ҳаракат қилувчи директор
+    <b>{{ contract.partner.head_of_company }}</b>, бир томондан, ва <b>{{ contract.get_client_name }}</b> (бундан буён – "Буюртмачи" деб аталади) номидан ҳаракат қилувчи директор
+    <b>{{ contract.get_head_of_company }}</b>, иккинчи томондан, биргаликда “Тарафлар”, алоҳида эса “Тараф” деб аталувчилар мазкур шартномани қуйидагилар ҳақида туздилар:
+  </p>
+
+  <h3>1.ШАРТНОМА ПРЕДМЕТИ</h3>
+  <p><b>Ушбу шартномага биноан, Мижоз тўлайди ва қабул қилади ва Ижрочи қуйидаги шартлар асосида товарларни (хизматларни) етказиб беради:</b></p>
+  <div class="text-end">1-жадвал</div>
+  <div class="scroll">
+    <table class="goods">
+      <thead>
+        <tr>
+          <th rowspan="2">№</th>
+          <th rowspan="2">Маҳсулот номи (хизматлар)</th>
+          <th rowspan="2">Товар (хизмат)лар Ягона электрон миллий каталоги бўйича идентификация коди ва номи</th>
+          <th rowspan="2">Товар/хизмат штрих коди</th>
+          <th rowspan="2">Ўлчов бирлиги</th>
+          <th rowspan="2">Миқдори</th>
+          <th rowspan="2">Нарх</th>
+          <th rowspan="2">Етказиб бериш қиймати (ҚҚС сиз)</th>
+          <th colspan="2">ҚҚС</th>
+          <th rowspan="2">Етказиш баҳоси ҚҚС билан</th>
+        </tr>
+        <tr><th>ставка</th><th>сумма</th></tr>
+      </thead>
+      <tbody>
+        {% for s in sales %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ s.item.item_name }}</td>
+          <td>{{ s.item.code|default_if_none:'' }}</td>
+          <td>{{ s.item.cypher_code|default_if_none:'' }}</td>
+          <td>{% if s.item.measurement == '1' %}Dona{% else %}Litr{% endif %}</td>
+          <td class="end">{{ s.amount|spaced_float:2 }}</td>
+          <td class="end">{{ s.cost|spaced_float:2 }}</td>
+          {% with total=s.cost|multiply:s.amount %}
+          <td class="end">{{ total|divide:1.12|spaced_float:2 }}</td>
+          <td>12%</td>
+          <td class="end">{{ total|divide:1.12|multiply:0.12|spaced_float:2 }}</td>
+          <td class="end">{{ total|spaced_float:2 }}</td>
+          {% endwith %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="11">Харидлар мавжуд эмас</td></tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th></th><th><em>ЖАМИ:</em></th><th colspan="5"></th>
+          <th class="end">{{ contract.summ|divide:1.12|spaced_float:2 }}</th>
+          <th class="end" colspan="2">{{ contract.summ|divide:1.12|multiply:0.12|spaced_float:2 }}</th>
+          <th class="end">{{ contract.summ|spaced_float:2 }}</th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <p style="text-align: center"><b>Шартноманинг умумий миқдори: ҚҚС инобатга олган холда - <em>{{ contract.summ|floatformat:0|num_to_uz_text }} сўм. (сумма сўзлар билан)</em> ({{ contract.summ|spaced_float }})</b></p>
+  <p>
+    1.1. <b>«СОТУВЧИ»</b> қуйидаги товарларни етказиб бериш, <b>«СОТИБ ОЛУВЧИ»</b> товарлар учун шартномада кўрсатилган муддатларда хақ тўлаш ва тарафлар келишувига асосан товарларни тўлиқ миқдорда қабул қилиб олиш мажбуриятини ўз зиммасига олади.<br>
+    1.2. Товар ҳақида маълумотлар Ушбу шартноманинг № 1-жадвалида кўрсатилган ёки товар-транспорт юк хати орқали юборилган бўлади.<br>
+    1.3. <b>"СОТИБ ОЛУВЧИ"</b> 1-жадвалда кўрсатилган жами шартнома суммасидан ошмаган ҳолда бошқа товарлар олиш хуқуқига эга.
+  </p>
+
+  {% for paragraph in paragraphs %}
+  <h3>{{ paragraph.number }}. {{ paragraph.header }}</h3>
+  {% for subkey, text in paragraph.text.items %}<div>{{ paragraph.number }}.{{ subkey }}. {{ text|clause }}</div>{% endfor %}
+  {% endfor %}
+
+  <h3>{{ last }}. ТОМОНЛАРНИНГ ЮРИДИК МАНЗИЛИ ВА РЕКВИЗИТЛАРИ.</h3>
+  {% include "contracts/_parties.html" with code=qr %}
+</article>

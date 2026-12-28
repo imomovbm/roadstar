@@ -1,9 +1,0 @@
-<script>
-  // A second click must not create a second contract.
-  (function () {
-    const form = document.querySelector('#item-container').closest('form');
-    const button = form.querySelector('button[type="submit"]');
-    form.addEventListener('submit', () => { button.disabled = true; });
-    window.addEventListener('pageshow', () => { button.disabled = false; });
-  })();
-</script>

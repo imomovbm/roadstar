@@ -1,200 +1,79 @@
 {% extends "users/layout.html" %}
-{% load static %}
+{% load ui %}
+{% block title %}Shartnomalar{% endblock %}
+{% block heading %}Shartnomalar{% endblock %}
+{% block actions %}
+{% if page.paginator.count %}
+<a class="btn btn-quiet" href="{% querystring export='xlsx' page=None %}" data-download="Excel fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Excelga yuklash</a>
+{% endif %}
+<div class="dropdown">
+  <button type="button" class="btn btn-primary" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-plus-lg" aria-hidden="true"></i>Yangi shartnoma</button>
+  <ul class="dropdown-menu dropdown-menu-end">{% include "contracts/_new_contract_links.html" %}</ul>
+</div>
+{% endblock %}
 
-{% block main %}
-<main id="main" class="main">
+{% block content %}
+<nav class="seg mb-3" aria-label="Holati bo'yicha">
+  {% for key, label, count in tabs %}
+  <a href="{% querystring contract_status=key page=None %}" {% if key == status %}aria-current="true"{% endif %}>{{ label }} <small>{{ count|money }}</small></a>
+  {% endfor %}
+</nav>
 
-    <!-- ✅ ALERT MESSAGES GO HERE -->
-        {% if messages %}
-          {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}  bg-{{ message.tags }}  text-light border-0 alert-dismissible fade show" role="alert">
-              {{ message }}
-              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-          {% endfor %}
-        {% endif %}
-        {% if request.GET.date_range %}
-          <div class="alert alert-success  bg-success  text-light border-0 alert-dismissible fade show" role="alert">
-            {{ request.GET.date_range }} sanalar oralig‘idagi 
-            {% if request.GET.contract_status == 'closed' %}yopilgan{% elif request.GET.contract_status == 'open' %}yopilmagan{% else %}barcha{% endif %}
-             shartnomalar ko‘rsatilmoqda.
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
-          </div>
-        {% endif %}
-  <div class="pagetitle">
-    <h1>Shartnomalar</h1>
-    <nav>
-      <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{% url 'users:index' %}">Asosiy</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'contracts:index' %}">Shartnomalar</a></li>
-        <li class="breadcrumb-item active">Umumiy</li>
-      </ol>
-    </nav>
-  </div><!-- End Page Title -->
-  
-  <section class="section dashboard">
-    <div class="row">
-      <div class="col-xxl-8 col-md-10">
-        <div class="card info-card sales-card h-75">
-            <div class="filter">
-                <a class="icon" href="#" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></a>
-                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-                    <li class="dropdown-header text-start">
-                        <h6>Filtr</h6>
-                    </li>
-                    <li><a class="dropdown-item" href="#">Bugun</a></li>
-                    <li><a class="dropdown-item" href="#">Shu oy</a></li>
-                    <li><a class="dropdown-item" href="#">Shu yil</a></li>
-                </ul>
-            </div>
-    
-            <div class="card-body">
-                <h5 class="card-title">Sana <span>| </span></h5>
-    
-                <div class="d-flex align-items-center mb-3">
-                    <div class="card-icon rounded-circle d-flex align-items-center justify-content-center border border-primary me-3">
-                        <i class="bi bi-calendar-check"></i>
-                    </div>
-                    <form method="get" class="d-flex flex-wrap align-items-center gap-2">
-                        <div class="me-2">
-                            <input type="text" id="dateRange" name="date_range" value="{{ request.GET.date_range }}" class="form-control" placeholder="Sanani tanlang">
-                        </div>
-    
-                        <div class="d-flex flex-column">
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="contract_status" id="status_all" value="all" checked>
-                                <label class="form-check-label" for="status_all">
-                                    <span class="badge bg-primary"><i class="bi bi-star"></i> Umumiy</span>
-                                </label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="contract_status" id="status_closed" value="closed">
-                                <label class="form-check-label" for="status_closed">
-                                    <span class="badge bg-success"><i class="bi bi-check-circle"></i> Yopildi</span>
-                                </label>
-                            </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="contract_status" id="status_open" value="open">
-                                <label class="form-check-label" for="status_open">
-                                    <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-triangle"></i> Yopilmadi</span>
-                                </label>
-                            </div>
-                        </div>
-    
-                        <button type="submit" class="btn btn-primary ms-2">
-                            <i class="bi bi-search"> Filtrlash</i>
-                        </button>
-                        <a href={% url "contracts:index" %}>
-                        <button type="button" class="btn btn-outline-secondary ms-2">
-                          <i class="bi bi-trash"> Tozalash</i>
-                        </button>
-                        </a>
-                    </form>
-                </div>
-            </div>
-        </div>
+<form class="toolbar" method="get" data-autosubmit>
+  <input type="hidden" name="contract_status" value="{% if status != 'all' %}{{ status }}{% endif %}">
+  <div class="search">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input type="search" name="q" value="{{ query }}" placeholder="Raqam, mijoz, INN yoki telefon" aria-label="Shartnomalardan qidirish">
+  </div>
+  <div class="dates">
+    <input type="date" class="form-control" name="from" value="{{ start|date:'Y-m-d' }}" aria-label="Boshlanish sanasi">
+    <span class="muted">–</span>
+    <input type="date" class="form-control" name="to" value="{{ end|date:'Y-m-d' }}" aria-label="Tugash sanasi">
+  </div>
+  <div class="dropdown">
+    <button type="button" class="btn btn-quiet" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-calendar3" aria-hidden="true"></i>Davr</button>
+    <ul class="dropdown-menu">
+      {% for label, first, last in presets %}
+      <li><a class="dropdown-item" href="{% querystring from=first|date:'Y-m-d' to=last|date:'Y-m-d' date_range=None page=None %}" {% if first == start and last == end %}aria-current="true"{% endif %}>{{ label }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+  <noscript><button class="btn btn-primary">Ko'rsatish</button></noscript>
+  {% if is_filtered %}<a class="btn btn-link" href="{% url 'contracts:index' %}">Tozalash</a>{% endif %}
+</form>
+
+<div class="card">
+  {% if page.object_list %}
+  <table class="data">
+    <thead>
+      <tr><th>Raqami</th><th>Mijoz</th><th>INN</th><th>Telefon</th><th>Sana</th><th>Holati</th><th class="end">Summa, so'm</th></tr>
+    </thead>
+    <tbody>
+      {% for contract in page %}
+      <tr data-href="{% url 'contracts:detail' contract.pk %}">
+        <td>{% include "contracts/_plate.html" %}</td>
+        <td class="main-cell">{{ contract.get_client_name|default:"Mijoz ko'rsatilmagan" }}<small>{{ contract.manager|default:contract.author }}</small></td>
+        <td class="num" data-label="INN">{{ contract.get_tin_number|default_if_none:'' }}</td>
+        <td class="num nowrap hide-sm">{{ contract.get_phone_number|default_if_none:'' }}</td>
+        <td class="num nowrap" data-label="Sana">{{ contract.created_date|date:"d.m.Y" }}</td>
+        <td>{% include "contracts/_status.html" %}</td>
+        <td class="end num nowrap"><b>{{ contract.summ|money }}</b></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot><tr><td colspan="6">Jami {{ page.paginator.count|money }} ta shartnoma</td><td class="end num nowrap">{{ summ|money }}</td></tr></tfoot>
+  </table>
+  {% include "users/_pager.html" %}
+  {% elif is_filtered %}
+  <div class="empty"><i class="bi bi-search" aria-hidden="true"></i><h3>Mos shartnoma topilmadi</h3><p>Boshqa davr yoki so'z bilan qidirib ko'ring.</p><a class="btn btn-quiet" href="{% url 'contracts:index' %}">Barcha shartnomalar</a></div>
+  {% else %}
+  <div class="empty"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><h3>Hali shartnoma yo'q</h3><p>Birinchi shartnomani tuzish uchun mijoz turini tanlang.</p>
+    <div class="quick justify-content-center">
+      <a class="btn btn-primary" href="{% url 'contracts:create_contract_company' %}">Yuridik shaxs</a>
+      <a class="btn btn-quiet" href="{% url 'contracts:create_contract_yatt' %}">YATT</a>
+      <a class="btn btn-quiet" href="{% url 'contracts:create_contract_person' %}">Jismoniy shaxs</a>
     </div>
-    <div class="col-xxl-4 col-xl-12">
-            <div class="card info-card revenue-card">
-                <div class="card-body">
-                  <h5 class="card-title">Yuklash <span>| (ishlab chiqilmoqda)</span></h5>
-                      <div class="d-flex align-items-center gap-3">
-                            <div class="card-icon rounded-circle d-flex align-items-center justify-content-center border border-success">
-                              <i class="bi bi-download"></i>
-                            </div>
-                            <form method="get" class="d-flex flex-wrap align-items-center gap-2">
-                              <button type="button" class="btn btn-success ms-2">
-                                <i class="bi bi-search"> Yuklab olish</i>
-                              </button>
-                            </form>
-                      </div>
-                </div>
-            </div>
-      </div>
-    </div>
-  </section>
-            <section class="section">
-              <div class="row">
-                <div class="col-lg-12">
-          
-                 
-                  
-                  <div class="card">
-                    <div class="card-body">
-                      <h5 class="card-title d-flex gap-3">Shartnomalar quyidagi tashkilot bilan tuzuilgan:             
-                        <span class="badge bg-primary" style="color:white;">
-                            {% if profile %}
-                              {{ profile.department.department_name }}
-                            {% endif %}
-                        </span>
-                      </h5>
-
-            <table class="table table-bordered table-striped table-hover datatable">
-              <thead>
-                <tr>
-                  <th scope="col">№ </th>
-                  <th scope="col">Muallif</th>
-                  <th scope="col">Sotuvchi</th>
-                  <th scope="col">Sotib oluvchi</th>
-                  <th scope="col">Summa</th>
-                  <th scope="col">INN</th>
-                  <th scope="col">Telefon</th>
-                  <th scope="col">Yaratilgan vaqt</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">#</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for contract in contracts %}
-                <tr>
-                  <th scope="row">{{ contract.code }}</th>
-                  <td><span class="badge rounded-pill bg-success">{{ contract.author }}</span></td>
-                  <td>
-                    {{ contract.partner.department_name }}
-                  </td>
-                  <td>
-                    {{ contract.get_client_name }}
-                  </td>
-                  <td>{{ contract.summ }}</td>
-                  <td>
-                    {{ contract.get_tin_number }}
-                  </td>
-                  <td>
-                    {{ contract.get_phone_number }}
-                  </td>
-                  <td>{{ contract.created_date|date:"Y-m-d" }}</td>
-                  {% if contract.done_deal and contract.canceled %}
-                  <td><span class="badge rounded-pill bg-danger">Bekor qilingan</span></td>
-                  {% elif contract.done_deal %}
-                  <td><span class="badge rounded-pill bg-success">Yopildi</span></td>
-                  {% else %}                  
-                  <td><span class="badge rounded-pill bg-warning">Yopilmadi</span></td>
-                  {% endif %}
-                  <td><a href="{% url 'contracts:detail' contract.pk %}">Batafsil</a></td>
-                </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-            <!-- End Table with stripped rows -->
-
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-</main><!-- End #main -->
-<script src="{% static 'assets/js/flatpickr.js' %}"></script>
-<script>
-  flatpickr("#dateRange", {
-    mode: "range",
-    dateFormat: "Y-m-d"
-    // Removed onClose to disable auto-submit
-  });
-</script>
-
-
-{% endblock main %}
-
-
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

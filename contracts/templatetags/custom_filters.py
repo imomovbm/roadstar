@@ -1,7 +1,8 @@
 # contracts/templatetags/custom_filters.py
 
 from django import template
-from contracts.utils import get_default_paragraph_text, num_to_uz_cyrillic_text
+from django.utils.safestring import mark_safe
+from contracts.utils import get_default_paragraph_text, num_to_uz_cyrillic_text, simplify_html
 import re
 
 register = template.Library()
@@ -64,3 +65,9 @@ def br2nl(value):
         return ''
     # Replace different forms of <br> tags with \n
     return re.sub(r'(<br\s*/?>)', '\n', value, flags=re.IGNORECASE)
+
+
+@register.filter
+def clause(value):
+    """Contract text for the page: only bold and line breaks survive, like in the PDF."""
+    return mark_safe(simplify_html(value))

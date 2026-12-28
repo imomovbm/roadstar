@@ -1,0 +1,16 @@
+{# Tabs and search above a client list. Parameters: placeholder, list_url #}
+{% load ui %}
+<nav class="seg mb-3" aria-label="Tekshirilganligi bo'yicha">
+  {% for key, label, count in tabs %}
+  <a href="{% querystring verified_status=key page=None %}" {% if key == verified_status %}aria-current="true"{% endif %}>{{ label }} <small>{{ count|money }}</small></a>
+  {% endfor %}
+</nav>
+<form class="toolbar" method="get" data-autosubmit>
+  {% if verified_status != 'all' %}<input type="hidden" name="verified_status" value="{{ verified_status }}">{% endif %}
+  <div class="search">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input type="search" name="q" value="{{ query }}" placeholder="{{ placeholder }}" aria-label="Mijozlardan qidirish">
+  </div>
+  <noscript><button class="btn btn-primary">Qidirish</button></noscript>
+  {% if query %}<a class="btn btn-link" href="{% url list_url %}">Tozalash</a>{% endif %}
+</form>

@@ -42,8 +42,28 @@ class ContractNew(models.Model):
         null=True, blank=True, related_name='contracts_as_person'
     )
 
+    # One contract is in exactly one of these states. The lists, the counters
+    # and the badge all use them, so the numbers always agree.
+    CANCELED, CLOSED, OPEN = 'canceled', 'closed', 'open'
+    STATUS_FILTERS = {
+        OPEN: models.Q(done_deal=False, canceled=False),
+        CLOSED: models.Q(done_deal=True, canceled=False),
+        CANCELED: models.Q(canceled=True),
+    }
+    STATUS_LABELS = {OPEN: 'Ochiq', CLOSED: 'Yopilgan', CANCELED: 'Bekor qilingan'}
+
     def __str__(self):
         return f"{self.code} raqamli yangi shartnoma"
+
+    @property
+    def status(self):
+        if self.canceled:
+            return self.CANCELED
+        return self.CLOSED if self.done_deal else self.OPEN
+
+    @property
+    def status_label(self):
+        return self.STATUS_LABELS[self.status]
 
     def save(self, *args, **kwargs):
         if self.is_public and not self.public_token:

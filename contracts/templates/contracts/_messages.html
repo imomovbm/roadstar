@@ -1,6 +1,8 @@
-{% for message in messages %}
-<div class="alert alert-{{ message.tags }} bg-{{ message.tags }} text-light border-0 alert-dismissible fade show" role="alert">
-    {{ message }}
-    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+{# Errors and warnings stay until closed. Success messages are toasts, see users/_overlays.html. #}
+{% for message in messages %}{% if message.level >= 30 %}
+<div class="alert alert-{{ message.level_tag }}" role="alert" data-message="{{ message.level_tag }}">
+  <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+  <div>{{ message }}</div>
+  <button type="button" class="btn-close" aria-label="Yopish"></button>
 </div>
-{% endfor %}
+{% endif %}{% endfor %}

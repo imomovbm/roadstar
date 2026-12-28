@@ -1,169 +1,44 @@
-  <!-- ======= Sidebar ======= -->
-  <aside id="sidebar" class="sidebar">
+{% load ui %}
+{% with app=request.resolver_match.app_name page=request.resolver_match.url_name %}
+<nav class="sidebar" id="sidebar" aria-label="Asosiy menyu">
+  <a class="brand" href="{% url 'users:index' %}"><img src="{% asset 'roadstar/img/logo.svg' %}" alt="">Roadstar</a>
 
-    <ul class="sidebar-nav" id="sidebar-nav">
-
-      <li class="nav-item">
-        <a class="nav-link {% if request.resolver_match.app_name == 'users' and request.resolver_match.url_name == 'index' %}active{% else %}collapsed{% endif %}" href="{% url 'users:index' %}">
-          <i class="bi bi-grid"></i>
-          <span>Bosh sahifa</span>
-        </a>
-      </li><!-- End Dashboard Nav -->
-
-      <li class="nav-item">
-        <a class="nav-link {% if request.resolver_match.app_name == 'contracts'%}active{% else %}collapsed{% endif %}" data-bs-target="#components-nav" data-bs-toggle="collapse" href="#">
-          <i class="bi bi-menu-button-wide text-danger"></i><span>Shartnomalar</span><i class="bi bi-chevron-down ms-auto"></i>
-        </a>
-        <ul id="components-nav" class="nav-content {% if not request.resolver_match.app_name == 'contracts' %}collapse{% endif %}" data-bs-parent="#sidebar-nav">
-          <li class="nav-item">
-            <a class="nav-link {% if request.resolver_match.app_name == 'contracts' and request.resolver_match.url_name == 'index' %}active{% endif %}" href="{% url 'contracts:index' %}">
-              <i class="bi bi-circle"></i><span>Barcha shartnomalar</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link {% if request.resolver_match.app_name == 'contracts' and request.resolver_match.url_name == 'create_contract_company' %}active{% endif %}" href="{% url 'contracts:create_contract_company' %}">
-              <i class="bi bi-circle"></i><span>Shartnoma tuzish (Yuridik shaxs)</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link {% if request.resolver_match.app_name == 'contracts' and request.resolver_match.url_name == 'create_contract_yatt' %}active{% endif %}" href="{% url 'contracts:create_contract_yatt' %}">
-              <i class="bi bi-circle"></i><span>Shartnoma tuzish (YATT)</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link {% if request.resolver_match.app_name == 'contracts' and request.resolver_match.url_name == 'create_contract_person' %}active{% endif %}" href="{% url 'contracts:create_contract_person' %}">
-              <i class="bi bi-circle"></i><span>Shartnoma tuzish (Jismoniy shaxs)</span>
-            </a>
-          </li>
-        </ul>
-      </li><!-- End Components Nav -->
-
-    <!-- Shaxslar -->
-      <li class="nav-item">
-    <a class="nav-link {% if request.resolver_match.url_name == 'client_company' or request.resolver_match.url_name == 'create_client_company' or request.resolver_match.url_name == 'create_client_yatt' %}active{% else %}collapsed{% endif %}"
-   data-bs-target="#shaxs-nav" data-bs-toggle="collapse" href="#">
-         <i class="bi bi-people text-warning"></i><span>Yuridik shaxslar</span><i class="bi bi-chevron-down ms-auto"></i>
-        </a>
-        <ul id="shaxs-nav" class="nav-content {% if request.resolver_match.url_name == 'client_company' or request.resolver_match.url_name == 'create_client_company' or request.resolver_match.url_name == 'create_client_yatt' %}active{% else %}collapse{% endif %}" data-bs-parent="#sidebar-nav">
-          <li class="nav-item">
-            <a class="nav-link {% if request.resolver_match.url_name == 'client_company'%}active{% else %}collapsed{% endif %}" href="{% url 'users:client_company' %}">
-              <i class="bi bi-circle"></i><span>Yuridik shaxslar</span>
-            </a>
-          </li>
-          <li>
-            <a class="nav-link {% if request.resolver_match.url_name == 'create_client_company' %}active{% else %}collapsed{% endif %}" href="{% url 'users:create_client_company' %}">
-              <i class="bi bi-circle"></i><span>Yuridik shaxs qo'shish</span>
-            </a>
-          </li>
-          <li>
-            <a class="nav-link {% if request.resolver_match.url_name == 'create_client_yatt' %}active{% else %}collapsed{% endif %}" href="{% url 'users:create_client_yatt' %}">
-              <i class="bi bi-circle"></i><span>YATT qo'shish</span>
-            </a>
-          </li>
-        </ul>
-      </li><!-- End Yuridik Nav -->
-
-      <!-- Jismoniy Nav -->
-      <li class="nav-item">
-        <a class="nav-link {% if request.resolver_match.url_name == 'client_person' or request.resolver_match.url_name == 'create_client_person' %}active{% else %}collapsed{% endif %}"
-          data-bs-target="#forms-nav" data-bs-toggle="collapse" href="#">
-          <i class="bi bi-person text-success"></i><span>Jismoniy shaxslar</span><i class="bi bi-chevron-down ms-auto"></i>
-        </a>
-        <ul id="forms-nav"
-            class="nav-content {% if request.resolver_match.url_name == 'client_person' or request.resolver_match.url_name == 'create_client_person' %}active{% else %}collapse{% endif %}"
-            data-bs-parent="#sidebar-nav">
-          <li class="nav-item">
-            <a class="nav-link {% if request.resolver_match.url_name == 'client_person' %}active{% else %}collapsed{% endif %}"
-              href="{% url 'users:client_person' %}">
-              <i class="bi bi-circle"></i><span>Jismoniy shaxslar</span>
-            </a>
-          </li>
-          <li>
-            <a class="nav-link {% if request.resolver_match.url_name == 'create_client_person' %}active{% else %}collapsed{% endif %}"
-              href="{% url 'users:create_client_person' %}">
-              <i class="bi bi-circle"></i><span>Jismoniy shaxs qo'shish</span>
-            </a>
-          </li>
-        </ul>
-      </li><!-- End Jismoniy Nav -->
-
-
-      
-      <!-- Tashkilot Nav -->
-      <li class="nav-item">
-        <a class="nav-link {% if request.resolver_match.url_name == 'departments' or request.resolver_match.url_name == 'create_department' %}active{% else %}collapsed{% endif %}"
-          data-bs-target="#tashkilot-nav" data-bs-toggle="collapse" href="#">
-          <i class="bi bi-building"></i><span>Tashkilotlar</span><i class="bi bi-chevron-down ms-auto"></i>
-        </a>
-        <ul id="tashkilot-nav"
-            class="nav-content {% if request.resolver_match.url_name == 'departments' or request.resolver_match.url_name == 'create_department' %}active{% else %}collapse{% endif %}"
-            data-bs-parent="#sidebar-nav">
-          <li>
-            <a class="nav-link {% if request.resolver_match.url_name == 'departments' %}active{% else %}collapsed{% endif %}"
-              href="{% url 'users:departments' %}">
-              <i class="bi bi-circle"></i><span>Tashkilotlar ro'yxati</span>
-            </a>
-          </li>
-          <li>
-            <a class="nav-link {% if request.resolver_match.url_name == 'create_department' %}active{% else %}collapsed{% endif %}"
-              href="{% url 'users:create_department' %}">
-              <i class="bi bi-circle"></i><span>Yangi tashkilot qo'shish</span>
-            </a>
-          </li>
-        </ul>
-      </li><!-- End Tashkilot Nav -->
-
-
-            
-      <!-- Mahsulotlar Nav -->
-      <li class="nav-item">
-        <a class="nav-link {% if request.resolver_match.app_name == 'products'%}active{% else %}collapsed{% endif %}"
-          data-bs-target="#product-nav" data-bs-toggle="collapse" href="#">
-          <i class="bi bi-bag-check"></i><span>Mahsulotlar</span><i class="bi bi-chevron-down ms-auto"></i>
-        </a>
-        <ul id="product-nav"
-            class="nav-content {% if request.resolver_match.app_name == 'products'%}active{% else %}collapse{% endif %}"
-            data-bs-parent="#sidebar-nav">
-          <li>
-            <a class="nav-link {% if request.resolver_match.app_name == 'products' and request.resolver_match.url_name == 'index' %}active{% else %}collapsed{% endif %}"
-              href="{% url 'products:index' %}">
-              <i class="bi bi-circle"></i><span>Mahsulotlar ro'yxati</span>
-            </a>
-          </li>
-          <li>
-            <a class="nav-link {% if request.resolver_match.app_name == 'products' and request.resolver_match.url_name == 'create' %}active{% else %}collapsed{% endif %}"
-              href="{% url 'products:create' %}">
-              <i class="bi bi-circle"></i><span>Yangi mahsulot qo'shish</span>
-            </a>
-          </li>
-        </ul>
-      </li><!-- End Mahsulotlar Nav -->
-
-
-      <li class="nav-heading">Sahifalar</li>
-
-      <li class="nav-item">
-        <a class="nav-link {% if request.resolver_match.app_name == 'sms_gate' %}active{% else %}collapsed{% endif %}" href="{% url 'sms_gate:index' %}">
-          <i class="bi bi-envelope-open text-primary"></i>
-          <span>SMS yuborish</span>
-        </a>
-      </li><!-- End Profile Page Nav -->
-      
-      <li class="nav-item">
-        <a class="nav-link  {% if request.resolver_match.app_name == 'users'%}active{% else %}collapsed{% endif %}" href="{% url 'users:user_profile' %}">
-          <i class="bi bi-person text-info"></i>
-          <span>Shaxsiy kabinet</span>
-        </a>
-      </li><!-- End Profile Page Nav -->
-
-
-      <li class="nav-item">
-        <a class="nav-link collapsed" href="{% url 'users:logout' %}">
-          <i class="bi bi-box-arrow-in-left text-danger"></i>
-          <span>Chiqish</span>
-        </a>
-      </li><!-- End Login Page Nav -->
-
+  <div class="sidebar-new dropdown">
+    <button type="button" class="btn btn-lane" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-plus-lg" aria-hidden="true"></i>Yangi shartnoma</button>
+    <ul class="dropdown-menu w-100">
+      {% include "contracts/_new_contract_links.html" %}
     </ul>
+  </div>
 
-  </aside><!-- End Sidebar-->
+  <ul class="nav-list">
+    <li><a class="nav-item-link" href="{% url 'users:index' %}" {% if app == 'users' and page == 'index' %}aria-current="page"{% endif %}><i class="bi bi-speedometer2" aria-hidden="true"></i>Bosh sahifa</a></li>
+    <li><a class="nav-item-link" href="{% url 'contracts:index' %}" {% if app == 'contracts' %}aria-current="page"{% endif %}><i class="bi bi-file-earmark-text" aria-hidden="true"></i>Shartnomalar</a></li>
+    <li><a class="nav-item-link" href="{% url 'sms_gate:index' %}" {% if app == 'sms_gate' %}aria-current="page"{% endif %}><i class="bi bi-chat-text" aria-hidden="true"></i>SMS yuborish</a></li>
+  </ul>
+
+  <div class="nav-title">Mijozlar</div>
+  <ul class="nav-list">
+    <li><a class="nav-item-link" href="{% url 'users:client_company' %}" {% if page == 'client_company' or page == 'create_client_company' or page == 'edit_client_company' or page == 'create_client_yatt' %}aria-current="page"{% endif %}><i class="bi bi-building" aria-hidden="true"></i>Yuridik shaxs va YATT</a></li>
+    <li><a class="nav-item-link" href="{% url 'users:client_person' %}" {% if page == 'client_person' or page == 'create_client_person' or page == 'edit_client_person' %}aria-current="page"{% endif %}><i class="bi bi-person" aria-hidden="true"></i>Jismoniy shaxslar</a></li>
+  </ul>
+
+  <div class="nav-title">Ma'lumotlar</div>
+  <ul class="nav-list">
+    <li><a class="nav-item-link" href="{% url 'products:index' %}" {% if app == 'products' %}aria-current="page"{% endif %}><i class="bi bi-box-seam" aria-hidden="true"></i>Mahsulotlar</a></li>
+    <li><a class="nav-item-link" href="{% url 'users:departments' %}" {% if page == 'departments' or page == 'create_department' or page == 'edit_department' %}aria-current="page"{% endif %}><i class="bi bi-buildings" aria-hidden="true"></i>Tashkilotlar</a></li>
+    {% if request.user.is_superuser %}
+    <li><a class="nav-item-link" href="{% url 'users:create_user' %}" {% if page == 'create_user' %}aria-current="page"{% endif %}><i class="bi bi-person-plus" aria-hidden="true"></i>Yangi foydalanuvchi</a></li>
+    {% endif %}
+    {% if request.user.is_staff %}
+    <li><a class="nav-item-link" href="{% url 'admin:index' %}"><i class="bi bi-gear" aria-hidden="true"></i>Admin panel</a></li>
+    {% endif %}
+  </ul>
+
+  <div class="sidebar-foot">
+    <a class="org-switch" href="{% url 'users:choose_department' %}">
+      <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+      <span><small>Tashkilot</small>{{ profile.department.department_name|default:"Tanlanmagan" }}</span>
+    </a>
+  </div>
+</nav>
+{% endwith %}

@@ -1,0 +1,62 @@
+"""Small helpers shared by every page template."""
+import hashlib
+from functools import lru_cache
+
+from django import template
+from django.conf import settings
+from django.contrib.staticfiles import finders
+from django.templatetags.static import static
+
+register = template.Library()
+
+NBSP = '\u00a0'
+
+
+def _content_hash(path):
+    found = finders.find(path)
+    if not found:
+        return ''
+    with open(found, 'rb') as file:
+        return hashlib.md5(file.read(), usedforsecurity=False).hexdigest()[:10]
+
+
+_cached_hash = lru_cache(maxsize=None)(_content_hash)
+
+
+@register.simple_tag
+def asset(path):
+    """Static URL that changes when the file changes, so browsers never show an old one."""
+    version = _content_hash(path) if settings.DEBUG else _cached_hash(path)
+    return f"{static(path)}?v={version}" if version else static(path)
+
+
+@register.filter
+def money(value):
+    """1234567 -> '1 234 567' (non-breaking spaces)."""
+    try:
+        return f"{int(value or 0):,}".replace(',', NBSP)
+    except (TypeError, ValueError):
+        return value
+
+
+@register.filter
+def short_money(value):
+    """1234567890 -> '1,2 mlrd'. The exact amount belongs in the title attribute."""
+    try:
+        number = int(value or 0)
+    except (TypeError, ValueError):
+        return value
+    for size, name in ((10 ** 12, 'trln'), (10 ** 9, 'mlrd'), (10 ** 6, 'mln')):
+        if abs(number) >= size:
+            text = f"{number / size:.1f}".removesuffix('.0').replace('.', ',')
+            return f"{text}{NBSP}{name}"
+    return money(number)
+
+
+@register.filter
+def initials(user):
+    """Two letters for the avatar: 'Bekzod Imomov' -> 'BI', 'operator' -> 'OP'."""
+    first, last = getattr(user, 'first_name', ''), getattr(user, 'last_name', '')
+    if first and last:
+        return (first[0] + last[0]).upper()
+    return (first or getattr(user, 'username', '') or '?')[:2].upper()
