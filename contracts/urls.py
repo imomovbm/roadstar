@@ -42,7 +42,7 @@ urlpatterns = [
     path("pdf/<uuid:token>/agreement/<int:num>/", login_required(views.agreement_pdf_view), name="agreement_pdf"),   
     path("public-pdf/<uuid:token>/agreement/<int:num>/", views.public_agreement_pdf_view, name="public_agreement_pdf_view"),
     
-    path("canceled-pdf/<uuid:token>/", login_required(views.contract_canceled_pdf_view), name="canceled_pdf"),
+    path("canceled-pdf/<uuid:token>/", views.contract_canceled_pdf_view, name="canceled_pdf"),
 ]
 
 

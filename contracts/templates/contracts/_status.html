@@ -1,0 +1,1 @@
+<span class="state state-{{ contract.status }}"><i class="bi bi-{% if contract.canceled %}x-circle-fill{% elif contract.done_deal %}check-circle-fill{% else %}clock-fill{% endif %}" aria-hidden="true"></i>{{ contract.status_label }}</span>

@@ -11,15 +11,15 @@
   if (!form) return;
 
   const KINDS = {
-    company: { number: ['tin_number'], complete: /^\d{9}$/, ask: "Iltimos, INN kiriting.",
+    company: { number: ['tin_number'], complete: /^\d{9}$/, ask: "Avval INN kiriting.",
       local: 'check-company/?tin=', keepLocked: ['client_name', 'address', 'head_of_company'] },
-    yatt: { number: ['pinfl_number'], complete: /^\d{14}$/, ask: "Iltimos, JSHSHIR kiriting.",
+    yatt: { number: ['pinfl_number'], complete: /^\d{14}$/, ask: "Avval JSHSHIR kiriting.",
       passport: 'passport_series', local: 'check-company/?pinfl=',
       keepLocked: ['client_name', 'address', 'head_of_company', 'tin_number'] },
-    person: { number: ['pinfl_number', 'pinfl'], complete: /^\d{14}$/, ask: "Iltimos, JSHSHIR kiriting.",
+    person: { number: ['pinfl_number', 'pinfl'], complete: /^\d{14}$/, ask: "Avval JSHSHIR kiriting.",
       passport: 'passport_number', local: 'check-person/?pinfl=',
       keepLocked: ['client_name', 'head_of_company', 'tin_number'] },
-    department: { number: ['tin_number'], complete: /^\d{9}$/, ask: "Iltimos, INN kiriting." },
+    department: { number: ['tin_number'], complete: /^\d{9}$/, ask: "Avval INN kiriting." },
   };
   const PASSPORT = /^[A-Za-z]{2}\d{7}$/;
 
@@ -111,7 +111,7 @@
   function showEditButton() {
     if (!editButton) return;
     editButton.disabled = !unlockable.length;
-    editButton.textContent = unlockable.some((el) => !el.readOnly) ? "Qayta qulflash" : "Tahrirlash";
+    editButton.textContent = unlockable.some((el) => !el.readOnly) ? "Maydonlarni qulflash" : "Qo'lda o'zgartirish";
   }
 
   // Another client's address or bank account must never stay on the form.
@@ -157,14 +157,14 @@
     if (data.need_passport) {
       if (automatic) return null;
       passportInput.focus();
-      notify(`${isSavedRecord ? '' : "Bazamizda bunday mijoz yo'q. "}soliq.uz dan qidirish uchun pasport seriya va raqamini kiriting (AA1234567).`, 'info');
+      notify(`${isSavedRecord ? '' : "Tizimda bunday mijoz yo'q. "}soliq.uz dan qidirish uchun pasport seriya va raqamini kiriting (AA1234567).`, 'info');
       return null;
     }
     if (status === 404 && kind === 'person') {
       if (automatic) return null;
       throw new Error("Bu shaxs topilmadi. Ma'lumotlarni qo'lda kiriting.");
     }
-    if (!ok) throw new Error(data.error || "Ma'lumot topilmadi!");
+    if (!ok) throw new Error(data.error || "Ma'lumot topilmadi.");
     // Never mix a typed or saved bank account with another one from Didox.
     const hasBank = ['account_number', 'mfo'].some((name) => input(name) && input(name).value.trim());
     if (hasBank) ['account_number', 'mfo', 'bank_address'].forEach((name) => delete data[name]);
@@ -211,8 +211,8 @@
         setVerified(Boolean(saved.verified));
         if (isContract) lockFilled(config.keepLocked);
         notify(isContract
-          ? `Mijoz bazamizda topildi: ${saved.client_name || ''}.${whatIsLeft()}`
-          : `Bu mijoz bazamizda bor: ${saved.client_name || ''}. Saqlasangiz, ma'lumotlari yangilanadi.${whatIsLeft()}`,
+          ? `Mijoz tizimda topildi: ${saved.client_name || ''}.${whatIsLeft()}`
+          : `Bu mijoz tizimda bor: ${saved.client_name || ''}. Saqlasangiz, ma'lumotlari yangilanadi.${whatIsLeft()}`,
         'success');
         return;
       }
@@ -231,7 +231,7 @@
       // A browser's own error text ("Failed to fetch") means nothing to the operator.
       const ours = error.constructor === Error;
       if (!ours) console.error(error);
-      notify(ours ? error.message : "Ma'lumot olishda xatolik yuz berdi.", 'danger');
+      notify(ours ? error.message : "Ma'lumot olib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.", 'danger');
     } finally {
       running = false;
       if (fetchButton) fetchButton.disabled = false;

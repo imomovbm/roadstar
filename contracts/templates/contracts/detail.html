@@ -1,556 +1,158 @@
 {% extends "users/layout.html" %}
+{% load ui %}
+{% block title %}Shartnoma {{ contract.code }}{% endblock %}
+{% block page_head %}
+<ol class="crumbs" aria-label="Sahifa yo'li">
+  <li><a href="{% url 'users:index' %}">Bosh sahifa</a></li>
+  <li><a href="{% url 'contracts:index' %}">Shartnomalar</a></li>
+  <li aria-current="page">{{ contract.code }}</li>
+</ol>
+{% endblock %}
+{% block content %}
+<div class="contract-head">
+  <span class="plate plate-lg" aria-hidden="true"><i>№</i><b>{{ contract.code }}</b></span>
+  <div>
+    <h1>{% client_kind contract.get_client %}<span class="visually-hidden">Shartnoma {{ contract.code }}: </span>{% if contract.client_person %}<a class="text-reset text-decoration-none" href="{% url 'users:edit_client_person' contract.client_person_id %}">{{ contract.get_client_name }}</a>{% elif contract.client_company %}<a class="text-reset text-decoration-none" href="{% url 'users:edit_client_company' contract.client_company_id %}">{{ contract.get_client_name }}</a>{% else %}Mijoz ko'rsatilmagan{% endif %}</h1>
+    {% include "contracts/_status.html" %}
+  </div>
+  <div class="sum num">{{ contract.summ|money }}<small>so'm, QQS bilan</small></div>
+</div>
 
-{% load static %}
-{% load custom_filters %}
-{% block main %}
-<main id="main" class="main">
-    <!-- ✅ ALERT MESSAGES GO HERE -->
-    {% if messages %}
-    {% for message in messages %}
-    <div class="alert alert-{{ message.tags }}  bg-{{ message.tags }}  text-light border-0 alert-dismissible fade show"
-        role="alert">
-        {{ message }}
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-    {% endfor %}
-    {% endif %}
-    <div class="pagetitle">
-        <h1>Shartnoma {{ contract.code }}</h1>
-        <nav>
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{% url 'users:index' %}">Asosiy</a></li>
-                <li class="breadcrumb-item"><a href="{% url 'contracts:index' %}">Shartnomalar</a></li>
-                <li class="breadcrumb-item active">{{ contract.code }}</li>
-            </ol>
-        </nav>
-    </div><!-- End Page Title -->
+<ol class="road" aria-label="Shartnoma bosqichlari">
+  <li class="is-done"><b>Tuzildi</b>{{ contract.created_date|date:"d.m.Y" }}{% if contract.author %}, {{ contract.author.get_full_name|default:contract.author.username }}{% endif %}</li>
+  <li class="{% if contract.is_public %}is-done{% endif %}"><b>QR kod</b>{% if contract.is_public %}PDF va havola tayyor{% else %}Hali yaratilmagan{% endif %}</li>
+  <li class="{% if messages_failed %}is-bad{% elif messages_sent %}is-done{% endif %}"><b>Mijozga xabar</b>{% if messages_failed %}Yuborilmadi{% elif messages_sent %}Yuborildi{% elif notifications %}Navbatda{% else %}Xabar yo'q{% endif %}</li>
+  <li class="{% if contract.canceled %}is-bad{% elif contract.done_deal %}is-done{% endif %}"><b>{% if contract.canceled %}Bekor qilindi{% elif contract.done_deal %}Yopildi{% else %}Yopish{% endif %}</b>{% if contract.canceled or contract.done_deal %}{{ contract.updated_at|date:"d.m.Y" }}{% else %}Imzo kutilmoqda{% endif %}</li>
+  {% include "contracts/_truck.html" only %}
+</ol>
 
-    <section class="section dashboard">
+<div class="with-aside">
+  {% include "contracts/_paper.html" %}
 
-        <div class="row">
-            {% if contract.agreement.all %}
-            <!-- additional agreement Card -->
-            <div class="col-lg-12">
-                <div class="card info-card sales-card">
-                    <div class="card-body">
-                        <h5 class="card-title">Ushbu shartnomaning <span>| qo'shimcha kelishuvlari </span></h5>
-
-                        <div class="d-flex align-items-center justify-content-between">
-                            <div class="d-flex flex-row flex-wrap gap-3 ps-3">
-                                {% for ag in contract.agreement.all %}
-                                <a href={% url "contracts:additional" contract.pk ag.pk %}>
-                                    <div class="card-header">
-                                        <b>Qo'shimcha kelishuv #{{ ag.code }}</b> ({{ ag.created_date }})
-                                    </div>
-                                </a>
-                                {% endfor %}
-                            </div>
-                        </div>
-
-
-                    </div>
-                </div>
-            </div>
-        </div><!-- End additional agreement Card -->
+  <div class="aside contract-aside">
+    <div class="card"><div class="card-body action-list">
+      {% if contract.is_public and contract.public_token %}
+        {% if contract.canceled %}
+        <a class="btn btn-bad" href="{% url 'contracts:canceled_pdf' contract.public_token %}" data-download="PDF tayyorlanmoqda…"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>Bekor qilish bayonnomasi, PDF</a>
+        {% else %}
+        <a class="btn btn-bad" href="{% url 'contracts:pdf' contract.public_token %}" data-download="PDF tayyorlanmoqda…"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>PDF yuklash</a>
+        <a class="btn btn-primary" href="{% url 'contracts:docx' contract.public_token %}" data-download="Word fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-word" aria-hidden="true"></i>Word yuklash</a>
+        <button type="button" class="btn btn-quiet" data-copy="{{ request.scheme }}://{{ request.get_host }}{% url 'contracts:public_contract_pdf' contract.public_token %}"><i class="bi bi-link-45deg" aria-hidden="true"></i>Havolani nusxalash</button>
         {% endif %}
+      {% else %}
+        <form action="{% url 'contracts:public_contract' contract.pk %}" method="get">
+          <button type="submit" class="btn btn-primary btn-block"><i class="bi bi-qr-code" aria-hidden="true"></i>QR kod yaratish</button>
+        </form>
+        <p class="form-text m-0">PDF, Word va mijoz uchun havola QR kod yaratilgandan keyin ochiladi.</p>
+      {% endif %}
+      <button type="button" class="btn btn-quiet" onclick="print()"><i class="bi bi-printer" aria-hidden="true"></i>Chop etish</button>
 
-        <!-- Sales Card -->
-        <div class="col-lg-12">
-            <div class="card info-card sales-card">
-                <div class="card-body">
-                    <h5 class="card-title">Shartnoma <span>| batafsil ma'lumotlari </span></h5>
+      {% if contract.status == 'open' %}
+      <hr>
+      <p class="group-label">O'zgartirish</p>
+      <a class="btn btn-primary" href="{% if contract.client_person %}{% url 'contracts:edit_contract_person' contract.pk %}{% else %}{% url 'contracts:edit_contract_company' contract.pk %}{% endif %}"><i class="bi bi-pencil-square" aria-hidden="true"></i>Mijoz va mahsulotlar</a>
+      <a class="btn btn-edit" href="{% url 'contracts:context' contract.pk %}"><i class="bi bi-list-check" aria-hidden="true"></i>Shartnoma matni</a>
+      <hr>
+      <button type="button" class="btn btn-grey" data-bs-toggle="modal" data-bs-target="#additional"><i class="bi bi-plus-lg" aria-hidden="true"></i>Qo'shimcha kelishuv tuzish</button>
+      <form action="{% url 'contracts:close' contract.pk %}" method="post" data-confirm="Yopilgan shartnomani o'zgartirib ham, o'chirib ham bo'lmaydi. Mijozga email yuboriladi." data-confirm-title="{{ contract.code }}-shartnoma imzolandimi?" data-confirm-button="Shartnomani yopish" data-confirm-tone="good">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-good btn-block"><i class="bi bi-check2-all" aria-hidden="true"></i>Shartnomani yopish</button>
+      </form>
+      {% endif %}
+      <hr>
+      <a class="btn btn-quiet" href="{% if client_kind == 'person' %}{% url 'contracts:create_contract_person' %}{% elif client_kind == 'yatt' %}{% url 'contracts:create_contract_yatt' %}{% else %}{% url 'contracts:create_contract_company' %}{% endif %}?copy={{ contract.pk }}"><i class="bi bi-copy" aria-hidden="true"></i>Shartnomadan nusxa olish</a>
+      {% if contract.status == 'open' %}
+      <form action="{% url 'contracts:delete' contract.pk %}" method="post" data-confirm="Shartnoma ro'yxatdan olib tashlanadi." data-confirm-title="{{ contract.code }}-shartnomani o'chirasizmi?" data-confirm-button="O'chirish" data-confirm-tone="danger">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-bad btn-block"><i class="bi bi-trash" aria-hidden="true"></i>Shartnomani o'chirish</button>
+      </form>
+      {% elif contract.status == 'closed' %}
+      <form action="{% url 'contracts:cancel' contract.pk %}" method="post" data-confirm="Bekor qilingan shartnomani qayta ochib bo'lmaydi. Mijozga email yuboriladi." data-confirm-title="{{ contract.code }}-shartnomani bekor qilasizmi?" data-confirm-button="Shartnomani bekor qilish" data-confirm-tone="danger">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-bad btn-block"><i class="bi bi-x-circle" aria-hidden="true"></i>Shartnomani bekor qilish</button>
+      </form>
+      {% endif %}
+    </div></div>
 
-                    {% if contract.canceled %}
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div class="d-flex align-items-center mt-2">
-                            <div class="ps-3">
-                                <button type="button" class="btn btn-danger" disabled> <i class="bi bi-info"></i>  Shartnoma bekor qilingan </button>
-                            </div>
-                        </div>
-
-                        <div class="d-flex align-items-center mt-2">
-                            <div class="ps-3">
-                                <a href="{% url 'contracts:index' %}">
-                                    <button type="button" class="btn btn-warning"> <i class="bi bi-arrow-left-circle"></i>  Ortga </button></a>
-                            </div>
-                        </div>
-                    </div>
-                    {% elif contract.done_deal %}
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div class="d-flex align-items-center mt-2">
-                            <div class="ps-3">
-                                <button type="button" class="btn btn-success" disabled> <i class="bi bi-info"></i>  Shartnoma muvaffaqiyatli tugallangan </button>
-                            </div>
-                            <div class="ps-3">
-                                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#cancel"> <i class="bi bi-person-dash"></i>  Shartnomani bekor qilish </button>
-                            </div>
-                        </div>
-                        <div class="modal fade" id="cancel" tabindex="-1">
-                            <div class="modal-dialog modal-dialog-centered">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title">Shartnoma {{ contract.code }}</h5>
-                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        Siz haqiqatdan ham <b>{{ contract.code }} </b>raqamli ushbu shartnomani bekor
-                                        qilmoqchimisiz?
-                                    </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ortga</button>
-                                        <form action="{% url 'contracts:cancel' contract.pk %}" method="post"
-                                            style="display:inline;">
-                                            {% csrf_token %}
-                                            <button type="submit" class="btn btn-danger">
-                    <i class="bi bi-person-dash"></i> Tasdiqlash
-                  </button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        </div><!-- End delete Modal-->
-
-                        <div class="d-flex align-items-center mt-2">
-                            <div class="ps-3">
-                                <a href="{% url 'contracts:index' %}">
-                                    <button type="button" class="btn btn-warning"> <i class="bi bi-arrow-left-circle"></i>  Ortga </button></a>
-                            </div>
-                        </div>
-                    </div>
-                    {% else %}
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div class="d-flex">
-
-                            <div class="ps-3">
-                                {% if contract.client_company %}
-                                <a href="{% url 'contracts:edit_contract_company' contract.pk  %}">
-                                    <button type="submit" class="btn btn-primary">
-                          <i class="bi bi-pencil-square"></i> Shartnoma rekvizitlarini o'zgartirish
-                        </button>
-                                </a>
-                                {% elif contract.client_person %}
-                                <a href="{% url 'contracts:edit_contract_person' contract.pk  %}">
-                                    <button type="submit" class="btn btn-primary">
-                          <i class="bi bi-pencil-square"></i> Shartnoma rekvizitlarini o'zgartirish
-                        </button>
-                                </a>
-                                {% endif %}
-                            </div>
-
-                            <div class="ps-3">
-                                <a href="{% url 'contracts:context' contract.pk  %}">
-                                    <button type="submit" class="btn btn-warning">
-                          <i class="bi bi-list-check"></i> Shartnoma bandlarini o'zgartirish
-                        </button>
-                                </a>
-                            </div>
-                        </div>
-
-                        <div>
-                            <!-- Start delete centered Modal -->
-                            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#verticalycentered">
-                          <i class="bi bi-trash"></i> O'chirish
-                        </button>
-                            <div class="modal fade" id="verticalycentered" tabindex="-1">
-                                <div class="modal-dialog modal-dialog-centered">
-                                    <div class="modal-content">
-                                        <div class="modal-header">
-                                            <h5 class="modal-title">Shartnoma {{ contract.code }}</h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                        </div>
-                                        <div class="modal-body">
-                                            Siz haqiqatdan ham <b>{{ contract.code }} </b>raqamli ushbu shartnomani
-                                            o'chirmoqchimisiz?
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ortga</button>
-                                            <form action="{% url 'contracts:delete' contract.pk %}" method="post"
-                                                style="display:inline;">
-                                                {% csrf_token %}
-                                                <button type="submit" class="btn btn-danger">
-                                    <i class="bi bi-trash"></i> Tasdiqlash
-                                  </button>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div><!-- End delete Modal-->
-
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-center mt-2">
-                        <div class="ps-3">
-
-                            <button type="submit" class="btn btn-secondary"  data-bs-toggle="modal" data-bs-target="#additional">
-                          <i class="bi bi-plus-lg"></i> Qo'shimcha kelishuv
-                        </button>
-                            <!-- qoshimcha shartnoma  -->
-                            <div class="modal fade" id="additional" tabindex="-1">
-                                <div class="modal-dialog modal-dialog-scrollable">
-                                    <div class="modal-content">
-                                        <div class="modal-header">
-                                            <h5 class="modal-title">Shartnoma <b>{{ contract.code }}</b> ga qo'shimcha
-                                            </h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                        </div>
-                                        <div class="modal-body">
-                                            <form action="{% url 'contracts:add_additional' contract.pk %}"
-                                                method="post" style="display:inline;">
-                                                {% csrf_token %}
-
-                                                {% for paragraph in paragraphs %}
-                                                <div style="font-weight:bold; margin-top:12px;">
-                                                    {{ paragraph.number }}. {{ paragraph.header }}
-                                                </div>
-                                                {% for subkey, text in paragraph.text.items %}
-                                                <div class="form-check ms-4">
-                                                    <input class="form-check-input" type="checkbox" name="items[]" id="sub{{ paragraph.number }}_{{ subkey }}" value="{{ paragraph.number }}-{{ subkey }}">
-                                                    <label class="form-check-label" for="sub{{ paragraph.number }}_{{ subkey }}">
-                                          {{ paragraph.number }}.{{ subkey }}
-                                        </label>
-                                                </div>
-                                                {% endfor %}
-                                                {% endfor %}
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ortga</button>
-
-
-                                            <button type="submit" class="btn btn-success">
-                                    <i class="bi bi-plus-lg"></i> Yaratish
-                                  </button>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- End add_additional Modal-->
-
-                        </div>
-
-                        <div class="ps-3">
-                            <!-- Close deal centered Modal -->
-                            <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#verticalycentered2">
-                  <i class="bi bi-check-all"></i> Shartnomani yopish
-                </button>
-                            <div class="modal fade" id="verticalycentered2" tabindex="-1">
-                                <div class="modal-dialog modal-dialog-centered">
-                                    <div class="modal-content">
-                                        <div class="modal-header">
-                                            <h5 class="modal-title">Shartnoma {{ contract.code }}</h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                        </div>
-                                        <div class="modal-body">
-                                            Ushbu <b>{{ contract.code }} </b>raqamli ushbu shartnomani muvaffaqiyatli
-                                            yopilsinmi?
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Ortga</button>
-                                            <form action="{% url 'contracts:close' contract.pk %}" method="post"
-                                                style="display:inline;">
-                                                {% csrf_token %}
-                                                <button type="submit" class="btn btn-success">
-                            <i class="bi bi-check"></i> Tasdiqlash
-                          </button>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- End Close deal centered Modal-->
-
-
-
-                        </div>
-                    </div>
-
-                    {% endif %}
-                </div>
-            </div>
-        </div><!-- End Sales Card -->
-        </div>
-        </div>
-    </section>
-    {% if notifications %}
-    <section class="section">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">Mijozga yuborilgan xabarlar</h5>
-                {% for n in notifications %}
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <span class="badge {% if n.status == 'sent' %}bg-success{% elif n.status == 'failed' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ n.get_status_display }}</span>
-                    <span>{{ n.get_channel_display }}: {{ n.recipient }}</span>
-                    {% if n.sent_at %}<small class="text-muted">{{ n.sent_at|date:"d.m.Y H:i" }}</small>{% endif %}
-                    {% if n.last_error %}<small class="text-danger">{{ n.last_error }}</small>{% endif %}
-                    {% if n.status == 'failed' %}
-                    <form action="{% url 'contracts:resend_notification' n.pk %}" method="post">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-outline-primary">Qayta yuborish</button>
-                    </form>
-                    {% endif %}
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-    </section>
+    {% if agreements %}
+    <div class="card">
+      <div class="card-head"><h2>Qo'shimcha kelishuvlar</h2></div>
+      <div class="card-body action-list">
+        {% for ag in agreements %}
+        <a class="btn btn-quiet" href="{% url 'contracts:additional' contract.pk ag.pk %}"><i class="bi bi-file-earmark-text" aria-hidden="true"></i>{{ ag.code }}-kelishuv<span class="ms-auto muted small">{{ ag.created_date|date:"d.m.Y" }}</span></a>
+        {% endfor %}
+      </div>
+    </div>
     {% endif %}
-    <section class="section">
-        <div class="row">
-            <div class="col-lg-12">
-                <div class="card basic">
-                    <div class="card-body">
-                        <!-- style="font-family: 'Times New Roman', Times, serif" -->
-                        <br>
-            {% if contract.canceled %}
-                        <div class="text-center">
-                            <span class="badge bg-danger text-white">Ushbu shartnoma bekor qilingan</span>
-                        </div>
-                        {% endif %}
-                        <h5 class="card-title text-center"><b>ОЛДИ-СОТДИ ШАРТНОМАСИ</b>
-                            <br><b>Шартнома № {{ contract.code }}</b>
-                        </h5>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <p class="card-title mb-0"><b>Бухоро вилояти</b></p>
-                            <p class="card-title mb-0"><b>{{ contract.created_date|date:"d.m.Y" }}</b></p>
-                        </div>
 
-                        <p style="text-indent: 3em;text-align: justify;">
-                            <b> {{ contract.partner.department_name }} </b>
-                            (бундан буён - "Бажарувчи" деб аталади) номидан ҳаракат қилувчи директор
-                            <b>{{ contract.partner.head_of_company }}</b>, бир томондан, ва
-                            <b>
-                {{ contract.get_client_name }}
-              </b> (бундан буён – "Буюртмачи" деб аталади) номидан ҳаракат қилувчи директор
-                            <b>{{ contract.get_head_of_company }}</b>, иккинчи томондан, биргаликда “Тарафлар”,
-                            алоҳида эса “Тараф” деб аталувчилар мазкур шартномани қуйидагилар ҳақида туздилар:
-                        </p>
-
-                        <div class="pt-2">
-                            <div style="text-align: center;"><b>1.ШАРТНОМА ПРЕДМЕТИ</b></div>
-                            <br>
-                            <p style="text-align: justify;">
-                                <b> Ушбу шартномага биноан, 
-                  Мижоз тўлайди ва қабул қилади ва 
-                  Ижрочи қуйидаги шартлар асосида товарларни (хизматларни) етказиб беради:
-                </b>
-                            </p>
-                            <div style="text-align: right;">1-жадвал</div>
-                            <table class="table table-bordered table-sm text-center align-middle"
-                                style="width: auto; margin: 15px auto;font-size: 14px;">
-                                <thead class="table-light">
-                                    <tr style="vertical-align: middle;word-wrap: break-word;text-align: center;  ">
-                                        <th rowspan="2">№</th>
-                                        <th rowspan="2">Маҳсулот номи <br>(хизматлар)</th>
-                                        <th rowspan="2">Товар (хизмат)лар Ягона<br> электрон миллий каталоги бўйича идентификация коди ва номи
-                                        </th>
-                                        <th rowspan="2">Товар/хизмат штрих коди</th>
-                                        <th rowspan="2">Ўлчов бирлиги</th>
-                                        <th rowspan="2">Миқдори</th>
-                                        <th rowspan="2">Нарх</th>
-                                        <th rowspan="2"> Етказиб бериш қиймати (ҚҚС сиз)</th>
-                                        <th colspan="2">ҚҚС</th>
-                                        <th rowspan="2">Етказиш баҳоси ҚҚС билан</th>
-                                    </tr>
-                                    <tr>
-                                        <td>ставка</td>
-                                        <td>сумма</td>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% if sales %}
-                                    {% for s in sales %}
-                                    <tr>
-                                        <td>{{ forloop.counter }}</td>
-                                        <td>{{ s.item.item_name }}</td>
-                                        <td>{{ s.item.code }}</td>
-                                        <td>{{ s.item.cypher_code }}</td>
-                                        <td>{% if s.item.measurement == '1' %}Dona{% else %}Litr{% endif %}</td>
-                                        <td>{{ s.amount|spaced_float:2 }}</td>
-                                        <td>{{ s.cost|spaced_float:2 }}</td>
-                                        {% with total=s.cost|multiply:s.amount %}
-                                        <td>{{ total|divide:1.12|spaced_float:2 }}</td>
-                                        <td>12%</td>
-                                        <td>{{ total|divide:1.12|multiply:0.12|spaced_float:2 }}</td>
-                                        <td>{{ total|spaced_float:2 }}</td>
-                                        {% endwith %}
-                                    </tr>
-                                    {% endfor %}
-                                    {% else %}
-                                    <tr>
-                                        <td colspan="11">Харидлар мавжуд эмас</td>
-                                    </tr>
-                                    {% endif %}
-                                </tbody>
-                                <tfoot>
-                                    <tr class="table-secondary">
-                                        <th></th>
-                                        <th><em>ЖАМИ:</em></th>
-                                        <th></th>
-                                        <th></th>
-                                        <th></th>
-                                        <th></th>
-                                        <th></th>
-                                        <th>{{ contract.summ|divide:1.12|spaced_float:2 }}</th>
-                                        <th colspan="2">{{ contract.summ|divide:1.12|multiply:0.12|spaced_float:2 }}</th>
-                                        <th>{{ contract.summ|spaced_float:2 }}</th>
-                                    </tr>
-                                </tfoot>
-                            </table>
-
-                            <p style="text-align: center;">
-                                <b> Шартноманинг умумий миқдори: ҚҚС инобатга олган холда - 
-              <em>{{ contract.summ|floatformat:0|num_to_uz_text }} сўм. (сумма сўзлар билан)</em>
-              ({{ contract.summ|spaced_float }})</b>
-                            </p>
-
-                            <p style="text-align: justify;">
-                                1.1. <b>«СОТУВЧИ»</b> қуйидаги товарларни етказиб бериш,
-                                <b>«СОТИБ ОЛУВЧИ»</b> товарлар учун шартномада кўрсатилган муддатларда
-                                хақ тўлаш ва тарафлар келишувига асосан товарларни тўлиқ миқдорда қабул қилиб олиш
-                                мажбуриятини ўз зиммасига олади.<br>
-                1.2. Товар ҳақида маълумотлар Ушбу шартноманинг № 1-жадвалида кўрсатилган ёки товар-транспорт юк хати орқали юборилган бўлади.<br>
-                1.3. <b>"СОТИБ ОЛУВЧИ"</b> 1-жадвалда кўрсатилган жами шартнома суммасидан ошмаган ҳолда бошқа товарлар олиш
-                                хуқуқига эга.
-                            </p>
-                        </div>
-
-                        {% for paragraph in paragraphs %}
-                        <div class="pt-2">
-                            <div style="text-align: center; font-weight: bold;">
-                                {{ paragraph.number }}. {{ paragraph.header }}<br>
-                            </div>
-                            {% for subkey, text in paragraph.text.items %}
-                            <div> {{ paragraph.number }}.{{ subkey }}. {{ text|safe }}</div>
-                            {% endfor %}
-                        </div>
-                        {% endfor %}
-
-                        <div class="pt-2">
-                            <div style="text-align: center;">
-                                <b> {{ last }}. ТОМОНЛАРНИНГ ЮРИДИК МАНЗИЛИ ВА РЕКВИЗИТЛАРИ.</b>
-                            </div>
-                            <br>
-                            <table
-                                style="width: 70%; margin: 0 auto; padding: 20px; border-collapse: collapse; table-layout: fixed;">
-                                <tbody>
-                                    <tr>
-                                        <td style="word-wrap: break-word;text-align: center;">
-                                            <strong>&ldquo;СОТУВЧИ&rdquo;</strong>
-                                        </td>
-                                        <td style="word-wrap: break-word;text-align: center;">
-                                            <strong>&ldquo;СОТИБ ОЛУВЧИ&rdquo;</strong>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td style="word-wrap: break-word;text-align: center;">
-                                            <strong>{{ contract.partner.department_name }}</strong>
-                                        </td>
-                                        <td style="word-wrap: break-word;text-align: center;">
-                                            <strong>
-                          {{ contract.get_client_name }}
-                        </strong>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td style="padding: 10px; word-wrap: break-word;">
-                                            <b>Адрес:</b> {{ contract.partner.address }}
-                                            <br><b>ИНН:</b> {{ contract.partner.tin_number }}
-                                            <br><b>Хисоб рақам:</b> № {{ contract.partner.account_number }}
-                                            <br><b>Банк:</b> {{ contract.partner.bank_address }}
-                                            <br><b>МФО:</b> {{ contract.partner.mfo }}
-                                            <br><b>Тел:</b> {{ contract.partner.phone_number }}
-                                            <br>
-                                        </td>
-                                        <td style="padding: 10px; word-wrap: break-word;">
-                                            {% if contract.client_company %}
-                                            <b>Адрес:</b> {{ contract.client_company.address }}
-                                            <br><b>ИНН:</b> {{ contract.get_tin_number }}
-                                            <br><b>Хисоб рақам: №</b> {{ contract.client_company.account_number }}
-                                            <br><b>Банк:</b> {{ contract.client_company.bank_address }}
-                                            <br><b>МФО:</b> {{ contract.client_company.mfo }}
-                                            {% elif contract.client_person %}
-                                            <b>Адрес:</b> {{ contract.client_person.address }}
-                                            <br><b>ИНН:</b> {{ contract.get_tin_number }}
-                                            <br><b>ЖШШИР:</b> {{ contract.client_person.pinfl }}
-                                            <br><b>Пасспорт серия:</b> {{ contract.client_person.passport_number }}
-                                            {% endif %}
-                                            <br><b>Тел:</b> {{ contract.get_phone_number }}
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td style="text-align: center;">
-                                            <b>{{ contract.partner.head_of_company }}</b><br>
-                                        </td>
-                                        <td style="text-align: center;">
-                                            <b>
-                          {{ contract.get_head_of_company }}
-                        </b>
-                                        </td>
-                                    </tr>
-                                    {% if contract.is_public %}
-                                    <tr>
-                                        <td class="text-center align-bottom" colspan="2"
-                                            style="height: 150px; padding-bottom: 5%; padding-top: 2% ">
-                                            <img src="{{ qr }}" alt="QR Code" width="120" height="120">
-                                        </td>
-                                    </tr>
-                                    {% endif %}
-                                </tbody>
-                            </table>
-
-                            <div class="d-flex justify-content-between align-items-center mt-4 px-3">
-                                <div>
-                                    {% if contract.is_public %}
-                                    <span>
-                          <button type="button" class="btn btn-secondary" disabled>
-                            <i class="bi bi-journal-code"></i> QR code yaratilgan 
-                          </button>
-                        </span>
-                                    {% else %}
-                                    <a href="{% url 'contracts:public_contract' contract.pk %}">
-                                        <button type="button" class="btn btn-secondary">
-                            <i class="bi bi-journal-code"></i> QR code yaratish
-                          </button>
-                                    </a>
-                                    {% endif %}
-                                </div>
-                                <div>
-                                    {% if contract.canceled and contract.is_public and contract.public_token %}
-                                    <a href="{% url 'contracts:canceled_pdf' contract.public_token %}">
-                                        <button type="button" class="btn btn-danger">
-                            <i class="bi bi-download"></i> PDF
-                          </button>
-                                    </a>
-                                    {% elif contract.is_public and contract.public_token and not contract.canceled %}
-                                    <a href="{% url 'contracts:pdf' contract.public_token %}">
-                                        <button type="button" class="btn btn-danger">
-                                            <i class="bi bi-download"></i> PDF
-                                        </button>
-                                    </a>
-                                    <a href="{% url 'contracts:docx' contract.public_token %}">
-                                        <button type="button" class="btn btn-primary">
-                                            <i class="bi bi-download"></i> DOCX
-                                        </button>
-                                    </a>
-                                    {% else %}
-                                    <button type="button" class="btn btn-secondary" disabled>
-                          <i class="bi bi-lock"></i> PDF
-                        </button>
-                                    {% endif %}
-
-                                </div>
-                            </div>
-
-
-                        </div>
-
-                    </div>
-                </div>
-            </div>
+    {% if notifications %}
+    <div class="card" id="xabarlar">
+      <div class="card-head"><h2>Mijozga xabarlar</h2></div>
+      <div class="card-body">
+        {% for n in notifications %}
+        <div class="message-row">
+          <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+            <b>{{ n.get_channel_display }}</b>
+            <span class="state state-{{ n.status }}">{{ n.get_status_display|capfirst }}</span>
+          </div>
+          <div class="to">{{ n.recipient }}</div>
+          {% if n.sent_at %}<small class="muted">{{ n.sent_at|date:"d.m.Y H:i" }}</small>{% endif %}
+          {% if n.last_error %}<span class="why">{{ n.last_error }}</span>{% endif %}
+          {% if n.status == 'failed' %}
+          <form action="{% url 'contracts:resend_notification' n.pk %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-quiet btn-sm"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Qayta yuborish</button>
+          </form>
+          {% endif %}
         </div>
-    </section>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
 
-
-</main><!-- End #main -->
-
-{% endblock main %}
+{% if contract.status == 'open' %}
+<div class="modal fade" id="additional" tabindex="-1" aria-labelledby="additional-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg">
+    <form class="modal-content" action="{% url 'contracts:add_additional' contract.pk %}" method="post" id="additional-form">
+      {% csrf_token %}
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="additional-title">Qaysi bandlar o'zgaradi?</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Yopish"></button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">Tanlangan bandlar matnini keyingi sahifada o'zgartirasiz.</p>
+        {% load custom_filters %}
+        {% for paragraph in paragraphs %}
+        <h3 class="fs-6 mt-3">{{ paragraph.number }}. {{ paragraph.header }}</h3>
+        {% for subkey, text in paragraph.text.items %}
+        <label class="clause-pick">
+          <input class="form-check-input" type="checkbox" name="items[]" value="{{ paragraph.number }}-{{ subkey }}">
+          <b>{{ paragraph.number }}.{{ subkey }}</b>
+          <span>{{ text|clause_words }}</span>
+        </label>
+        {% endfor %}
+        {% endfor %}
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-quiet" data-bs-dismiss="modal">Ortga</button>
+        <button type="submit" class="btn btn-primary" id="additional-next" disabled>Davom etish</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% asset 'roadstar/js/road-truck.js' %}" defer></script>
+{% if contract.status == 'open' %}
+<script>
+  (function () {
+    const form = document.getElementById('additional-form');
+    form.addEventListener('change', () => {
+      document.getElementById('additional-next').disabled = !form.querySelector('input:checked');
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

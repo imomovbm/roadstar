@@ -42,7 +42,14 @@ class Client_company(models.Model):
     def __str__(self):
         return f"{self.client_name}"
 
+    @property
+    def kind(self):
+        """'company' or 'yatt' (a sole trader); a Client_Person is 'person'. The icons follow from it."""
+        return 'yatt' if self.pinfl_number_if_yatt else 'company'
+
 class Client_Person(models.Model): 
+    kind = 'person'  # see Client_company.kind
+
     client_name = models.CharField(max_length=255, blank=True, null=True)
     address = models.CharField(max_length=255, blank=True, null=True)
     tin_number = models.CharField(max_length=50, unique=True, blank=True, null=True)

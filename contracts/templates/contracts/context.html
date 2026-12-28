@@ -1,79 +1,25 @@
 {% extends "users/layout.html" %}
-{% load static %}
 {% load custom_filters %}
-{% block main %}
-<main id="main" class="main">
-    <!-- ✅ ALERT MESSAGES GO HERE -->
-        {% if messages %}
-          {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}  bg-{{ message.tags }}  text-light border-0 alert-dismissible fade show" role="alert">
-              {{ message }}
-              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-          {% endfor %}
-        {% endif %}
-  <div class="pagetitle">
-    <h1>Shartnoma {{ contract.code }}</h1>
-    <nav>
-      <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{% url 'users:index' %}">Asosiy</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'contracts:index' %}">Shartnomalar</a></li>
-        <li class="breadcrumb-item active"><a href="{% url 'contracts:detail' contract.pk %}">{{ contract.code}}</a></li>
-      </ol>
-    </nav>
-  </div><!-- End Page Title -->
-  
-
-  <section class="section">
-    <div class="row">
-      <div class="col-lg-12">
-        <div class="card basic">
-          <div class="card-body" > <!-- style="font-family: 'Times New Roman', Times, serif" -->         
-
-      <div class="row align-items-center">
-        <div class="col text-center">
-                  <h5 class="card-title text-center"><b>{{ contract.code }} -	БАНДЛАРИНИ ЎЗГАРТИРИШ </b></h5>
-        </div>
-        <div class="col-auto">
-                  <a href="{% url 'contracts:detail' contract.pk %}" class="btn btn btn-warning ms-2">
-                    <i class="bi bi-arrow-left-circle"></i>  
-                  Ortga</a>
-        </div>
-      </div>
-                    {% for paragraph in paragraphs %}
-                      <div class="pt-2">
-                            <div class="d-flex align-items-center justify-content-center">
-                                <div style="text-align: center; font-weight:bold">
-                                {{ paragraph.number }}. {{ paragraph.header }}
-                                </div>
-                              <a href="{% url 'contracts:context_text' contract.pk paragraph.number %}" class="btn btn-sm btn-outline-primary ms-2" title="Tahrirlash">
-                                <i class="bi bi-pencil-fill"></i>
-                              </a>
-                            </div>
-                            <div>
-                              {% for subkey, text in paragraph.text.items %}
-                                <div>{{ paragraph.number }}.{{ subkey }}. {{ text|safe }}</div>
-                              {% endfor %}
-                            </div>
-                      </div>
-                    {% endfor %}
-                <div class="row align-items-center">
-                            <div class="row align-items-center justify-content-right">
-                                <div style="text-align: right; font-weight:bold;">
-                                    <a href="{% url 'contracts:new_context' contract.pk %}" class="btn btn btn-success ms-2">
-                                      <i class="bi bi-bag-check"></i>  
-                                    Yangi band qo'shish</a>
-                                </div>
-                            </div>           
-          </div>
-        </div>
-      </div>
-    </div>
+{% block title %}{{ contract.code }}-shartnoma matni{% endblock %}
+{% block crumbs %}
+<li><a href="{% url 'contracts:index' %}">Shartnomalar</a></li>
+<li><a href="{% url 'contracts:detail' contract.pk %}">№ {{ contract.code }}</a></li>
+{% endblock %}
+{% block heading %}Shartnoma matni{% endblock %}
+{% block actions %}
+<a href="{% url 'contracts:new_context' contract.pk %}" class="btn btn-quiet"><i class="bi bi-plus-lg" aria-hidden="true"></i>Band qo'shish</a>
+<a href="{% url 'contracts:detail' contract.pk %}" class="btn btn-primary">Shartnomaga qaytish</a>
+{% endblock %}
+{% block content %}
+<article class="paper" lang="uz-Cyrl">
+  {% for paragraph in paragraphs %}
+  <section class="clause-block">
+    <h3 class="clause-edit"><span>{{ paragraph.number }}. {{ paragraph.header|default_if_none:'' }}</span>
+      <a href="{% url 'contracts:context_text' contract.pk paragraph.number %}" class="btn btn-outline-secondary btn-sm no-print" lang="uz" style="font-family: var(--body)" aria-label="{{ paragraph.number }}-bandni o'zgartirish"><i class="bi bi-pencil" aria-hidden="true"></i>O'zgartirish</a>
+    </h3>
+    {% for subkey, text in paragraph.text.items %}<div class="clause">{% numbered_clause text paragraph.number subkey %}</div>{% endfor %}
   </section>
-  
-
-</main><!-- End #main -->
-
-{% endblock main %}
-
-
+  {% endfor %}
+</article>
+{% endblock %}
+{% block here %}Matni{% endblock %}

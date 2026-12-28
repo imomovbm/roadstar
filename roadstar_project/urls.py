@@ -15,7 +15,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import path, include, re_path
 from . import views
 
 urlpatterns = [
@@ -25,4 +25,7 @@ urlpatterns = [
     path('users/', include("users.urls")),
     path('contracts/', include("contracts.urls")),
     path('sms/', include("sms_gate.urls")),
+    # Apache serves /static/ from the collected files. This answers only for our
+    # own files that `collectstatic` has not copied there yet.
+    re_path(r'^static/(?P<path>roadstar/.+)$', views.uncollected_static),
 ]

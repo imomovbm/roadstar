@@ -12,6 +12,8 @@ Run these in the application folder, with the virtualenv active, in this order.
 
    Without the Eskiz keys no SMS is sent. Without the Soliq key, forms are filled only from clients saved before.
 
+   Set `DEBUG=False` in the same file. With `True`, error pages show visitors parts of the code and settings.
+
 2. Back up the database, then update the code and the tables. `check` prints a warning for every missing key.
 
    ```
@@ -22,13 +24,20 @@ Run these in the application folder, with the virtualenv active, in this order.
    python manage.py collectstatic --noinput
    ```
 
-   Without `collectstatic` the search button on the client and contract forms does nothing,
-   because its code is in `static/roadstar/js/client-lookup.js`.
+   `collectstatic` copies the design of the site (`static/roadstar/`). Run it after every update.
 
 3. Restart the application: `touch tmp/restart.txt`
 
 4. Create a test contract with your own e-mail and phone, wait a few seconds and refresh its page.
    Both messages must show `yuborildi`.
+
+## Which static folders to keep
+
+Keep `static/`. Inside it, `static/roadstar/` (the design) and `static/fonts/` (the fonts of the PDF files) come with
+`git pull`, and the site needs both.
+
+`static/assets/` holds the files of the old design. No page uses it any more. Once the new design is live and you have
+checked a few pages and a PDF, you can delete it and its copy `staticfiles/assets/`. Before that, the live site still needs it.
 
 ## E-mail and SMS
 
@@ -49,7 +58,7 @@ its `.env`. Otherwise the copy also sends the waiting messages to real clients.
 Nothing has to be done for this. The site works without Didox, and it is off after an update.
 
 If you get a partner token from Didox (https://t.me/Didox_account or +998 50 122 05 18), log in as the top
-admin, open **Didox sozlamalari** in the menu, and enter the token with the INN or JSHSHIR and the password of
+admin, open **Didox sozlamalari** in the menu under your name, and enter the token with the INN or JSHSHIR and the password of
 your Didox account. The forms then also fill in the bank account, MFO and bank name of a new client.
 
 Didox blocks an account for 10 minutes after 3 wrong passwords in a minute, for 24 hours after 10, and for good

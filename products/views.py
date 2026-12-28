@@ -1,26 +1,49 @@
-from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Q
+from django.views.decorators.http import require_POST
+from contracts.services import parse_decimal
 from users.decorators import department_required
+from users.listing import paginate
 from users.models import UserProfile
 from .models import Mahsulot
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib import messages
 
 
-# Create your views here.
 @department_required
 def index(request):
-    
-    profile = request.profile
-    category = profile.department.category
-    product = Mahsulot.objects.filter(category=category)
-    # Order and limit
-    product = product.order_by('-id')
+    products = Mahsulot.objects.filter(category=request.profile.department.category)
+    query = request.GET.get('q', '').strip()
+    for word in query.split():
+        products = products.filter(
+            Q(item_name__icontains=word) | Q(code__icontains=word) | Q(cypher_code__icontains=word))
+
+    counts = products.aggregate(
+        active=Count('id', filter=Q(deleted=False)), archived=Count('id', filter=Q(deleted=True)))
+    archived = request.GET.get('status') == 'archived'
+    products = products.filter(deleted=archived).order_by('-id')
 
     return render(request, "products/index.html", {
-        "profile": profile,
-        "product": product
+        "profile": request.profile,
+        "page": paginate(request, products),
+        "query": query,
+        "status": 'archived' if archived else 'active',
+        "tabs": [('active', 'Sotuvda', counts['active']), ('archived', 'Arxiv', counts['archived'])],
     })
+
+
+@login_required
+@require_POST
+def archive_product(request, pk):
+    """Hide a product from new contracts, or bring it back. Old contracts keep it."""
+    product = get_object_or_404(Mahsulot, pk=pk)
+    product.deleted = not product.deleted
+    product.save(update_fields=['deleted', 'updated_at'])
+    if product.deleted:
+        messages.success(request, f"{product.item_name} arxivga olindi.")
+    else:
+        messages.success(request, f"{product.item_name} yana sotuvda.")
+    return redirect("products:index")
 
 @login_required
 def create_product(request):
@@ -51,13 +74,13 @@ def save_product(request):
         product.code     = request.POST.get("code")
         product.cypher_code     = request.POST.get("cypher_code")
         product.measurement     = request.POST.get("measurement")
-        product.default_cost = request.POST.get("cost")
+        product.default_cost = int(parse_decimal(request.POST.get("cost")))
         product.save()
 
         if created:
             messages.success(request, "Yangi mahsulot saqlandi.")
         else:
-            messages.warning(request, "Mahsulot ma'lumotlari yangilandi.")
+            messages.success(request, "Mahsulot ma'lumotlari yangilandi.")
 
     return redirect("products:index")
 

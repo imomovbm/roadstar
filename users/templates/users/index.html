@@ -1,371 +1,153 @@
 {% extends "users/layout.html" %}
-{% load static %}
-{% block main %}
-<main id="main" class="main">
+{% load ui %}
+{% block title %}Bosh sahifa{% endblock %}
+{% block heading %}Bosh sahifa{% endblock %}
+{% block here %}{% if everyone %}Barcha tashkilotlar{% else %}{{ profile.department.department_name }}{% endif %}{% endblock %}
+{% block actions %}
+<nav class="seg seg-soft" aria-label="Qaysi tashkilot">
+  <a href="{% url 'users:index' %}" {% if not everyone %}aria-current="true"{% endif %}>Shu tashkilot</a>
+  <a href="{% url 'users:index' %}?scope=all" {% if everyone %}aria-current="true"{% endif %}>Barcha tashkilotlar</a>
+</nav>
+{# In the menu too: shown here only while the menu is hidden #}
+<div class="dropdown in-menu-too">
+  <button type="button" class="btn btn-primary" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-plus-lg" aria-hidden="true"></i>Yangi shartnoma</button>
+  <ul class="dropdown-menu dropdown-menu-end">{% include "contracts/_new_contract_links.html" %}</ul>
+</div>
+{% endblock %}
 
-  <div class="pagetitle">
-    <h1>Roadstar</h1>
-    <nav>
-      <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{% url 'users:index' %}">Asosiy</a></li>
-        <li class="breadcrumb-item active">Dashboard</li>
-      </ol>
-    </nav>
-  </div><!-- End Page Title -->
+{% block content %}
+<div class="tiles">
+  <{% if everyone %}div{% else %}a href="{% url 'contracts:index' %}"{% endif %} class="tile tile-blue">
+    <h2>Shartnomalar</h2>
+    <div><i class="bi bi-cart" aria-hidden="true"></i>
+      <div><strong class="num">{{ totals.count|money }}</strong><small><b>{{ totals.closed_count|money }} ta</b> yopilgan, {{ totals.open_count|money }} ta ochiq</small></div></div>
+  </{% if everyone %}div{% else %}a{% endif %}>
+  <a href="{% url 'products:index' %}" class="tile tile-green">
+    <h2>Sotilgan mahsulotlar</h2>
+    <div><i class="bi bi-bag-check" aria-hidden="true"></i>
+      <div><strong class="num">{{ sold.pieces|money }}</strong><small><b>{{ sold.kinds|money }}</b> xil mahsulot</small></div></div>
+  </a>
+  <a href="{% url 'users:client_company' %}" class="tile tile-orange">
+    <h2>Xarid qilgan mijozlar</h2>
+    <div><i class="bi bi-people" aria-hidden="true"></i>
+      <div><strong class="num">{{ customers|money }}</strong><small>shartnomasi yopilgan</small></div></div>
+  </a>
+  <{% if everyone %}div{% else %}a href="{% url 'contracts:index' %}?from={% now 'Y-m-01' %}"{% endif %} class="tile tile-yellow" title="{{ totals.month_summ|money }} so'm">
+    <h2>Shu oydagi summa</h2>
+    <div><i class="bi bi-cash-stack" aria-hidden="true"></i>
+      <div><strong class="num">{{ totals.month_summ|short_money }}</strong><small><b>{{ totals.month_count|money }} ta</b> shartnoma, o'tgan oyda {{ totals.last_month_count|money }} ta</small></div></div>
+  </{% if everyone %}div{% else %}a{% endif %}>
+</div>
 
-  <section class="section dashboard">
-    <div class="row">
-
-      <!-- Left side columns -->
-      <div class="col-lg-8">
-        <div class="row">
-
-          <!-- Sales Card -->
-          <div class="col-xxl-4 col-md-6">
-            <div class="card info-card sales-card">
-
-              <div class="card-body">
-                <h5 class="card-title">Shartnoma <span>| umumiy</span></h5>
-
-                <div class="d-flex align-items-center">
-                  <div class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                    <i class="bi bi-cart"></i>
-                  </div>
-                  <div class="ps-3">
-                    <h6>
-                      {{ contracts_count }}
-                    </h6>
-                    <span class="text-success small pt-1 fw-bold">
-                      {{ done_deal }} ta
-                    </span> <span class="text-muted small pt-2 ps-1">yopilgan</span>
-
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </div><!-- End Sales Card -->
-
-          <!-- Revenue Card -->
-          <div class="col-xxl-4 col-md-6">
-            <div class="card info-card revenue-card">
-
-              
-
-              <div class="card-body">
-                <h5 class="card-title">Mahsulotlar <span>| sotilgan</span></h5>
-
-                <div class="d-flex align-items-center">
-                  <div class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                    <i class="bi bi-currency-dollar"></i>
-                  </div>
-                  <div class="ps-3">
-                    <h6>
-                      {{ sold_items }}
-                    </h6>
-                    <span class="text-success small pt-1 fw-bold">
-                      {{ items }}
-                    </span> <span class="text-muted small pt-2 ps-1">turdagi</span>
-
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </div><!-- End Revenue Card -->
-
-          <!-- Customers Card -->
-          <div class="col-xxl-4 col-xl-12">
-
-            <div class="card info-card customers-card">
-
-             
-
-              <div class="card-body">
-                <h5 class="card-title">Xaridor <span>| shu paytgacha</span></h5>
-
-                <div class="d-flex align-items-center">
-                  <div class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                    <i class="bi bi-people"></i>
-                  </div>
-                  <div class="ps-3">
-                    <h6>
-                      {{ done_customers }}
-                    </h6>
-                    <span class="text-danger small pt-1 fw-bold"> xaridorlar</span> 
-                    <span class="text-muted small pt-2 ps-1"> </span>
-
-                  </div>
-                </div>
-
-              </div>
-            </div>
-
-          </div><!-- End Customers Card -->
-
-          <!-- Reports -->
-          <div class="col-12">
-            <div class="card">
-
-              
-
-              <div class="card-body">
-
-                <h5 class="card-title">Umumiy <span>/ shartnomalar</span></h5>
-
-                <!-- Line Chart -->
-                <div id="reportsChart"></div>
-
-                <script>
-                  document.addEventListener("DOMContentLoaded", () => {
-                    new ApexCharts(document.querySelector("#reportsChart"), {
-                      series: [{
-                        name: 'Umumiy',
-                        data: [
-
-                        {% for stat in monthly_stats %}
-                        {{ stat.total }},{% endfor %}
-                        
-                        ],
-                      }, {
-                        name: 'Muvaffaqiyatli',
-                        data: [
-                        {% for stat in monthly_stats %}
-                        {{ stat.done }},{% endfor %}
-                        ]
-                      }, {
-                        name: 'Jarayonda',
-                        data: [
-                        {% for stat in monthly_stats %}
-                        {{ stat.not_done }},{% endfor %}
-                        ]
-                      }],
-                      chart: {
-                        height: 350,
-                        type: 'area',
-                        toolbar: {
-                          show: false
-                        },
-                      },
-                      markers: {
-                        size: 4
-                      },
-                      colors: ['#4154f1', '#2eca6a', '#ff771d'],
-                      fill: {
-                        type: "gradient",
-                        gradient: {
-                          shadeIntensity: 1,
-                          opacityFrom: 0.3,
-                          opacityTo: 0.4,
-                          stops: [0, 90, 100]
-                        }
-                      },
-                      dataLabels: {
-                        enabled: false
-                      },
-                      stroke: {
-                        curve: 'smooth',
-                        width: 2
-                      },
-                      xaxis: {
-                        categories: [
-                          {% for stat in monthly_stats %}
-                            "{{ stat.month|date:'F' }}"{% if not forloop.last %},{% endif %}
-                          {% endfor %}
-                        ]
-                      }
-                      ,
-                      tooltip: {
-                        x: {
-                          format: 'dd/MM/yy HH:mm'
-                        },
-                      }
-                    }).render();
-                  });
-                </script>
-                <!-- End Line Chart -->
-
-              </div>
-
-            </div>
-          </div><!-- End Reports -->
-
-          <!-- So‘nggi savdolar -->
-          <div class="col-12">
-            <div class="card recent-sales overflow-auto">
-
-              <div class="filter">
-                <a class="icon" href="#" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></a>
-                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-                  <li class="dropdown-header text-start">
-                    <h6>Filter</h6>
-                  </li>
-
-                  <li><a class="dropdown-item" href="#">Bugun</a></li>
-                  <li><a class="dropdown-item" href="#">Shu oy</a></li>
-                  <li><a class="dropdown-item" href="#">Shu yil</a></li>
-                </ul>
-              </div>
-
-              <div class="card-body">
-                <h5 class="card-title">So‘nggi savdolar <span>| Bugun</span></h5>
-
-                <table class="table table-borderless datatable">
-                  <thead>
-                    <tr>
-                      <th scope="col">#</th>
-                      <th scope="col">Buyurtmachi</th>
-                      <th scope="col">Mijoz</th>
-                      <th scope="col">Narx</th>
-                      <th scope="col">Holat</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <th scope="row"><a href="#">#2457</a></th>
-                      <td>Brandon Jacob</td>
-                      <td><a href="#" class="text-primary">At praesentium minu</a></td>
-                      <td>$64</td>
-                      <td><span class="badge bg-success">Tasdiqlandi</span></td>
-                    </tr>
-                    <tr>
-                      <th scope="row"><a href="#">#2147</a></th>
-                      <td>Bridie Kessler</td>
-                      <td><a href="#" class="text-primary">Blanditiis dolor omnis similique</a></td>
-                      <td>$47</td>
-                      <td><span class="badge bg-warning">Kutilmoqda</span></td>
-                    </tr>
-                    <tr>
-                      <th scope="row"><a href="#">#2049</a></th>
-                      <td>Ashleigh Langosh</td>
-                      <td><a href="#" class="text-primary">At recusandae consectetur</a></td>
-                      <td>$147</td>
-                      <td><span class="badge bg-success">Tasdiqlandi</span></td>
-                    </tr>
-                    <tr>
-                      <th scope="row"><a href="#">#2644</a></th>
-                      <td>Angus Grady</td>
-                      <td><a href="#" class="text-primary">Ut voluptatem id earum et</a></td>
-                      <td>$67</td>
-                      <td><span class="badge bg-danger">Rad etildi</span></td>
-                    </tr>
-                    <tr>
-                      <th scope="row"><a href="#">#2644</a></th>
-                      <td>Raheem Lehner</td>
-                      <td><a href="#" class="text-primary">Sunt similique distinctio</a></td>
-                      <td>$165</td>
-                      <td><span class="badge bg-success">Tasdiqlandi</span></td>
-                    </tr>
-                  </tbody>
-                </table>
-
-              </div>
-
-            </div>
-          </div><!-- So‘nggi savdolar tugadi -->
-
-
+<div class="with-aside">
+  <div class="stack">
+    <section class="card">
+      <div class="card-head">
+        <h2>So'nggi 6 oydagi shartnomalar</h2>
+        <ul class="legend"><li class="k-closed">Yopilgan</li><li class="k-open">Ochiq</li><li class="k-canceled">Bekor qilingan</li></ul>
+      </div>
+      <div class="card-body">
+        {# Plain columns first. road-chart.js replaces them with the 3D road when the browser can draw it. #}
+        <div class="road-chart" id="road-chart" data-three="{% asset 'roadstar/vendor/three/three.slim.min.js' %}" data-lorries="{% asset 'roadstar/js/lorries.js' %}" data-logo="{% asset 'roadstar/img/logo.svg' %}">
+          <canvas aria-hidden="true"></canvas>
+          <div class="columns">
+            {% for row in monthly %}
+            <a class="column" {% if not everyone %}href="{% url 'contracts:index' %}?from={{ row.month|date:'Y-m-d' }}&amp;to={{ row.last_day|date:'Y-m-d' }}"{% else %}tabindex="0"{% endif %}
+              data-closed="{{ row.closed }}" data-open="{{ row.open }}" data-canceled="{{ row.canceled }}"
+              aria-label="{{ row.month|date:'F Y' }}: {{ row.closed }} yopilgan, {{ row.open }} ochiq, {{ row.canceled }} bekor qilingan, {{ row.summ|money }} so'm">
+              <span class="column-stack" style="height: {{ row.height|stringformat:'.1f' }}%; animation-delay: {{ forloop.counter0 }}0ms">
+                {% if row.closed %}<i class="k-closed" style="flex: {{ row.closed }}"></i>{% endif %}
+                {% if row.open %}<i class="k-open" style="flex: {{ row.open }}"></i>{% endif %}
+                {% if row.canceled %}<i class="k-canceled" style="flex: {{ row.canceled }}"></i>{% endif %}
+                {% if row.total %}<em class="num">{{ row.total }}</em>{% endif %}
+              </span>
+              <span class="tip" aria-hidden="true">
+                <b>{{ row.month|date:"F Y" }}</b>
+                <span class="k-closed">Yopilgan <strong>{{ row.closed }}</strong></span>
+                <span class="k-open">Ochiq <strong>{{ row.open }}</strong></span>
+                <span class="k-canceled">Bekor qilingan <strong>{{ row.canceled }}</strong></span>
+                {{ row.summ|short_money }} so'm
+              </span>
+            </a>
+            {% endfor %}
+          </div>
+          <div class="column-names" aria-hidden="true">{% for row in monthly %}<span>{{ row.month|date:"M" }}</span>{% endfor %}</div>
         </div>
-      </div><!-- End Left side columns -->
-
-      <!-- Right side columns -->
-      <div class="col-lg-4">
-
-                <!-- So‘nggi faoliyat -->
-        <div class="card">
-          <div class="filter">
-            <a class="icon" href="#" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></a>
-            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-              <li class="dropdown-header text-start">
-                <h6>Filtr</h6>
-              </li>
-              <li><a class="dropdown-item" href="#">Bugun</a></li>
-              <li><a class="dropdown-item" href="#">Shu oy</a></li>
-              <li><a class="dropdown-item" href="#">Shu yil</a></li>
-            </ul>
-          </div>
-
-          <div class="card-body">
-            <h5 class="card-title">So‘nggi faoliyat <span>| Bugun</span></h5>
-
-            <div class="activity">
-              {% for log in logs %}
-              <div class="activity-item d-flex">
-                <div class="activite-label"> {{ log.created_at|date:"d-m-y" }} </div>
-                
-                <i class="bi bi-circle-fill activity-badge text-{% if log.event == 'create' %}success{% elif log.event == 'edit' %}warning{% elif log.event == 'delete' %}danger{% else %}secondary{% endif %} align-self-start"></i>
-    
-                <div class="activity-content">
-                    {% if log.content_type.model == "contractnew" %}
-                      <a href="{% url "contracts:detail" log.object_id %}" class="fw-bold text-dark">
-                        {{ log.object_id }}
-                      </a> - shartnoma
-                      {{ log.get_event_display }}
-                    {% elif log.content_type.model == "client_company" %}
-                        <!-- This is a ClientCompany object -->
-                    {% endif %}
-                </div>
-              </div><!-- Faoliyat elementi tugadi -->                            
+        <details class="as-table">
+          <summary>Jadval ko'rinishida</summary>
+          <table class="data">
+            <thead><tr><th>Oy</th><th class="end">Yopilgan</th><th class="end">Ochiq</th><th class="end">Bekor qilingan</th><th class="end">Summa, so'm</th></tr></thead>
+            <tbody>
+              {% for row in monthly %}
+              <tr><td class="main-cell">{{ row.month|date:"F Y" }}</td><td class="end num" data-label="Yopilgan">{{ row.closed }}</td><td class="end num" data-label="Ochiq">{{ row.open }}</td><td class="end num" data-label="Bekor qilingan">{{ row.canceled }}</td><td class="end num" data-label="Summa">{{ row.summ|money }}</td></tr>
               {% endfor %}
+            </tbody>
+          </table>
+        </details>
+      </div>
+    </section>
 
-            </div>
-          </div>
-        </div><!-- So‘nggi faoliyat tugadi -->
+    <section class="card">
+      <div class="card-head">
+        <h2>So'nggi shartnomalar</h2>
+        {% if not everyone %}<a href="{% url 'contracts:index' %}">Barchasi</a>{% endif %}
+      </div>
+      {% if recent %}
+      <table class="data mt-2">
+        <thead><tr><th>Raqami</th><th>Mijoz</th><th>Sana</th><th>Holati</th><th class="end">Summa, so'm</th></tr></thead>
+        <tbody>
+          {% for contract in recent %}
+          <tr data-href="{% url 'contracts:detail' contract.pk %}">
+            <td>{% include "contracts/_plate.html" %}</td>
+            <td class="main-cell with-kind">{% client_kind contract.get_client %}{{ contract.get_client_name|default:"Mijoz ko'rsatilmagan" }}{% if everyone %}<small>{{ contract.partner.department_name }}</small>{% endif %}</td>
+            <td class="num nowrap">{{ contract.created_date|date:"d.m.Y" }}</td>
+            <td>{% include "contracts/_status.html" %}</td>
+            <td class="end num nowrap"><b>{{ contract.summ|money }}</b></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><h3>Hali shartnoma yo'q</h3><p>Birinchi shartnomani tuzish uchun mijoz turini tanlang.</p></div>
+      {% endif %}
+    </section>
+  </div>
 
+  <div class="aside">
+    <section class="card">
+      <div class="card-head"><h2>So'nggi o'zgarishlar</h2></div>
+      <div class="card-body">
+        {% if logs %}
+        <ul class="timeline">
+          {% for log in logs %}
+          <li class="dot-{{ log.event }}">
+            <time datetime="{{ log.created_at|date:'c' }}" title="{{ log.created_at|date:'d.m.Y H:i' }}">{{ log.created_at|date:"d.m.y" }}</time>
+            <div>{% if log.contract %}<a href="{% url 'contracts:detail' log.contract.pk %}">{{ log.contract.code }}-shartnoma</a>{% else %}Shartnoma{% endif %} {{ log.get_event_display }}
+              <div class="small muted">{{ log.author.get_full_name|default:log.author.username }}</div></div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}<p class="muted m-0">Hali o'zgarish yo'q.</p>{% endif %}
+      </div>
+    </section>
 
-        <!-- Budget Report -->
-        <div class="card">
-          <div class="filter">
-            <a class="icon" href="#" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></a>
-            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-              <li class="dropdown-header text-start">
-                <h6>Filter</h6>
-              </li>
-
-              <li><a class="dropdown-item" href="#">Bugun</a></li>
-              <li><a class="dropdown-item" href="#">Shu oy</a></li>
-              <li><a class="dropdown-item" href="#">Shu yil</a></li>
-            </ul>
-          </div>
-
-          <div class="card-body pb-0">
-            <h5 class="card-title">Umumiy <span>| Summa</span></h5>
-
-            <div id="budgetChart" style="min-height: 400px;" class="echart"></div>
-            Shartnomalar miqdori, v.h.kz
-           
-
-          </div>
-        </div><!-- End Budget Report -->
-
-        <!-- Website Traffic -->
-        <div class="card">
-          <div class="filter">
-            <a class="icon" href="#" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></a>
-            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-              <li class="dropdown-header text-start">
-                <h6>Filter</h6>
-              </li>
-
-              <li><a class="dropdown-item" href="#">Bugun</a></li>
-              <li><a class="dropdown-item" href="#">Shu oy</a></li>
-              <li><a class="dropdown-item" href="#">Shu yil</a></li>
-            </ul>
-          </div>
-
-          <div class="card-body pb-0">
-            <h5 class="card-title">Xaridorlar soni <span>| Bugun</span></h5>
-
-            <div id="trafficChart" style="min-height: 400px;" class="echart"></div>
-
-
-          </div>
-        </div><!-- End Website Traffic -->
-      </div><!-- End Right side columns -->
-
-    </div>
-  </section>
-
-</main><!-- End #main -->
-
-{% endblock main %}
+    <section class="card">
+      <div class="card-head"><h2>Eng ko'p sotilgan <span class="sub">6 oyda</span></h2></div>
+      <div class="card-body">
+        {% if top_products %}
+        <ol class="bars">
+          {% for row in top_products %}
+          <li>
+            <div><span>{{ row.name|default:"Nomsiz mahsulot" }}</span><b class="num nowrap" title="{{ row.summ|money }} so'm">{{ row.summ|short_money }}</b></div>
+            <i class="bar" style="width: {{ row.width|stringformat:'.1f' }}%"></i>
+            <small>{{ row.pieces|money }} ta</small>
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}<p class="muted m-0">Bu davrda sotuv bo'lmagan.</p>{% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% asset 'roadstar/js/road-chart.js' %}"></script>{% endblock %}

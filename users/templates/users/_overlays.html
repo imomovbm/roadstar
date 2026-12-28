@@ -1,0 +1,20 @@
+{# Success and info messages float in the corner; errors stay on the page (_messages.html). #}
+<div class="toasts" id="toasts" role="status" aria-live="polite">
+  {% for message in messages %}{% if message.level < 30 %}
+  <div class="toast-note toast-{{ message.level_tag }}">
+    <i class="bi bi-{% if message.level_tag == 'success' %}check-circle-fill{% else %}info-circle-fill{% endif %}" aria-hidden="true"></i>
+    <div>{{ message }}</div>
+    <button type="button" aria-label="Yopish"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+  </div>
+  {% endif %}{% endfor %}
+</div>
+
+<dialog class="ask" id="ask" aria-labelledby="ask-title">
+  <form method="dialog">
+    <div class="ask-body"><h2 id="ask-title"></h2><p></p></div>
+    <div class="ask-foot">
+      <button class="btn btn-quiet" value="no" autofocus>Ortga</button>
+      <button class="btn btn-primary" value="yes"></button>
+    </div>
+  </form>
+</dialog>
