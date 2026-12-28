@@ -301,7 +301,8 @@ DOCX_ALIGN = {
 }
 
 
-def _line_docx(paragraph, line):
+def add_line(paragraph, line):
+    """Write one line into a python-docx paragraph."""
     for formats, text in line.runs:
         run = paragraph.add_run(text)
         if 'b' in formats:
@@ -337,6 +338,6 @@ def docx_clauses(document, clauses):
                 paragraph.paragraph_format.first_line_indent = Mm(-5)
                 paragraph.paragraph_format.tab_stops.add_tab_stop(Mm(10))
                 paragraph.add_run(f'{block.marker}\t')
-            _line_docx(paragraph, line)
+            add_line(paragraph, line)
     if paragraph:
-        paragraph.paragraph_format.space_after = Pt(10)
+        paragraph.paragraph_format.space_after = Pt(2)

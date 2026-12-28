@@ -168,12 +168,21 @@ class AgreementContext(models.Model):
         return f"{self.agreement_num} - Paragraflar {self.paragraph_number}:{self.paragraph_text}"
 
 
-class ContractItem(models.Model):
-    contract = models.ForeignKey(ContractNew, on_delete=models.CASCADE, related_name="contract_items")
+class ProductLine(models.Model):
+    """One product with its price and quantity. goods.py turns such rows into the table of a document."""
     item = models.ForeignKey(Mahsulot, on_delete=models.CASCADE)
     cost = models.BigIntegerField(blank=True, null=True)
     amount = models.IntegerField(blank=True, null=True)
+    # "Izoh": printed after the product's name, only in this document
+    note = models.CharField(max_length=300, blank=True, default='')
     deleted = models.BooleanField(default=False)
+
+    class Meta:
+        abstract = True
+
+
+class ContractItem(ProductLine):
+    contract = models.ForeignKey(ContractNew, on_delete=models.CASCADE, related_name="contract_items")
 
     def __str__(self):
         return f"{self.item.item_name} in {self.contract.pk}"

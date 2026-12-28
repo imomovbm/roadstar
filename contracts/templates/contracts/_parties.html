@@ -1,33 +1,13 @@
-{% load i18n %}{# Both parties' details at the end of a contract or agreement. `code` is the QR image, if there is one. #}
+{% load i18n %}{# Both parties at the end of a contract or agreement: `sides` from paper.py. `code` is the QR image, if there is one. #}
 <div class="parties">
+  {% for side in sides %}
   <div>
-    <strong>“СОТУВЧИ”</strong>
-    <strong>{{ contract.partner.department_name }}</strong>
-    <b>Адрес:</b> {{ contract.partner.address|default_if_none:'' }}
-    <br><b>ИНН:</b> {{ contract.partner.tin_number|default_if_none:'' }}
-    <br><b>Хисоб рақам:</b> № {{ contract.partner.account_number|default_if_none:'' }}
-    <br><b>Банк:</b> {{ contract.partner.bank_address|default_if_none:'' }}
-    <br><b>МФО:</b> {{ contract.partner.mfo|default_if_none:'' }}
-    <br><b>Тел:</b> {{ contract.partner.phone_number|default_if_none:'' }}
-    <strong class="mt-3">{{ contract.partner.head_of_company|default_if_none:'' }}</strong>
+    <strong>{{ side.title }}</strong>
+    <strong>{{ side.name }}</strong>
+    {% for label, value in side.details %}<div><b>{{ label }}:</b> {{ value|default_if_none:'' }}</div>
+    {% endfor %}
+    <strong class="sign">{{ side.head }}</strong>
   </div>
-  <div>
-    <strong>“СОТИБ ОЛУВЧИ”</strong>
-    <strong>{{ contract.get_client_name|default_if_none:'' }}</strong>
-    {% if contract.client_company %}
-    <b>Адрес:</b> {{ contract.client_company.address|default_if_none:'' }}
-    <br><b>ИНН:</b> {{ contract.get_tin_number|default_if_none:'' }}
-    <br><b>Хисоб рақам:</b> № {{ contract.client_company.account_number|default_if_none:'' }}
-    <br><b>Банк:</b> {{ contract.client_company.bank_address|default_if_none:'' }}
-    <br><b>МФО:</b> {{ contract.client_company.mfo|default_if_none:'' }}
-    {% elif contract.client_person %}
-    <b>Адрес:</b> {{ contract.client_person.address|default_if_none:'' }}
-    <br><b>ИНН:</b> {{ contract.get_tin_number|default_if_none:'' }}
-    <br><b>ЖШШИР:</b> {{ contract.client_person.pinfl }}
-    <br><b>Паспорт серия:</b> {{ contract.client_person.passport_number|default_if_none:'' }}
-    {% endif %}
-    <br><b>Тел:</b> {{ contract.get_phone_number|default_if_none:'' }}
-    <strong class="mt-3">{{ contract.get_head_of_company|default_if_none:'' }}</strong>
-  </div>
+  {% endfor %}
 </div>
 {% if code %}<img class="qr" src="{{ code }}" alt="{% translate "QR kod" %}">{% endif %}

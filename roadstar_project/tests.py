@@ -481,7 +481,7 @@ class ClientTextsTests(Fixtures, TestCase):
         calls, pages, files = [], [], []
         for language in ('uz', 'ru', 'en'):
             speak(self.client, language)
-            with patch('contracts.utils.Paragraph', side_effect=Paragraph) as paragraph:
+            with patch('contracts.paper.Paragraph', side_effect=Paragraph) as paragraph:
                 self.client.get(reverse('contracts:pdf', args=[contract.public_token]))
                 calls.append([call.args[0] for call in paragraph.call_args_list])
             page = self.detail(contract).content.decode()

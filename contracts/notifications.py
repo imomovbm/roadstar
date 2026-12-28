@@ -366,10 +366,10 @@ def _send_email(row):
         ),
     )
     if row.attach_pdf:
+        from .paper import document_name
         from .utils import generate_contract_pdf
         pdf = generate_contract_pdf(row.contract_id)
-        name = f"{row.contract.get_client_name()}_{row.contract.code}.pdf"
-        message.attach(name, pdf.getvalue(), "application/pdf")
+        message.attach(document_name(row.contract, 'pdf'), pdf.getvalue(), "application/pdf")
     message.send(fail_silently=False)
 
 

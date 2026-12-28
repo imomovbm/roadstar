@@ -596,11 +596,14 @@ h1 > .kind { width: 2rem; height: 2rem; margin: -.2rem .55rem .15rem 0; font-siz
 .paper table { color: inherit; }
 .paper .goods { width: 100%; font-size: clamp(.66rem, 1.5cqi, .75rem); border-collapse: collapse; text-align: center; }
 .paper .goods th, .paper .goods td { border: 1px solid #555; padding: .25rem .2rem; overflow-wrap: normal; line-height: 1.3; }
-.paper .goods .code { min-width: 4.5rem; overflow-wrap: anywhere; }
+.paper .goods .is-code, .paper .goods .is-cypher_code { min-width: 4.5rem; overflow-wrap: anywhere; }
 .paper .goods thead { background: #f2f2f2; }
-.paper .goods .end { text-align: right; white-space: nowrap; }
+.paper .goods .to-right { text-align: right; }
+.paper .goods .to-left { text-align: left; }
+.paper .goods .is-name { min-width: 7rem; }
 .paper .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1rem; }
 .paper .parties > div > strong { display: block; text-align: center; margin-bottom: .5rem; }
+.paper .parties .sign { width: 13rem; max-width: 100%; margin: 3rem auto 0; padding-top: .3rem; border-top: 1px solid #111; }
 .paper .stamp { display: inline-block; margin-bottom: 1rem; padding: .3rem .9rem; border: 3px double #b3261e; color: #b3261e; font-weight: 700; transform: rotate(-3deg); }
 .paper .qr { display: block; margin: 1.5rem auto 0; width: 7.5rem; height: 7.5rem; }
 .clause-pick { display: block; padding: .6rem .7rem .6rem 2.4rem; border: 1px solid var(--line); border-radius: .375rem; margin-bottom: .4rem; cursor: pointer; }
