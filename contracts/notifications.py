@@ -1,25 +1,33 @@
 """
-Outgoing e-mail and SMS queue.
+Outgoing e-mail and SMS queue. It needs no cron job.
 
 Views only write a row to ``Notification`` (fast, local, in the same transaction
-as the contract). Delivery happens afterwards, outside the request:
+as the contract). Delivery happens outside the request, in one background thread
+of the web process:
 
-* a short background thread starts right after the transaction commits;
-* ``python manage.py send_notifications`` (cron) picks up everything the thread
-  could not deliver: provider errors, or a web process that was stopped.
+* Saving a contract wakes the thread as soon as the transaction commits.
+* If the provider fails, the thread sleeps until the next attempt is due and
+  tries again. It ends when nothing is waiting.
+* If the web process is stopped before that (restart, crash, or no visitors for
+  a while), another process takes over: every process looks at the queue when it
+  starts and then after visits to any page, at most once a minute. The visitor
+  already has the page by then.
 
-Rows are claimed with ``SELECT ... FOR UPDATE SKIP LOCKED``, so the thread and
-cron can run at the same time without sending the same message twice.
+Rows are claimed with ``SELECT ... FOR UPDATE SKIP LOCKED``, so several web
+processes can deliver at the same time without sending a message twice.
 """
+import atexit
 import logging
+import re
 import smtplib
 import threading
+import time
 from datetime import date, timedelta
 
 from django.conf import settings
 from django.core.mail import EmailMessage, get_connection
 from django.db import connection, transaction
-from django.db.models import Q
+from django.db.models import Min, Q
 from django.utils import timezone
 from eskiz_sms import EskizSMS
 from eskiz_sms.exceptions import BadRequest, InvalidCredentials
@@ -34,6 +42,8 @@ RETRY_DELAYS = [timedelta(minutes=1), timedelta(minutes=5), timedelta(minutes=30
 MAX_ATTEMPTS = len(RETRY_DELAYS) + 1
 # A row still "sending" after this long belongs to a process that died.
 STALE_AFTER = timedelta(minutes=10)
+# How often visits make a web process look for messages left by a stopped one.
+CHECK_INTERVAL = 60  # seconds
 
 
 class PermanentError(Exception):
@@ -130,29 +140,91 @@ def resend(notification):
 
 
 def start_background_delivery():
-    if not settings.NOTIFICATIONS_BACKGROUND:
-        return  # cron only
-
-    def start():
-        try:
-            threading.Thread(target=_background_run, name="notifications", daemon=True).start()
-        except RuntimeError:  # the host refused a new thread: cron will deliver
-            logger.exception("Could not start the notification thread")
-
-    transaction.on_commit(start)
-
-
-def _background_run():
-    try:
-        deliver_due()
-    except Exception:
-        logger.exception("Background notification delivery stopped")
-    finally:
-        connection.close()
+    """Send as soon as the current transaction has committed."""
+    if settings.NOTIFICATIONS_BACKGROUND:
+        transaction.on_commit(worker.wake, robust=True)
 
 
 # --------------------------------------------------------------------------
-# Delivery (background thread and cron)
+# Background thread
+# --------------------------------------------------------------------------
+
+class Worker:
+    """The delivery thread of this web process: one at most, only while needed."""
+
+    def __init__(self):
+        self._lock = threading.Lock()  # a thread never ends while wake() counts on it
+        self._wake = threading.Event()
+        self._stopping = False
+        self._thread = None
+
+    def wake(self):
+        """Look at the queue now, in the background. Returns immediately."""
+        with self._lock:
+            self._wake.set()
+            if self._stopping or (self._thread and self._thread.is_alive()):
+                return
+            thread = threading.Thread(target=self._run, name='notifications', daemon=True)
+            try:
+                thread.start()
+            except RuntimeError:  # the server is out of threads: a later visit tries again
+                logger.exception("Could not start the notification thread")
+            else:
+                self._thread = thread
+
+    def stop(self):
+        """
+        The web process is exiting. Let the message being sent finish, so that it
+        is recorded and not sent again later. Passenger allows 60 seconds.
+        """
+        with self._lock:
+            self._stopping = True
+            self._wake.set()
+            thread = self._thread
+        if thread:
+            thread.join(timeout=SMTP_TIMEOUT + 10)
+
+    def _run(self):
+        try:
+            while not self._stopping:
+                self._wake.clear()
+                deliver_due(should_stop=lambda: self._stopping)
+                delay = _seconds_until_next()
+                connection.close()  # hold no database connection while asleep
+                with self._lock:
+                    if delay is None and not self._wake.is_set():
+                        self._thread = None
+                        return
+                self._wake.wait(delay)
+        except Exception:
+            # For example, the database is down. The next visit starts a new thread.
+            logger.exception("Background notification delivery stopped")
+            with self._lock:
+                self._thread = None
+        finally:
+            connection.close()
+
+
+worker = Worker()
+atexit.register(worker.stop)
+
+_next_check = 0
+
+
+def check_queue(**kwargs):
+    """
+    Look for messages that another web process left behind. Runs when a process
+    starts (wsgi.py) and after each response has been sent (request_finished).
+    """
+    global _next_check
+    now = time.monotonic()
+    if settings.NOTIFICATIONS_BACKGROUND and now >= _next_check:
+        _next_check = now + CHECK_INTERVAL
+        worker.wake()
+
+
+# --------------------------------------------------------------------------
+# Delivery
 # --------------------------------------------------------------------------
 
 def _claim_next():
@@ -165,7 +237,8 @@ def _claim_next():
                 Q(status=Notification.PENDING, next_attempt_at__lte=now)
                 | Q(status=Notification.SENDING, locked_at__lt=now - STALE_AFTER)
             )
-            .order_by('next_attempt_at', 'pk')
+            # New messages first: a provider that is down must not hold up the other one.
+            .order_by('attempts', 'next_attempt_at', 'pk')
             .first()
         )
         if row is None:
@@ -179,11 +252,32 @@ def _claim_next():
     ).get(pk=row.pk)
 
 
-def deliver_due(limit=50):
+def _seconds_until_next():
+    """How long until a waiting message can be claimed, or None if none waits."""
+    waiting = Notification.objects.filter(
+        status__in=[Notification.PENDING, Notification.SENDING]
+    ).aggregate(
+        retry=Min('next_attempt_at', filter=Q(status=Notification.PENDING)),
+        locked=Min('locked_at', filter=Q(status=Notification.SENDING)),
+    )
+    due = []
+    if waiting['retry']:
+        due.append(waiting['retry'])
+    if waiting['locked']:
+        due.append(waiting['locked'] + STALE_AFTER)
+    if not due:
+        return None
+    # At least a second: a row can be due but held by another process.
+    return max(1, (min(due) - timezone.now()).total_seconds())
+
+
+def deliver_due(limit=50, should_stop=lambda: False):
     """Send everything that is due. Returns (sent, not_sent)."""
     sent = not_sent = 0
     sms_client = None
     for _ in range(limit):
+        if should_stop():
+            break
         row = _claim_next()
         if row is None:
             break
@@ -207,13 +301,20 @@ def deliver_due(limit=50):
     return sent, not_sent
 
 
+def _is_permanent(exc):
+    """True if trying again cannot help. SMTP 4xx and HTTP 5xx errors are temporary."""
+    if isinstance(exc, smtplib.SMTPRecipientsRefused):
+        return all(code >= 500 for code, _ in exc.recipients.values())
+    if isinstance(exc, BadRequest):
+        # The library raises it for every HTTP error and keeps the code only in the text.
+        code = re.search(r'status_code=(\d+)$', str(exc))
+        return code is not None and code[1].startswith('4') and code[1] != '429'
+    return isinstance(exc, (PermanentError, InvalidCredentials))
+
+
 def _record_failure(row, exc):
-    permanent = isinstance(exc, (
-        PermanentError, InvalidCredentials, BadRequest,
-        smtplib.SMTPRecipientsRefused,
-    ))
     row.last_error = (str(exc) or type(exc).__name__)[:500]
-    if permanent or row.attempts >= MAX_ATTEMPTS:
+    if _is_permanent(exc) or row.attempts >= MAX_ATTEMPTS:
         row.status = Notification.FAILED
     else:
         row.status = Notification.PENDING
