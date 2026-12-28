@@ -16,7 +16,7 @@ from .models import UserProfile, Client_company, Client_Person, Department
 from contracts.models import ContractNew, ContractItem, ActivityLog
 from products.models import Mahsulot
 from .forms import CustomUserForm
-from . import soliq
+from . import lookup
 from django.http import JsonResponse
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth import get_user_model
@@ -545,33 +545,25 @@ def edit_client_company(request, pk):
 
 @login_required
 def fetch_company_data(request):
-    """Form fields filled from soliq.uz: a company by INN, a YATT by JSHSHIR and passport."""
+    """Form fields filled from soliq.uz and Didox. See users/lookup.py."""
     pinfl = request.GET.get('pinfl', '').strip()
     passport = request.GET.get('passport_series', '').strip()
     tin = request.GET.get('tin', '').strip()
+    kind = 'person' if request.GET.get('kind') == 'person' else 'yatt'
 
     try:
-        if re.fullmatch(r'\d{14}', pinfl) and re.fullmatch(r'[A-Za-z]{2}\d{7}', passport):
-            return JsonResponse(soliq.lookup_entrepreneur(pinfl, passport))
+        if re.fullmatch(r'\d{14}', pinfl) and re.fullmatch(r'([A-Za-z]{2}\d{7})?', passport):
+            return JsonResponse(lookup.find(kind, pinfl, passport))
         if re.fullmatch(r'\d{9,14}', tin):
-            return JsonResponse(soliq.lookup_company(tin))
-    except soliq.SoliqError as error:
-        return JsonResponse({'error': str(error)}, status=error.status)
+            return JsonResponse(lookup.find('company', tin))
+    except lookup.LookupFailed as error:
+        return JsonResponse({'error': str(error), 'need_passport': error.need_passport}, status=error.status)
     return JsonResponse({'error': "INN yoki JSHSHIR va passport to'g'ri kiritilmagan"}, status=400)
 
 
 @login_required
 def bank_by_mfo(request):
-    """The bank name most often saved with this MFO. soliq.uz does not supply bank details."""
-    mfo = request.GET.get('mfo', '').strip()
-    for model in (Client_company, Department) if mfo else ():
-        bank = (
-            model.objects.filter(mfo=mfo).exclude(bank_address=None).exclude(bank_address='')
-            .values('bank_address').annotate(uses=Count('id')).order_by('-uses', 'bank_address').first()
-        )
-        if bank:
-            return JsonResponse({'bank_address': bank['bank_address']})
-    return JsonResponse({'bank_address': ''})
+    return JsonResponse({'bank_address': lookup.bank_name(request.GET.get('mfo', '').strip())})
 
 
 @login_required
