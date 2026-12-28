@@ -3,9 +3,7 @@
 {% block title %}Shartnomalar{% endblock %}
 {% block heading %}Shartnomalar{% endblock %}
 {% block actions %}
-{% if page.paginator.count %}
-<a class="btn btn-quiet" href="{% querystring export='xlsx' page=None %}" data-download="Excel fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Excelga yuklash</a>
-{% endif %}
+<span data-live>{% if page.paginator.count %}<a class="btn btn-quiet" href="{% querystring export='xlsx' page=None %}" data-download="Excel fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Excelga yuklash</a>{% endif %}</span>
 <div class="dropdown">
   <button type="button" class="btn btn-primary" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-plus-lg" aria-hidden="true"></i>Yangi shartnoma</button>
   <ul class="dropdown-menu dropdown-menu-end">{% include "contracts/_new_contract_links.html" %}</ul>
@@ -13,13 +11,13 @@
 {% endblock %}
 
 {% block content %}
-<nav class="seg mb-3" aria-label="Holati bo'yicha">
+<nav class="seg mb-3" data-live aria-label="Holati bo'yicha">
   {% for key, label, count in tabs %}
   <a href="{% querystring contract_status=key page=None %}" {% if key == status %}aria-current="true"{% endif %}>{{ label }} <small>{{ count|money }}</small></a>
   {% endfor %}
 </nav>
 
-<form class="toolbar" method="get" data-autosubmit>
+<form class="toolbar" method="get" data-live-list>
   <input type="hidden" name="contract_status" value="{% if status != 'all' %}{{ status }}{% endif %}">
   <div class="search">
     <i class="bi bi-search" aria-hidden="true"></i>
@@ -32,17 +30,17 @@
   </div>
   <div class="dropdown">
     <button type="button" class="btn btn-quiet" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-calendar3" aria-hidden="true"></i>Davr</button>
-    <ul class="dropdown-menu">
+    <ul class="dropdown-menu" data-live>
       {% for label, first, last in presets %}
       <li><a class="dropdown-item" href="{% querystring from=first|date:'Y-m-d' to=last|date:'Y-m-d' date_range=None page=None %}" {% if first == start and last == end %}aria-current="true"{% endif %}>{{ label }}</a></li>
       {% endfor %}
     </ul>
   </div>
   <noscript><button class="btn btn-primary">Ko'rsatish</button></noscript>
-  {% if is_filtered %}<a class="btn btn-link" href="{% url 'contracts:index' %}">Tozalash</a>{% endif %}
+  <span data-live>{% if is_filtered %}<a class="btn btn-link" href="{% url 'contracts:index' %}">Tozalash</a>{% endif %}</span>
 </form>
 
-<div class="card">
+<div class="card" data-live>
   {% if page.object_list %}
   <table class="data">
     <thead>
@@ -53,9 +51,9 @@
       <tr data-href="{% url 'contracts:detail' contract.pk %}">
         <td>{% include "contracts/_plate.html" %}</td>
         <td class="main-cell">{{ contract.get_client_name|default:"Mijoz ko'rsatilmagan" }}<small>{{ contract.manager|default:contract.author }}</small></td>
-        <td class="num" data-label="INN">{{ contract.get_tin_number|default_if_none:'' }}</td>
+        <td class="num late" data-label="INN">{{ contract.get_tin_number|default_if_none:'' }}</td>
         <td class="num nowrap hide-sm">{{ contract.get_phone_number|default_if_none:'' }}</td>
-        <td class="num nowrap" data-label="Sana">{{ contract.created_date|date:"d.m.Y" }}</td>
+        <td class="num nowrap">{{ contract.created_date|date:"d.m.Y" }}</td>
         <td>{% include "contracts/_status.html" %}</td>
         <td class="end num nowrap"><b>{{ contract.summ|money }}</b></td>
       </tr>

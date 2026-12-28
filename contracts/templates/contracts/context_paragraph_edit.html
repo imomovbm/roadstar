@@ -16,7 +16,7 @@
       <input type="text" class="form-control" id="header" name="header" value="{{ paragraph.header|default_if_none:'' }}" lang="uz-Cyrl">
     </div>
     {% for clause in paragraph.clauses %}
-      {% include "contracts/_editor.html" with prefix="text_" key=clause.key number=clause.number label="band matni" text=clause.text only %}
+      {% include "contracts/_editor.html" with prefix="text_" key=clause.key number=clause.number text=clause.text only %}
     {% endfor %}
   </div>
   <div class="form-foot">

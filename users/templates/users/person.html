@@ -3,12 +3,12 @@
 {% block title %}Jismoniy shaxslar{% endblock %}
 {% block heading %}Jismoniy shaxslar{% endblock %}
 {% block actions %}
-{% if page.paginator.count %}<a class="btn btn-quiet" href="{% querystring export='xlsx' page=None %}" data-download="Excel fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Excelga yuklash</a>{% endif %}
+<span data-live>{% if page.paginator.count %}<a class="btn btn-quiet" href="{% querystring export='xlsx' page=None %}" data-download="Excel fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Excelga yuklash</a>{% endif %}</span>
 <a class="btn btn-primary" href="{% url 'users:create_client_person' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Yangi mijoz</a>
 {% endblock %}
 {% block content %}
 {% include "users/_client_filter.html" with placeholder="F.I.O, JSHSHIR, pasport yoki telefon" list_url="users:client_person" %}
-<div class="card">
+<div class="card" data-live>
   {% if page.object_list %}
   <table class="data">
     <thead><tr><th>Mijoz</th><th>JSHSHIR</th><th>Pasport</th><th>Telefon</th><th>Holati</th><th class="end">Shartnomalar</th></tr></thead>

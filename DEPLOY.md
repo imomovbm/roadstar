@@ -22,8 +22,7 @@ Run these in the application folder, with the virtualenv active, in this order.
    python manage.py collectstatic --noinput
    ```
 
-   Without `collectstatic` the search button on the client and contract forms does nothing,
-   because its code is in `static/roadstar/js/client-lookup.js`.
+   `collectstatic` copies the design of the site (`static/roadstar/`). Run it after every update.
 
 3. Restart the application: `touch tmp/restart.txt`
 

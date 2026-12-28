@@ -3,7 +3,7 @@
 {% block title %}Yuridik shaxslar va YATT{% endblock %}
 {% block heading %}Yuridik shaxslar va YATT{% endblock %}
 {% block actions %}
-{% if page.paginator.count %}<a class="btn btn-quiet" href="{% querystring export='xlsx' page=None %}" data-download="Excel fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Excelga yuklash</a>{% endif %}
+<span data-live>{% if page.paginator.count %}<a class="btn btn-quiet" href="{% querystring export='xlsx' page=None %}" data-download="Excel fayl tayyorlanmoqda…"><i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>Excelga yuklash</a>{% endif %}</span>
 <div class="dropdown">
   <button type="button" class="btn btn-primary" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-plus-lg" aria-hidden="true"></i>Yangi mijoz</button>
   <ul class="dropdown-menu dropdown-menu-end">
@@ -14,7 +14,7 @@
 {% endblock %}
 {% block content %}
 {% include "users/_client_filter.html" with placeholder="Nomi, INN, JSHSHIR yoki telefon" list_url="users:client_company" %}
-<div class="card">
+<div class="card" data-live>
   {% if page.object_list %}
   <table class="data">
     <thead><tr><th>Mijoz</th><th>INN</th><th>Telefon</th><th>Direktor</th><th>Holati</th><th class="end">Shartnomalar</th></tr></thead>

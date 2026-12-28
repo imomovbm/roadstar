@@ -4,14 +4,14 @@
 
   <div class="search" id="global-search" data-url="{% url 'users:global_search' %}" role="search">
     <i class="bi bi-search" aria-hidden="true"></i>
-    <input type="search" placeholder="Shartnoma, mijoz yoki mahsulot" aria-label="Shartnoma, mijoz yoki mahsulotni qidirish"
+    <input type="search" placeholder="Qidirish: shartnoma, mijoz, mahsulot" aria-label="Shartnoma, mijoz yoki mahsulotni qidirish"
            autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="global-results" aria-autocomplete="list">
     <kbd aria-hidden="true">/</kbd>
     <div class="search-results" id="global-results" role="listbox" aria-label="Natijalar" hidden></div>
   </div>
 
   <div class="ms-auto d-flex align-items-center gap-1">
-    <button type="button" class="icon-btn" data-theme-toggle aria-label="Yorug' yoki qorong'i ko'rinish" title="Yorug' yoki qorong'i ko'rinish"><i class="bi bi-circle-half" aria-hidden="true"></i></button>
+    <button type="button" class="icon-btn d-none d-sm-inline-grid" data-theme-toggle aria-label="Yorug' yoki qorong'i ko'rinish" title="Yorug' yoki qorong'i ko'rinish"><i class="bi bi-circle-half" aria-hidden="true"></i></button>
 
     <div class="dropdown">
       <button type="button" class="icon-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
@@ -39,6 +39,7 @@
       <ul class="dropdown-menu dropdown-menu-end">
         <li><a class="dropdown-item" href="{% url 'users:user_profile' %}"><i class="bi bi-person" aria-hidden="true"></i>Shaxsiy kabinet</a></li>
         <li><a class="dropdown-item" href="{% url 'users:choose_department' %}"><i class="bi bi-building" aria-hidden="true"></i>Tashkilotni almashtirish</a></li>
+        <li class="d-sm-none"><button type="button" class="dropdown-item" data-theme-toggle><i class="bi bi-circle-half" aria-hidden="true"></i>Yorug' yoki qorong'i ko'rinish</button></li>
         <li><hr class="dropdown-divider"></li>
         <li><a class="dropdown-item" href="{% url 'users:logout' %}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Chiqish</a></li>
       </ul>

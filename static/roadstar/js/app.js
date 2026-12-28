@@ -259,8 +259,30 @@
     button.ariaLabel = show ? 'Parolni yashirish' : 'Parolni ko‘rsatish';
     button.firstElementChild.className = `bi bi-eye${show ? '-slash' : ''}`;
   });
-  $$('form[data-autosubmit]').forEach((form) => {
-    form.addEventListener('change', (event) => { if (event.target.value || event.target.defaultValue) form.requestSubmit(); });
+  /* ---- Filters above a list: <form data-live-list> reloads every [data-live] part while typing ---- */
+  $$('form[data-live-list]').forEach((form) => {
+    let request;
+    let timer;
+    async function update() {
+      clearTimeout(timer);
+      request?.abort();
+      request = new AbortController();
+      const url = `${location.pathname}?${new URLSearchParams(new FormData(form))}`;
+      bar.classList.add('is-on');
+      try {
+        const response = await fetch(url, { signal: request.signal });
+        const fresh = $$('[data-live]', new DOMParser().parseFromString(await response.text(), 'text/html'));
+        const old = $$('[data-live]');
+        if (!response.ok || response.redirected || fresh.length !== old.length) throw new Error('not the same page');
+        old.forEach((part, index) => part.replaceWith(fresh[index]));
+        history.replaceState(null, '', url);
+        release();
+      } catch (error) {
+        if (error.name !== 'AbortError') location.assign(url);
+      }
+    }
+    form.addEventListener('submit', (event) => { event.preventDefault(); update(); });
+    form.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(update, 300); });
     // Do not put empty filters into the address.
     form.addEventListener('formdata', (event) => {
       Array.from(event.formData.entries()).forEach(([name, value]) => { if (!value) event.formData.delete(name); });

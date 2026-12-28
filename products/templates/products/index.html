@@ -4,21 +4,21 @@
 {% block heading %}Mahsulotlar{% endblock %}
 {% block actions %}<a class="btn btn-primary" href="{% url 'products:create' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Yangi mahsulot</a>{% endblock %}
 {% block content %}
-<nav class="seg mb-3" aria-label="Holati bo'yicha">
+<nav class="seg mb-3" data-live aria-label="Holati bo'yicha">
   {% for key, label, count in tabs %}
   <a href="{% querystring status=key page=None %}" {% if key == status %}aria-current="true"{% endif %}>{{ label }} <small>{{ count|money }}</small></a>
   {% endfor %}
 </nav>
-<form class="toolbar" method="get" data-autosubmit>
+<form class="toolbar" method="get" data-live-list>
   {% if status == 'archived' %}<input type="hidden" name="status" value="archived">{% endif %}
   <div class="search">
     <i class="bi bi-search" aria-hidden="true"></i>
     <input type="search" name="q" value="{{ query }}" placeholder="Nomi yoki kodi" aria-label="Mahsulotlardan qidirish">
   </div>
   <noscript><button class="btn btn-primary">Qidirish</button></noscript>
-  {% if query %}<a class="btn btn-link" href="{% querystring q=None page=None %}">Tozalash</a>{% endif %}
+  <span data-live>{% if query %}<a class="btn btn-link" href="{% querystring q=None page=None %}">Tozalash</a>{% endif %}</span>
 </form>
-<div class="card">
+<div class="card" data-live>
   {% if page.object_list %}
   <table class="data">
     <thead><tr><th>Mahsulot</th><th>Katalog kodi</th><th>O'zgartirilgan</th><th class="end">Narxi, so'm</th><th><span class="visually-hidden">Amallar</span></th></tr></thead>

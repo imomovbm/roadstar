@@ -43,10 +43,10 @@
       <div class="col-md-6" data-field>
         <label for="app_password" class="form-label">Gmail ilova paroli</label>
         <div class="password-field">
-          <input type="password" class="form-control" name="app_password" id="app_password" maxlength="100" autocomplete="new-password" placeholder="{% if department.app_password %}Saqlangan. Almashtirish uchun yangisini yozing{% else %}16 ta harf{% endif %}">
+          <input type="password" class="form-control" name="app_password" id="app_password" maxlength="100" autocomplete="new-password" placeholder="{% if department.app_password %}Saqlangan{% else %}16 ta harf{% endif %}">
           <button type="button" class="icon-btn" data-show-password aria-label="Parolni ko'rsatish"><i class="bi bi-eye" aria-hidden="true"></i></button>
         </div>
-        <div class="form-text">Oddiy parol emas. Uni <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">Google hisobingizda</a> yaratasiz.</div>
+        <div class="form-text">{% if department.app_password %}Bo'sh qoldirsangiz, saqlangani o'zgarmaydi. {% endif %}Oddiy parol emas. Uni <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">Google hisobingizda</a> yaratasiz.</div>
       </div>
     </div>
   </section>

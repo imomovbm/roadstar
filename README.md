@@ -23,9 +23,11 @@ The current version needs these steps on the server. The exact commands are in [
 | Replace the old Eskiz, soliq.uz and ibnux (SMS gateway) keys at the provider. They are in the git history, so treat them as public. | The old keys no longer work. |
 | Add `ESKIZ_EMAIL`, `ESKIZ_PASSWORD` and `SOLIQ_API_KEY` to `.env`. | `python manage.py check` prints no `contracts.W001` warning. |
 | Back up the database, update the code, install the requirements and migrate. | `python manage.py showmigrations` shows `[X]` on every line. |
+| Set `DEBUG=False` in `.env`. With `True`, every error page shows visitors parts of the code and settings. | A wrong address, such as `/abc/`, shows “Sahifa topilmadi” in the site's own design. |
+| Run `collectstatic`. | The pages open with the new design and the search buttons on the forms work. |
 | Restart the application. | A new contract opens at once and its page shows the status of each message. |
 | Add the cron job for `send_notifications`. | The job is in `crontab -l`. |
-| Enter an e-mail address and Gmail app password for every department, in the admin panel. | A new contract shows its e-mail as `yuborildi` (sent). |
+| Enter an e-mail address and Gmail app password for every department: **Tashkilotlar**, open the department, **Email yuborish**. Only a superuser or a profile with the SuperAdmin role sees these fields. | A new contract shows its e-mail as `yuborildi` (sent). |
 
 Remove this section when everything is done.
 
@@ -33,13 +35,13 @@ Remove this section when everything is done.
 
 | Section | What staff can do there |
 |---|---|
-| Bosh sahifa | See contract, product and customer totals, monthly statistics and recent activity. |
-| Shartnomalar | Create a contract with a company, a sole trader (YATT) or a person. Filter the list by date and status. |
+| Bosh sahifa | See this month's contracts, open and closed totals, the last six months, best-selling products and recent activity, for the chosen department or for all. |
+| Shartnomalar | Create a contract with a company, a sole trader (YATT) or a person, or copy an older one. Search by number, client, INN or phone, filter by date and status, and download the list to Excel. |
 | Contract page | Edit clauses, add new ones, make additional agreements, mark the contract as signed, cancel or delete it, download PDF and Word, and see whether each message was sent. |
-| Yuridik shaxslar, Jismoniy shaxslar | Keep the client lists. |
+| Yuridik shaxs va YATT, Jismoniy shaxslar | Keep the client lists, search them, download them to Excel and start a contract from a client's page. |
 | Tashkilotlar | Keep the departments that sell. Each has its own bank details and contract numbers. |
-| Mahsulotlar | Keep the products, their units and default prices. |
-| SMS yuborish | Read an Excel file and list the contracts with a debt or advance of 1,000,000 or more. Only the old `.xls` format works. It does not send SMS yet. |
+| Mahsulotlar | Keep the products, their units and default prices. An archived product is not offered in new contracts, and old contracts keep it. |
+| SMS yuborish | Read an Excel file and list the contracts with a debt or advance of 1,000,000 or more. Both `.xls` and `.xlsx` work. It does not send SMS yet. |
 
 How client details are filled in today:
 
@@ -95,11 +97,10 @@ You need Python 3.10 or newer and PostgreSQL.
    python manage.py runserver
    ```
 
-5. In a new database, open `/admin-panel/` first. Add a department, then a user profile that links your
-   user to it. Until the profile exists, the site shows "not found" after login.
+5. In a new database, open `/admin-panel/` first and add a department. Then log in on the site and choose it.
 
-**The design files are not in git.** `.gitignore` excludes `static/`, so a fresh clone has only the PDF
-fonts and its pages have no styling. Copy `static/assets/` from the server, and keep a backup of it.
+The design is in `static/roadstar/` and needs no internet connection: Bootstrap, icons and fonts are stored
+there too. The older `static/assets/` on the server is no longer used by any page.
 
 ### Tests
 
@@ -137,12 +138,12 @@ Notifications, with the error for each.
 
 | Problem | Likely cause |
 |---|---|
-| `Tashkilot uchun email yoki app parol kiritilmagan` | The department has no e-mail or Gmail app password. Add both in the admin panel, because the site's own form does not have these fields. |
+| `Tashkilot uchun email yoki app parol kiritilmagan` | The department has no e-mail or Gmail app password. Add both under **Tashkilotlar**, as a superuser or SuperAdmin. |
 | `.env faylida ESKIZ_EMAIL va ESKIZ_PASSWORD yo'q` | The Eskiz keys are missing from `.env`. |
 | `Soliq xizmati sozlanmagan` | `SOLIQ_API_KEY` is missing from `.env`. |
 | `Soliq xizmati kalitni qabul qilmadi` | soliq.uz refused `SOLIQ_API_KEY`. Check that the new key is in `.env`. |
 | `Soliq xizmati javob bermadi` | soliq.uz is not answering. Type the details by hand or try again later. |
-| The search button on a client or contract form does nothing | `collectstatic` was not run after the update. |
+| A page has no styling or its buttons do nothing | `collectstatic` was not run after the update. |
 | Messages stay at `navbatda` (queued) | The cron job is not running, or the message is waiting for its next retry. |
 
 ## Project structure
@@ -158,11 +159,14 @@ Notifications, with the error for each.
 | `sms_gate/` | The Excel page |
 | `roadstar_project/` | Settings and main URLs |
 | `static/fonts/` | Fonts for the PDF files |
+| `static/roadstar/` | The design of the site: `css/app.css`, and `js/app.js` for all pages |
+| `static/roadstar/js/contract-form.js` | Product rows, totals and client search on the contract form |
 | `static/roadstar/js/client-lookup.js` | Fills the client fields on all forms |
+| `users/templates/users/layout.html` | The frame of every page: menu, search, messages |
+| `users/listing.py` | Paging, date filters and Excel export of the lists |
 | `passenger_wsgi.py`, `tmp/restart.txt` | Start and restart the application under Passenger |
 
-Addresses that are not in the menu: `/admin-panel/` is the admin panel, and `/users/create-user/` adds a
-staff member (superusers only).
+Superusers also see **Yangi foydalanuvchi** (add a staff member) and **Admin panel** in the menu.
 
 ## Things to know before changing the code
 
@@ -172,9 +176,8 @@ staff member (superusers only).
   `contracts/utils.py` and in the SMS link in `contracts/notifications.py`. Change all of them together.
 - **Product number 1:** the product with id 1 is left out of the contract page, PDF and Word file. In a
   new database, make the first product a placeholder.
-- **Access:** every logged-in user can choose any department. The role in a profile is only displayed and
-  does not limit anything.
-- **Cancelled contracts:** the QR code of a cancelled contract opens a page that needs a login, so
-  clients cannot see it.
-- **New files in `static/`:** git ignores them unless you use `git add -f`. After changing static files on
-  the server, run `python manage.py collectstatic`.
+- **Access:** every logged-in user can choose any department. The role in a profile limits one
+  thing: only SuperAdmin and superusers can change a department's e-mail and app password.
+- **Cancelled contracts:** the QR code of a cancelled contract opens its PDF without a login, marked as cancelled.
+- **New files in `static/`:** git keeps only `static/roadstar/` and `static/fonts/` and ignores the rest. After
+  changing static files on the server, run `python manage.py collectstatic`.
