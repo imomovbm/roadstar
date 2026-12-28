@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 02:16+0500\n"
+"POT-Creation-Date: 2026-12-29 02:44+0500\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -226,9 +226,6 @@ msgstr "Nothing has changed. Change the product table or choose at least one cla
 msgid "Faqat oxirgi kelishuvni o'chirish mumkin."
 msgstr "Only the last agreement can be deleted."
 
-msgid "Izoh"
-msgstr "Note"
-
 msgid "Tartib raqami"
 msgstr "Row number"
 
@@ -259,15 +256,8 @@ msgstr "VAT amount"
 msgid "Jami summa, QQS bilan"
 msgstr "Total with VAT"
 
-msgid "Qo'lda yoziladi"
-msgstr "Typed by hand"
-
 msgid "Matn to'liq kelmadi. Sahifani yangilab, qayta urinib ko'ring."
 msgstr "The text did not arrive in full. Reload the page and try again."
-
-#, python-format
-msgid "Jadvalda ko'pi bilan %(count)s ta ustun bo'lishi mumkin."
-msgstr "The table can have at most %(count)s columns."
 
 #, python-format
 msgid "Jadval ustuniga nom yozing, ko'pi bilan %(count)s ta belgi."
@@ -395,8 +385,8 @@ msgstr "History of all messages"
 msgid "Jadval ustunlarini o'zgartirish"
 msgstr "Change the table columns"
 
-msgid "Ustun qo'shing, o'chiring, suring, nomini va unda nima chiqishini o'zgartiring. “Qo'lda yoziladi” tanlansa, qiymatini xodim shartnoma tuzayotganda har bir mahsulot uchun yozadi, masalan rangi yoki yili."
-msgstr "Add, delete and move columns, and change their names and what they show. With “Typed by hand”, staff enter the value for each product when they make a contract, for example the colour or the year."
+msgid "Ustun qo'shing, o'chiring, suring, nomini va unda nima chiqishini o'zgartiring."
+msgstr "Add, delete and move columns, and change their names and what they show."
 
 msgid "Ustun qo'shish"
 msgstr "Add a column"
@@ -585,6 +575,9 @@ msgstr "Remove the product"
 
 msgid "Olib tashlash"
 msgstr "Remove"
+
+msgid "Izoh"
+msgstr "Note"
 
 msgid "Izoh: rangi, yili, VIN raqami…"
 msgstr "Note: colour, year, VIN…"

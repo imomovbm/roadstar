@@ -499,9 +499,7 @@ h1 > .kind { width: 2rem; height: 2rem; margin: -.2rem .55rem .15rem 0; font-siz
 .item-row .row-sum { padding-top: .6rem; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .item-row .icon-btn:hover { color: var(--bad); background: var(--bad-wash); }
 .item-row .cost-input, .item-row .amount-input { text-align: right; font-variant-numeric: tabular-nums; }
-.item-more { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .5rem .75rem; }
-.item-more .note-input { grid-column: 1 / -1; }
-.item-extra { display: grid; grid-template-columns: auto minmax(5rem, 1fr); align-items: center; gap: .5rem; color: var(--ink-2); font-size: .8125rem; }
+.item-more { grid-column: 2 / -1; display: grid; gap: .5rem; }
 .item-more input:placeholder-shown:not(:focus) { border-style: dashed; background: transparent; }
 .item-head { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) 9.5rem 5.5rem 8.5rem 2.5rem; gap: .6rem; color: var(--ink-2); font-size: .8125rem; }
 .item-head span:nth-child(3), .item-head span:nth-child(4), .item-head span:nth-child(5) { text-align: right; }

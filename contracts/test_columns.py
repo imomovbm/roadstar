@@ -6,19 +6,15 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from docx import Document
 
-from contracts.columns import MAX_COLUMNS, NAMES
+from contracts.columns import NAMES
 from contracts.goods import COLUMNS, standard_columns
-from contracts.models import ActivityLog, ContractItem, ContractNew, ContractTemplate
+from contracts.models import ActivityLog, ContractTemplate
 from contracts.tests import Fixtures, editor_text
 from users.models import UserProfile
 
-COLOUR, YEAR = 'aaaaaaaaaaaa', 'bbbbbbbbbbbb'
 NAME = {'data': 'name', 'title': 'Маҳсулот'}
+AMOUNT = {'data': 'amount', 'title': 'Сони'}
 TOTAL = {'data': 'total', 'title': 'Жами'}
-
-
-def text(key, title):
-    return {'data': 'text', 'id': key, 'title': title}
 
 
 @override_settings(NOTIFICATIONS_BACKGROUND=False)
@@ -50,14 +46,13 @@ class ColumnTests(Fixtures, TestCase):
 
     def test_new_contracts_get_the_table_of_the_template(self):
         before = self.create()
-        self.assertRedirects(self.save([NAME, text(COLOUR, 'Ранги'), TOTAL]),
+        self.assertRedirects(self.save([NAME, AMOUNT, TOTAL]),
                              reverse('users:edit_department', args=[self.department.pk]))
-        contract = self.create(**{f'extra-{COLOUR}[]': [' Оқ  <b>', '']})
-        self.assertEqual(self.titles(contract), ['Маҳсулот', 'Ранги', 'Жами'])
-        self.assertContains(self.detail(contract), 'Оқ &lt;b&gt;')
-        self.assertEqual([row[1] for row in self.word_rows(contract)], ['Ранги', 'Оқ <b>', '', ''])
+        contract = self.create(**{'note[]': ['Оқ, 2024', '']})
+        self.assertEqual(self.titles(contract), ['Маҳсулот', 'Сони', 'Жами'])
+        self.assertEqual([row[:2] for row in self.word_rows(contract)], [
+            ['Маҳсулот', 'Сони'], ['Damas <2024> & Labo Оқ, 2024', '2'], ['Damas <2024> & Labo', '1'], ['ЖАМИ:', '']])
         self.assertEqual(self.client.get(reverse('contracts:pdf', args=[contract.public_token])).status_code, 200)
-        self.assertEqual(list(contract.contract_items.order_by('pk').values_list('extra', flat=True)), [{COLOUR: 'Оқ <b>'}, {}])
 
         self.assertIsNone(before.columns)
         self.assertEqual(self.titles(before), [column['title'] for column in standard_columns()])
@@ -75,48 +70,17 @@ class ColumnTests(Fixtures, TestCase):
         contract.refresh_from_db()
         self.assertIsNone(contract.columns)
 
-    def test_what_the_form_asks_for(self):
-        self.assertNotContains(self.client.get(reverse('contracts:create_contract_company')), 'name="extra-')
-        self.save([NAME, text(COLOUR, 'Ранги'), text(YEAR, 'Йили')])
-        form = self.client.get(reverse('contracts:create_contract_company'))
-        self.assertContains(form, f'name="extra-{COLOUR}[]"', 2)  # the first row, and the one for new rows
-        contract = self.create(**{f'extra-{COLOUR}[]': ['Оқ', 'Қора'], f'extra-{YEAR}[]': ['2024', '2025']})
-        edit = reverse('contracts:edit_contract_company', args=[contract.pk])
-        self.assertContains(self.client.get(edit), 'value="Қора"')
-        self.assertContains(self.client.get(reverse('contracts:create_contract_company'), {'copy': contract.pk}), 'value="Қора"')
-
-        # the contract keeps its own columns when the template has others now
-        self.save([NAME, text(YEAR, 'Йили')])
-        self.assertContains(self.client.get(edit), 'value="Қора"')
-        copy = self.client.get(reverse('contracts:create_contract_company'), {'copy': contract.pk})
-        self.assertNotContains(copy, 'value="Қора"')
-        self.assertContains(copy, 'value="2025"')
-        self.client.post(edit, self.form(**{'client_id': contract.client_company_id, f'extra-{COLOUR}[]': ['Кўк', 'x' * 400]}))
-        extras = list(contract.contract_items.order_by('pk').values_list('extra', flat=True))
-        self.assertEqual(extras, [{COLOUR: 'Кўк'}, {COLOUR: 'x' * 300}])
-
-    def test_values_of_unknown_columns_are_not_kept(self):
-        self.create(**{f'extra-{COLOUR}[]': ['Оқ', 'Қора']})
-        self.assertFalse(ContractItem.objects.exclude(extra={}).exists())
-
-    def test_a_row_without_a_product_does_not_shift_the_values(self):
-        self.save([NAME, text(COLOUR, 'Ранги')])
-        contract = self.create(**{
-            'product[]': ['', '2'], 'cost[]': ['', '5'], 'amount[]': ['1', '1'], f'extra-{COLOUR}[]': ['Оқ', 'Қора']})
-        self.assertEqual([item.extra for item in contract.contract_items.all()], [{COLOUR: 'Қора'}])
-
-    def test_ids_of_own_columns(self):
-        self.save([NAME, text(None, 'Ранги'), text(COLOUR, 'Йили'), text(COLOUR, 'VIN')])
-        ids = [column['id'] for column in self.stored() if column['data'] == 'text']
-        self.assertEqual(len(set(ids)), 3)
-        self.assertEqual(ids[1], COLOUR)
-        self.save([NAME, text(ids[0], 'Туси')])  # renamed, the same column
-        self.assertEqual(self.stored()[1], text(ids[0], 'Туси'))
+    def test_an_edited_contract_keeps_its_table(self):
+        self.save([NAME, TOTAL])
+        contract = self.create()
+        self.save([NAME, AMOUNT])
+        later = self.create()
+        self.client.post(reverse('contracts:edit_contract_company', args=[contract.pk]), self.form(client_id=contract.client_company_id))
+        self.assertEqual((self.titles(contract), self.titles(later)), (['Маҳсулот', 'Жами'], ['Маҳсулот', 'Сони']))
 
     def test_wrong_columns_are_refused(self):
-        many = [NAME, *(text(None, str(number)) for number in range(MAX_COLUMNS))]
         for wrong in ('', '{}', '[1]', '[]', [TOTAL], [NAME, NAME], [NAME, {'data': 'price', 'title': 'x'}], [NAME, {'data': 'total'}],
-                      [NAME, {**TOTAL, 'title': ' '}], [NAME, {**TOTAL, 'title': 'x' * 101}], many):
+                      [NAME, {**TOTAL, 'title': ' '}], [NAME, {**TOTAL, 'title': 'x' * 101}]):
             self.assertContains(self.save(wrong), 'alert-danger')
             self.assertEqual(self.save(wrong, name=reverse('contracts:preview_template', args=[self.department.pk])).status_code, 400)
         self.assertFalse(ContractTemplate.objects.exists())
@@ -154,10 +118,6 @@ class ColumnTests(Fixtures, TestCase):
         self.assertEqual([(field, new) for field, _old, new in ActivityLog.objects.get().changes], [('columns', 'Маҳсулот, Жами')])
         self.save([NAME, TOTAL])  # nothing changed
         self.assertEqual(ActivityLog.objects.count(), 1)
-        self.save([NAME, text(COLOUR, 'Ранги')])
-        contract = self.create(**{f'extra-{COLOUR}[]': ['Оқ', ''], 'note[]': ['2024', '']})
-        rows = [new for field, _old, new in ActivityLog.objects.filter(object_id=contract.pk, event='create').get().changes if field == 'goods']
-        self.assertTrue(rows[0].startswith('Damas <2024> & Labo (2024, Оқ): 2 × '), rows)
         UserProfile.objects.filter(user=self.user).update(role='superadmin')
         self.assertContains(self.client.get(reverse('users:activity')), 'Jadval ustunlari')
 

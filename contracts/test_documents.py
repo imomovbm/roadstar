@@ -12,7 +12,7 @@ from django.urls import reverse
 from docx import Document
 from reportlab.platypus import Paragraph
 
-from contracts.goods import Line, contract_lines, goods_table, standard_columns
+from contracts.goods import COLUMNS, Line, contract_lines, goods_table, standard_columns
 from contracts.models import ActivityLog, Agreement, AgreementContext, ContractItem, ContractNew
 from contracts.paper import document_name, fit_columns, stringWidth
 from contracts.tests import Fixtures
@@ -136,11 +136,11 @@ class TableTests(DocumentTestCase):
                          ['P4', 'Damas <2024> & Labo', 'P3', 'Damas <2024> & Labo'])
 
     def test_chosen_columns(self):
-        lines = [Line(name='Damas', note='oq', amount=2, cost=560, extra={'a1': '2025', 'zz': 'x'}), Line(name='Labo')]
-        table = goods_table(lines, [{'data': 'name', 'title': 'Nomi'}, {'data': 'text', 'id': 'a1', 'title': 'Yili'},
+        lines = [Line(name='Damas', note='oq', amount=2, cost=560), Line(name='Labo')]
+        table = goods_table(lines, [{'data': 'name', 'title': 'Nomi'}, {'data': 'unit', 'title': 'Birligi'},
                                     {'data': 'gone'}, {'data': 'total'}])
-        self.assertEqual([column.title for column in table.columns], ['Nomi', 'Yili', 'Етказиш баҳоси ҚҚС билан'])
-        self.assertEqual([[cell.text for cell in row] for row in table.rows], [['Damas oq', '2025', '1 120.00'.replace(' ', '\u00a0')], ['Labo', '', '0.00']])
+        self.assertEqual([column.title for column in table.columns], ['Nomi', 'Birligi', 'Етказиш баҳоси ҚҚС билан'])
+        self.assertEqual([[cell.text for cell in row] for row in table.rows], [['Damas oq', '', '1 120.00'.replace(' ', '\u00a0')], ['Labo', '', '0.00']])
         self.assertEqual([plain(cell.text) for cell in table.totals], ['ЖАМИ:', '', '1 120.00'])
         no_money = goods_table(lines, [{'data': 'number'}, {'data': 'name'}])
         self.assertEqual((no_money.totals, no_money.total), ([], 1120))
@@ -157,9 +157,8 @@ class TableTests(DocumentTestCase):
 
     def test_numbers_and_words_are_not_cut(self):
         line = Line(name='SHACMAN X3000', code='08701001001000000', cypher_code='4780012345678', measurement='1',
-                    amount=1200, cost=1_250_000_000, extra={'VIN': 'LZGJLDR46SX012345', 'Йили': '2025', 'Ранги': 'Oq'})
-        texts = [{'data': 'text', 'id': title, 'title': title} for title in line.extra]
-        for columns in (standard_columns(), [*standard_columns(), *texts], [{'data': 'name'}]):
+                    amount=1200, cost=1_250_000_000)
+        for columns in (standard_columns(), [{'data': data} for data in COLUMNS], [{'data': 'name'}]):
             table = goods_table([line], columns)
             size, widths = fit_columns(table, 527)
             self.assertAlmostEqual(sum(widths), 527, places=3)
@@ -171,10 +170,9 @@ class TableTests(DocumentTestCase):
     def test_a_long_table_with_many_columns(self):
         contract = self.create(**{'product[]': ['2'] * 60, 'cost[]': ['1250000000'] * 60, 'amount[]': ['3'] * 60,
                                   'note[]': ['Juda uzun izoh ' * 20] * 60})
-        extra = [{'data': 'text', 'id': str(i), 'title': 'Qo‘shimcha ustun'} for i in range(3)]
-        with patch('contracts.utils.contract_columns', return_value=[*standard_columns(), *extra]):
-            self.assertGreater(len(self.pdf(contract)), 60 * 14)
-            self.assertEqual(len(self.word(contract).tables[0].rows), 62)
+        ContractNew.objects.filter(pk=contract.pk).update(columns=[{'data': data} for data in COLUMNS])
+        self.assertGreater(len(self.pdf(contract)), 60 * len(COLUMNS))
+        self.assertEqual(len(self.word(contract).tables[0].rows), 62)
 
 
 class TextTests(DocumentTestCase):

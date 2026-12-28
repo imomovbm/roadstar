@@ -7,7 +7,6 @@ from django.utils import timezone
 
 from users.models import Client_company, Client_Person, Department
 from . import activity
-from .columns import read_extras
 from .models import ContractItem, ContractNew
 from .notifications import notify_contract_created
 from .sections import template_of
@@ -39,13 +38,12 @@ def parse_decimal(value):
     return number if number.is_finite() else Decimal(0)
 
 
-def parse_items(post, columns=None):
-    """Return ([{item_id, cost, amount, note, extra}], total) from the submitted rows. `columns` are those of the table."""
+def parse_items(post):
+    """Return ([{item_id, cost, amount, note}], total) from the submitted rows."""
     rows, total = [], Decimal(0)
     products = post.getlist('product[]')
     notes = post.getlist('note[]') or [''] * len(products)  # a form opened before the update has no notes
-    for pid, cost_text, amount_text, note, extra in zip(
-            products, post.getlist('cost[]'), post.getlist('amount[]'), notes, read_extras(post, columns)):
+    for pid, cost_text, amount_text, note in zip(products, post.getlist('cost[]'), post.getlist('amount[]'), notes):
         if not pid.isdigit():
             continue
         cost = parse_decimal(cost_text)
@@ -53,8 +51,7 @@ def parse_items(post, columns=None):
             amount = int(re.sub(r'\s', '', amount_text))
         except ValueError:
             amount = 0
-        rows.append({'item_id': int(pid), 'cost': cost, 'amount': amount, 'note': ' '.join(note.split())[:NOTE_LENGTH],
-                     'extra': extra})
+        rows.append({'item_id': int(pid), 'cost': cost, 'amount': amount, 'note': ' '.join(note.split())[:NOTE_LENGTH]})
         total += cost * amount
     return rows, total
 
@@ -171,14 +168,14 @@ def create_contract(user, department, post, kind):
     Save the client, contract and items in one transaction and queue the e-mail
     and SMS. No network call happens here.
     """
-    template = template_of(department)
-    rows, total = parse_items(post, template.columns)
+    rows, total = parse_items(post)
     today = timezone.localdate()
     with transaction.atomic():
         if kind == 'person':
             client = {'client_person': get_or_create_person_client(post)}
         else:
             client = {'client_company': save_company_client(post, is_yatt=kind == 'yatt')}
+        template = template_of(department)
         contract = ContractNew.objects.create(
             author=user,
             partner=department,
@@ -199,7 +196,7 @@ def create_contract(user, department, post, kind):
 
 def update_contract(department, contract, post, kind):
     """Save the client and the items. The contract keeps its department and number, whichever department is chosen."""
-    rows, total = parse_items(post, contract.columns)
+    rows, total = parse_items(post)
     with transaction.atomic():
         if kind == 'person':
             contract.client_person = _by_pk(Client_Person, post.get('person_id')) or contract.client_person

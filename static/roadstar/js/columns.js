@@ -10,23 +10,21 @@
   const list = document.getElementById('columns');
   const sample = document.getElementById('columns-sample');
   const addButton = document.getElementById('add-column');
-  const { columns, standard, data, most } = JSON.parse(document.getElementById('columns-data').textContent);
-  const TEXT = 'text'; // typed by staff for each product; the only one that a table can have more than once
+  const { columns, standard, data } = JSON.parse(document.getElementById('columns-data').textContent);
   const NAME = 'name'; // every table names its products
   const byKey = Object.fromEntries(data.map((row) => [row.key, row]));
 
   const rows = () => [...list.children];
   const keyOf = (row) => row.querySelector('select').value;
   const titleOf = (row) => row.querySelector('input').value.trim();
-  const read = () => rows().map((row) => ({ data: keyOf(row), title: titleOf(row), ...(row.dataset.id ? { id: row.dataset.id } : {}) }));
+  const read = () => rows().map((row) => ({ data: keyOf(row), title: titleOf(row) }));
 
   function button(what, name, label) {
     return el('button', { type: 'button', title: label, ariaLabel: label, value: what }, icon(name));
   }
 
-  function newRow({ data: key, title, id }) {
+  function newRow({ data: key, title }) {
     const row = el('li', { className: 'column-row' });
-    if (id) row.dataset.id = id;
     const input = el('input', { type: 'text', className: 'form-control form-control-sm', value: title, maxLength: 100, lang: 'uz-Cyrl', placeholder: gettext('Ustun nomi'), autocomplete: 'off' });
     const select = el('select', { className: 'form-select form-select-sm' }, ...data.map((option) => el('option', { value: option.key, textContent: option.name })));
     select.value = key;
@@ -57,13 +55,13 @@
       row.querySelector('input').setAttribute('aria-label', interpolate(gettext('%s-ustun nomi'), [i + 1]));
       select.setAttribute('aria-label', interpolate(gettext('%s-ustunda nima chiqadi'), [i + 1]));
       select.disabled = isName;
-      [...select.options].forEach((option) => { option.disabled = option.value !== TEXT && option.value !== select.value && used.has(option.value); });
+      [...select.options].forEach((option) => { option.disabled = option.value !== select.value && used.has(option.value); });
       up.disabled = i === 0;
       down.disabled = i === all.length - 1;
       remove.disabled = isName;
       if (isName) remove.title = gettext("Mahsulot nomi har doim bo'ladi");
     });
-    addButton.disabled = all.length >= most;
+    addButton.disabled = all.length === data.length; // each kind of data once
     drawSample();
   }
 
@@ -105,12 +103,11 @@
     if (!input.value.trim() || input.value === byKey[row.dataset.was].title) input.value = byKey[keyOf(row)].title;
     row.dataset.was = keyOf(row);
     changed();
-    if (!input.value) input.focus();
   });
   addButton.addEventListener('click', () => {
     const used = new Set(rows().map(keyOf));
-    const key = data.find((row) => row.key !== TEXT && !used.has(row.key))?.key || TEXT;
-    const row = newRow({ data: key, title: byKey[key].title });
+    const { key, title } = data.find((option) => !used.has(option.key));
+    const row = newRow({ data: key, title });
     list.append(row);
     changed();
     row.querySelector('select').focus();

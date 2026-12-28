@@ -201,7 +201,6 @@ class ProductLine(models.Model):
     amount = models.IntegerField(blank=True, null=True)
     # "Izoh": printed after the product's name, only in this document
     note = models.CharField(max_length=300, blank=True, default='')
-    extra = models.JSONField(default=dict, blank=True)  # {id of a "text" column: what staff typed}, see columns.py
     deleted = models.BooleanField(default=False)
 
     class Meta:
