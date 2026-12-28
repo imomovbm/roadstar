@@ -228,6 +228,22 @@ a { text-underline-offset: .18em; }
 .search-hit.is-active, .search-hit:hover { background: var(--sign-wash); }
 .search-empty { padding: 1rem .75rem; color: var(--ink-2); }
 
+.bell { width: min(24rem, 94vw); max-height: 75vh; overflow-y: auto; }
+.bell-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .35rem .3rem .35rem .65rem; }
+.bell-head b { color: var(--head); font-size: .875rem; }
+.bell-head .btn { white-space: nowrap; }
+.bell-row { display: flex; align-items: center; gap: .15rem; transition: opacity .2s, transform .2s; }
+.bell-row.is-leaving { opacity: 0; transform: translateX(1.25rem); }
+.bell-row .dropdown-item { flex: 1; min-width: 0; }
+.bell-row .dropdown-item span { min-width: 0; overflow-wrap: anywhere; }
+.bell-foot { justify-content: center; margin-top: .35rem; border-top: 1px solid var(--line); border-radius: 0 0 .25rem .25rem; color: var(--sign); font-weight: 600; }
+.bell-foot .bi { color: inherit; }
+/* two ticks, as in a messenger: grey until somebody has seen the message, then blue */
+.tick { display: inline-grid; place-items: center; flex: none; width: 2.4rem; height: 2.4rem; border: 0; border-radius: .375rem; background: none; color: var(--ink-3); font-size: 1.35rem; line-height: 1; transition: color .15s, background-color .15s, transform .15s; }
+.tick:hover { background: var(--sign-wash); color: var(--sign); }
+.tick.is-read { color: #1d9bf0; }
+.tick:active { transform: scale(1.2); }
+
 .backdrop { display: none; }
 
 /* ---------- Components ---------- */
@@ -335,7 +351,7 @@ a.plate:hover { color: #2f40d0; background: #eceffe; }
 .timeline time { color: var(--ink-3); font-size: .8125rem; font-variant-numeric: tabular-nums; }
 .timeline a { font-weight: 700; color: var(--head); text-decoration: none; }
 .timeline a:hover { color: var(--sign); text-decoration: underline; }
-.dot-create, .dot-closed { --dot: #198754; } .dot-edit, .dot-open { --dot: #ffc107; } .dot-delete, .dot-canceled { --dot: #dc3545; }
+.dot-create, .dot-closed, .dot-close, .dot-restore { --dot: #198754; } .dot-edit, .dot-open { --dot: #ffc107; } .dot-delete, .dot-canceled, .dot-cancel { --dot: #dc3545; }
 
 /* ---------- Forms ---------- */
 .form-label { margin-bottom: .3rem; font-weight: 500; font-size: .875rem; }
@@ -446,6 +462,30 @@ h1 > .kind { width: 2rem; height: 2rem; margin: -.2rem .55rem .15rem 0; font-siz
     .data-wide :is(th, td):not(:first-child, :last-child, .with-kind, .end) { padding-inline: .4rem; } .data-wide .main-cell { min-width: 8.2rem; }
   }
 }
+/* the history of messages and the log */
+.data .message-text { margin-top: .2rem; font-size: .8125rem; color: var(--ink-2); }
+.data summary { width: max-content; color: var(--sign); font-size: .8125rem; cursor: pointer; }
+.message-state small { margin-left: .35rem; }
+.message-state .why { display: block; margin: .3rem 0; color: var(--bad); font-size: .8125rem; }
+.selects { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: .6rem; }
+.selects .filter-select { flex: 0 1 13.5rem; width: auto; min-width: 9rem; }
+.log td { vertical-align: top; }
+.log-who { font-weight: 600; }
+.log-what { min-width: 10rem; overflow-wrap: anywhere; }
+.log-what a { font-weight: 600; text-decoration: none; }
+.log-what a:hover { text-decoration: underline; }
+.log-what small { display: block; color: var(--ink-3); }
+.log-changes { width: 45%; font-size: .875rem; overflow-wrap: anywhere; }
+.log-changes ul { list-style: none; margin: 0; padding: 0; }
+.log-changes li { padding: .1rem 0; }
+.log-changes li > span { color: var(--ink-3); }
+.log-changes li > span::after { content: ":"; }
+.log-changes li .bi { color: var(--ink-3); font-size: .8em; }
+.log-changes del { color: var(--bad); }
+.log-changes ins { color: var(--good); text-decoration: none; }
+.event-create, .event-restore, .event-close { background: var(--good-wash); color: var(--good); }
+.event-edit, .event-resend { background: var(--wait-wash); color: var(--wait); }
+.event-delete, .event-cancel { background: var(--bad-wash); color: var(--bad); }
 .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 1.25rem; border-top: 1px solid var(--line); color: var(--ink-2); font-size: .875rem; }
 .pager nav { display: flex; gap: .2rem; }
 .pager a, .pager nav span { display: grid; place-items: center; min-width: 2.1rem; height: 2.1rem; padding: 0 .5rem; border-radius: .45rem; color: var(--ink); text-decoration: none; }
@@ -539,6 +579,8 @@ h1 > .kind { width: 2rem; height: 2rem; margin: -.2rem .55rem .15rem 0; font-siz
 .message-row { padding: .65rem 0; border-top: 1px solid var(--line); }
 .message-row:first-child { padding-top: 0; border-top: 0; }
 .message-row .to { overflow-wrap: anywhere; }
+.message-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; }
+.read-by { color: var(--ink-3); font-size: .8125rem; }
 .message-row .why { display: block; margin: .3rem 0 .5rem; color: var(--bad); font-size: .8125rem; overflow-wrap: anywhere; }
 
 /* The document itself is always black on white paper, like the PDF. */
@@ -873,7 +915,8 @@ a.tile:hover { color: var(--ink); box-shadow: 0 .4rem 1.9rem rgb(1 41 112 / .18)
   .data td.late { order: 1; }
   .data td.end { order: 2; }
   .data td.end:last-child { margin-left: auto; }
-  .data td.wrap-any { flex-basis: 100%; }
+  .data td.wrap-any, .data .log-what, .data .log-changes, .data .message-state { flex: 1 0 100%; }
+  .selects .filter-select { flex: 1 1 40%; min-width: 0; }
   .data td[data-label]::before { content: attr(data-label) ": "; color: var(--ink-3); font-weight: 400; }
   .data .hide-sm, .data td:empty { display: none; }
   .data tfoot tr { display: flex; justify-content: space-between; padding: .9rem 1.1rem; background: var(--surface-2); }

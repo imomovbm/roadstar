@@ -1,0 +1,64 @@
+{% extends "users/layout.html" %}
+{% load i18n %}
+{% load ui %}
+{% block title %}{% translate "Xabarlar tarixi" %}{% endblock %}
+{% block heading %}{% translate "Xabarlar tarixi" %}{% endblock %}
+{% block here %}{% translate "Xabarlar tarixi" %}{% endblock %}
+{% block actions %}
+<span data-live>{% if bell.count %}<form action="{% url 'contracts:read_all_messages' %}" method="post" data-read>
+  {% csrf_token %}<input type="hidden" name="shown_at" value="{{ bell.now.isoformat }}">
+  <button type="submit" class="btn btn-primary"><i class="bi bi-check2-all" aria-hidden="true"></i>{% translate "Hammasini o'qilgan deb belgilash" %}</button>
+</form>{% endif %}</span>
+{% endblock %}
+{% block content %}
+<div class="card filters filters-tall">
+<nav class="seg" data-live aria-label="{% translate "Holati bo'yicha" %}">
+  {% for key, label, count, icon in tabs %}
+  <a href="{% querystring status=key page=None %}" {% if key == status %}aria-current="true"{% endif %}><i class="bi bi-{{ icon }}" aria-hidden="true"></i>{{ label }} <small>{{ count|money }}</small></a>
+  {% endfor %}
+</nav>
+
+<form class="toolbar" method="get" data-live-list>
+  <input type="hidden" name="status" value="{% if status != 'all' %}{{ status }}{% endif %}">
+  <div class="search">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input type="search" name="q" value="{{ query }}" placeholder="{% translate "Shartnoma, mijoz, telefon yoki email" %}" aria-label="{% translate "Xabarlardan qidirish" %}">
+  </div>
+  {% include "users/_period.html" %}
+  <noscript><button class="btn btn-primary">{% translate "Ko'rsatish" %}</button></noscript>
+  <span data-live>{% if is_filtered %}<a class="btn btn-quiet" href="{% url 'contracts:messages' %}"><i class="bi bi-trash" aria-hidden="true"></i>{% translate "Tozalash" %}</a>{% endif %}</span>
+</form>
+</div>
+
+<div class="card" data-live>
+  {% if page.object_list %}
+  <table class="data">
+    <thead><tr><th>{% translate "Vaqti" %}</th><th>{% translate "Shartnoma" %}</th><th>{% translate "Mijoz" %}</th><th>{% translate "Xabar" %}</th><th>{% translate "Holati" %}</th></tr></thead>
+    <tbody>
+      {% for n in page %}
+      <tr>
+        <td class="num nowrap">{{ n.created_at|date:"d.m.Y" }} <span class="muted">{{ n.created_at|date:"H:i" }}</span></td>
+        <td>{% if n.contract.deleted %}<span class="plate"><i>№</i><b>{{ n.contract.code }}</b></span>{% else %}{% include "contracts/_plate.html" with contract=n.contract only %}{% endif %}</td>
+        <td class="main-cell with-kind">{% client_kind n.contract.get_client %}{{ n.contract.get_client_name|default:_("Mijoz ko'rsatilmagan") }}{% if n.contract.deleted %}<small>{% translate "Shartnoma o'chirilgan" %}</small>{% endif %}</td>
+        <td class="wrap-any">
+          <b><i class="bi bi-{% if n.channel == 'sms' %}chat-text{% else %}envelope{% endif %}" aria-hidden="true"></i> {{ n.get_channel_display }}</b> {{ n.recipient }}
+          <details class="message-text"><summary>{% translate "Xabar matni" %}</summary>{{ n.body|linebreaksbr }}</details>
+        </td>
+        <td class="message-state">
+          <span class="state state-{{ n.status }}">{{ n.get_status_display|capfirst }}</span>
+          {% if n.sent_at %}<small class="muted num nowrap">{{ n.sent_at|date:"d.m.Y H:i" }}</small>{% endif %}
+          {% if n.last_error %}<span class="why">{{ n.last_error|translate_stored }}</span>{% endif %}
+          {% if n.status == 'failed' and not n.contract.deleted %}{% include "contracts/_failed_actions.html" %}{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "users/_pager.html" %}
+  {% elif is_filtered %}
+  <div class="empty"><i class="bi bi-search" aria-hidden="true"></i><h3>{% translate "Mos xabar topilmadi" %}</h3><p>{% translate "Boshqa davr yoki so'z bilan qidirib ko'ring." %}</p><a class="btn btn-quiet" href="{% url 'contracts:messages' %}">{% translate "Barcha xabarlar" %}</a></div>
+  {% else %}
+  <div class="empty"><i class="bi bi-envelope" aria-hidden="true"></i><h3>{% translate "Hali xabar yo'q" %}</h3><p>{% translate "Shartnoma tuzilganda mijozga yuborilgan email va SMS shu yerda ko'rinadi." %}</p></div>
+  {% endif %}
+</div>
+{% endblock %}

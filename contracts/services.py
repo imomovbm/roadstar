@@ -2,12 +2,12 @@
 import re
 from decimal import Decimal, InvalidOperation
 
-from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 from django.utils import timezone
 
 from users.models import Client_company, Client_Person, Department
-from .models import ActivityLog, ContractItem, ContractNew
+from . import activity
+from .models import ContractItem, ContractNew
 from .notifications import notify_contract_created
 
 COMPANY_FIELDS = [
@@ -59,15 +59,6 @@ def _save_items(contract, rows):
         ContractItem(contract=contract, item_id=pid, cost=cost, amount=amount)
         for pid, cost, amount in rows
     ])
-
-
-def log_activity(user, event, contract):
-    ActivityLog.objects.create(
-        author=user,
-        event=event,
-        content_type=ContentType.objects.get_for_model(ContractNew),
-        object_id=contract.pk,
-    )
 
 
 def upcoming_number(department, year):
@@ -171,8 +162,8 @@ def get_or_create_person_client(post):
 
 def create_contract(user, department, post, kind):
     """
-    Save the client, contract, items and log entry in one transaction and queue
-    the e-mail and SMS. No network call happens here.
+    Save the client, contract and items in one transaction and queue the e-mail
+    and SMS. No network call happens here.
     """
     rows, total = parse_items(post)
     today = timezone.localdate()
@@ -192,12 +183,12 @@ def create_contract(user, department, post, kind):
             **client,
         )
         _save_items(contract, rows)
-        log_activity(user, 'create', contract)
+        activity.record(contract, changes=activity.goods_changes([], activity.goods(contract)))
         notify_contract_created(contract)
     return contract
 
 
-def update_contract(user, department, contract, post, kind):
+def update_contract(department, contract, post, kind):
     """Save the client and the items. The contract keeps its department and number, whichever department is chosen."""
     rows, total = parse_items(post)
     with transaction.atomic():
@@ -210,7 +201,10 @@ def update_contract(user, department, contract, post, kind):
             contract.partner = department
         contract.summ = total
         contract.save()
+        before = activity.goods(contract)
         contract.contract_items.all().delete()
         _save_items(contract, rows)
-        log_activity(user, 'edit', contract)
+        changes = activity.goods_changes(before, activity.goods(contract))
+        if changes:
+            activity.record(contract, changes=changes)
     return contract

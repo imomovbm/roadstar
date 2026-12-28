@@ -92,7 +92,8 @@
         <dt>{% translate "Tuzgan shartnomalari" %}</dt><dd class="num">{{ contract_count|money }}</dd>
       </dl>
     </div>
-    <div class="form-foot">
+    <div class="form-foot staff-actions">
+      <a class="btn btn-quiet btn-block" href="{% url 'users:activity' %}?user={{ person.pk }}"><i class="bi bi-clock-history" aria-hidden="true"></i>{% translate "Harakatlari" %}</a>
       {% if person == request.user %}
       <a class="btn btn-quiet btn-block" href="{% url 'users:user_profile' %}"><i class="bi bi-key" aria-hidden="true"></i>{% translate "O'z parolimni almashtirish" %}</a>
       {% elif person.is_active %}
