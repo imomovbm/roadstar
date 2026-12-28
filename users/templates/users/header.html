@@ -22,21 +22,11 @@
 
     <div class="dropdown">
       <button type="button" class="icon-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
-              aria-label="{% translate "Yuborilmagan xabarlar" %}: {{ failed_messages|length }}" title="{% translate "Yuborilmagan xabarlar" %}">
+              aria-label="{% translate "Yetib bormagan xabarlar" %}: {{ bell.count }}" title="{% translate "Yetib bormagan xabarlar" %}">
         <i class="bi bi-bell" aria-hidden="true"></i>
-        {% if failed_messages %}<span class="count">{{ failed_messages|length }}</span>{% endif %}
+        <span class="count" id="bell-count" {% if not bell.count %}hidden{% endif %}>{{ bell.count }}</span>
       </button>
-      <div class="dropdown-menu dropdown-menu-end" style="width: min(22rem, 92vw); max-height: 70vh; overflow-y: auto">
-        <div class="search-group">{% translate "Mijozga yetib bormagan xabarlar" %}</div>
-        {% for n in failed_messages %}
-        <a class="dropdown-item text-wrap" href="{% url 'contracts:detail' n.contract_id %}#xabarlar">
-          <i class="bi bi-{% if n.channel == 'sms' %}chat-text{% else %}envelope{% endif %}" aria-hidden="true"></i>
-          <span>№ {{ n.contract.code }}, {{ n.contract.get_client_name }}<small>{{ n.get_channel_display }}: {{ n.recipient }}</small></span>
-        </a>
-        {% empty %}
-        <div class="search-empty">{% translate "Hammasi joyida. So'nggi 30 kunda xatolik bo'lmagan." %}</div>
-        {% endfor %}
-      </div>
+      <div class="dropdown-menu dropdown-menu-end bell" id="bell">{% include "contracts/_bell.html" %}</div>
     </div>
 
     <div class="dropdown">
@@ -54,6 +44,7 @@
         <li><a class="dropdown-item" href="{% url 'users:create_user' %}"><i class="bi bi-person-plus" aria-hidden="true"></i>{% translate "Yangi foydalanuvchi" %}</a></li>
         {% endif %}
         {% if request.user.is_superuser or profile.role == 'superadmin' %}
+        <li><a class="dropdown-item" href="{% url 'users:activity' %}"><i class="bi bi-clock-history" aria-hidden="true"></i>{% translate "Harakatlar tarixi" %}</a></li>
         <li><a class="dropdown-item" href="{% url 'users:didox' %}"><i class="bi bi-bank" aria-hidden="true"></i>{% translate "Didox sozlamalari" %}</a></li>
         {% endif %}
         {% if request.user.is_staff %}

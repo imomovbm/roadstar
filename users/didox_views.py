@@ -51,7 +51,9 @@ def settings_page(request):
     current = DidoxSettings.objects.filter(pk=DidoxSettings.PK).first() or DidoxSettings(pk=DidoxSettings.PK)
     form = DidoxForm(instance=current)
     if request.method == 'POST' and request.POST.get('action') == 'off':
-        DidoxSettings.objects.filter(pk=current.pk).update(enabled=False, user_token='', last_error='')
+        if current.enabled:
+            current.enabled, current.user_token, current.last_error = False, '', ''
+            current.save(update_fields=['enabled', 'user_token', 'last_error'])
         messages.success(request, _("Didox o'chirildi. Kalitlar saqlab qolindi."))
         return redirect('users:didox')
     if request.method == 'POST':

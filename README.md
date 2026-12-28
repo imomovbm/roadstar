@@ -38,12 +38,14 @@ Remove this section when everything is done.
 
 | Section | What staff can do there |
 |---|---|
-| Bosh sahifa | See this month's contracts, open and closed totals, the last six months, best-selling products and recent activity, for the chosen department or for all. |
+| Bosh sahifa | See this month's contracts, open and closed totals, the last six months, and best-selling products, for the chosen department or for all. A SuperAdmin also sees the latest changes. |
 | Shartnomalar | Create a contract with a company, a sole trader (YATT) or a person, or copy an older one. Search by number, client, INN or phone, filter by date and status, and download the list to Excel. |
 | Contract page | See which stage the contract has reached, edit its text, make additional agreements, mark the contract as signed, cancel or delete it, download PDF and Word, and see whether each message was sent. |
 | Yuridik shaxs va YATT, Jismoniy shaxslar | Keep the client lists, search them, download them to Excel and start a contract from a client's page. |
 | Bizning tashkilotlar | Keep the departments that sell. Each has its own bank details and its own contract numbers, which start from 1 every year. |
 | Mahsulotlar | Keep the products, their units and default prices. An archived product is not offered in new contracts, and old contracts keep it. The picture of a product is chosen from its name and is only a picture. |
+| Bell, Xabarlar tarixi | The bell counts the e-mails and SMS that did not reach a client. Two ticks mark one, or all, as read, for example when the client gets the contract on paper. The mark is for the whole department. **Xabarlar tarixi** (message history) lists every message of the chosen department with its text, time, error and who marked it. |
+| Harakatlar tarixi | Only for SuperAdmin and superusers, in the menu under their name: who created, changed or deleted what, and when, with the old and the new value. Filters by person, action, kind, department and date. The button **O'zgarishlar tarixi** on a contract shows its own history. |
 | Qarzdorlar | Read an Excel file and list the contracts with a debt or advance of 1,000,000 or more. Both `.xls` and `.xlsx` work. It does not send SMS yet. |
 
 How client details are filled in today:
@@ -161,8 +163,8 @@ with the contract, and a background thread of the web process sends them a few s
 job is needed.
 
 A failed message is retried four times over about two and a half hours. After that the contract page
-shows it in red with a **Qayta yuborish** (send again) button. The admin panel lists all messages under
-Notifications, with the error for each.
+shows it in red with a **Qayta yuborish** (send again) button, and the bell counts it until somebody marks it
+as read. **Xabarlar tarixi**, under the bell, lists all messages with the error for each.
 
 If the web process stops while a message is waiting, the next process continues. When Passenger has
 stopped the site because nobody uses it, that happens at the next visit to any page.
@@ -218,7 +220,9 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 |---|---|
 | `contracts/` | Contracts, clauses, additional agreements and messages |
 | `contracts/services.py` | Creating and editing a contract, contract numbers |
-| `contracts/notifications.py` | The e-mail and SMS queue |
+| `contracts/notifications.py` | The e-mail and SMS queue, and what the bell shows |
+| `contracts/message_views.py` | The message history and the "mark as read" ticks |
+| `contracts/activity.py`, `users/activity_views.py` | The log of who did what, and its page |
 | `contracts/utils.py` | PDF, Word and QR code files, default clause texts |
 | `contracts/sections.py` | The sections and points of a contract: standard, changed before the points editor came, or saved by it |
 | `contracts/clauses.py` | Reads the text from the clause editor and writes it to the page, the PDF and the Word file |
@@ -266,8 +270,12 @@ top right.
   department is chosen, and delete the old one.
 - **Product number 1:** the product with id 1 is left out of the contract page, PDF and Word file. In a
   new database, make the first product a placeholder.
-- **Access:** every logged-in user can choose any department. The role in a profile limits one
-  thing: only SuperAdmin and superusers can change a department's e-mail and app password.
+- **Access:** every logged-in user can choose any department. Only SuperAdmin and superusers can change a
+  department's e-mail and app password, open the Didox settings and see the activity log. Use
+  `superadmin_required` or `is_superadmin` from `users/decorators.py` for such a page.
+- **Activity log:** it fills itself. `contracts/activity.py` listens to `.save()`, `.create()` and `.delete()` of the
+  models and fields in its `TRACKED` list, so add a new field there. `.update()`, `bulk_create()` and many-to-many
+  fields are not seen: call `activity.record()` beside them. Passwords and tokens are logged as changed, without the value.
 - **Standard contract text:** it is in `get_default_paragraph_text` in `contracts/utils.py`. A contract whose text was never
   saved in the points editor reads it from there, so a change there also changes those older contracts, with their PDF.
 - **New format in the clause editor:** add it to `contracts/clauses.py` first, for the page, the PDF and the Word

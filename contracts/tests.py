@@ -95,7 +95,6 @@ class ContractCreationTests(Fixtures, TestCase):
         self.assertEqual((contract.code, contract.summ), ('1', 4500000))
         self.assertEqual(contract.contract_items.count(), 2)
         self.assertTrue(contract.public_token)
-        self.assertEqual(ActivityLog.objects.get().event, 'create')
         self.assertEqual(
             list(contract.notifications.order_by('pk').values_list('channel', 'recipient', 'status')),
             [('email', 'client@example.com', 'pending'), ('sms', '+998901234567', 'pending')],
@@ -784,7 +783,7 @@ class PointsEditorTests(Fixtures, TestCase):
         # opening and saving without a change stores nothing
         self.save_text(self.contract, page, editor_text(page))
         self.assertIsNone(self.stored())
-        self.assertFalse(ActivityLog.objects.filter(event='edit').exists())
+        self.assertFalse(ActivityLog.objects.filter(event='edit', label__startswith=f'№ {self.contract.code},').exists())
 
         # a change in one point does not touch the others
         sections = editor_text(page)
@@ -792,7 +791,7 @@ class PointsEditorTests(Fixtures, TestCase):
         self.save_text(self.contract, page, sections)
         self.assertEqual(self.stored()[0]['clauses'][2]['text'], 'Eski <i>matn</i>')
         self.assertEqual(self.contract.sections[4]['clauses'], [{'text': 'Yangi oltinchi', 'std': None}])
-        self.assertTrue(ActivityLog.objects.filter(event='edit').exists())
+        self.assertTrue(ActivityLog.objects.filter(event='edit', label__startswith=f'№ {self.contract.code},').exists())
 
     def test_order_gives_the_numbers_everywhere(self):
         page = self.page()

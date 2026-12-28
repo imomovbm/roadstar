@@ -1,0 +1,11 @@
+{# Two ticks: marks a failed message (n) as read for the whole organisation, or takes the mark away. #}
+{% load i18n %}
+<form action="{% url 'contracts:read_message' n.pk %}" method="post" data-read>
+  {% csrf_token %}
+  {% if n.read_at %}
+  <input type="hidden" name="undo" value="1">
+  <button type="submit" class="tick is-read" aria-label="{% translate "O'qilmagan deb belgilash" %}" title="{% translate "O'qilmagan deb belgilash" %}"><i class="bi bi-check2-all" aria-hidden="true"></i></button>
+  {% else %}
+  <button type="submit" class="tick" aria-label="{% translate "O'qilgan deb belgilash" %}" title="{% translate "O'qilgan deb belgilash" %}"><i class="bi bi-check2-all" aria-hidden="true"></i></button>
+  {% endif %}
+</form>
