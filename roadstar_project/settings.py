@@ -14,7 +14,7 @@ from pathlib import Path
 import hashlib
 import os
 import sys
-from decouple import config
+from decouple import Choices, config
 from django.contrib.messages import constants as message_constants
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -46,7 +46,6 @@ INSTALLED_APPS = [
     'users',
     'contracts',
     'sms_gate',
-    'django.contrib.postgres',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
@@ -93,19 +92,31 @@ WSGI_APPLICATION = 'roadstar_project.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
+# 'mysql' also means MariaDB. The site works the same with both.
+DB_ENGINE = config("DB_ENGINE", default="postgresql", cast=Choices(["postgresql", "mysql"]))
+
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.postgresql',
+        'ENGINE': f'django.db.backends.{DB_ENGINE}',
         'NAME': config("DB_NAME"),
         'USER': config("DB_USER"),
         'PASSWORD': config("DB_PASSWORD"),
         'HOST': config("DB_HOST", default="localhost"),
-        'PORT': config("DB_PORT", default="5432"),
+        'PORT': config("DB_PORT", default={"postgresql": "5432", "mysql": "3306"}[DB_ENGINE]),
         # Keep the connection between requests instead of reconnecting each time.
         'CONN_MAX_AGE': config("DB_CONN_MAX_AGE", default=60, cast=int),
         'CONN_HEALTH_CHECKS': True,
     }
 }
+if DB_ENGINE == "mysql":
+    # Django asks for mysqlclient, which has to be compiled on the server. PyMySQL only has to be installed.
+    import pymysql
+    pymysql.install_as_MySQLdb()
+    DATABASES['default'] |= {
+        # Strict: a text that is too long is refused, as in PostgreSQL, and not cut off without a word.
+        'OPTIONS': {'charset': 'utf8mb4', 'sql_mode': 'TRADITIONAL'},
+        'TEST': {'CHARSET': 'utf8mb4', 'COLLATION': 'utf8mb4_unicode_ci'},
+    }
 
 
 #       'NAME': 'newroads_roadstar',

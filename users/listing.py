@@ -1,8 +1,9 @@
 """Search, paging and Excel export used by the list pages."""
 import re
-from datetime import timedelta
+from datetime import date, datetime, time, timedelta
 
 from django.core.paginator import Paginator
+from django.db.models import Q
 from django.http import HttpResponse
 from django.utils import timezone
 from django.utils.dateparse import parse_date
@@ -50,6 +51,24 @@ def requested_period(request):
     if start and end and start > end:
         start, end = end, start
     return start, end, error
+
+
+def _midnight(day):
+    # A database cannot compare every year that a person can type.
+    return timezone.make_aware(datetime.combine(min(max(day, date(1000, 1, 2)), date(9999, 12, 30)), time.min))
+
+
+def within_days(field, start, end):
+    """
+    The filter for a date and time between two days of our time zone; None leaves a side open. Django's `__date`
+    does the same, but in MariaDB it needs a list of time zones, which a hosting may not have loaded.
+    """
+    days = Q()
+    if start:
+        days &= Q(**{f'{field}__gte': _midnight(start)})
+    if end:
+        days &= Q(**{f'{field}__lt': _midnight(min(end, date(9999, 12, 29)) + timedelta(days=1))})
+    return days
 
 
 def period_presets():

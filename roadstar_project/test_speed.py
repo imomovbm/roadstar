@@ -71,7 +71,8 @@ class PageTests(Fixtures, TestCase):
         contract = self.create()
         with CaptureQueriesContext(connection) as seen:
             self.detail(contract)
-        self.assertEqual(sum('FROM "users_userprofile" ' in query['sql'] for query in seen), 1)
+        profile = f"FROM {connection.ops.quote_name('users_userprofile')} "
+        self.assertEqual(sum(profile in query['sql'] for query in seen), 1)
 
 
 class ExcelTests(SimpleTestCase):

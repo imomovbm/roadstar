@@ -7,6 +7,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _, gettext_lazy
 
 from users.models import Client_company, Client_Person, Department
+from users.saving import for_update
 from . import activity
 from .models import ContractItem, ContractNew
 from .notifications import notify_contract_created
@@ -106,7 +107,7 @@ def next_contract_code(department, year):
     Call it inside a transaction: the department row is locked until commit, so
     two people creating a contract at the same moment cannot get the same number.
     """
-    department = Department.objects.select_for_update(no_key=True).get(pk=department.pk)
+    department = for_update(Department.objects).get(pk=department.pk)
     number = upcoming_number(department, year)
     if department.next_number:
         Department.objects.filter(pk=department.pk).update(next_number=None, next_number_year=None)
@@ -188,6 +189,9 @@ def create_contract(user, department, post, kind):
     rows, total = _parse_goods(post)
     today = timezone.localdate()
     with transaction.atomic():
+        # First, because it locks the department. Whatever is saved here points to the department, and in MariaDB two
+        # people who have both saved something would then wait for each other.
+        code = next_contract_code(department, today.year)
         if kind == 'person':
             client = {'client_person': get_or_create_person_client(post)}
         else:
@@ -199,7 +203,7 @@ def create_contract(user, department, post, kind):
             manager=_text(post, 'manager'),
             is_public=post.get('is_public') == 'true',
             created_date=today,
-            code=next_contract_code(department, today.year),
+            code=code,
             summ=total,
             sections=template.sections,
             columns=template.columns,

@@ -1,6 +1,6 @@
 """What the forms share: saving without an error page, and the way back to the page of the form."""
 from django.contrib import messages
-from django.db import DataError, IntegrityError, transaction
+from django.db import DataError, IntegrityError, connections, transaction
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 
@@ -21,6 +21,15 @@ def save_checked(request, *objects, taken=''):
     else:
         return True
     return False
+
+
+def for_update(rows):
+    """
+    Lock the rows until the end of the transaction. PostgreSQL then locks no joined rows, and lets others still save
+    something that points to these. MariaDB has neither option.
+    """
+    can = connections[rows.db].features
+    return rows.select_for_update(no_key=can.has_select_for_no_key_update, of=('self',) if can.has_select_for_update_of else ())
 
 
 def own_address(request, address):

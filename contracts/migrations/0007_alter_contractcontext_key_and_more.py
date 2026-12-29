@@ -13,7 +13,7 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='contractcontext',
             name='key',
-            field=models.CharField(blank=True, choices=[('header', 'header'), ('text', 'text')], null=True),
+            field=models.CharField(blank=True, max_length=10, choices=[('header', 'header'), ('text', 'text')], null=True),
         ),
         migrations.AlterField(
             model_name='contractcontext',

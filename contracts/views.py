@@ -17,7 +17,7 @@ from users.decorators import department_required, departments_of, is_superadmin,
 from users.didox import DidoxError, account_for
 from users.listing import paginate, period_presets, requested_period, xlsx_response
 from users.models import Client_company, Client_Person, Department
-from users.saving import page_before
+from users.saving import for_update, page_before
 from . import activity, didox_documents
 from .agreements import PLACEHOLDER, may_change
 from .clauses import clean_clause, plain_text, simplify_html
@@ -50,7 +50,7 @@ def _contract(request, pk, lock=False, **conditions):
     The contract, or "not found" when it belongs to an organisation that this person may not open.
     `lock`: inside a transaction, nobody else changes it before the end. A second click waits and sees the new state.
     """
-    contracts = ContractNew.objects.select_for_update(no_key=True) if lock else ContractNew
+    contracts = for_update(ContractNew.objects) if lock else ContractNew
     contract = get_object_or_404(contracts, pk=pk, **conditions)
     if not may_open(request.user, contract.partner_id):
         raise Http404
@@ -302,7 +302,7 @@ def edit_contract_person(request, pk):
 def resend_notification(request, pk):
     # Locked: a double click sends the message once.
     notification = get_object_or_404(
-        Notification.objects.select_related('contract').select_for_update(of=['self']), pk=pk, contract__deleted=False
+        for_update(Notification.objects.select_related('contract')), pk=pk, contract__deleted=False
     )
     if not may_open(request.user, notification.contract.partner_id):
         raise Http404
@@ -399,7 +399,7 @@ def contract_context(request, pk):
     if request.method == 'POST':
         try:
             with transaction.atomic():
-                contract = ContractNew.objects.select_for_update().get(pk=contract.pk)
+                contract = for_update(ContractNew.objects).get(pk=contract.pk)
                 current = draft_of(contract)
                 typed = _posted(request, current, standard)
                 check_version(request.POST, current)
@@ -456,7 +456,7 @@ def contract_template(request, pk):
     if request.method == 'POST':
         try:
             with transaction.atomic():
-                Department.objects.select_for_update(no_key=True).get(pk=pk)  # two people may save at the same moment
+                for_update(Department.objects).get(pk=pk)  # two people may save at the same moment
                 template = template_of(department)
                 current = draft_of(template)
                 typed = _posted(request, current, standard)

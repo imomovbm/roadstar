@@ -50,7 +50,7 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('paragraph_number', models.IntegerField(blank=True, null=True)),
-                ('paragraph_header', models.CharField(blank=True, null=True)),
+                ('paragraph_header', models.CharField(blank=True, max_length=255, null=True)),
                 ('paragraph_text', models.TextField(blank=True, null=True)),
                 ('deleted', models.BooleanField(default=False)),
                 ('contract', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='contexts', to='contracts.contractnew')),

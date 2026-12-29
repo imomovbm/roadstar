@@ -18,6 +18,6 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='contractcontext',
             name='key',
-            field=models.CharField(blank=True, choices=[('header', 'Paragraf'), ('text', 'Subparagraf')], null=True),
+            field=models.CharField(blank=True, max_length=10, choices=[('header', 'Paragraf'), ('text', 'Subparagraf')], null=True),
         ),
     ]

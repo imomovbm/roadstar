@@ -1,107 +1,151 @@
-# Updating the server
+# Running the site on a server
 
-One update of the server is left. It brings everything that was changed so far in one go. Do it before
-1 January 2027: the version without it does not start the contract numbers again in the new year.
+- [Move the site to Namecheap](#move-the-site-to-namecheap): still to do
+- [Update the site](#update-the-site): for every later change of the code
+- [E-mail and SMS](#e-mail-and-sms), [Didox](#didox-optional), [soliq.uz](#what-soliquz-returns), [Tests](#tests)
 
-Choose a time when nobody is working on the site, because saving can fail between steps 3 and 4. Run the commands in
-the application folder, with the virtualenv active, in this order.
+## Move the site to Namecheap
 
-1. **Check `.env` on the server.** These names need a value:
+The site moves from webname.uz to the hosting at Namecheap, and from PostgreSQL to MariaDB, because Namecheap's PostgreSQL is
+too old for it. The move also brings the newest code. Do it before anybody creates a contract in 2027: the old version does not
+start the contract numbers again in the new year.
 
-   ```
-   DJANGO_SECRET_KEY, DB_NAME, DB_USER, DB_PASSWORD
-   ESKIZ_EMAIL, ESKIZ_PASSWORD    without them no SMS is sent
-   SOLIQ_API_KEY                  without it forms are filled only from clients saved before
-   DEBUG=False                    with True, error pages show visitors parts of the code and settings
-   ```
+Do not delete or cancel anything at webname.uz before step 9.
 
-   Use the new Eskiz and soliq.uz keys, not the ones that used to be in the code. `DJANGO_SECRET_KEY` and `DB_PASSWORD`
-   were in the code once too. If they are still the same, change them now:
+What works differently at Namecheap: soliq.uz does not answer its server, so staff type a new client by hand. Clients that were
+saved before are still filled in.
 
-   - `DJANGO_SECRET_KEY`: put the output of this command in `.env`. Everybody has to sign in again once.
+1. **Get two things from the old hosting:** its `.env` file and all data of the database. There are no other files to copy.
 
-     ```
-     python -c "from django.core.management.utils import get_random_secret_key as k; print(k())"
-     ```
-
-   - `DB_PASSWORD`: change it in PostgreSQL and in `.env`, then run `touch tmp/restart.txt`. The site does not open
-     until all three are done.
-
-2. **Back up the database.** Use the names from `.env`. The command asks for `DB_PASSWORD`.
-
-   ```
-   pg_dump -h localhost -U DB_USER -f ~/roadstar-backup.sql DB_NAME
-   ```
-
-3. **Update the code, the tables and the design.**
+   With a terminal on the old hosting, stop the site there first, so that nobody saves anything after the copy. Back up the
+   database with `pg_dump -h localhost -U DB_USER -f ~/roadstar-backup.sql DB_NAME`, using the names from `.env`. Then, in the
+   application folder with the virtualenv active:
 
    ```
    git status --short -uno
    git fetch origin
    git reset --hard origin/main
    pip install -r requirements.txt
+   python manage.py migrate
+   python manage.py site_data save ~/roadstar.jsonl.gz
+   ```
+
+   `git status` must print nothing. If it lists files, save those changes first with `git diff HEAD > ~/server-changes.patch`.
+
+   With only a backup file from webname.uz, do it on a computer that has the site and PostgreSQL 14 or newer
+   ([README](README.md#run-it-on-your-computer)). Set `NOTIFICATIONS_BACKGROUND=False` in its `.env` first, or it sends the
+   waiting messages to real clients. Load the backup into a new, empty database, put that database in `.env`, and run the last
+   two commands.
+
+   The file holds all clients and the passwords of the e-mail accounts. Do not send it by chat or e-mail, and delete it
+   everywhere after step 9.
+
+2. **Add the domain** in cPanel, **Domains**, **Create a New Domain**: `roadstar.uz`, with "Share document root" unticked and
+   the document root `roadstar.uz`. The nameservers of the domain are `dns1.namecheaphosting.com` and `dns2.namecheaphosting.com`.
+
+3. **Make the database** in cPanel, **MySQL Databases**: a new database, a new user with a generated password, and
+   **All Privileges** for this user on this database. cPanel puts your account name before both names.
+
+4. **Get the code.** In cPanel, **Terminal**:
+
+   ```
+   cd ~ && git clone https://github.com/imomovbm/roadstar.git roadstar
+   ```
+
+   The repository is private. Enter your GitHub username, and as the password a
+   [fine-grained token](https://github.com/settings/personal-access-tokens/new) for the `roadstar` repository with the
+   permission **Contents: Read-only**.
+
+5. **Make the application** in cPanel, **Setup Python App**, **Create Application**: Python 3.13, application root `roadstar`,
+   application URL `roadstar.uz`, startup file `passenger_wsgi.py`, entry point `application`. The page then shows a command that
+   begins with `source`. Run it in the terminal before every command below.
+
+6. **Write `.env`** in `~/roadstar`, starting from `.env.example`, and close it for others with `chmod 600 .env`. Take the values
+   from the old one, except these:
+
+   ```
+   DJANGO_SECRET_KEY     a new one (command below). Everybody has to sign in again once
+   DEBUG=False           with True, error pages show visitors parts of the code and settings
+   DB_ENGINE=mysql       this also means MariaDB
+   DB_NAME, DB_USER, DB_PASSWORD     from step 3
+   DB_PORT=              empty
+   SOLIQ_API_KEY=        empty, so that nobody waits for an answer that does not come
+   ```
+
+   ```
+   python -c "from django.core.management.utils import get_random_secret_key as k; print(k())"
+   ```
+
+   For the first look set `NOTIFICATIONS_BACKGROUND=False` too. Step 8 turns it on.
+
+7. **Load the data and the design.** Upload `roadstar.jsonl.gz` to your home folder with cPanel's **File Manager** (not into
+   `roadstar.uz`, which everybody can read), then:
+
+   ```
+   cd ~/roadstar
+   pip install -r requirements.txt
+   python manage.py check
+   python manage.py site_data load ~/roadstar.jsonl.gz
+   python manage.py collectstatic --noinput
+   ln -s ~/roadstar/staticfiles ~/roadstar.uz/static
+   touch tmp/restart.txt
+   ```
+
+   `check` may warn about `SOLIQ_API_KEY`, which is empty on purpose, and about nothing else.
+
+   `load` makes the tables, reads everything back and compares it with the file. It must end with `every value is the same`. If
+   anything differs, it says so and leaves the database empty.
+
+8. **Look at the site,** once `https://roadstar.uz` opens without a warning. If the warning stays, the domain has no certificate
+   yet: look at cPanel, **SSL/TLS Status**.
+
+   - Sign in, open a few contracts and their PDF files, and compare the number of contracts with the old site.
+   - The pages have the new design. If they have no colours and pictures, delete `staticfiles/roadstar/.htaccess`: the server does
+     not accept this file. A wrong address, such as `/abc/`, shows `Sahifa topilmadi` and no code.
+   - **Bizning tashkilotlar**, each organisation, **Email yuborish**: it needs a Gmail address and its app password. Only a
+     superuser or a SuperAdmin sees these fields.
+   - **Boshqaruv paneli**, in the menu under your name: give every person the right role, and block those who have left. Django's
+     own admin panel is gone. Somebody who used it without being a superuser needs the SuperAdmin role.
+
+   Then set `NOTIFICATIONS_BACKGROUND=True` and run `touch tmp/restart.txt`. **Create a test contract** with your own e-mail and
+   phone, close the browser, and open the contract again after a minute. Both messages must show `yuborildi`, and must have
+   arrived before you opened it again. If they leave only when somebody opens a page, this server stops work in the background:
+   tell the developer before staff start.
+
+   The test contract takes the next contract number, and keeps it when you delete the contract. To use the number again, open
+   **Boshqaruv paneli**, then **Tashkilotlar**, and set the next number there.
+
+9. **Finish.** When staff have worked on the new site for a few days, delete `roadstar.jsonl.gz` and the backup files everywhere, and
+   cancel the hosting at webname.uz. Keep the domain there and keep paying for it.
+
+## Update the site
+
+Choose a time when nobody is working on the site. Run the commands in `~/roadstar`, after the `source` command from cPanel's
+**Setup Python App**.
+
+1. **Back up the database** into a file that does not exist yet: `python manage.py site_data save ~/roadstar-2027-01-31.jsonl.gz`
+
+2. **Update the code, the tables and the design.**
+
+   ```
+   git pull
+   pip install -r requirements.txt
    python manage.py check
    python manage.py migrate
    python manage.py collectstatic --noinput
    ```
 
-   `git status` must print nothing. If it lists files, they were changed on the server itself, and `git reset` would
-   throw those changes away. Save them first with `git diff HEAD > ~/server-changes.patch`. A plain `git pull` does not
-   work this time, because the history on GitHub was replaced. `.env` and the database are not touched.
+   `check` may warn about `SOLIQ_API_KEY`, which is empty on purpose, and about nothing else.
 
-   The repository is private now, so `git fetch` may ask you to sign in. Enter your GitHub username, and as the password a
-   [fine-grained token](https://github.com/settings/personal-access-tokens/new) for the `roadstar` repository with the
-   permission **Contents: Read-only**.
+3. **Restart the application:** `touch tmp/restart.txt`
 
-   `check` must say `System check identified no issues`. If it says that a name is missing from `.env`, go back to step 1.
-
-4. **Restart the application:** `touch tmp/restart.txt`
-
-5. **Look at the site.** The pages have the new design. A wrong address, such as `/abc/`, shows `Sahifa topilmadi` and
-   no code.
-
-   If the pages have no colours and pictures, the server does not accept the file that tells browsers to keep the
-   design. Delete `staticfiles/roadstar/.htaccess`. The site works without it, only a little slower. If all is well, this
-   command prints `immutable`:
+4. **Look at the site.** This command prints `immutable` if browsers may keep the design:
 
    ```
    curl -sI "https://roadstar.uz/static/roadstar/js/app.js?v=1" | grep -i cache-control
    ```
 
-6. **Check the e-mail of every organisation:** **Bizning tashkilotlar**, open the organisation, **Email yuborish**. It needs a
-   Gmail address and its app password. Only a superuser or a SuperAdmin sees these fields.
-
-   A Gmail app password was in the code once too. If you have not replaced it, delete it in the
-   [Google account](https://myaccount.google.com/apppasswords), make a new one and enter it here.
-
-7. **Check the users:** open **Boshqaruv paneli** in the menu under your name, give every person the right role, and block
-   those who have left. Django's own admin panel is gone. Somebody who used it without being a superuser needs the
-   SuperAdmin role.
-
-8. **Create a test contract** with your own e-mail and phone, wait a few seconds and refresh its page. Both messages
-   must show `yuborildi`.
-
-   The test contract takes the next contract number, and keeps it when you delete the contract. To use the number
-   again, open **Boshqaruv paneli**, then **Tashkilotlar**, and set the next number there.
-
-9. **Remove the old code history from the server,** when everything works. It still holds the old keys.
-
-   ```
-   git reflog expire --expire=now --all
-   git gc --prune=now
-   ```
-
-Later updates need only steps 2 to 5.
-
 If no administrator can sign in any more, set a new password on the server: `python manage.py changepassword LOGIN`.
-
-## Which static folders to keep
-
-Keep `static/`. Inside it, `static/roadstar/` (the design) and `static/fonts/` (the fonts of the PDF files) come with
-the code from GitHub, and the site needs both.
-
-`static/assets/` holds the files of the old design. No page uses it any more. Once the new design is live and you have
-checked a few pages and a PDF, you can delete it and its copy `staticfiles/assets/`. Before that, the live site still needs it.
 
 ## E-mail and SMS
 
@@ -111,7 +155,7 @@ after a contract is saved. If you already added a cron job for `send_notificatio
 A failed message is repeated after 1 minute, 5 minutes, 30 minutes and 2 hours. After that it is
 shown in red on the contract page, with a button to send it again.
 
-Passenger can stop the site while nobody uses it. A message that was waiting to be repeated then
+The server can stop the site while nobody uses it. A message that was waiting to be repeated then
 goes out when somebody next opens any page.
 
 If you make a test copy of the site with the real database, set `NOTIFICATIONS_BACKGROUND=False` in
@@ -157,4 +201,5 @@ list is safe to share. The forms use the fields picked in `users/soliq.py`.
 
 ## Tests
 
-`python manage.py test` needs PostgreSQL and a database user that may create databases.
+`python manage.py test` needs PostgreSQL or MariaDB, whichever `DB_ENGINE` in `.env` names, and a database user that may
+create databases.
