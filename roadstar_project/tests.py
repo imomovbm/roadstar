@@ -25,12 +25,12 @@ from reportlab.platypus import Paragraph
 
 from contracts import activity
 from contracts.activity import SECRET, TRACKED
-from contracts.models import ActivityLog, Agreement, AgreementContext, ContractNew, ContractTemplate, Notification
+from contracts.models import ActivityLog, Agreement, AgreementContext, ContractNew, ContractTemplate, DidoxDocument, Notification
 from contracts.sections import contract_sections, standard_sections, version
 from contracts.tests import Fixtures
 from products.models import Mahsulot
 from roadstar_project.language import translate_stored
-from users.models import Client_company, Client_Person, Department, DidoxSettings, UserProfile
+from users.models import Client_company, Client_Person, Department, DidoxAccount, DidoxSettings, UserProfile
 
 # Latin words that are written the same way in every language.
 SAME = {
@@ -79,6 +79,7 @@ class PageTexts(HTMLParser):
 
 
 def latin_words(text):
+    text = text.replace('E-IMZO', '')  # a name, but "imzo" alone is an Uzbek word
     return {word.lower() for word in re.findall(r'[A-Za-z]+', text)} - SAME
 
 
@@ -254,7 +255,15 @@ class TranslatedPagesTests(TestCase):
                     contract=cls.opened, channel=channel, recipient='+998901234567', body='матн', status=status, last_error=error)
         cls.opened.notifications.filter(channel='email').update(read_at=timezone.now(), read_by=cls.user)
         DidoxSettings.objects.create(
-            pk=DidoxSettings.PK, enabled=True, last_error="Didox javob bermadi. Keyinroq qayta urinib ko'ring.")
+            pk=DidoxSettings.PK, enabled=True, partner_token='я', login=cls.department.tin_number,
+            last_error="Didox javob bermadi. Keyinroq qayta urinib ko'ring.")
+        DidoxAccount.objects.create(department=cls.other, last_error="Didox hisobi bloklangan (kod 423). Didox bilan bog'laning.")
+        cls.in_didox = {}
+        for number, status in enumerate(['', *dict(DidoxDocument.STATUS_CHOICES)], 10):
+            cls.in_didox[status] = contract(number, client_company=cls.company, is_public=True)
+            DidoxDocument.objects.create(
+                contract=cls.in_didox[status], status=status, doc_id='1' * 32, comment='Цена', sent_by=cls.user, sent_at=timezone.now(),
+                checked_at=timezone.now(), last_error='' if status == 'draft' else "Didox hujjatni qabul qilmadi (kod 422).")
         # every kind of entry in the log, with every field
         for model, _name in activity.KINDS.values():
             names = [*TRACKED.get(model, ()), *(TRACKED[UserProfile] if model is User else [])]
@@ -281,7 +290,7 @@ class TranslatedPagesTests(TestCase):
 
     def pages(self):
         pk = self.opened.pk
-        for item in (self.opened, self.closed, self.cancelled, self.draft, self.foreign):
+        for item in (self.opened, self.closed, self.cancelled, self.draft, self.foreign, *self.in_didox.values()):
             yield reverse('contracts:detail', args=[item.pk])
         for name in ('users:index', 'users:choose_department', 'users:user_profile', 'users:departments',
                      'users:create_department', 'users:didox', 'users:client_company', 'users:create_client_company',
@@ -303,6 +312,7 @@ class TranslatedPagesTests(TestCase):
             ('products:edit', [self.product.pk]), ('panel:edit_user', [self.user.pk]), ('panel:edit_user', [self.clerk.pk]),
             ('panel:edit_user', [self.root.pk]), ('panel:edit_user', [self.gone.pk]),
             ('panel:contract_number', [self.department.pk]), ('panel:contract_number', [self.other.pk]),
+            ('users:didox_account', [self.department.pk]), ('users:didox_account', [self.other.pk]),
         ):
             yield reverse(name, args=args)
         yield reverse('contracts:create_contract_company') + f'?copy={pk}'
@@ -336,8 +346,27 @@ class TranslatedPagesTests(TestCase):
             with self.subTest(url):
                 self.assertTranslated(*(self.texts(url, language) for language in ('uz', 'ru', 'en')), url)
 
+    def test_didox_on_the_contract_page(self):
+        """What depends on more than the status in Didox."""
+        def check(where):
+            for status, item in self.in_didox.items():
+                url = reverse('contracts:detail', args=[item.pk])
+                with self.subTest(where, status=status):
+                    self.assertTranslated(*(self.texts(url, language) for language in ('uz', 'ru', 'en')), url)
+        ContractNew.objects.update(done_deal=True)
+        check('closed')
+        ContractNew.objects.update(canceled=True)
+        check('cancelled')
+        ContractNew.objects.update(done_deal=False, canceled=False)
+        Client_company.objects.update(tin_number=None, client_name='', address='')
+        check('incomplete')
+        DidoxSettings.objects.update(enabled=False)
+        check('off')
+
     def test_messages_after_an_action(self):
         empty = {}
+        didox = lambda button, status: (reverse(f'contracts:didox_{button}', args=[self.in_didox[status].pk]), empty)
+        account = reverse('users:didox_account', args=[self.other.pk])
         opened, draft = (reverse('contracts:context', args=[item.pk]) for item in (self.opened, self.draft))
         template = reverse('contracts:template', args=[self.department.pk])
         point = {'text': 'матн', 'std': None}
@@ -366,6 +395,12 @@ class TranslatedPagesTests(TestCase):
             (reverse('users:save_client_person'), {'client_name': 'Эта', 'pinfl': '1'}),
             (reverse('users:save_department'), {'department': 'Третья', 'tin_number': '1', 'category': '1'}),
             (reverse('users:didox'), {'action': 'save'}),
+            didox('send', 'gone'), didox('send', 'signed'), didox('check', 'waiting'), didox('delete_draft', 'draft'),
+            didox('delete_draft', 'signed'), (reverse('contracts:didox_send', args=[self.closed.pk]), empty),
+            (reverse('contracts:context', args=[self.in_didox['signed'].pk]), empty),
+            (reverse('contracts:delete', args=[self.in_didox['waiting'].pk]), empty),
+            (account, {'action': 'on', 'login': '1'}), (account, {'action': 'on', 'login': '999999999', 'password': 'я'}),
+            (account, {'action': 'on', 'login': '12345678901234', 'password': 'я'}), (account, {'action': 'off'}),
             (reverse('panel:create_user'), {'username': 'а б', 'password': '', 'scope': 'some'}),
             (reverse('panel:create_user'), {'username': 'кассир', 'email': 'а', 'role': 'moder', 'scope': 'all', 'password': '12345678'}),
             (reverse('panel:create_user'), {'username': 'кассир2', 'role': 'moder', 'scope': 'all', 'password': 'кассир23'}),

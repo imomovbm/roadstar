@@ -54,7 +54,7 @@
       {% endif %}
       <button type="button" class="btn btn-quiet" onclick="print()"><i class="bi bi-printer" aria-hidden="true"></i>{% translate "Chop etish" %}</button>
 
-      {% if contract.status == 'open' %}
+      {% if contract.status == 'open' and not didox.is_locked %}
       <hr>
       <p class="group-label">{% translate "O'zgartirish" %}</p>
       <a class="btn btn-primary" href="{% if contract.client_person %}{% url 'contracts:edit_contract_person' contract.pk %}{% else %}{% url 'contracts:edit_contract_company' contract.pk %}{% endif %}"><i class="bi bi-pencil-square" aria-hidden="true"></i>{% translate "Mijoz va mahsulotlar" %}</a>
@@ -72,7 +72,7 @@
       {% endif %}
       <hr>
       <a class="btn btn-quiet" href="{% if client_kind == 'person' %}{% url 'contracts:create_contract_person' %}{% elif client_kind == 'yatt' %}{% url 'contracts:create_contract_yatt' %}{% else %}{% url 'contracts:create_contract_company' %}{% endif %}?copy={{ contract.pk }}"><i class="bi bi-copy" aria-hidden="true"></i>{% translate "Shartnomadan nusxa olish" %}</a>
-      {% if contract.status == 'open' %}
+      {% if contract.status == 'open' and not didox.is_locked %}
       <form action="{% url 'contracts:delete' contract.pk %}" method="post" data-confirm="{% translate "Shartnoma ro'yxatdan olib tashlanadi." %}" data-confirm-title="{% blocktranslate with code=contract.code %}{{ code }}-shartnomani o'chirasizmi?{% endblocktranslate %}" data-confirm-button="{% translate "O'chirish" %}" data-confirm-tone="danger">
         {% csrf_token %}
         <button type="submit" class="btn btn-bad btn-block"><i class="bi bi-trash" aria-hidden="true"></i>{% translate "Shartnomani o'chirish" %}</button>
@@ -87,6 +87,8 @@
       <a class="btn btn-quiet" href="{% url 'users:activity' %}?kind=contract&amp;object={{ contract.pk }}"><i class="bi bi-clock-history" aria-hidden="true"></i>{% translate "O'zgarishlar tarixi" %}</a>
       {% endif %}
     </div></div>
+
+    {% if didox %}{% include "contracts/_didox.html" %}{% endif %}
 
     {% if agreements %}
     <div class="card">

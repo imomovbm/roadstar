@@ -1,7 +1,7 @@
 from django.urls import path
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect
-from . import agreement_views, message_views, views
+from . import agreement_views, didox_views, message_views, views
 
 app_name = "contracts"
 
@@ -40,6 +40,11 @@ urlpatterns = [
     path("notifications/read/", message_views.mark_read, name="read_all_messages"),
     path("notifications/<int:pk>/read/", message_views.mark_read, name="read_message"),
     path("notifications/<int:pk>/resend/", login_required(views.resend_notification), name="resend_notification"),
+
+    path("<int:pk>/didox/send/", didox_views.send, name="didox_send"),
+    path("<int:pk>/didox/check/", didox_views.check, name="didox_check"),
+    path("<int:pk>/didox/delete-draft/", didox_views.delete_draft, name="didox_delete_draft"),
+    path("<int:pk>/didox/pdf/", didox_views.pdf, name="didox_pdf"),
 
     path("public/<int:pk>/", login_required(views.make_public_contract), name="public_contract"),
     path("public/<int:pk>/agreement/<int:num>", agreement_views.make_public_agreement, name="public_agreement"),

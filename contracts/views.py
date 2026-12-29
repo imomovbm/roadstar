@@ -12,17 +12,19 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from products.models import Mahsulot
+from roadstar_project.language import translate_stored
 from users.decorators import department_required, departments_of, is_superadmin, may_open
+from users.didox import DidoxError, account_for
 from users.listing import paginate, period_presets, requested_period, xlsx_response
 from users.models import Client_company, Client_Person, Department
 from users.saving import page_before
-from . import activity
+from . import activity, didox_documents
 from .agreements import PLACEHOLDER, may_change
 from .clauses import clean_clause, plain_text, simplify_html
 from .columns import SAMPLE, columns_for_editor, read_columns
 from .goods import contract_columns, contract_lines, goods_table
 from .models import (
-    ContractNew, ContractTemplate, Notification, SavedClause,
+    ContractNew, ContractTemplate, DidoxDocument, Notification, SavedClause,
 )
 from .notifications import notify_contract_status, resend
 from .parties import parties, parties_for_editor, parties_heading, read_parties
@@ -55,19 +57,20 @@ def _contract(request, pk, lock=False, **conditions):
     return contract
 
 
-def _export_rows(contracts):
+def _export_rows(contracts, with_didox):
     """The rows of the Excel file. Without model objects, which a list of thousands makes slow."""
+    didox = {status: str(label) for status, label in DidoxDocument.STATUS_CHOICES}
     labels = {status: str(label) for status, label in ContractNew.STATUS_LABELS.items()}
     fields = ['client_name', 'tin_number', 'phone_number']
     rows = contracts.values_list(
         'code', 'created_date', 'done_deal', 'canceled', ContractNew.CURRENT_SUMM, 'manager', 'author__username', 'partner__department_name',
-        'client_company', *[f'client_company__{field}' for field in fields + ['pinfl_number_if_yatt']],
+        'didox__status', 'client_company', *[f'client_company__{field}' for field in fields + ['pinfl_number_if_yatt']],
         *[f'client_person__{field}' for field in fields + ['pinfl']])
-    for (code, day, done_deal, canceled, summ, manager, author, seller, company, *client) in rows.iterator():
+    for (code, day, done_deal, canceled, summ, manager, author, seller, document, company, *client) in rows.iterator():
         name, tin, phone, pinfl = client[:4] if company else client[4:]
         summ = summ or 0
         yield (code, day, labels[ContractNew.status_of(done_deal, canceled)], name, tin or pinfl, phone,
-               summ, round(summ / 112 * 12), manager, author, seller)
+               summ, round(summ / 112 * 12), manager, author, seller, *([didox.get(document)] if with_didox else []))
 
 
 @department_required
@@ -86,6 +89,13 @@ def index(request):
     for word in query.split():
         contracts = contracts.filter(Q(*[(f'{field}__icontains', word) for field in CONTRACT_SEARCH], _connector=Q.OR))
 
+    with_didox = account_for(request.profile.department) is not None
+    didox = request.GET.get('didox') if with_didox else None
+    if didox in DIDOX_FILTERS:
+        contracts = contracts.filter(DIDOX_FILTERS[didox][0])
+    else:
+        didox = ''
+
     filters = ContractNew.STATUS_FILTERS
     totals = contracts.aggregate(  # the numbers on the tabs and their sums at once
         all_count=Count('id'), all_summ=Sum(ContractNew.CURRENT_SUMM),
@@ -102,15 +112,15 @@ def index(request):
         return xlsx_response(
             '%s-%s.xlsx' % (_('shartnomalar'), timezone.localdate()),
             [_('Raqami'), _('Sana'), _('Holati'), _('Mijoz'), _('INN / JSHSHIR'), _('Telefon'), _("Summa (so'm)"), _("shundan QQS 12% (so'm)"),
-             _('Menejer'), _('Muallif'), _('Sotuvchi')],
-            _export_rows(contracts),
-            [10, 12, 15, 40, 17, 18, 18, 20, 20, 16, 30],
+             _('Menejer'), _('Muallif'), _('Sotuvchi'), *(['Didox'] if with_didox else [])],
+            _export_rows(contracts, with_didox),
+            [10, 12, 15, 40, 17, 18, 18, 20, 20, 16, 30, *([28] if with_didox else [])],
         )
 
     return render(request, "contracts/index.html", {
         "profile": request.profile,
         "page": paginate(request, contracts.select_related(
-            'author', 'client_company', 'client_person', 'goods_agreement').defer('sections', 'columns', 'parties'), count=totals[f'{status}_count']),
+            'author', 'client_company', 'client_person', 'goods_agreement', 'didox').defer('sections', 'columns', 'parties'), count=totals[f'{status}_count']),
         "summ": totals[f'{status}_summ'],
         "query": query,
         "status": status,
@@ -119,10 +129,21 @@ def index(request):
         "start": start,
         "end": end,
         "presets": period_presets(),
-        "is_filtered": bool(query or start or end or status != 'all'),
+        "with_didox": with_didox,
+        "didox": didox,
+        "didox_filters": [(key, title) for key, (_filter, title) in DIDOX_FILTERS.items()],
+        "is_filtered": bool(query or start or end or didox or status != 'all'),
     })
 
 
+# What the list can be filtered by when the organisation sends its contracts to Didox.
+DIDOX_FILTERS = {
+    'none': (Q(didox=None) | Q(didox__status__in=['', DidoxDocument.GONE]), gettext_lazy("yuborilmagan")),
+    'ours': (Q(didox__status__in=[DidoxDocument.DRAFT, DidoxDocument.OURS]), gettext_lazy("biz imzolashimiz kerak")),
+    'waiting': (Q(didox__status=DidoxDocument.WAITING), gettext_lazy("mijoz imzosi kutilmoqda")),
+    'signed': (Q(didox__status=DidoxDocument.SIGNED), gettext_lazy("ikki tomon imzoladi")),
+    'ended': (Q(didox__status__in=[DidoxDocument.REJECTED, DidoxDocument.CANCELED]), gettext_lazy("rad etilgan yoki bekor qilingan")),
+}
 # The tabs above the list, in this order.
 STATUS_TABS = {
     ContractNew.OPEN: (pgettext_lazy("ko'plik", 'Ochiq'), 'clock'),
@@ -209,12 +230,20 @@ def _new_contract_context(request, profile, kind):
     return context
 
 
+def _in_didox(request, contract):
+    messages.warning(request, _("%(code)s-shartnoma Didox orqali mijozga yuborilgan, uni o'zgartirib yoki o'chirib bo'lmaydi. "
+                                "Kerak bo'lsa, avval uni didox.uz da bekor qiling.") % {'code': contract.code})
+    return redirect('contracts:detail', pk=contract.pk)
+
+
 def _edit_contract_view(request, pk, kind):
     profile = request.profile
     try:
         with transaction.atomic():
             contract = _contract(request, pk, lock=request.method == 'POST', deleted=False)
             is_open = contract.status == ContractNew.OPEN
+            if is_open and didox_documents.is_locked(contract):
+                return _in_didox(request, contract)
             if is_open and request.method == 'POST':
                 update_contract(profile.department, contract, request.POST, kind)
     except GoodsError as error:
@@ -305,6 +334,7 @@ def contract_detail(request, pk):
         "may_agree": may_change(contract),
         "client_kind": client_kind,
         "sees_log": is_superadmin(request.user),
+        "didox": didox_documents.card(contract),
         **_paper_context(contract, contract_sections(contract)),
         "qr": qr_base64(contract_qr_url(contract)),
     })
@@ -362,6 +392,8 @@ def contract_context(request, pk):
     if contract.status != ContractNew.OPEN:
         messages.warning(request, _("%(code)s-shartnoma ochiq emas, matnini o'zgartirib bo'lmaydi.") % {'code': contract.code})
         return redirect('contracts:detail', pk=contract.pk)
+    if didox_documents.is_locked(contract):
+        return _in_didox(request, contract)
 
     standard, typed = template_of(contract.partner), None
     if request.method == 'POST':
@@ -500,17 +532,26 @@ def _deleted(request, contract):
 
 
 @require_POST
-@transaction.atomic
 def delete_contract(request, pk):
-    contract = _contract(request, pk, lock=True)
-    if contract.deleted:
-        return _deleted(request, contract)
-    if contract.done_deal:
-        messages.warning(request, _("%(code)s-shartnoma yopilgan, uni o'chirib bo'lmaydi.") % {'code': contract.code})
-        return redirect('contracts:detail', pk=contract.pk)
-    contract.deleted = True
-    contract.save(update_fields=['deleted', 'updated_at'])
+    with transaction.atomic():
+        contract = _contract(request, pk, lock=True)
+        if contract.deleted:
+            return _deleted(request, contract)
+        if contract.done_deal:
+            messages.warning(request, _("%(code)s-shartnoma yopilgan, uni o'chirib bo'lmaydi.") % {'code': contract.code})
+            return redirect('contracts:detail', pk=contract.pk)
+        if didox_documents.is_locked(contract):
+            return _in_didox(request, contract)
+        contract.deleted = True
+        contract.save(update_fields=['deleted', 'updated_at'])
     messages.success(request, _("%(code)s-shartnoma o'chirildi.") % {'code': contract.code})
+    document = didox_documents.document_of(contract)
+    if document and document.status == DidoxDocument.DRAFT:
+        try:
+            didox_documents.delete_draft(contract)  # nobody should sign it by mistake
+        except DidoxError as error:
+            messages.warning(request, _("Uning qoralamasi Didoxda qoldi, uni didox.uz da o'chiring. Sababi: %(reason)s") % {
+                'reason': translate_stored(str(error))})
     return redirect('contracts:index')
 
 

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 10:45+0500\n"
+"POT-Creation-Date: 2026-12-29 16:41+0500\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -154,6 +154,9 @@ msgstr "Готовый пункт"
 msgid "Didox sozlamalari"
 msgstr "Настройки Didox"
 
+msgid "Tashkilotning Didox hisobi"
+msgstr "Аккаунт организации в Didox"
+
 #, python-format
 msgid "%(number)s-band"
 msgstr "Пункт %(number)s"
@@ -269,6 +272,70 @@ msgstr "Текст получен не полностью. Обновите ст
 msgid "Har bir ustun va qatorga nom yozing, ko'pi bilan %(count)s ta belgi."
 msgstr "Введите название каждого столбца и строки, не длиннее %(count)s символов."
 
+msgid "Didoxdagi qoralama o'chirilmadi: u endi qoralama emas. Hozirgi holatini tekshiring."
+msgstr "Черновик в Didox не удалён: это уже не черновик. Проверьте его текущий статус."
+
+msgid "tashkilotning INN raqami"
+msgstr "ИНН организации"
+
+msgid "tashkilotning nomi"
+msgstr "название организации"
+
+msgid "tashkilotning manzili"
+msgstr "адрес организации"
+
+msgid "mijozning INN yoki JSHSHIR raqami"
+msgstr "ИНН или ПИНФЛ клиента"
+
+msgid "mijozning nomi"
+msgstr "название клиента"
+
+msgid "mijozning manzili"
+msgstr "адрес клиента"
+
+msgid "Bu tashkilot uchun Didox yoqilmagan."
+msgstr "Для этой организации Didox не включён."
+
+#, python-format
+msgid "Didoxga yuborish uchun avval to'ldiring: %(names)s."
+msgstr "Чтобы отправить в Didox, сначала заполните: %(names)s."
+
+msgid "Shartnoma allaqachon Didoxda. Yangidan yuborish uchun avval uni didox.uz da bekor qiling."
+msgstr "Договор уже в Didox. Чтобы отправить его заново, сначала аннулируйте его на didox.uz."
+
+msgid "Didox javob bermadi. Qoralama baribir yaratilgan bo'lishi mumkin: qayta yuborishdan oldin didox.uz dagi qoralamalarni tekshiring."
+msgstr "Didox не ответил. Черновик всё же мог быть создан: перед повторной отправкой проверьте черновики на didox.uz."
+
+#, python-format
+msgid "Didox javobini o'qib bo'lmadi (kod %(status)s)."
+msgstr "Не удалось прочитать ответ Didox (код %(status)s)."
+
+#, python-format
+msgid "Didox hujjatning PDF faylini bermadi (kod %(status)s)."
+msgstr "Didox не отдал PDF-файл документа (код %(status)s)."
+
+msgid "Bu shartnoma bo'yicha Didoxdan hozir javob kutilmoqda. Birozdan keyin qayta urinib ko'ring."
+msgstr "По этому договору сейчас ожидается ответ Didox. Попробуйте ещё раз немного позже."
+
+#, python-format
+msgid "Didox hujjatni qabul qilmadi (kod %(status)s)."
+msgstr "Didox не принял документ (код %(status)s)."
+
+#, python-format
+msgid "%(code)s-shartnoma ochiq emas, uni Didoxga yuborib bo'lmaydi."
+msgstr "Договор %(code)s не открыт, его нельзя отправить в Didox."
+
+#, python-format
+msgid "%(code)s-shartnoma Didoxga qoralama bo'lib tushdi. Endi uni didox.uz da imzolang."
+msgstr "Договор %(code)s попал в Didox как черновик. Теперь подпишите его на didox.uz."
+
+#, python-format
+msgid "Didoxdagi holati: %(status)s."
+msgstr "Статус в Didox: %(status)s."
+
+msgid "Didoxdagi qoralama o'chirildi."
+msgstr "Черновик в Didox удалён."
+
 msgctxt "ko'plik"
 msgid "O'qilmagan"
 msgstr "Непрочитанные"
@@ -331,6 +398,30 @@ msgstr "отправлено"
 
 msgid "yuborilmadi"
 msgstr "не отправлено"
+
+msgid "imzolanmagan qoralama"
+msgstr "неподписанный черновик"
+
+msgid "mijoz imzosi kutilmoqda"
+msgstr "ожидается подпись клиента"
+
+msgid "sizning imzongiz kutilmoqda"
+msgstr "ожидается ваша подпись"
+
+msgid "ikki tomon imzoladi"
+msgstr "подписан обеими сторонами"
+
+msgid "mijoz rad etdi"
+msgstr "отклонён клиентом"
+
+msgid "Didoxda bekor qilindi"
+msgstr "аннулирован в Didox"
+
+msgid "qoralama o'chirildi"
+msgstr "черновик удалён"
+
+msgid "holatini didox.uz da ko'ring"
+msgstr "статус смотрите на didox.uz"
 
 msgid "Javob kelmadi, xabar yetib borgan bo'lishi mumkin. Mijozga ikki marta ketmasligi uchun u o'zi qayta yuborilmaydi."
 msgstr "Ответ не пришёл, сообщение могло дойти. Чтобы клиент не получил его дважды, сайт не отправляет его повторно сам."
@@ -420,6 +511,91 @@ msgstr "Добавляйте, удаляйте и переставляйте с�
 
 msgid "Ustun qo'shish"
 msgstr "Добавить столбец"
+
+msgid "Didox hozir o'chirilgan, shuning uchun bu holat yangilanmaydi."
+msgstr "Didox сейчас выключен, поэтому этот статус не обновляется."
+
+msgid "Mijozga hali bormagan. Uni didox.uz da E-IMZO kaliti bilan imzolang, shunda Didox mijozga yuboradi."
+msgstr "Клиент его ещё не получил. Подпишите договор ключом E-IMZO на didox.uz, и Didox отправит его клиенту."
+
+msgid "Mijozga yuborildi. Shartnomani o'zgartirish kerak bo'lsa, avval uni didox.uz da bekor qiling."
+msgstr "Отправлен клиенту. Если договор нужно изменить, сначала аннулируйте его на didox.uz."
+
+msgid "Uni didox.uz da E-IMZO kaliti bilan imzolang."
+msgstr "Подпишите его ключом E-IMZO на didox.uz."
+
+msgid "Shartnoma bu yerda bekor qilingan, Didoxda esa hali amalda. Uni didox.uz da ham bekor qiling."
+msgstr "Здесь договор расторгнут, а в Didox ещё действует. Аннулируйте его и на didox.uz."
+
+msgid "Endi shartnomani yopishingiz mumkin."
+msgstr "Теперь договор можно закрыть."
+
+msgid "Imzolangan nusxasini quyida yuklab oling."
+msgstr "Подписанный экземпляр можно скачать ниже."
+
+msgid "Sababi"
+msgstr "Причина"
+
+msgid "Shartnomani tuzatib, yangidan yuborishingiz mumkin."
+msgstr "Исправьте договор и отправьте его заново."
+
+msgid "Shartnoma tayyor bo'lgach yuboring. U Didoxga PDF holida, qoralama bo'lib tushadi."
+msgstr "Отправьте договор, когда он готов. Он попадёт в Didox в виде PDF, как черновик."
+
+msgid "Didoxdagi matn bu yerdagidan farq qiladi. To'g'risi bu yerdagi bo'lsa, Didoxdagisini didox.uz da bekor qilib, yangidan yuboring."
+msgstr "Текст в Didox отличается от этого. Если верен текст здесь, аннулируйте документ на didox.uz и отправьте договор заново."
+
+msgid "Shartnoma keyin o'zgartirilgan. Imzolashdan oldin Didoxdagi qoralamani yangilang."
+msgstr "Договор потом изменили. Обновите черновик в Didox, прежде чем подписывать."
+
+msgid "Yuborish uchun avval to'ldiring:"
+msgstr "Чтобы отправить, сначала заполните:"
+
+msgid "Qoralamani yangilash"
+msgstr "Обновить черновик"
+
+msgid "Didoxda qoralama yaratiladi. Mijozga u faqat didox.uz da imzolaganingizdan keyin boradi."
+msgstr "В Didox появится черновик. Клиент получит его только после того, как вы подпишете его на didox.uz."
+
+#, python-format
+msgid "%(code)s-shartnoma tayyormi?"
+msgstr "Договор %(code)s готов?"
+
+msgid "Didoxga yuborish"
+msgstr "Отправить в Didox"
+
+msgid "Didoxga yangidan yuborish"
+msgstr "Отправить в Didox заново"
+
+msgid "didox.uz da imzolash"
+msgstr "Подписать на didox.uz"
+
+msgid "PDF tayyorlanmoqda…"
+msgstr "PDF готовится…"
+
+msgid "Imzolangan PDF"
+msgstr "Подписанный PDF"
+
+msgid "Didoxdagi PDF"
+msgstr "PDF из Didox"
+
+msgid "Holatini tekshirish"
+msgstr "Проверить статус"
+
+msgid "Shartnoma saytda qoladi, faqat Didoxdagi qoralama o'chadi."
+msgstr "Договор останется на сайте, удалится только черновик в Didox."
+
+msgid "Didoxdagi qoralamani o'chirasizmi?"
+msgstr "Удалить черновик в Didox?"
+
+msgid "Qoralamani o'chirish"
+msgstr "Удалить черновик"
+
+msgid "Qoralama"
+msgstr "Черновик"
+
+msgid "Tekshirildi"
+msgstr "Проверено"
 
 #, python-format
 msgid "%(number)s-band matni"
@@ -754,9 +930,6 @@ msgstr "Дополнительное соглашение %(code)s"
 msgid "Hozircha qo'shimcha bandlar mavjud emas."
 msgstr "Дополнительных пунктов пока нет."
 
-msgid "PDF tayyorlanmoqda…"
-msgstr "PDF готовится…"
-
 msgid "PDF yuklash"
 msgstr "Скачать PDF"
 
@@ -1009,6 +1182,12 @@ msgstr "Номер, клиент, ИНН или телефон"
 msgid "Shartnomalardan qidirish"
 msgstr "Поиск по договорам"
 
+msgid "Didoxdagi holati"
+msgstr "Статус в Didox"
+
+msgid "Didox: barchasi"
+msgstr "Didox: все"
+
 msgid "Ko'rsatish"
 msgstr "Показать"
 
@@ -1113,6 +1292,15 @@ msgstr "Автор"
 msgid "Sotuvchi"
 msgstr "Продавец"
 
+msgid "yuborilmagan"
+msgstr "не отправлен"
+
+msgid "biz imzolashimiz kerak"
+msgstr "ждёт нашей подписи"
+
+msgid "rad etilgan yoki bekor qilingan"
+msgstr "отклонён или аннулирован"
+
 msgctxt "ko'plik"
 msgid "Ochiq"
 msgstr "Открытые"
@@ -1131,6 +1319,10 @@ msgstr "Не удалось сохранить: ИНН или ПИНФЛ при�
 #, python-format
 msgid "Shartnoma hali tuzilmadi: bu forma ochilgandan keyin boshqa tashkilot tanlangan. Endi shartnoma %(name)s nomidan tuziladi. To'g'ri bo'lsa, “Shartnoma tuzish” tugmasini yana bosing."
 msgstr "Договор ещё не создан: после открытия этой формы была выбрана другая организация. Теперь договор будет создан от имени %(name)s. Если всё верно, нажмите «Создать договор» ещё раз."
+
+#, python-format
+msgid "%(code)s-shartnoma Didox orqali mijozga yuborilgan, uni o'zgartirib yoki o'chirib bo'lmaydi. Kerak bo'lsa, avval uni didox.uz da bekor qiling."
+msgstr "Договор %(code)s отправлен клиенту через Didox, его нельзя изменить или удалить. Если нужно, сначала аннулируйте его на didox.uz."
 
 #, python-format
 msgid "%(code)s-shartnoma ochiq emas, uni o'zgartirib bo'lmaydi."
@@ -1183,6 +1375,10 @@ msgstr "Договор %(code)s закрыт, его нельзя удалить
 #, python-format
 msgid "%(code)s-shartnoma o'chirildi."
 msgstr "Договор %(code)s удалён."
+
+#, python-format
+msgid "Uning qoralamasi Didoxda qoldi, uni didox.uz da o'chiring. Sababi: %(reason)s"
+msgstr "Его черновик остался в Didox, удалите его на didox.uz. Причина: %(reason)s"
 
 #, python-format
 msgid "%(code)s-shartnoma avval bekor qilingan."
@@ -1444,15 +1640,15 @@ msgstr "Что"
 msgid "Barcha ma'lumotlar"
 msgstr "Все данные"
 
-msgid "Didox hozircha kutishni so'ragan. Birozdan keyin qayta urinib ko'ring."
-msgstr "Didox просит подождать. Попробуйте ещё раз немного позже."
-
 msgid "Didox javob bermadi. Keyinroq qayta urinib ko'ring."
 msgstr "Didox не ответил. Попробуйте ещё раз позже."
 
 #, python-format
 msgid "Didox xizmatida nosozlik (kod %(status)s). Keyinroq qayta urinib ko'ring."
 msgstr "Сбой в сервисе Didox (код %(status)s). Попробуйте ещё раз позже."
+
+msgid "Didox hozircha kutishni so'ragan. Birozdan keyin qayta urinib ko'ring."
+msgstr "Didox просит подождать. Попробуйте ещё раз немного позже."
 
 #, python-format
 msgid "Didox juda ko'p urinish deb javob berdi (kod %(status)s)."
@@ -1465,6 +1661,14 @@ msgstr "Аккаунт Didox заблокирован (код %(status)s). Св�
 #, python-format
 msgid "Didox kirishga ruxsat bermadi (kod %(status)s). Token, INN yoki parol noto'g'ri."
 msgstr "Didox не разрешил вход (код %(status)s). Неверный токен, ИНН или пароль."
+
+#, python-format
+msgid "Bu JSHSHIR egasi Didoxda tashkilot nomidan ishlay olmaydi (kod %(status)s)."
+msgstr "Владелец этого ПИНФЛ не может работать в Didox от имени организации (код %(status)s)."
+
+#, python-format
+msgid "Didox bu amalga ruxsat bermadi (kod %(status)s)."
+msgstr "Didox не разрешил это действие (код %(status)s)."
 
 msgid "Didox hisobining INN yoki JSHSHIR raqami"
 msgstr "ИНН или ПИНФЛ аккаунта Didox"
@@ -1484,11 +1688,25 @@ msgstr "Заполните это поле."
 msgid "INN 9 ta, JSHSHIR 14 ta raqam bo'lishi kerak."
 msgstr "В ИНН должно быть 9 цифр, в ПИНФЛ 14."
 
+msgid "Bu boshqa tashkilotning INN raqami. Tashkilotning o'z INN raqamini yoki xodimning JSHSHIR raqamini yozing."
+msgstr "Это ИНН другой организации. Введите ИНН самой организации или ПИНФЛ сотрудника."
+
 msgid "Didox o'chirildi. Kalitlar saqlab qolindi."
 msgstr "Didox выключен. Ключи сохранены."
 
 msgid "Didox yoqildi. Yangi mijozlarning bank rekvizitlari o'zi to'ladi."
 msgstr "Didox включён. Банковские реквизиты новых клиентов заполнятся сами."
+
+msgid "Avval hamkor tokenini kiritib, Didoxni yoqing."
+msgstr "Сначала введите партнёрский токен и включите Didox."
+
+#, python-format
+msgid "%(name)s shartnomalari endi Didoxga yuborilmaydi."
+msgstr "Договоры %(name)s больше не отправляются в Didox."
+
+#, python-format
+msgid "%(name)s shartnomalarini endi Didoxga yuborish mumkin."
+msgstr "Договоры %(name)s теперь можно отправлять в Didox."
 
 msgid "Hamma tashkilotlar va shu panel: foydalanuvchilar, email va Didox sozlamalari."
 msgstr "Все организации и эта панель: пользователи, настройки почты и Didox."
@@ -1859,8 +2077,8 @@ msgstr "Договоры создаются от имени организаци
 msgid "Holati:"
 msgstr "Состояние:"
 
-msgid "Didox yangi mijozning hisob raqami, MFO va bank nomini INN bo'yicha to'ldiradi. Buning uchun Didoxdan hamkor tokeni kerak. U bo'lmasa, sayt hozirgidek ishlaydi va bu maydonlar qo'lda yoziladi."
-msgstr "Didox заполняет расчётный счёт, МФО и название банка нового клиента по ИНН. Для этого нужен партнёрский токен от Didox. Без него сайт работает как сейчас, а эти поля заполняются вручную."
+msgid "Didox yangi mijozning hisob raqami, MFO va bank nomini INN bo'yicha to'ldiradi. Buning uchun Didoxdan hamkor tokeni kerak. U bo'lmasa, sayt hozirgidek ishlaydi va bu maydonlar qo'lda yoziladi. Token bilan tayyor shartnomalarni Didoxga yuborish ham mumkin bo'ladi."
+msgstr "Didox заполняет расчётный счёт, МФО и название банка нового клиента по ИНН. Для этого нужен партнёрский токен от Didox. Без него сайт работает как сейчас, а эти поля заполняются вручную. С токеном готовые договоры можно будет и отправлять в Didox."
 
 msgid "Saqlaganda parol bir marta tekshiriladi. Diqqat: Didox 25 ta noto'g'ri paroldan keyin hisobni butunlay bloklaydi."
 msgstr "При сохранении пароль проверяется один раз. Внимание: после 25 неверных паролей Didox блокирует аккаунт навсегда."
@@ -1874,6 +2092,38 @@ msgstr "Сохранить и включить"
 msgctxt "Didox"
 msgid "O'chirish"
 msgstr "Выключить"
+
+msgid "Shartnomalarni Didoxga yuborish"
+msgstr "Отправка договоров в Didox"
+
+msgid "Har bir tashkilot Didoxga o'z nomidan kiradi. Hisobi ulangan tashkilotning shartnomalarida “Didoxga yuborish” tugmasi chiqadi."
+msgstr "Каждая организация входит в Didox от своего имени. У договоров организации с подключённым аккаунтом есть кнопка «Отправить в Didox»."
+
+msgid "Ulangan"
+msgstr "Подключён"
+
+msgid "yuqoridagi hisob orqali"
+msgstr "через аккаунт выше"
+
+msgid "Ulanmagan"
+msgstr "Не подключён"
+
+msgid "Hisobni ulash"
+msgstr "Подключить аккаунт"
+
+#, python-format
+msgid "%(name)s: Didox hisobi"
+msgstr "%(name)s: аккаунт Didox"
+
+msgid "Shu tashkilot didox.uz ga kiradigan login va parolni yozing. Login tashkilotning INN raqami yoki uning nomidan ishlay oladigan xodimning JSHSHIR raqami bo'ladi. Shartnomalar shu hisobda qoralama bo'lib ko'rinadi."
+msgstr "Введите логин и пароль, с которыми эта организация входит на didox.uz. Логин — это ИНН организации или ПИНФЛ сотрудника, который может работать от её имени. Договоры появятся в этом аккаунте как черновики."
+
+msgid "Saqlash va ulash"
+msgstr "Сохранить и подключить"
+
+msgctxt "Didox"
+msgid "Uzish"
+msgstr "Отключить"
 
 msgid "MFO faqat raqamlardan iborat, odatda 5 ta"
 msgstr "МФО состоит только из цифр, обычно их 5"

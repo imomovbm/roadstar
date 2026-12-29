@@ -1,13 +1,16 @@
-"""The page where the top admin turns Didox on and off. The saved secrets are never sent to the browser."""
+"""
+Where the top admin turns Didox on and off: the main account with the partner token, and the accounts that send
+the contracts of the organisations. The saved secrets are never sent to the browser.
+"""
 from django import forms
 from django.contrib import messages
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext_lazy as _
 
 from roadstar_project.language import translate_stored
 from . import didox
 from .decorators import superadmin_required
-from .models import DidoxSettings
+from .models import Department, DidoxAccount, DidoxSettings
 
 
 class DidoxForm(forms.ModelForm):
@@ -46,6 +49,18 @@ class DidoxForm(forms.ModelForm):
         return login
 
 
+class DidoxAccountForm(DidoxForm):
+    class Meta(DidoxForm.Meta):
+        model = DidoxAccount
+        fields = ['login', 'password']
+
+    def clean_login(self):
+        login = super().clean_login()
+        if len(login) == 9 and login != self.instance.department.tin_number:
+            raise forms.ValidationError(_("Bu boshqa tashkilotning INN raqami. Tashkilotning o'z INN raqamini yoki xodimning JSHSHIR raqamini yozing."))
+        return login
+
+
 @superadmin_required
 def settings_page(request):
     current = DidoxSettings.objects.filter(pk=DidoxSettings.PK).first() or DidoxSettings(pk=DidoxSettings.PK)
@@ -59,13 +74,56 @@ def settings_page(request):
     if request.method == 'POST':
         form = DidoxForm(request.POST, instance=current)
         if form.is_valid():
-            _turn_on(request, form)
+            _turn_on(request, form, _("Didox yoqildi. Yangi mijozlarning bank rekvizitlari o'zi to'ladi."))
             return redirect('users:didox')
         current = DidoxSettings.objects.filter(pk=current.pk).first() or DidoxSettings()
-    return render(request, 'users/didox.html', {'form': form, 'didox': current})
+    return render(request, 'users/didox.html', {
+        'form': form, 'didox': current, 'senders': _senders(current) if current.enabled else None})
 
 
-def _turn_on(request, form):
+def _senders(main):
+    """The organisations, each with the Didox account that sends its contracts."""
+    departments = list(Department.objects.select_related('didox').order_by('department_name', 'pk'))
+    for department in departments:
+        department.own_didox = getattr(department, 'didox', None)
+        department.uses_main = main.login == department.tin_number and not (department.own_didox and department.own_didox.enabled)
+    return departments
+
+
+@superadmin_required
+def account_page(request, pk):
+    """The Didox account of one organisation."""
+    department = get_object_or_404(Department, pk=pk)
+    main = didox.account()
+    if main is None:
+        messages.warning(request, _("Avval hamkor tokenini kiritib, Didoxni yoqing."))
+        return redirect('users:didox')
+
+    def saved():
+        return DidoxAccount.objects.filter(department=department).first() or DidoxAccount(
+            department=department, login=department.tin_number)
+
+    current = saved()
+    form = DidoxAccountForm(instance=current)
+    if request.method == 'POST' and request.POST.get('action') == 'off':
+        if current.enabled:
+            current.enabled, current.user_token, current.last_error = False, '', ''
+            current.save(update_fields=['enabled', 'user_token', 'last_error'])
+        messages.success(request, _("%(name)s shartnomalari endi Didoxga yuborilmaydi.") % {'name': department})
+        return redirect('users:didox')
+    if request.method == 'POST':
+        form = DidoxAccountForm(request.POST, instance=current)
+        if form.is_valid():
+            form.instance.partner_token = main.partner_token
+            if _turn_on(request, form, _("%(name)s shartnomalarini endi Didoxga yuborish mumkin.") % {'name': department}):
+                return redirect('users:didox')
+            return redirect('users:didox_account', pk=pk)
+        current = saved()
+    return render(request, 'users/didox_account.html', {'form': form, 'didox': current, 'department': department})
+
+
+def _turn_on(request, form, done):
+    """Save, and sign in once. True when Didox accepted it."""
     account = form.save(commit=False)
     account.enabled, account.user_token, account.last_error = True, '', ''
     account.save()
@@ -73,5 +131,6 @@ def _turn_on(request, form):
         didox.login(account)  # exactly one attempt
     except didox.DidoxError as error:
         messages.error(request, translate_stored(str(error)))
-    else:
-        messages.success(request, _("Didox yoqildi. Yangi mijozlarning bank rekvizitlari o'zi to'ladi."))
+        return False
+    messages.success(request, done)
+    return True

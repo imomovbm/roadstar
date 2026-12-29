@@ -1,0 +1,58 @@
+{# The contract in Didox. In the page: contract, didox (card() in didox_documents.py) #}
+{% load i18n %}{% load ui %}
+{% with document=didox.document status=didox.status %}
+<div class="card" id="didox">
+  <div class="card-head"><h2>Didox</h2>{% if status %}{% include "contracts/_didox_status.html" with title=document.get_status_display status=status only %}{% endif %}</div>
+  <div class="card-body action-list">
+    {% if not didox.on %}
+    <p class="form-text m-0">{% translate "Didox hozir o'chirilgan, shuning uchun bu holat yangilanmaydi." %}</p>
+    {% elif status == 'draft' %}
+    <p class="m-0">{% translate "Mijozga hali bormagan. Uni didox.uz da E-IMZO kaliti bilan imzolang, shunda Didox mijozga yuboradi." %}</p>
+    {% elif status == 'waiting' %}
+    <p class="m-0">{% translate "Mijozga yuborildi. Shartnomani o'zgartirish kerak bo'lsa, avval uni didox.uz da bekor qiling." %}</p>
+    {% elif status == 'ours' %}
+    <p class="m-0">{% translate "Uni didox.uz da E-IMZO kaliti bilan imzolang." %}</p>
+    {% elif status == 'signed' %}
+    <p class="m-0">{% if contract.status == 'canceled' %}{% translate "Shartnoma bu yerda bekor qilingan, Didoxda esa hali amalda. Uni didox.uz da ham bekor qiling." %}{% elif contract.status == 'open' %}{% translate "Endi shartnomani yopishingiz mumkin." %}{% else %}{% translate "Imzolangan nusxasini quyida yuklab oling." %}{% endif %}</p>
+    {% elif status == 'rejected' or status == 'canceled' %}
+    {% if document.comment %}<p class="m-0 wrap-any"><b>{% translate "Sababi" %}:</b> {{ document.comment }}</p>{% endif %}
+    {% if didox.may_send %}<p class="m-0">{% translate "Shartnomani tuzatib, yangidan yuborishingiz mumkin." %}</p>{% endif %}
+    {% elif not status or status == 'gone' %}
+    <p class="m-0">{% translate "Shartnoma tayyor bo'lgach yuboring. U Didoxga PDF holida, qoralama bo'lib tushadi." %}</p>
+    {% endif %}
+
+    {% if didox.is_changed %}<div class="alert alert-warning m-0" role="alert"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i><div>{% if didox.is_locked %}{% translate "Didoxdagi matn bu yerdagidan farq qiladi. To'g'risi bu yerdagi bo'lsa, Didoxdagisini didox.uz da bekor qilib, yangidan yuboring." %}{% else %}{% translate "Shartnoma keyin o'zgartirilgan. Imzolashdan oldin Didoxdagi qoralamani yangilang." %}{% endif %}</div></div>{% endif %}
+    {% if document.last_error %}<div class="alert alert-danger m-0 wrap-any" role="alert"><i class="bi bi-x-circle-fill" aria-hidden="true"></i><div>{{ document.last_error|translate_stored }}</div></div>{% endif %}
+    {% if didox.missing %}<p class="m-0">{% translate "Yuborish uchun avval to'ldiring:" %} <b>{{ didox.missing|join:", " }}</b></p>{% endif %}
+
+    {% if didox.may_send and status == 'draft' and didox.is_changed %}
+    <form action="{% url 'contracts:didox_send' contract.pk %}" method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary btn-block"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>{% translate "Qoralamani yangilash" %}</button>
+    </form>
+    {% elif didox.may_send and status != 'draft' %}
+    <form action="{% url 'contracts:didox_send' contract.pk %}" method="post" data-confirm="{% translate "Didoxda qoralama yaratiladi. Mijozga u faqat didox.uz da imzolaganingizdan keyin boradi." %}" data-confirm-title="{% blocktranslate with code=contract.code %}{{ code }}-shartnoma tayyormi?{% endblocktranslate %}" data-confirm-button="{% translate "Didoxga yuborish" %}" data-confirm-tone="good">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary btn-block"><i class="bi bi-send" aria-hidden="true"></i>{% if status and status != 'gone' %}{% translate "Didoxga yangidan yuborish" %}{% else %}{% translate "Didoxga yuborish" %}{% endif %}</button>
+    </form>
+    {% endif %}
+    {% if didox.on and status %}
+      {% if status == 'draft' or status == 'ours' or status == 'other' %}<a class="btn {% if didox.is_changed %}btn-quiet{% else %}btn-good{% endif %}" href="https://didox.uz/" target="_blank" rel="noopener"><i class="bi bi-pen" aria-hidden="true"></i>{% translate "didox.uz da imzolash" %}</a>{% endif %}
+      {% if status == 'signed' or status == 'waiting' or status == 'ours' %}<a class="btn {% if status == 'signed' %}btn-primary{% else %}btn-quiet{% endif %}" href="{% url 'contracts:didox_pdf' contract.pk %}" data-download="{% translate "PDF tayyorlanmoqda…" %}"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>{% if status == 'signed' %}{% translate "Imzolangan PDF" %}{% else %}{% translate "Didoxdagi PDF" %}{% endif %}</a>{% endif %}
+      {% if status != 'gone' %}
+      <form action="{% url 'contracts:didox_check' contract.pk %}" method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-quiet btn-block"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i>{% translate "Holatini tekshirish" %}</button>
+      </form>
+      {% endif %}
+      {% if status == 'draft' %}
+      <form action="{% url 'contracts:didox_delete_draft' contract.pk %}" method="post" data-confirm="{% translate "Shartnoma saytda qoladi, faqat Didoxdagi qoralama o'chadi." %}" data-confirm-title="{% translate "Didoxdagi qoralamani o'chirasizmi?" %}" data-confirm-button="{% translate "Qoralamani o'chirish" %}" data-confirm-tone="danger">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-quiet btn-block"><i class="bi bi-trash" aria-hidden="true"></i>{% translate "Qoralamani o'chirish" %}</button>
+      </form>
+      {% endif %}
+    {% endif %}
+    {% if document.sent_at %}<small class="muted">{% translate "Qoralama" %}: {{ document.sent_at|date:"d.m.Y H:i" }}{% if document.sent_by %}, {{ document.sent_by.get_full_name|default:document.sent_by.username }}{% endif %}{% if document.checked_at %}<br>{% translate "Tekshirildi" %}: {{ document.checked_at|date:"d.m.Y H:i" }}{% endif %}</small>{% endif %}
+  </div>
+</div>
+{% endwith %}

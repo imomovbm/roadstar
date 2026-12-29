@@ -96,12 +96,9 @@ class UserProfile(models.Model):
         return f"{self.user.username} : {self.role}"
 
 
-class DidoxSettings(models.Model):
-    """One row: the Didox account and what users/didox.py remembers about it. Off until the admin turns it on."""
-    PK = 1
-
+class DidoxLogin(models.Model):
+    """A Didox account and what users/didox.py remembers about it."""
     enabled = models.BooleanField(default=False)
-    partner_token = models.TextField(blank=True)
     login = models.CharField(max_length=14, blank=True)
     password = models.CharField(max_length=255, blank=True)
     last_error = models.CharField(max_length=255, blank=True)
@@ -109,5 +106,32 @@ class DidoxSettings(models.Model):
     user_token = models.TextField(blank=True)
     user_token_until = models.DateTimeField(null=True)
     retry_at = models.DateTimeField(null=True)  # no login before this time
+
+    class Meta:
+        abstract = True
+
+
+class DidoxSettings(DidoxLogin):
+    """One row: the partner token of the site and the main account. Without them the site never asks Didox anything."""
+    PK = 1
+
+    partner_token = models.TextField(blank=True)
     banks = models.JSONField(default=dict)      # MFO: name
     banks_at = models.DateTimeField(null=True)
+
+    company = ''  # signs in as itself, see DidoxAccount.company
+
+
+class DidoxAccount(DidoxLogin):
+    """The account that sends the contracts of one organisation. It uses the partner token of DidoxSettings."""
+    department = models.OneToOneField(Department, on_delete=models.CASCADE, related_name='didox')
+
+    partner_token = ''  # not saved here: users/didox.py puts in the one of DidoxSettings
+
+    def __str__(self):
+        return f"{self.department}"
+
+    @property
+    def company(self):
+        """The INN to act for when a person signs in with their own JSHSHIR. '' when the organisation signs in itself."""
+        return '' if self.login == self.department.tin_number else self.department.tin_number

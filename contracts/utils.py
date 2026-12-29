@@ -9,7 +9,7 @@ from django.utils import timezone
 from .agreements import agreement_goods, agreement_points, goods_before
 from .goods import Line, contract_columns, contract_lines, goods_table, number
 from .models import Agreement, ContractNew
-from .paper import PdfPaper, WordPaper, document_name, esc, qr_png
+from .paper import Fingerprint, PdfPaper, WordPaper, document_name, esc, qr_png
 from .parties import parties, parties_heading
 from .sections import contract_sections, last_number
 
@@ -233,6 +233,11 @@ def generate_contract_pdf(pk):
 
 def generate_contract_docx(pk):
     return _write_contract(WordPaper, pk)
+
+
+def contract_fingerprint(pk):
+    """Changes when anything that the PDF says changes. Much faster than making the PDF."""
+    return _write_contract(Fingerprint, pk)
 
 
 # --------------------------------------------------------------------------

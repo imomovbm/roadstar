@@ -1,0 +1,32 @@
+{% extends "users/layout.html" %}
+{% load ui i18n %}
+{% block title %}{% blocktranslate with name=department.department_name %}{{ name }}: Didox hisobi{% endblocktranslate %}{% endblock %}
+{% block heading %}{% blocktranslate with name=department.department_name %}{{ name }}: Didox hisobi{% endblocktranslate %}{% endblock %}
+{% block here %}{{ department.department_name }}{% endblock %}
+{% block crumbs %}<li><a href="{% url 'panel:users' %}">{% translate "Boshqaruv paneli" %}</a></li><li><a href="{% url 'users:didox' %}">Didox</a></li>{% endblock %}
+{% block content %}
+{% include "users/panel/_tabs.html" %}
+<form method="post" class="card narrow" autocomplete="off" data-guard>
+  {% csrf_token %}
+  <div class="card-body">
+    <p>{% translate "Holati:" %}
+      {% if didox.enabled %}<span class="state state-closed"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>{% translate "Ulangan" %}</span>
+      {% else %}<span class="state state-off"><i class="bi bi-dash-circle-fill" aria-hidden="true"></i>{% translate "Ulanmagan" %}</span>{% endif %}
+    </p>
+    {% if didox.last_error %}<div class="alert alert-warning" role="alert"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i><div>{{ didox.last_error|translate_stored }}</div></div>{% endif %}
+    <p class="muted">{% blocktranslate trimmed %}
+      Shu tashkilot didox.uz ga kiradigan login va parolni yozing. Login tashkilotning INN raqami yoki uning
+      nomidan ishlay oladigan xodimning JSHSHIR raqami bo'ladi. Shartnomalar shu hisobda qoralama bo'lib ko'rinadi.
+    {% endblocktranslate %}</p>
+    {% include "users/_didox_fields.html" %}
+    <p class="small muted mb-0">
+      {% translate "Saqlaganda parol bir marta tekshiriladi. Diqqat: Didox 25 ta noto'g'ri paroldan keyin hisobni butunlay bloklaydi." %}
+    </p>
+  </div>
+  <div class="form-foot">
+    <button type="submit" class="btn btn-primary" name="action" value="on">{% if didox.enabled %}{% translate "Saqlash va tekshirish" %}{% else %}{% translate "Saqlash va ulash" %}{% endif %}</button>
+    {% if didox.enabled %}<button type="submit" class="btn btn-quiet" name="action" value="off" formnovalidate>{% translate "Uzish" context "Didox" %}</button>{% endif %}
+    <a class="btn btn-quiet" href="{% url 'users:didox' %}">{% translate "Ortga" %}</a>
+  </div>
+</form>
+{% endblock %}

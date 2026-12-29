@@ -24,10 +24,10 @@ from django.utils.translation import gettext, gettext_lazy as _
 
 from products.kinds import KINDS as PICTURES
 from products.models import Mahsulot
-from users.models import Client_company, Client_Person, Department, DidoxSettings, UserProfile
+from users.models import Client_company, Client_Person, Department, DidoxAccount, DidoxSettings, UserProfile
 from .clauses import plain_text
 from .goods import standard_columns
-from .models import ActivityLog, Agreement, ContractNew, ContractTemplate, SavedClause
+from .models import ActivityLog, Agreement, ContractNew, ContractTemplate, DidoxDocument, SavedClause
 from .parties import standard_parties
 from .sections import numbered_sections, plain_sections
 
@@ -68,6 +68,7 @@ TRACKED = {
     SavedClause: {'text': _("Matn")},
     DidoxSettings: {
         'enabled': _("Yoqilgan"), 'login': _("Login"), 'partner_token': _("Hamkor tokeni"), 'password': _("Parol")},
+    DidoxAccount: {'enabled': _("Yoqilgan"), 'login': _("Login"), 'password': _("Parol")},
 }
 EVERYWHERE = 'all'  # the "departments" of a user who is not limited to some of them
 SECRET = {'password', 'app_password', 'partner_token'}  # logged as changed, without the value
@@ -93,6 +94,7 @@ KINDS = {
     'template': (ContractTemplate, _("Shartnoma shabloni")),
     'clause': (SavedClause, _("Tayyor band")),
     'didox': (DidoxSettings, _("Didox sozlamalari")),
+    'didox-account': (DidoxAccount, _("Tashkilotning Didox hisobi")),
 }
 
 
@@ -143,7 +145,7 @@ def _label(obj):
         contract = obj if isinstance(obj, ContractNew) else obj.contract
         number = f"№ {contract.code}" if obj is contract else f"№ {contract.code} / {obj.code}"
         return ', '.join(filter(None, [number, contract.get_client_name()]))
-    if isinstance(obj, ContractTemplate):
+    if isinstance(obj, (ContractTemplate, DidoxAccount)):
         return str(obj.department)
     if isinstance(obj, SavedClause):
         return plain_text(obj.text)
@@ -160,7 +162,7 @@ def _department_id(obj, event, visit):
         return obj.partner_id
     if isinstance(obj, Agreement):
         return obj.contract.partner_id
-    if isinstance(obj, ContractTemplate):
+    if isinstance(obj, (ContractTemplate, DidoxAccount)):
         return obj.department_id
     if isinstance(obj, (Department, User)):
         if event == 'delete':  # the row, or the organisation of the user, may be gone in a moment
@@ -375,7 +377,7 @@ def _name(entry, field):
     return _names(entry).get(field) or {
         'goods': _("Mahsulot"), 'text': _("Shartnoma matni"), 'departments': _("Tashkilotlari"),
         'columns': _("Jadval ustunlari"), 'parties': _("Tomonlar rekvizitlari"),
-        'sms': 'SMS', 'email': 'Email',
+        'sms': 'SMS', 'email': 'Email', 'didox': 'Didox',
     }.get(field, field)
 
 
@@ -385,6 +387,7 @@ CHOICES = {
     'measurement': {'1': _("Dona"), '2': _("Litr")},
     'departments': {EVERYWHERE: _("Barcha tashkilotlar")},
     'picture': {kind.slug: kind.name for kind in PICTURES},
+    'didox': dict(DidoxDocument.STATUS_CHOICES),
 }
 
 
@@ -409,6 +412,8 @@ def _url(obj):
     if isinstance(obj, User):
         # Only another superuser may open the page of a superuser.
         return None if obj.is_superuser else reverse('panel:edit_user', args=[obj.pk])
+    if isinstance(obj, DidoxAccount):
+        return reverse('users:didox_account', args=[obj.department_id])
     if type(obj) in pages:
         return reverse(pages[type(obj)], args=[obj.pk])
     return reverse('users:didox') if isinstance(obj, DidoxSettings) else None
