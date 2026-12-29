@@ -41,9 +41,10 @@
   {% if can_edit_mail %}
   <section class="form-section">
     <h2>{% translate "Email yuborish" %}</h2>
-    <p class="lead-text">{% translate "Shartnomalar mijozga shu Gmail manzilidan yuboriladi. Bu sozlamasiz shartnoma tuziladi, lekin email ketmaydi." %}</p>
+    <p class="lead-text">{% if site_email %}{% blocktranslate %}Shartnomalar mijozga {{ site_email }} manzilidan, tashkilot nomi bilan yuboriladi. Tashkilotning o'z Gmaili va ilova paroli kiritilsa, shu Gmaildan ketadi.{% endblocktranslate %}{% else %}{% translate "Shartnomalar mijozga shu Gmail manzilidan yuboriladi. Bu sozlamasiz shartnoma tuziladi, lekin email ketmaydi." %}{% endif %}</p>
+    {% if site_email %}{% translate "Parolsiz faqat manzil kiritilsa, xat sayt pochtasidan ketadi, mijozning javobi esa shu manzilga keladi." as gmail_hint %}{% endif %}
     <div class="row g-3">
-      {% include "users/fields/_input.html" with id="email" label=_("Gmail manzili") value=department.email type="email" placeholder=_("tashkilot@gmail.com") col="col-md-6" only %}
+      {% include "users/fields/_input.html" with id="email" label=_("Gmail manzili") value=department.email type="email" placeholder=_("tashkilot@gmail.com") hint=gmail_hint col="col-md-6" only %}
       <div class="col-md-6" data-field>
         <label for="app_password" class="form-label">{% translate "Gmail ilova paroli" %}</label>
         <div class="password-field">

@@ -2,9 +2,12 @@ import itertools
 import json
 import runpy
 import smtplib
+import ssl
 import threading
 import time
 from datetime import date, datetime, timedelta
+from email.header import decode_header, make_header
+from email.utils import parseaddr
 from io import BytesIO
 from unittest.mock import patch
 
@@ -167,7 +170,7 @@ class ContractCreationTests(Fixtures, TestCase):
             self.assertRedirects(self.client.get(reverse(name)), reverse('users:choose_department'))
 
 
-@override_settings(NOTIFICATIONS_BACKGROUND=False, ESKIZ_EMAIL='e', ESKIZ_PASSWORD='p')
+@override_settings(NOTIFICATIONS_BACKGROUND=False, ESKIZ_EMAIL='e', ESKIZ_PASSWORD='p', EMAIL_HOST_PASSWORD='')
 class DeliveryTests(Fixtures, TestCase):
     def test_command_sends_email_with_pdf_and_sms(self):
         contract = self.create()
@@ -241,6 +244,63 @@ class DeliveryTests(Fixtures, TestCase):
         self.client.post(url)
         notifications.deliver_due()
         self.assertEqual(mail.outbox[0].to, ['corrected@example.com'])
+
+    @override_settings(EMAIL_HOST_PASSWORD='p', EMAIL_HOST_USER='site@roadstar.uz')
+    def test_site_mailbox_sends_in_the_name_of_an_organisation_without_gmail(self):
+        def sent(**department):
+            mail.outbox.clear()
+            Department.objects.update(**department)
+            self.create(phone_number='')
+            self.assertEqual(notifications.deliver_due(), (1, 0))
+            headers = mail.outbox[0].message()
+            self.assertTrue(mail.outbox[0].attachments[0][1].startswith(b'%PDF'))
+            return [parseaddr(str(make_header(decode_header(headers.get(name, ''))))) for name in ('From', 'Reply-To')]
+
+        nobody = ('', '')
+        self.assertEqual(sent(), [('', 'dep@example.com'), nobody])
+        name = self.department.department_name
+        self.assertEqual(sent(app_password=None), [(name, 'site@roadstar.uz'), ('', 'dep@example.com')])
+        self.assertEqual(sent(email=None, app_password='secret'), [(name, 'site@roadstar.uz'), nobody])
+        self.assertEqual(sent(department_name='«ЙЎЛ ЮЛДУЗИ» МЧЖ')[0], ('«ЙЎЛ ЮЛДУЗИ» МЧЖ', 'site@roadstar.uz'))
+        self.assertEqual(sent(department_name=None)[0], ('', 'site@roadstar.uz'))
+
+    @override_settings(
+        EMAIL_BACKEND='django.core.mail.backends.smtp.EmailBackend', EMAIL_HOST='mail.example.com', EMAIL_PORT=465,
+        EMAIL_USE_SSL=True, EMAIL_USE_TLS=False, EMAIL_HOST_USER='site@roadstar.uz', EMAIL_HOST_PASSWORD='p')
+    def test_every_mailbox_has_its_own_server_and_password(self):
+        self.create(phone_number='')
+        with patch('smtplib.SMTP') as gmail, patch('smtplib.SMTP_SSL') as site:
+            self.assertEqual(notifications.deliver_due(), (1, 0))
+            site.assert_not_called()
+            self.assertEqual(gmail.call_args.args, ('smtp.gmail.com', 587))
+            gmail.return_value.login.assert_called_once_with('dep@example.com', 'secret')
+        Department.objects.update(app_password='')
+        self.create(phone_number='')
+        with patch('smtplib.SMTP') as gmail, patch('smtplib.SMTP_SSL') as site:
+            self.assertEqual(notifications.deliver_due(), (1, 0))
+            gmail.assert_not_called()
+            self.assertEqual(site.call_args.args, ('mail.example.com', 465))
+            site.return_value.login.assert_called_once_with('site@roadstar.uz', 'p')
+            sender, recipients, _message = site.return_value.sendmail.call_args.args
+            self.assertEqual((parseaddr(sender)[1], recipients), ('site@roadstar.uz', ['client@example.com']))
+
+    @override_settings(EMAIL_HOST_PASSWORD='p')
+    def test_trouble_with_the_site_mailbox_names_the_setting(self):
+        Department.objects.update(app_password='')
+        self.create(phone_number='')
+        for error, setting in (
+            (smtplib.SMTPAuthenticationError(535, b'Incorrect authentication data'), 'SITE_EMAIL_PASSWORD'),
+            (ssl.SSLCertVerificationError('Hostname mismatch'), 'SITE_EMAIL_HOST'),
+            (TimeoutError('timed out'), 'SITE_EMAIL_HOST'),
+        ):
+            Notification.objects.update(attempts=0, next_attempt_at=timezone.now())
+            with patch('django.core.mail.backends.locmem.EmailBackend.open', side_effect=error), \
+                 self.assertLogs('contracts.notifications') as log:
+                notifications.deliver_due()
+            email = Notification.objects.get()
+            self.assertEqual(email.status, 'pending')
+            self.assertIn(setting, email.last_error)
+            self.assertIn(type(error).__name__, log.output[0])
 
     def test_sending_the_sms_again_leaves_the_email_alone(self):
         contract = self.create()

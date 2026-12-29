@@ -102,8 +102,8 @@ saved before are still filled in.
    - Sign in, open a few contracts and their PDF files, and compare the number of contracts with the old site.
    - The pages have the new design. If they have no colours and pictures, delete `staticfiles/roadstar/.htaccess`: the server does
      not accept this file. A wrong address, such as `/abc/`, shows `Sahifa topilmadi` and no code.
-   - **Bizning tashkilotlar**, each organisation, **Email yuborish**: it needs a Gmail address and its app password. Only a
-     superuser or a SuperAdmin sees these fields.
+   - **Bizning tashkilotlar**: the column **Email yuborish** says for each organisation whether e-mails go out from its own Gmail
+     or from [the site's mailbox](#the-sites-mailbox).
    - **Boshqaruv paneli**, in the menu under your name: give every person the right role, and block those who have left. Django's
      own admin panel is gone. Somebody who used it without being a superuser needs the SuperAdmin role.
 
@@ -157,6 +157,35 @@ shown in red on the contract page, with a button to send it again.
 
 The server can stop the site while nobody uses it. A message that was waiting to be repeated then
 goes out when somebody next opens any page.
+
+### The site's mailbox
+
+Contract e-mails go out from `shartnomalar@roadstar.uz`, in the name of the organisation. An organisation that has saved its own
+Gmail and app password sends from there.
+
+1. Add the password of the mailbox to `.env`:
+
+   ```
+   SITE_EMAIL_PASSWORD=
+   ```
+
+   `SITE_EMAIL_HOST` is `web4.webspace.uz`, the server at webname.uz, unless `.env` says something else. After a move to another
+   hosting, it is the name that the new hosting gives for outgoing mail (SMTP).
+
+2. Try it with an address of your own, best a Gmail one: `python manage.py sendtestemail YOUR_ADDRESS`. It prints nothing about
+   sending when the server took the e-mail. An error names the reason:
+
+   | Error | What to do |
+   |---|---|
+   | `SMTPAuthenticationError` | The password is wrong |
+   | `certificate is not valid for` | Put another name of the mail server into `SITE_EMAIL_HOST`, for example `mail.roadstar.uz` |
+   | `Connection refused` or `timed out` | Try `SITE_EMAIL_PORT=465`, or ask the hosting for the server and port |
+
+3. Restart the application: `touch tmp/restart.txt`
+
+If the test lands in the spam folder, open it in Gmail, **Show original**: SPF and DKIM must say `PASS`. They only can while the
+nameservers of `roadstar.uz` are those of the hosting that sends the mail. Look into the mailbox from time to time: replies of
+clients and notes about addresses that do not exist arrive there.
 
 If you make a test copy of the site with the real database, set `NOTIFICATIONS_BACKGROUND=False` in
 its `.env`. Otherwise the copy also sends the waiting messages to real clients. Set `DIDOX_URL=https://testapi3.didox.uz`
