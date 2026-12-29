@@ -32,6 +32,11 @@ class Department(models.Model):
     def __str__(self):
         return f"{self.department_name}"
 
+    @property
+    def has_gmail(self):
+        """Its clients get e-mails from its own Gmail. Without one they come from the site's mailbox."""
+        return bool(self.email and self.app_password)
+
 
 class Client_company(models.Model): 
     client_name = models.CharField(max_length=255, blank=True, null=True)

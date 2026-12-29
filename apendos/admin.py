@@ -22,6 +22,7 @@ from roadstar_project.language import translate_stored
 from users.decorators import is_superadmin
 from users.models import Client_company, Client_Person, Department, DidoxAccount, DidoxSettings
 from users.templatetags.ui import client_kind, money
+from users.views import site_email
 from .base import Records, link, list_address, moment, one_of, table, when
 from .models import FailedSignIn, SiteError
 from .site import site
@@ -382,7 +383,9 @@ class DepartmentAdmin(Records):
 
     @admin.display(description=gettext_lazy("Email yuborish"))
     def mail(self, obj):
-        return obj.email if obj.email and obj.app_password else state('state-pending', _("sozlanmagan"))
+        if obj.has_gmail:
+            return obj.email
+        return _("Sayt pochtasi") if site_email() else state('state-pending', _("Sozlanmagan"))
 
 
 @admin.register(User, site=site)

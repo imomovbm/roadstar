@@ -84,7 +84,7 @@ class PageTexts(HTMLParser):
 
 def latin_words(text):
     # names, but "imzo" alone is an Uzbek word
-    text = re.sub(r'E-IMZO|API-KEY|(info@)?yt\.uz|\.env|DEPLOY\.md|DEBUG=True|NOTIFICATIONS_BACKGROUND=False|SOLIQ_API_KEY', '', text)
+    text = re.sub(r'E-IMZO|API-KEY|(info@)?yt\.uz|\.env|DEPLOY\.md|DEBUG=True|NOTIFICATIONS_BACKGROUND=False|SOLIQ_API_KEY|SITE_EMAIL_PASSWORD', '', text)
     return {word.lower() for word in re.findall(r'[A-Za-z]+', text)} - SAME
 
 
@@ -254,8 +254,8 @@ class TranslatedPagesTests(TestCase):
             cls.agreement_goods.items.create(item=item, amount=amount, cost=cost, note='белый')
         ContractNew.objects.filter(pk=cls.opened.pk).update(goods_agreement=cls.agreement_goods)
         cls.agreement_draft = Agreement.objects.create(contract=cls.opened, code=3)
-        for status, error in (('failed', 'Tashkilot uchun email yoki app parol kiritilmagan'), ('sent', ''), ('pending', ''),
-                              ('sending', ''), ('failed', "Didox hisobi bloklangan (kod 422). Didox bilan bog'laning.")):
+        for status, error in (('failed', "Shartnoma o'chirilgan"), ('sent', ''), ('pending', ''), ('sending', ''),
+                              ('failed', "Didox hisobi bloklangan (kod 422). Didox bilan bog'laning.")):
             for channel in ('sms', 'email'):
                 Notification.objects.create(
                     contract=cls.opened, channel=channel, recipient='+998901234567', body='матн', status=status, last_error=error)
@@ -380,6 +380,12 @@ class TranslatedPagesTests(TestCase):
         for url in pages:
             with self.subTest(url):
                 self.assertTranslated(*(self.texts(url, language) for language in ('uz', 'ru', 'en')), url)
+
+    @override_settings(EMAIL_HOST_USER='почта@сайт', EMAIL_HOST_PASSWORD='я')
+    def test_site_mailbox(self):
+        Department.objects.filter(pk=self.other.pk).update(app_password='')
+        for url in (reverse('users:departments'), reverse('users:edit_department', args=[self.other.pk])):
+            self.assertTranslated(*(self.texts(url, language) for language in ('uz', 'ru', 'en')), url)
 
     def test_didox_on_the_contract_page(self):
         """What depends on more than the status in Didox."""
@@ -532,7 +538,7 @@ class TranslatedPagesTests(TestCase):
             self.assertEqual(translate_stored(None), '')
 
 
-@override_settings(NOTIFICATIONS_BACKGROUND=False, ESKIZ_EMAIL='e', ESKIZ_PASSWORD='p')
+@override_settings(NOTIFICATIONS_BACKGROUND=False, ESKIZ_EMAIL='e', ESKIZ_PASSWORD='p', EMAIL_HOST_PASSWORD='')
 class ClientTextsTests(Fixtures, TestCase):
     """The language of the person at the screen must not change what the client gets."""
 
@@ -555,8 +561,9 @@ class ClientTextsTests(Fixtures, TestCase):
         with patch('contracts.notifications.EskizSMS'), self.assertLogs('contracts.notifications'):
             call_command('send_notifications', verbosity=0, stdout=StringIO())
         errors = {n.last_error for n in contract.notifications.filter(channel='email')}
-        self.assertEqual(errors, {'Tashkilot uchun email yoki app parol kiritilmagan'})
-        self.assertContains(self.detail(contract), 'Для организации не указан email или пароль приложения')
+        self.assertEqual(errors, {
+            "Tashkilotning Gmaili ham, saytning umumiy pochtasi ham sozlanmagan, shuning uchun email yuborilmadi."})
+        self.assertContains(self.detail(contract), 'Не настроены ни Gmail организации, ни общая почта сайта')
         self.assertEqual(mail.outbox, [])
 
     def test_contract_page_and_files_do_not_change(self):

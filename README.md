@@ -235,11 +235,23 @@ All settings are read from `.env`, which is never committed.
 | `SOLIQ_API_KEY` | For lookup | Key for company and YATT lookup at soliq.uz |
 | `DIDOX_URL` | No | `https://testapi3.didox.uz`, Didox's test server, on a test copy. Default: the real Didox |
 | `NOTIFICATIONS_BACKGROUND` | No | `False` stops the automatic sending of e-mail and SMS, and the automatic look at the statuses in Didox. Use it for a test copy that has the real database. Default `True` |
-| `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | No | Not used for contract e-mails, which go out from each department's own Gmail |
+| `SITE_EMAIL_PASSWORD` | For e-mail | Password of the site's own mailbox. While it is empty, only organisations with their own Gmail send e-mails |
+| `SITE_EMAIL`, `SITE_EMAIL_HOST`, `SITE_EMAIL_PORT` | No | Another mailbox, its server and port. Default `shartnomalar@roadstar.uz`, `web4.webspace.uz` and `587` |
 
 ## E-mail and SMS
 
-Creating a contract does not wait for Gmail or Eskiz. The messages are saved in the database together
+The client gets the e-mail in the name of the organisation that made the contract:
+
+| The organisation has | The e-mail comes from | The client's reply goes to |
+|---|---|---|
+| A Gmail address and its app password | Its own Gmail | Its own Gmail |
+| Only an address | The site's mailbox | That address |
+| Neither | The site's mailbox | The site's mailbox |
+
+Both are entered under **Bizning tashkilotlar**, **Email yuborish**. To go back to the site's mailbox, empty the address
+there. If Gmail refuses the password, the e-mail does not go out from the site's mailbox instead: the staff see the error.
+
+Creating a contract does not wait for the mail server or Eskiz. The messages are saved in the database together
 with the contract, and a background thread of the web process sends them a few seconds later. No cron
 job is needed.
 
@@ -259,7 +271,10 @@ stopped the site because nobody uses it, that happens at the next visit to any p
 
 | Problem | Likely cause |
 |---|---|
-| `Tashkilot uchun email yoki app parol kiritilmagan` | The department has no e-mail or Gmail app password. Add both under **Bizning tashkilotlar**, as a superuser or SuperAdmin. |
+| `Tashkilotning Gmaili ham, saytning umumiy pochtasi ham sozlanmagan` | `SITE_EMAIL_PASSWORD` is missing from `.env`. Or give the organisation its own Gmail under **Bizning tashkilotlar**, as a superuser or SuperAdmin. |
+| `Saytning umumiy pochtasi parolni qabul qilmadi` | `SITE_EMAIL_PASSWORD` in `.env` is not the password of the mailbox. |
+| `Saytning umumiy pochtasi bilan bog'lanib bo'lmadi` | `SITE_EMAIL_HOST` is not the mail server, its certificate is for another name, or the port is closed. `python manage.py sendtestemail YOUR_ADDRESS` shows the exact reason. |
+| The e-mail is `yuborildi`, but the client does not have it | Their spam folder first. Then the inbox of the site's mailbox: a mail server that refuses the e-mail later writes there. |
 | `.env faylida ESKIZ_EMAIL va ESKIZ_PASSWORD yo'q` | The Eskiz keys are missing from `.env`. |
 | `Eskiz (SMS xizmati) bilan bog'lanib bo'lmadi` | Eskiz is down, or this computer cannot reach `notify.eskiz.uz`. Open that address in its browser, and check the VPN and the firewall. |
 | `Gmail bilan bog'lanib bo'lmadi` | No internet, or port 587 to `smtp.gmail.com` is closed. |

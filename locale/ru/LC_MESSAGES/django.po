@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 23:55+0500\n"
+"POT-Creation-Date: 2026-12-30 00:20+0500\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -136,8 +136,11 @@ msgstr "Архив"
 msgid "Email yuborish"
 msgstr "Отправка email"
 
-msgid "sozlanmagan"
-msgstr "не настроено"
+msgid "Sayt pochtasi"
+msgstr "Почта сайта"
+
+msgid "Sozlanmagan"
+msgstr "Не настроена"
 
 msgid "Bu sizning hisobingiz. O'zingizni bloklab qo'ymasligingiz uchun uni boshqa superuser o'zgartiradi."
 msgstr "Это ваша учётная запись. Чтобы вы не заблокировали сами себя, её меняет другой суперпользователь."
@@ -1130,14 +1133,20 @@ msgstr "Eskiz не принял логин или пароль. Проверьт
 msgid "Gmail tashkilotning emaili yoki app parolini qabul qilmadi. Ularni tashkilot ma'lumotlarida tekshiring."
 msgstr "Gmail не принял email или пароль приложения организации. Проверьте их в данных организации."
 
-msgid "Gmail mijozning email manzilini qabul qilmadi. Manzilni tekshiring."
-msgstr "Gmail не принял email клиента. Проверьте адрес."
+msgid "Pochta serveri mijozning email manzilini qabul qilmadi. Manzilni tekshiring."
+msgstr "Почтовый сервер не принял email клиента. Проверьте адрес."
 
-msgid "Tashkilot uchun email yoki app parol kiritilmagan"
-msgstr "Для организации не указан email или пароль приложения"
+msgid "Tashkilotning Gmaili ham, saytning umumiy pochtasi ham sozlanmagan, shuning uchun email yuborilmadi."
+msgstr "Не настроены ни Gmail организации, ни общая почта сайта, поэтому email не отправлен."
+
+msgid "Saytning umumiy pochtasi parolni qabul qilmadi. .env faylidagi SITE_EMAIL_PASSWORD ni tekshiring."
+msgstr "Общая почта сайта не приняла пароль. Проверьте SITE_EMAIL_PASSWORD в файле .env."
 
 msgid "Gmail bilan bog'lanib bo'lmadi, shuning uchun email hali yuborilmadi."
 msgstr "Не удалось связаться с Gmail, поэтому email ещё не отправлен."
+
+msgid "Saytning umumiy pochtasi bilan bog'lanib bo'lmadi, shuning uchun email hali yuborilmadi. .env faylidagi SITE_EMAIL_HOST ni tekshiring."
+msgstr "Не удалось связаться с общей почтой сайта, поэтому email ещё не отправлен. Проверьте SITE_EMAIL_HOST в файле .env."
 
 msgid ".env faylida ESKIZ_EMAIL va ESKIZ_PASSWORD yo'q"
 msgstr "В файле .env нет ESKIZ_EMAIL и ESKIZ_PASSWORD"
@@ -2645,8 +2654,15 @@ msgstr "Что продаёт"
 msgid "Yuk mashinalari (avtosalon)"
 msgstr "Грузовики (автосалон)"
 
+#, python-format
+msgid "Shartnomalar mijozga %(site_email)s manzilidan, tashkilot nomi bilan yuboriladi. Tashkilotning o'z Gmaili va ilova paroli kiritilsa, shu Gmaildan ketadi."
+msgstr "Договоры отправляются клиентам с адреса %(site_email)s от имени организации. Если указать Gmail организации и пароль приложения, они уходят с этого Gmail."
+
 msgid "Shartnomalar mijozga shu Gmail manzilidan yuboriladi. Bu sozlamasiz shartnoma tuziladi, lekin email ketmaydi."
 msgstr "Договоры отправляются клиентам с этого адреса Gmail. Без этой настройки договор создаётся, но email не уходит."
+
+msgid "Parolsiz faqat manzil kiritilsa, xat sayt pochtasidan ketadi, mijozning javobi esa shu manzilga keladi."
+msgstr "Если указать только адрес без пароля, письмо уйдёт с почты сайта, а ответ клиента придёт на этот адрес."
 
 msgid "Gmail manzili"
 msgstr "Адрес Gmail"
@@ -2691,11 +2707,8 @@ msgstr "Войти как другой пользователь"
 msgid "Hisob raqami, MFO"
 msgstr "Расчётный счёт, МФО"
 
-msgid "Sozlangan"
-msgstr "Настроена"
-
-msgid "Sozlanmagan"
-msgstr "Не настроена"
+msgid "O'z Gmaili"
+msgstr "Свой Gmail"
 
 #, python-format
 msgid "%(name)s: shartnoma shabloni"

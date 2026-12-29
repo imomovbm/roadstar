@@ -1,6 +1,7 @@
 import re
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -612,6 +613,11 @@ def check_person(request):
 
 
 
+def site_email():
+    """The address that sends for organisations without their own Gmail, or nothing while it has no password."""
+    return settings.EMAIL_HOST_USER if settings.EMAIL_HOST_PASSWORD else ''
+
+
 @login_required
 def departments(request):
 
@@ -622,6 +628,7 @@ def departments(request):
     return render(request, "users/department.html", {
         "profile": profile,
         "department": department,
+        "site_email": site_email(),
         "can_create": profile.department_ids() is None,
     })
 
@@ -633,6 +640,7 @@ def create_department(request):
         raise PermissionDenied
     return render(request, "users/add_department.html", {
         "profile": profile,
+        "site_email": site_email(),
         "can_edit_mail": is_superadmin(request.user),
     }) 
 
@@ -666,7 +674,9 @@ def save_department(request):
             department.email = request.POST.get("email", "").strip() or None
             # The saved password is never sent to the browser. Empty means "keep it".
             app_password = request.POST.get("app_password", "").replace(" ", "")
-            if app_password:
+            if not department.email:  # back to the site's mailbox
+                department.app_password = None
+            elif app_password:
                 department.app_password = app_password
         if not save_checked(request, department, taken=_("Saqlanmadi: bu INN boshqa tashkilotga tegishli yoki maydonlardan biri to'ldirilmagan.")):
             return redirect(page_before(request, "users:departments"))
@@ -685,5 +695,6 @@ def edit_department(request, pk):
     return render(request, "users/add_department.html", {
         "profile": profile,
         "department": department,
+        "site_email": site_email(),
         "can_edit_mail": is_superadmin(request.user),
     })

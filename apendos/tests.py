@@ -26,7 +26,7 @@ from .site import site
 START = '/apendos/'
 
 
-@override_settings(NOTIFICATIONS_BACKGROUND=False, ESKIZ_EMAIL='e', ESKIZ_PASSWORD='p', SOLIQ_API_KEY='k')
+@override_settings(NOTIFICATIONS_BACKGROUND=False, ESKIZ_EMAIL='e', ESKIZ_PASSWORD='p', SOLIQ_API_KEY='k', EMAIL_HOST_PASSWORD='p')
 class PanelCase(Fixtures, TestCase):
     def setUp(self):
         super().setUp()
@@ -152,6 +152,15 @@ class PagesTests(PanelCase):
             self.create(tin_number=f'50000000{number}')
         self.client.force_login(self.root)
         self.assertEqual([count(model) for model in models], before)
+
+    def test_which_address_sends_the_emails_of_an_organisation(self):
+        page = lambda: self.get(address_of(self.department))
+        self.assertContains(page(), 'dep@example.com')
+        Department.objects.update(app_password='')
+        self.assertContains(page(), 'Sayt pochtasi')
+        with override_settings(EMAIL_HOST_PASSWORD=''):
+            self.assertContains(page(), 'Sozlanmagan')
+            self.assertContains(self.get(START), 'SITE_EMAIL_PASSWORD')
 
     def test_history_of_one_record_has_its_name(self):
         page = self.get(site.get_model_admin(ContractNew).log_address(self.contract))

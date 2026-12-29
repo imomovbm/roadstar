@@ -15,7 +15,8 @@ from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.translation import gettext as _, gettext_lazy
 
-from contracts import activity, checks as settings_checks
+from contracts import activity
+from contracts.checks import missing_keys
 from contracts.models import ActivityLog, Agreement, ContractNew, DidoxDocument, Notification
 from roadstar_project.language import translate_stored
 from users.models import DidoxAccount, DidoxSettings
@@ -97,7 +98,7 @@ def server_settings():
         rows.append(_row('DEBUG=True', _("Xato sahifalari kod va sozlamalarni begonalarga ko'rsatadi")))
     if not settings.NOTIFICATIONS_BACKGROUND:
         rows.append(_row('NOTIFICATIONS_BACKGROUND=False', _("Email va SMS o'zi yuborilmaydi")))
-    rows += [_row(name, _("Kiritilmagan")) for name in settings_checks.EFFECTS if not getattr(settings, name)]
+    rows += [_row(name, _("Kiritilmagan")) for name in missing_keys()]
     return rows and (len(rows), rows, None)
 
 
