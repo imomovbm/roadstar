@@ -26,6 +26,7 @@ import threading
 import time
 from contextlib import suppress
 from datetime import timedelta
+from email.utils import formataddr
 from types import SimpleNamespace
 
 import httpx
@@ -64,7 +65,7 @@ eskiz_request.httpx = SimpleNamespace(Client=_EskizConnection, HTTPError=httpx.H
 
 
 class Unreachable(Exception):
-    """No connection to the provider, so nothing was sent. The site tries again later."""
+    """No connection to the provider, or it did not let us in, so nothing was sent. The site tries again later."""
 
 
 class PermanentError(Exception):
@@ -373,7 +374,8 @@ REASONS = {
         "Eskiz login yoki parolni qabul qilmadi. .env faylidagi ESKIZ_EMAIL va ESKIZ_PASSWORD ni tekshiring."),
     smtplib.SMTPAuthenticationError: gettext_noop(
         "Gmail tashkilotning emaili yoki app parolini qabul qilmadi. Ularni tashkilot ma'lumotlarida tekshiring."),
-    smtplib.SMTPRecipientsRefused: gettext_noop("Gmail mijozning email manzilini qabul qilmadi. Manzilni tekshiring."),
+    smtplib.SMTPRecipientsRefused: gettext_noop(
+        "Pochta serveri mijozning email manzilini qabul qilmadi. Manzilni tekshiring."),
 }
 
 
@@ -393,24 +395,31 @@ def _record_failure(row, exc):
 
 def _send_email(row):
     department = row.contract.partner
-    if department is None or not department.email or not department.app_password:
-        raise PermanentError(gettext_noop("Tashkilot uchun email yoki app parol kiritilmagan"))
+    own_gmail = department is not None and department.has_gmail
+    if own_gmail:
+        sender = {'from_email': department.email}
+        server = get_connection(
+            host='smtp.gmail.com',
+            port=587,
+            username=department.email,
+            password=department.app_password,
+            use_tls=True,
+            use_ssl=False,  # the setting is for the site's mailbox
+            timeout=SMTP_TIMEOUT,
+        )
+    elif settings.EMAIL_HOST_PASSWORD:
+        # The client sees the name of the organisation, and answers to its own address if it has one.
+        name, address = (department.department_name, department.email) if department else (None, None)
+        sender = {
+            'from_email': formataddr((name, settings.EMAIL_HOST_USER)),
+            'reply_to': [address] if address else None,
+        }
+        server = get_connection(timeout=SMTP_TIMEOUT)
+    else:
+        raise PermanentError(gettext_noop(
+            "Tashkilotning Gmaili ham, saytning umumiy pochtasi ham sozlanmagan, shuning uchun email yuborilmadi."))
 
-    server = get_connection(
-        host='smtp.gmail.com',
-        port=587,
-        username=department.email,
-        password=department.app_password,
-        use_tls=True,
-        timeout=SMTP_TIMEOUT,
-    )
-    message = EmailMessage(
-        subject=row.subject,
-        body=row.body,
-        from_email=department.email,
-        to=[row.recipient],
-        connection=server,
-    )
+    message = EmailMessage(subject=row.subject, body=row.body, to=[row.recipient], connection=server, **sender)
     if row.attach_pdf:
         from .paper import document_name
         from .utils import generate_contract_pdf
@@ -418,10 +427,16 @@ def _send_email(row):
         message.attach(document_name(row.contract, 'pdf'), pdf.getvalue(), "application/pdf")
     try:
         server.open()  # and sign in
-    except smtplib.SMTPResponseException:  # Gmail has answered, for example that the password is wrong
+    except smtplib.SMTPResponseException as exc:  # the server has answered, for example that the password is wrong
+        if not own_gmail and isinstance(exc, smtplib.SMTPAuthenticationError):
+            raise Unreachable(gettext_noop(
+                "Saytning umumiy pochtasi parolni qabul qilmadi. .env faylidagi SITE_EMAIL_PASSWORD ni tekshiring.")) from exc
         raise
-    except OSError as exc:  # smtplib's own errors are OSErrors too
-        raise Unreachable(gettext_noop("Gmail bilan bog'lanib bo'lmadi, shuning uchun email hali yuborilmadi.")) from exc
+    except OSError as exc:  # smtplib's own errors are OSErrors too, and a certificate for another name
+        raise Unreachable(
+            gettext_noop("Gmail bilan bog'lanib bo'lmadi, shuning uchun email hali yuborilmadi.") if own_gmail else
+            gettext_noop("Saytning umumiy pochtasi bilan bog'lanib bo'lmadi, shuning uchun email hali yuborilmadi. "
+                         ".env faylidagi SITE_EMAIL_HOST ni tekshiring.")) from exc
     try:
         message.send(fail_silently=False)
     except smtplib.SMTPServerDisconnected as exc:

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 16:51+0500\n"
+"POT-Creation-Date: 2026-12-29 23:41+0500\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -466,14 +466,20 @@ msgstr "Eskiz refused the login or the password. Check ESKIZ_EMAIL and ESKIZ_PAS
 msgid "Gmail tashkilotning emaili yoki app parolini qabul qilmadi. Ularni tashkilot ma'lumotlarida tekshiring."
 msgstr "Gmail refused the organisation's e-mail or app password. Check them in the organisation's details."
 
-msgid "Gmail mijozning email manzilini qabul qilmadi. Manzilni tekshiring."
-msgstr "Gmail refused the client's e-mail address. Check the address."
+msgid "Pochta serveri mijozning email manzilini qabul qilmadi. Manzilni tekshiring."
+msgstr "The mail server refused the client's e-mail address. Check the address."
 
-msgid "Tashkilot uchun email yoki app parol kiritilmagan"
-msgstr "The organisation has no email or app password"
+msgid "Tashkilotning Gmaili ham, saytning umumiy pochtasi ham sozlanmagan, shuning uchun email yuborilmadi."
+msgstr "Neither the organisation's Gmail nor the site's shared mailbox is set up, so the e-mail was not sent."
+
+msgid "Saytning umumiy pochtasi parolni qabul qilmadi. .env faylidagi SITE_EMAIL_PASSWORD ni tekshiring."
+msgstr "The site's shared mailbox refused the password. Check SITE_EMAIL_PASSWORD in the .env file."
 
 msgid "Gmail bilan bog'lanib bo'lmadi, shuning uchun email hali yuborilmadi."
 msgstr "Gmail could not be reached, so the e-mail has not been sent yet."
+
+msgid "Saytning umumiy pochtasi bilan bog'lanib bo'lmadi, shuning uchun email hali yuborilmadi. .env faylidagi SITE_EMAIL_HOST ni tekshiring."
+msgstr "The site's shared mailbox could not be reached, so the e-mail has not been sent yet. Check SITE_EMAIL_HOST in the .env file."
 
 msgid ".env faylida ESKIZ_EMAIL va ESKIZ_PASSWORD yo'q"
 msgstr "ESKIZ_EMAIL and ESKIZ_PASSWORD are missing from the .env file"
@@ -2075,8 +2081,15 @@ msgstr "Trucks (showroom)"
 msgid "Email yuborish"
 msgstr "Sending email"
 
+#, python-format
+msgid "Shartnomalar mijozga %(site_email)s manzilidan, tashkilot nomi bilan yuboriladi. Tashkilotning o'z Gmaili va ilova paroli kiritilsa, shu Gmaildan ketadi."
+msgstr "Contracts are sent to clients from %(site_email)s in the organisation's name. If you enter the organisation's own Gmail and its app password, they go out from that Gmail."
+
 msgid "Shartnomalar mijozga shu Gmail manzilidan yuboriladi. Bu sozlamasiz shartnoma tuziladi, lekin email ketmaydi."
 msgstr "Contracts are sent to clients from this Gmail address. Without this setting a contract is still created, but no email goes out."
+
+msgid "Parolsiz faqat manzil kiritilsa, xat sayt pochtasidan ketadi, mijozning javobi esa shu manzilga keladi."
+msgstr "With an address but no password, the e-mail goes out from the site's mailbox and the client's reply comes to this address."
 
 msgid "Gmail manzili"
 msgstr "Gmail address"
@@ -2124,8 +2137,11 @@ msgstr "Sign in as another user"
 msgid "Hisob raqami, MFO"
 msgstr "Account number, MFO"
 
-msgid "Sozlangan"
-msgstr "Set up"
+msgid "O'z Gmaili"
+msgstr "Own Gmail"
+
+msgid "Sayt pochtasi"
+msgstr "Site mailbox"
 
 msgid "Sozlanmagan"
 msgstr "Not set up"
