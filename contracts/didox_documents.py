@@ -17,7 +17,6 @@ import base64
 import json
 import logging
 import re
-import threading
 import time
 from contextlib import contextmanager, suppress
 from datetime import timedelta
@@ -25,11 +24,11 @@ from hashlib import sha256
 from urllib.parse import urlencode
 
 from django.conf import settings
-from django.db import connection
 from django.db.models import Min, Q
 from django.utils import timezone
 from django.utils.translation import gettext, gettext_lazy as _, gettext_noop
 
+from roadstar_project import background
 from users.didox import DidoxError, NoAnswer, account_for, call, read
 from users.models import Department
 from . import activity
@@ -380,26 +379,23 @@ def check_statuses(**kwargs):
     if settings.NOTIFICATIONS_BACKGROUND and now >= _next_check:
         _next_check = now + CHECK_EVERY.total_seconds()
         try:
-            threading.Thread(target=_check_quietly, name='didox', daemon=True).start()
-        except RuntimeError:  # the server is out of threads: a later visit tries again
-            logger.exception("Could not start the Didox thread")
+            if _due(timezone.now()).exists():
+                background.start('didox_statuses')
+        except Exception:  # for example, the database is down
+            logger.exception("Could not look for Didox documents")
 
 
-def _check_quietly():
-    try:
-        check_due()
-    except Exception:
-        logger.exception("The check of Didox documents stopped")
-    finally:
-        connection.close()
+def _due(now):
+    """The documents that have not been looked at for a while."""
+    return DidoxDocument.objects.filter(contract__deleted=False).filter(
+        Q(status__in=LIVE, tried_at__lt=now - CHECK_EVERY)
+        | Q(status=DidoxDocument.SIGNED, tried_at__lt=now - CHECK_SIGNED_EVERY))
 
 
 def check_due():
-    """Ask Didox about the documents that have not been looked at for a while: one question for each organisation."""
+    """Ask Didox about these documents: one question for each organisation."""
     now = timezone.now()
-    due = DidoxDocument.objects.filter(contract__deleted=False).filter(
-        Q(status__in=LIVE, tried_at__lt=now - CHECK_EVERY)
-        | Q(status=DidoxDocument.SIGNED, tried_at__lt=now - CHECK_SIGNED_EVERY))
+    due = _due(now)
     for department in Department.objects.filter(pk__in=list(due.values_list('contract__partner', flat=True).distinct())):
         account = account_for(department)
         if account is None:

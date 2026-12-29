@@ -15,9 +15,7 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'roadstar_project.settings')
 
 application = get_wsgi_application()
 
-from contracts.notifications import check_queue  # noqa: E402  (needs the loaded apps)
-from roadstar_project.warmup import warm_up  # noqa: E402
+from roadstar_project.warmup import warm_up  # noqa: E402  (needs the loaded apps)
 
+# No threads and no database here: LiteSpeed copies this process for its visitors, and the copies would share the connection.
 warm_up()
-# A new web process first looks for messages that an earlier one left unsent.
-check_queue()

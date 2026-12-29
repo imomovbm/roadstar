@@ -1,11 +1,14 @@
 import itertools
 import json
+import os
 import runpy
 import smtplib
 import threading
 import time
 from datetime import date, datetime, timedelta
 from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import httpx
@@ -30,6 +33,7 @@ from contracts.sections import contract_sections, plain_sections, standard_secti
 from contracts.services import create_contract, parse_decimal
 from contracts.utils import num_to_uz_cyrillic_text
 from products.models import Mahsulot
+from roadstar_project import background
 from users.models import Client_company, Client_Person, Department, UserProfile
 
 
@@ -400,16 +404,41 @@ class BackgroundTests(ThreadTestCase):
         eskiz = patch('contracts.notifications.EskizSMS')
         self.send_sms = eskiz.start().return_value.send_sms
         self.addCleanup(eskiz.stop)
-        self.start_process()
-
-    def start_process(self):
-        """From here on, behave like a web process that has just started."""
-        self.worker = notifications.Worker()
-        for name, value in (('worker', self.worker), ('_next_check', 0)):
-            patcher = patch.object(notifications, name, value)
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.restart = Path(folder.name) / 'restart.txt'
+        self.senders = []
+        for target, name, value in (
+            (notifications, 'LOCK', Path(folder.name) / 'sender.lock'), (notifications, 'RESTART', self.restart),
+            (notifications, 'LOOK_EVERY', 0.1), (background, 'start', self.start_sender),
+            (notifications, '_next_check', float('inf')),  # visits start nothing until the test calls visit()
+        ):
+            patcher = patch.object(target, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
-        self.addCleanup(self.worker.stop)
+        self.addCleanup(self.stop_senders)
+
+    def start_sender(self, *command):
+        """The sending process, here a thread, so that it uses the database of the test."""
+        def run():
+            try:
+                call_command(*command)
+            except DatabaseError:
+                pass  # ends this process
+            finally:
+                connection.close()
+        self.senders.append(threading.Thread(target=run))
+        self.senders[-1].start()
+
+    def stop_senders(self):
+        self.restart.touch()
+        os.utime(self.restart, (time.time() + 60,) * 2)
+        [sender.join(20) for sender in self.senders]
+
+    def visit(self):
+        """The first one of a web process."""
+        notifications._next_check = 0
+        self.client.get(reverse('users:login'))
 
     def wait_for(self, **counts):
         """Wait until exactly these numbers of messages have these statuses."""
@@ -446,23 +475,30 @@ class BackgroundTests(ThreadTestCase):
         Notification.objects.filter(channel='sms').update(status='sending', locked_at=timezone.now())
         self.client.logout()
         with patch.object(notifications, 'STALE_AFTER', timedelta(seconds=1)), self.assertLogs('contracts.notifications'):
-            self.client.get(reverse('users:login'))
+            self.visit()
             self.wait_for(sent=1, sending=1)
             self.wait_for(sent=1, failed=1)  # it may have arrived
         self.send_sms.assert_not_called()
 
-    def test_new_process_sends_waiting_messages_without_a_visit(self):
-        with override_settings(NOTIFICATIONS_BACKGROUND=False):
-            self.create()
-        runpy.run_module('roadstar_project.wsgi')
-        self.wait_for(sent=2)
+    def test_a_new_web_process_leaves_the_database_alone(self):
+        """LiteSpeed copies it, and the copies would share its connection."""
+        with patch.object(notifications, 'start_sender') as start, self.assertNumQueries(0):
+            runpy.run_module('roadstar_project.wsgi')
+        start.assert_not_called()
 
     def test_visits_look_at_the_queue_once_a_minute(self):
-        with patch.object(self.worker, 'wake') as wake, patch.object(notifications, 'time') as clock:
+        with override_settings(NOTIFICATIONS_BACKGROUND=False):
+            self.create()
+        notifications._next_check = 0
+        with patch.object(notifications, 'start_sender') as start, patch.object(notifications, 'time') as clock:
             for now, looks in ((1000, 1), (1001, 1), (1059, 1), (1060, 2), (1061, 2)):
                 clock.monotonic.return_value = now
                 self.client.get(reverse('users:login'))
-                self.assertEqual(wake.call_count, looks, now)
+                self.assertEqual(start.call_count, looks, now)
+
+    def test_visits_start_nothing_when_no_message_waits(self):
+        self.visit()
+        self.assertEqual(self.senders, [])
 
     def test_restart_finishes_the_message_being_sent(self):
         answer = threading.Event()
@@ -470,24 +506,50 @@ class BackgroundTests(ThreadTestCase):
         with override_settings(NOTIFICATIONS_BACKGROUND=False):
             for i in range(3):
                 self.create(email='', tin_number=str(100000000 + i))
-        self.worker.wake()
+        self.visit()
         self.wait_for(sending=1, pending=2)
         threading.Timer(0.3, answer.set).start()
-        self.worker.stop()
-        self.assertEqual(Notification.objects.filter(status='sent').count(), 1)
+        self.stop_senders()
         self.wait_for(sent=1, pending=2)
-        self.start_process()
-        self.client.get(reverse('users:login'))
+        self.restart.unlink()
+        self.visit()
         self.wait_for(sent=3)
         self.assertEqual(self.send_sms.call_count, 3)
 
     def test_database_error_does_not_end_delivery_for_good(self):
-        with patch.object(notifications, 'deliver_due', side_effect=DatabaseError), \
-             self.assertLogs('contracts.notifications', 'ERROR'):
+        with patch.object(notifications, 'deliver_due', side_effect=DatabaseError):
             self.create()
-            [t.join(20) for t in threading.enumerate() if t.name == 'notifications']
+            self.senders[0].join(20)
         self.wait_for(pending=2)
-        self.worker.wake()
+        self.visit()
+        self.wait_for(sent=2)
+
+    def test_a_running_sender_finds_new_messages_by_itself(self):
+        """Also while it waits a long time for the next attempt of an old one."""
+        self.send_sms.side_effect = [HTTPError(message='timeout'), None]
+        with self.assertLogs('contracts.notifications'):
+            self.create(email='')
+            while not Notification.objects.filter(status='pending', attempts=1):
+                time.sleep(0.02)
+            self.create(email='', tin_number='100000001')
+            self.wait_for(pending=1, sent=1)
+        self.assertEqual(len(self.senders), 1)
+
+    def test_a_message_saved_while_the_sender_ends_is_sent(self):
+        """Its web process still finds the lock closed and starts nothing."""
+        self.create(email='')
+        self.senders[0].join(20)
+        real, late = notifications._seconds_until_next, [None]
+
+        def look():
+            answer = real()
+            if answer is None and late:
+                late.pop()
+                with override_settings(NOTIFICATIONS_BACKGROUND=False):
+                    self.create(email='', tin_number='100000001')
+            return answer
+        with patch.object(notifications, '_seconds_until_next', look):
+            self.in_threads(lambda i: notifications.run_sender(), 1)
         self.wait_for(sent=2)
 
     def test_many_contracts_are_sent_one_by_one_and_once(self):
@@ -506,7 +568,8 @@ class BackgroundTests(ThreadTestCase):
     @override_settings(NOTIFICATIONS_BACKGROUND=False)
     def test_switched_off(self):
         self.create()
-        self.assertIsNone(self.worker._thread)
+        self.visit()
+        self.assertEqual(self.senders, [])
         self.wait_for(pending=2)
 
 

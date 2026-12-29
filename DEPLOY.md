@@ -1,19 +1,23 @@
 # Running the site on a server
 
-- [Move the site to Namecheap](#move-the-site-to-namecheap): still to do
+- [Move the site to another hosting](#move-the-site-to-another-hosting): done for Namecheap up to step 7
 - [Update the site](#update-the-site): for every later change of the code
 - [E-mail and SMS](#e-mail-and-sms), [Didox](#didox-optional), [soliq.uz](#what-soliquz-returns), [Tests](#tests)
 
-## Move the site to Namecheap
+## Move the site to another hosting
 
-The site moves from webname.uz to the hosting at Namecheap, and from PostgreSQL to MariaDB, because Namecheap's PostgreSQL is
-too old for it. The move also brings the newest code. Do it before anybody creates a contract in 2027: the old version does not
-start the contract numbers again in the new year.
+On 29 December 2026 the site moved from webname.uz to Namecheap, and from PostgreSQL to MariaDB, because Namecheap's PostgreSQL is
+too old for it. Steps 1 to 7 are done there, 8 and 9 are left. The same steps move it once more, to any hosting with cPanel, Python
+3.10 or newer, and MariaDB 10.5 or PostgreSQL 14 or newer.
 
-Do not delete or cancel anything at webname.uz before step 9.
+Do not delete or cancel anything at the old hosting before step 9.
 
-What works differently at Namecheap: soliq.uz does not answer its server, so staff type a new client by hand. Clients that were
-saved before are still filled in.
+soliq.uz does not answer the server of Namecheap, so staff type a new client by hand there. Clients that were saved before are still
+filled in. Before you choose another hosting, run this in its terminal. It must print a number within a second or two:
+
+```
+curl -s -m 10 -o /dev/null -w '%{http_code}\n' https://my3.soliq.uz/
+```
 
 1. **Get two things from the old hosting:** its `.env` file and all data of the database. There are no other files to copy.
 
@@ -32,7 +36,7 @@ saved before are still filled in.
 
    `git status` must print nothing. If it lists files, save those changes first with `git diff HEAD > ~/server-changes.patch`.
 
-   With only a backup file from webname.uz, do it on a computer that has the site and PostgreSQL 14 or newer
+   With only a backup file, do it on a computer that has the site and PostgreSQL 14 or newer
    ([README](README.md#run-it-on-your-computer)). Set `NOTIFICATIONS_BACKGROUND=False` in its `.env` first, or it sends the
    waiting messages to real clients. Load the backup into a new, empty database, put that database in `.env`, and run the last
    two commands.
@@ -49,19 +53,22 @@ saved before are still filled in.
 4. **Get the code.** In cPanel, **Terminal**:
 
    ```
-   cd ~ && git clone https://github.com/imomovbm/roadstar.git roadstar
+   cd ~ && git clone https://github.com/imomovbm/roadstar.git roadstar_repo
    ```
 
    The repository is private. Enter your GitHub username, and as the password a
    [fine-grained token](https://github.com/settings/personal-access-tokens/new) for the `roadstar` repository with the
    permission **Contents: Read-only**.
 
-5. **Make the application** in cPanel, **Setup Python App**, **Create Application**: Python 3.13, application root `roadstar`,
+5. **Make the application** in cPanel, **Setup Python App**, **Create Application**: Python 3.13, application root `roadstar_repo`,
    application URL `roadstar.uz`, startup file `passenger_wsgi.py`, entry point `application`. The page then shows a command that
    begins with `source`. Run it in the terminal before every command below.
 
-6. **Write `.env`** in `~/roadstar`, starting from `.env.example`, and close it for others with `chmod 600 .env`. Take the values
-   from the old one, except these:
+   cPanel may put its own `passenger_wsgi.py` in place of ours. That one starts itself again and again, and `stderr.log` fills with
+   `RecursionError`. `git checkout passenger_wsgi.py` in `~/roadstar_repo` brings ours back.
+
+6. **Write `.env`** in `~/roadstar_repo/roadstar_project`, starting from `.env.example`, and close it for others with
+   `chmod 600 .env`. Take the values from the old one, except these:
 
    ```
    DJANGO_SECRET_KEY     a new one (command below). Everybody has to sign in again once
@@ -69,7 +76,7 @@ saved before are still filled in.
    DB_ENGINE=mysql       this also means MariaDB
    DB_NAME, DB_USER, DB_PASSWORD     from step 3
    DB_PORT=              empty
-   SOLIQ_API_KEY=        empty, so that nobody waits for an answer that does not come
+   SOLIQ_API_KEY=        empty if soliq.uz does not answer the server, so that nobody waits for it
    ```
 
    ```
@@ -82,16 +89,19 @@ saved before are still filled in.
    `roadstar.uz`, which everybody can read), then:
 
    ```
-   cd ~/roadstar
+   cd ~/roadstar_repo
    pip install -r requirements.txt
    python manage.py check
    python manage.py site_data load ~/roadstar.jsonl.gz
    python manage.py collectstatic --noinput
-   ln -s ~/roadstar/staticfiles ~/roadstar.uz/static
+   ln -sfn ~/roadstar_repo/staticfiles ~/roadstar.uz/static
    touch tmp/restart.txt
    ```
 
-   `check` may warn about `SOLIQ_API_KEY`, which is empty on purpose, and about nothing else.
+   If **Setup Python App** says `stopped`, start the application there. Until then visitors see an empty list of files.
+
+   `check` may warn about `SOLIQ_API_KEY` if it is empty, and that MariaDB does not support indexes with conditions. Both are
+   harmless.
 
    `load` makes the tables, reads everything back and compares it with the file. It must end with `every value is the same`. If
    anything differs, it says so and leaves the database empty.
@@ -107,20 +117,19 @@ saved before are still filled in.
    - **Boshqaruv paneli**, in the menu under your name: give every person the right role, and block those who have left. Django's
      own admin panel is gone. Somebody who used it without being a superuser needs the SuperAdmin role.
 
-   Then set `NOTIFICATIONS_BACKGROUND=True` and run `touch tmp/restart.txt`. **Create a test contract** with your own e-mail and
-   phone, close the browser, and open the contract again after a minute. Both messages must show `yuborildi`, and must have
-   arrived before you opened it again. If they leave only when somebody opens a page, this server stops work in the background:
-   tell the developer before staff start.
+   Then remove `NOTIFICATIONS_BACKGROUND=False` from `.env` and run `touch tmp/restart.txt`. **Create a test contract** with your
+   own e-mail and phone, close the browser, and open the contract again after a minute. Both messages must show `yuborildi`, and
+   must have arrived before you opened it again. If they have not, look at the end of `tmp/background.log`.
 
    The test contract takes the next contract number, and keeps it when you delete the contract. To use the number again, open
    **Boshqaruv paneli**, then **Tashkilotlar**, and set the next number there.
 
 9. **Finish.** When staff have worked on the new site for a few days, delete `roadstar.jsonl.gz` and the backup files everywhere, and
-   cancel the hosting at webname.uz. Keep the domain there and keep paying for it.
+   cancel the old hosting. Keep the domain `roadstar.uz` at webname.uz and keep paying for it.
 
 ## Update the site
 
-Choose a time when nobody is working on the site. Run the commands in `~/roadstar`, after the `source` command from cPanel's
+Choose a time when nobody is working on the site. Run the commands in `~/roadstar_repo`, after the `source` command from cPanel's
 **Setup Python App**.
 
 1. **Back up the database** into a file that does not exist yet: `python manage.py site_data save ~/roadstar-2027-01-31.jsonl.gz`
@@ -135,7 +144,8 @@ Choose a time when nobody is working on the site. Run the commands in `~/roadsta
    python manage.py collectstatic --noinput
    ```
 
-   `check` may warn about `SOLIQ_API_KEY`, which is empty on purpose, and about nothing else.
+   `check` may warn about `SOLIQ_API_KEY` if it is empty, and that MariaDB does not support indexes with conditions. Both are
+   harmless.
 
 3. **Restart the application:** `touch tmp/restart.txt`
 
@@ -155,8 +165,9 @@ after a contract is saved. If you already added a cron job for `send_notificatio
 A failed message is repeated after 1 minute, 5 minutes, 30 minutes and 2 hours. After that it is
 shown in red on the contract page, with a button to send it again.
 
-The server can stop the site while nobody uses it. A message that was waiting to be repeated then
-goes out when somebody next opens any page.
+The messages are sent by a process of its own, `manage.py send_notifications --wait`. It starts when there is something to send and
+ends when nothing is waiting. If the server stops it, the next visit to any page starts it again. Its errors are in
+`tmp/background.log`.
 
 If you make a test copy of the site with the real database, set `NOTIFICATIONS_BACKGROUND=False` in
 its `.env`. Otherwise the copy also sends the waiting messages to real clients. Set `DIDOX_URL=https://testapi3.didox.uz`

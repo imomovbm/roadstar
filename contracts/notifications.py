@@ -2,27 +2,25 @@
 Outgoing e-mail and SMS queue. It needs no cron job.
 
 Views only write a row to ``Notification`` (fast, local, in the same transaction
-as the contract). Delivery happens outside the request, in one background thread
-of the web process:
+as the contract). Delivery happens outside the request, in one process of its own
+for the whole site, ``manage.py send_notifications --wait``:
 
-* Saving a contract wakes the thread as soon as the transaction commits.
-* If the provider fails, the thread sleeps until the next attempt is due and
-  tries again. It ends when nothing is waiting.
-* If the web process is stopped before that (restart, crash, or no visitors for
-  a while), another process takes over: every process looks at the queue when it
-  starts and then after visits to any page, at most once a minute. The visitor
-  already has the page by then.
+* Saving a contract starts it as soon as the transaction commits. If it is
+  already running, it finds the new message by itself within seconds.
+* If the provider fails, it waits until the next attempt is due and tries again.
+  It ends when nothing is waiting.
+* If it is stopped before that (restart, crash), visits start it again: every web
+  process looks at the queue after visits to any page, at most once a minute. The
+  visitor already has the page by then.
 * If the answer of the provider is lost, the client may have the message already.
   It is not sent again by itself: the staff see it as failed and decide.
 
-Rows are claimed with ``SELECT ... FOR UPDATE SKIP LOCKED``, so several web
+Rows are claimed with ``SELECT ... FOR UPDATE SKIP LOCKED``, so several
 processes can deliver at the same time without sending a message twice.
 """
-import atexit
 import logging
 import re
 import smtplib
-import threading
 import time
 from contextlib import suppress
 from datetime import timedelta
@@ -30,6 +28,7 @@ from types import SimpleNamespace
 
 import httpx
 from django.conf import settings
+from django.core.files import locks
 from django.core.mail import EmailMessage, get_connection
 from django.db import connection, transaction
 from django.db.models import Min, Q
@@ -37,6 +36,8 @@ from django.utils import timezone
 from django.utils.translation import gettext_noop
 from eskiz_sms import EskizSMS, request as eskiz_request
 from eskiz_sms.exceptions import BadRequest, HTTPError, InvalidCredentials
+
+from roadstar_project import background
 
 from . import activity
 from .models import Notification
@@ -52,6 +53,10 @@ MAX_ATTEMPTS = len(RETRY_DELAYS) + 1
 STALE_AFTER = timedelta(minutes=10)
 # How often visits make a web process look for messages left by a stopped one.
 CHECK_INTERVAL = 60  # seconds
+# How often the sending process looks for new messages while it waits for the next attempt of an old one.
+LOOK_EVERY = 5  # seconds
+LOCK = background.FOLDER / 'sender.lock'  # locked while the sending process runs
+RESTART = background.FOLDER / 'restart.txt'  # touched after an update of the site
 
 
 class _EskizConnection(httpx.Client):
@@ -176,7 +181,7 @@ def resend(notification):
 def start_background_delivery():
     """Send as soon as the current transaction has committed."""
     if settings.NOTIFICATIONS_BACKGROUND:
-        transaction.on_commit(worker.wake, robust=True)
+        transaction.on_commit(start_sender, robust=True)
 
 
 # --------------------------------------------------------------------------
@@ -196,81 +201,62 @@ def bell(department_id):
 
 
 # --------------------------------------------------------------------------
-# Background thread
+# The sending process
 # --------------------------------------------------------------------------
 
-class Worker:
-    """The delivery thread of this web process: one at most, only while needed."""
+def _lock(file):
+    """Closing the file, or the end of the process, opens the lock again."""
+    return locks.lock(file, locks.LOCK_EX | locks.LOCK_NB)
 
-    def __init__(self):
-        self._lock = threading.Lock()  # a thread never ends while wake() counts on it
-        self._wake = threading.Event()
-        self._stopping = False
-        self._thread = None
 
-    def wake(self):
-        """Look at the queue now, in the background. Returns immediately."""
-        with self._lock:
-            self._wake.set()
-            if self._stopping or (self._thread and self._thread.is_alive()):
+def start_sender():
+    """Called by the web process. Returns immediately."""
+    LOCK.parent.mkdir(exist_ok=True)
+    with open(LOCK, 'a') as file:
+        if not _lock(file):
+            return  # it is running and finds the new message by itself
+    # Two web processes may both come this far. The second sender finds the lock closed and ends.
+    background.start('send_notifications', '--wait')
+
+
+def run_sender():
+    """Send until nothing waits any more. Does nothing if another process is already doing it."""
+    started = time.time()
+
+    def outdated():
+        """The site was updated or restarted. The next visit starts a sender with the new code."""
+        return RESTART.exists() and RESTART.stat().st_mtime > started
+
+    waiting = True
+    while waiting and not outdated():
+        with open(LOCK, 'a') as file:
+            if not _lock(file):
                 return
-            thread = threading.Thread(target=self._run, name='notifications', daemon=True)
-            try:
-                thread.start()
-            except RuntimeError:  # the server is out of threads: a later visit tries again
-                logger.exception("Could not start the notification thread")
-            else:
-                self._thread = thread
-
-    def stop(self):
-        """
-        The web process is exiting. Let the message being sent finish, so that it
-        is recorded and not sent again later. Passenger allows 60 seconds.
-        """
-        with self._lock:
-            self._stopping = True
-            self._wake.set()
-            thread = self._thread
-        if thread:
-            thread.join(timeout=SMTP_TIMEOUT + 10)
-
-    def _run(self):
-        try:
-            while not self._stopping:
-                self._wake.clear()
-                deliver_due(should_stop=lambda: self._stopping)
+            while waiting and not outdated():
+                deliver_due(should_stop=outdated)
                 delay = _seconds_until_next()
                 connection.close()  # hold no database connection while asleep
-                with self._lock:
-                    if delay is None and not self._wake.is_set():
-                        self._thread = None
-                        return
-                self._wake.wait(delay)
-        except Exception:
-            # For example, the database is down. The next visit starts a new thread.
-            logger.exception("Background notification delivery stopped")
-            with self._lock:
-                self._thread = None
-        finally:
-            connection.close()
+                waiting = delay is not None
+                if waiting and not outdated():
+                    time.sleep(min(delay, LOOK_EVERY))
+        # Somebody may have saved a message after the last look and found the lock still closed.
+        waiting = _seconds_until_next() is not None
 
-
-worker = Worker()
-atexit.register(worker.stop)
 
 _next_check = 0
 
 
 def check_queue(**kwargs):
-    """
-    Look for messages that another web process left behind. Runs when a process
-    starts (wsgi.py) and after each response has been sent (request_finished).
-    """
+    """Look for messages that a stopped process left behind. Runs after each response has been sent (request_finished)."""
     global _next_check
     now = time.monotonic()
     if settings.NOTIFICATIONS_BACKGROUND and now >= _next_check:
         _next_check = now + CHECK_INTERVAL
-        worker.wake()
+        try:
+            if _seconds_until_next() is not None:
+                start_sender()
+        except Exception:  # for example, the database is down
+            logger.exception("Could not look at the queue of messages")
 
 
 # --------------------------------------------------------------------------

@@ -19,13 +19,10 @@ Russian and English.
 
 ## Server steps still to do
 
-The site moves from webname.uz to Namecheap, and from PostgreSQL to MariaDB. The move also brings everything in this repository to
-the live site. [DEPLOY.md](DEPLOY.md#move-the-site-to-namecheap) has all the steps in order, with a way to check each one.
+The site moved from webname.uz to Namecheap on 29 December 2026. Steps 8 and 9 of
+[DEPLOY.md](DEPLOY.md#move-the-site-to-another-hosting) are left: look at the site, send a test contract, and close the old hosting.
 
-Do it before anybody creates a contract in 2027: the old version does not start the contract numbers again in the new year, so
-somebody would have to change them by hand once more.
-
-Remove this section when the move is done.
+Remove this section when they are done.
 
 ## What it does
 
@@ -239,7 +236,7 @@ All settings are read from `.env`, which is never committed.
 ## E-mail and SMS
 
 Creating a contract does not wait for Gmail or Eskiz. The messages are saved in the database together
-with the contract, and a background thread of the web process sends them a few seconds later. No cron
+with the contract, and a process of its own sends them a few seconds later. No cron
 job is needed.
 
 A failed message is retried four times over about two and a half hours. After that it is shown in red, and the
@@ -252,8 +249,8 @@ message: sending an SMS again does not send the e-mail again. When a message was
 handed over but no answer came, the client may have it already. The site then does not repeat it, shows it in
 red and leaves the decision to the staff.
 
-If the web process stops while a message is waiting, the next process continues. When Passenger has
-stopped the site because nobody uses it, that happens at the next visit to any page.
+That process is `manage.py send_notifications --wait`. It runs only while something is waiting. If it is stopped, the next visit to
+any page starts it again. Its errors are in `tmp/background.log`.
 `python manage.py send_notifications` sends everything that is due by hand.
 
 | Problem | Likely cause |
@@ -355,7 +352,7 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `users/panel.py`, `forms.py`, `panel_urls.py` | The admin panel. A new page of it adds its tab to `users/templates/users/panel/_tabs.html` |
 | `users/listing.py`, `xlsx.py` | Paging, date filters and Excel export of the lists |
 | `users/saving.py` | Saves a form, or says what is wrong with it instead of an error page |
-| `passenger_wsgi.py`, `tmp/restart.txt` | Start and restart the application under Passenger |
+| `passenger_wsgi.py`, `tmp/restart.txt` | Start and restart the application on the server |
 
 ## Speed
 
