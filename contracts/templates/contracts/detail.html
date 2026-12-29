@@ -23,7 +23,7 @@
 <ol class="road" aria-label="{% translate "Shartnoma bosqichlari" %}">
   <li class="is-done"><b>{% translate "Tuzildi" %}</b>{{ contract.created_date|date:"d.m.Y" }}{% if contract.author %}, {{ contract.author.get_full_name|default:contract.author.username }}{% endif %}</li>
   <li class="{% if contract.is_public %}is-done{% endif %}"><b>{% translate "QR kod" %}</b>{% if contract.is_public %}{% translate "PDF va havola tayyor" %}{% else %}{% translate "Hali yaratilmagan" %}{% endif %}</li>
-  <li class="{% if messages_unread %}is-bad{% elif messages_sent %}is-done{% endif %}"><b>{% translate "Mijozga xabar" %}</b>{% if messages_unread %}{% translate "Yuborilmadi" %}{% elif messages_sent %}{% translate "Yuborildi" %}{% elif messages_failed %}{% translate "Yuborilmadi" %}{% elif notifications %}{% translate "Navbatda" %}{% else %}{% translate "Xabar yo'q" %}{% endif %}</li>
+  <li id="message-step" class="{% if messages_unread %}is-bad{% elif messages_sent %}is-done{% endif %}"{% if messages_in_progress %} data-waiting{% endif %}><b>{% translate "Mijozga xabar" %}</b>{% if messages_unread %}{% translate "Yuborilmadi" %}{% elif messages_sent %}{% translate "Yuborildi" %}{% elif messages_failed %}{% translate "Yuborilmadi" %}{% elif notifications %}{% translate "Navbatda" %}{% else %}{% translate "Xabar yo'q" %}{% endif %}</li>
   <li class="{% if contract.canceled %}is-bad{% elif contract.done_deal %}is-done{% endif %}"><b>{% if contract.canceled %}{% translate "Bekor qilindi" %}{% elif contract.done_deal %}{% translate "Yopildi" %}{% else %}{% translate "Yopish" context "bosqich" %}{% endif %}</b>{% if contract.canceled or contract.done_deal %}{{ contract.updated_at|date:"d.m.Y" }}{% else %}{% translate "Imzo kutilmoqda" %}{% endif %}</li>
   {% include "contracts/_truck.html" only %}
 </ol>
@@ -104,15 +104,14 @@
       <div class="card-head"><h2>{% translate "Mijozga xabarlar" %}</h2></div>
       <div class="card-body">
         {% for n in notifications %}
-        <div class="message-row">
+        <div class="message-row" id="message-{{ n.pk }}"{% if n.in_progress %} data-waiting{% endif %}>
           <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
             <b>{{ n.get_channel_display }}</b>
             <span class="state state-{{ n.status }}">{{ n.get_status_display|capfirst }}</span>
           </div>
           <div class="to">{{ n.recipient }}</div>
           {% if n.sent_at %}<small class="muted">{{ n.sent_at|date:"d.m.Y H:i" }}</small>{% endif %}
-          {% if n.last_error %}<span class="why">{{ n.last_error|translate_stored }}</span>{% endif %}
-          {% if n.status == 'failed' %}{% include "contracts/_failed_actions.html" %}{% endif %}
+          {% include "contracts/_message_state.html" %}
         </div>
         {% endfor %}
       </div>

@@ -44,11 +44,10 @@
           <b><i class="bi bi-{% if n.channel == 'sms' %}chat-text{% else %}envelope{% endif %}" aria-hidden="true"></i> {{ n.get_channel_display }}</b> {{ n.recipient }}
           <details class="message-text"><summary>{% translate "Xabar matni" %}</summary>{{ n.body|linebreaksbr }}</details>
         </td>
-        <td class="message-state">
+        <td class="message-state" id="message-{{ n.pk }}"{% if n.in_progress %} data-waiting{% endif %}>
           <span class="state state-{{ n.status }}">{{ n.get_status_display|capfirst }}</span>
           {% if n.sent_at %}<small class="muted num nowrap">{{ n.sent_at|date:"d.m.Y H:i" }}</small>{% endif %}
-          {% if n.last_error %}<span class="why">{{ n.last_error|translate_stored }}</span>{% endif %}
-          {% if n.status == 'failed' and not n.contract.deleted %}{% include "contracts/_failed_actions.html" %}{% endif %}
+          {% include "contracts/_message_state.html" %}
         </td>
       </tr>
       {% endfor %}

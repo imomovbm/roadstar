@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 09:44+0500\n"
+"POT-Creation-Date: 2026-12-29 10:38+0500\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -335,11 +335,26 @@ msgstr "Ответ не пришёл, сообщение могло дойти. 
 msgid "Shartnoma o'chirilgan"
 msgstr "Договор удалён"
 
+msgid "Eskiz login yoki parolni qabul qilmadi. .env faylidagi ESKIZ_EMAIL va ESKIZ_PASSWORD ni tekshiring."
+msgstr "Eskiz не принял логин или пароль. Проверьте ESKIZ_EMAIL и ESKIZ_PASSWORD в файле .env."
+
+msgid "Gmail tashkilotning emaili yoki app parolini qabul qilmadi. Ularni tashkilot ma'lumotlarida tekshiring."
+msgstr "Gmail не принял email или пароль приложения организации. Проверьте их в данных организации."
+
+msgid "Gmail mijozning email manzilini qabul qilmadi. Manzilni tekshiring."
+msgstr "Gmail не принял email клиента. Проверьте адрес."
+
 msgid "Tashkilot uchun email yoki app parol kiritilmagan"
 msgstr "Для организации не указан email или пароль приложения"
 
+msgid "Gmail bilan bog'lanib bo'lmadi, shuning uchun email hali yuborilmadi."
+msgstr "Не удалось связаться с Gmail, поэтому email ещё не отправлен."
+
 msgid ".env faylida ESKIZ_EMAIL va ESKIZ_PASSWORD yo'q"
 msgstr "В файле .env нет ESKIZ_EMAIL и ESKIZ_PASSWORD"
+
+msgid "Eskiz (SMS xizmati) bilan bog'lanib bo'lmadi, shuning uchun SMS hali yuborilmadi."
+msgstr "Не удалось связаться с Eskiz (служба SMS), поэтому SMS ещё не отправлено."
 
 msgid "Bo'limlar juda ko'p."
 msgstr "Слишком много разделов."
@@ -470,12 +485,6 @@ msgstr "По ширине"
 msgid "Formatni tozalash"
 msgstr "Очистить форматирование"
 
-msgid "Qayta yuborish"
-msgstr "Отправить ещё раз"
-
-msgid "O'qildi"
-msgstr "Прочитано"
-
 #, python-format
 msgid "%(code)s-shartnomani o'zgartirish"
 msgstr "Изменить договор %(code)s"
@@ -596,6 +605,19 @@ msgstr "Итого, сум"
 
 msgid "Mahsulot qo'shish"
 msgstr "Добавить товар"
+
+#, python-format
+msgid "Sayt soat %(time)s da o'zi yana urinadi."
+msgstr "Сайт сам попробует ещё раз в %(time)s."
+
+msgid "SMSni qayta yuborish"
+msgstr "Отправить SMS ещё раз"
+
+msgid "Emailni qayta yuborish"
+msgstr "Отправить email ещё раз"
+
+msgid "O'qildi"
+msgstr "Прочитано"
 
 msgid "Yopish"
 msgstr "Закрыть"
@@ -1102,6 +1124,12 @@ msgstr "Договор %(code)s сохранён."
 
 msgid "Xabar navbatga qo'yildi va tez orada qayta yuboriladi."
 msgstr "Сообщение поставлено в очередь и скоро будет отправлено ещё раз."
+
+msgid "Bu xabar hozir yuborilmoqda."
+msgstr "Это сообщение отправляется прямо сейчас."
+
+msgid "Bu xabar allaqachon yuborilgan."
+msgstr "Это сообщение уже отправлено."
 
 #, python-format
 msgid "%(code)s-shartnoma ochiq emas, matnini o'zgartirib bo'lmaydi."

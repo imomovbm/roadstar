@@ -282,6 +282,22 @@
     return page;
   }
 
+  /* ---- A message is being sent: show its result here without a refresh. Looks for a minute at most. ---- */
+  async function watchMessages() {
+    for (let look = 0; look < 20 && $('[data-waiting]'); look += 1) {
+      await new Promise((resolve) => { setTimeout(resolve, 3000); });
+      if (document.hidden) continue;
+      const response = await fetch(location.href);
+      if (!response.ok || response.redirected) return;
+      const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+      $$('[data-waiting]').forEach((part) => {
+        const fresh = page.getElementById(part.id);
+        if (fresh) part.replaceWith(fresh);
+      });
+    }
+  }
+  watchMessages().catch(() => { /* offline: the page stays as it is */ });
+
   /* ---- Two ticks on a failed message: <form data-read>. The answer is the new list for the bell. ---- */
   document.addEventListener('submit', async (event) => {
     const form = event.target;

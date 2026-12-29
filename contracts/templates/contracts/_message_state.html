@@ -1,0 +1,13 @@
+{# Why a message (n) has not reached the client, and what staff can do. Each message has its own button. #}
+{% load i18n %}{% load ui %}
+{% if n.last_error %}<span class="why{% if n.status == 'pending' %} is-waiting{% endif %}">{{ n.last_error|translate_stored }}{% if n.retry_at %} {% blocktranslate with time=n.retry_at|date:"H:i" %}Sayt soat {{ time }} da o'zi yana urinadi.{% endblocktranslate %}{% endif %}</span>{% endif %}
+{% if n.can_resend and not n.contract.deleted %}
+<div class="message-actions">
+  <form action="{% url 'contracts:resend_notification' n.pk %}" method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-quiet btn-sm"><i class="bi bi-arrow-repeat" aria-hidden="true"></i>{% if n.channel == 'sms' %}{% translate "SMSni qayta yuborish" %}{% else %}{% translate "Emailni qayta yuborish" %}{% endif %}</button>
+  </form>
+  {% if n.status == 'failed' %}{% include "contracts/_tick.html" %}{% endif %}
+  {% if n.read_at %}<span class="read-by">{% translate "O'qildi" %}: {% if n.read_by %}{{ n.read_by.get_full_name|default:n.read_by.username }}, {% endif %}{{ n.read_at|date:"d.m.Y H:i" }}</span>{% endif %}
+</div>
+{% endif %}

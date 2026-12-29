@@ -123,6 +123,45 @@ class MessageTests(Fixtures, TestCase):
         notifications._record_failure(message, notifications.PermanentError('x'))
         self.assertEqual(self.bell()['count'], 1)
 
+    def test_every_message_that_is_not_sent_has_its_own_button(self):
+        soon, now = timezone.now() + timedelta(minutes=5), timezone.now()
+        email = self.message(channel='email', recipient='a@b.uz', status='sent', last_error='', sent_at=now)
+        for fields, button in (
+            ({'status': 'failed'}, True),
+            ({'status': 'pending', 'next_attempt_at': soon}, True),  # the site tries again later
+            ({'status': 'pending', 'last_error': '', 'next_attempt_at': now - timedelta(minutes=2)}, True),  # stuck
+            ({'status': 'pending', 'last_error': '', 'next_attempt_at': now}, False),  # goes out in a moment
+            ({'status': 'sending', 'last_error': ''}, False),
+        ):
+            sms = self.message(**fields)
+            for page in (self.detail(self.contract), self.client.get(reverse('contracts:messages'))):
+                with self.subTest(fields=fields, page=page.request['PATH_INFO']):
+                    self.assertEqual(reverse('contracts:resend_notification', args=[sms.pk]) in page.content.decode(), button)
+                    self.assertNotContains(page, reverse('contracts:resend_notification', args=[email.pk]))
+                    self.assertEqual(f'id="message-{sms.pk}" data-waiting' in page.content.decode(), not button)
+            if fields.get('next_attempt_at') == soon:
+                self.assertContains(page, f"Sayt soat {timezone.localtime(soon):%H:%M} da")
+            sms.delete()
+
+    def test_sending_a_waiting_message_now_replaces_its_next_attempt(self):
+        sms = self.message(status='pending', attempts=2, next_attempt_at=timezone.now() + timedelta(minutes=30))
+        url = reverse('contracts:resend_notification', args=[sms.pk])
+        with override_settings(ESKIZ_EMAIL='e', ESKIZ_PASSWORD='p'), patch('contracts.notifications.EskizSMS') as eskiz:
+            self.assertEqual(notifications.deliver_due(), (0, 0))  # its time has not come
+            self.client.post(url)
+            self.assertEqual(notifications.deliver_due(), (1, 0))
+            with patch('django.utils.timezone.now', return_value=timezone.now() + timedelta(hours=3)):
+                self.assertEqual(notifications.deliver_due(), (0, 0))
+            self.client.post(url)  # an old page still shows the button
+            self.assertEqual(notifications.deliver_due(), (0, 0))
+        eskiz.return_value.send_sms.assert_called_once()
+
+    def test_message_that_is_being_sent_is_not_queued_again(self):
+        sms = self.message(status='sending')
+        self.client.post(reverse('contracts:resend_notification', args=[sms.pk]))
+        sms.refresh_from_db()
+        self.assertEqual(sms.status, 'sending')
+
     def test_contract_page_is_calm_after_the_tick(self):
         message = self.message()
         self.assertContains(self.detail(self.contract), 'class="is-bad"')

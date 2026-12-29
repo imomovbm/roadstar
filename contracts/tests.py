@@ -18,7 +18,8 @@ from django.test import TestCase, TransactionTestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
-from eskiz_sms.exceptions import BadRequest, HTTPError
+from eskiz_sms import request as eskiz_request
+from eskiz_sms.exceptions import BadRequest, HTTPError, InvalidCredentials
 from docx import Document
 from openpyxl import load_workbook
 
@@ -286,7 +287,24 @@ class DeliveryTests(Fixtures, TestCase):
                         notifications.deliver_due()
                 message.refresh_from_db()
                 self.assertEqual(message.status, status)
-                self.assertEqual('yetib borgan' in message.last_error, status == 'failed')
+                self.assertIn('yetib borgan' if status == 'failed' else "bog'lanib bo'lmadi", message.last_error)
+
+    def test_reasons_are_written_for_the_staff(self):
+        contract = self.create()
+        email, sms = contract.notifications.order_by('pk')
+        for message, error, reason in (
+            (sms, InvalidCredentials(message='Invalid credentials', status_code=401), 'ESKIZ_PASSWORD'),
+            (email, smtplib.SMTPAuthenticationError(535, b'5.7.8 Username and Password not accepted'), 'app parolini'),
+            (email, smtplib.SMTPRecipientsRefused({'a@b.uz': (550, b'no such user')}), 'Manzilni tekshiring'),
+        ):
+            with self.assertLogs('contracts.notifications') as log:
+                notifications._record_failure(message, error)
+            self.assertIn(reason, message.last_error)
+            self.assertIn(type(error).__name__, log.output[0])  # the provider's own words
+
+    def test_eskiz_gets_more_than_the_five_seconds_of_the_library(self):
+        with eskiz_request.httpx.Client() as client:
+            self.assertEqual((client.timeout.connect, client.timeout.read), (10, 20))
 
     def test_message_of_a_killed_process_is_left_to_the_staff(self):
         self.create(phone_number='')
