@@ -9,7 +9,8 @@ from django.utils import timezone
 from .agreements import agreement_goods, agreement_points, goods_before
 from .goods import Line, contract_columns, contract_lines, goods_table, number
 from .models import Agreement, ContractNew
-from .paper import PdfPaper, WordPaper, document_name, esc, parties, qr_png
+from .paper import PdfPaper, WordPaper, document_name, esc, qr_png
+from .parties import parties, parties_heading
 from .sections import contract_sections, last_number
 
 SITE = 'https://roadstar.uz'
@@ -221,7 +222,7 @@ def _write_contract(kind, pk):
         paper.heading(f"{section['number']}. {section['header'] or ''}")
         paper.clauses([(clause['number'], clause['text']) for clause in section['clauses']])
 
-    paper.parties(parties(contract), f"{last_number(sections)}. ТОМОНЛАРНИНГ ЮРИДИК МАНЗИЛИ ВА РЕКВИЗИТЛАРИ", contract_qr_url(contract))
+    paper.parties(parties(contract), f"{last_number(sections)}. {parties_heading(contract)}", contract_qr_url(contract))
     return paper.response(document_name(contract, paper.extension))
 
 
@@ -338,7 +339,7 @@ def _write_agreement(kind, pk, num):
         paper.text("...")
     if agreement.changes_goods:
         paper.text(text["closing"])
-    paper.parties(parties(contract), "ТОМОНЛАРНИНГ ЮРИДИК МАНЗИЛИ ВА РЕКВИЗИТЛАРИ", agreement_qr_url(contract, agreement))
+    paper.parties(parties(contract), parties_heading(contract), agreement_qr_url(contract, agreement))
     return paper.response(document_name(contract, paper.extension, part=agreement.code))
 
 

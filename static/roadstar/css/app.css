@@ -659,14 +659,18 @@ h1 > .kind { width: 2rem; height: 2rem; margin: -.2rem .55rem .15rem 0; font-siz
 .points-fixed a { color: #2b43d8; }
 .points-fixed .scroll { margin: .5rem 0 .25rem; }
 .points-fixed .goods { background: #fff; }
-.goods-columns { font: 400 .875rem/1.5 var(--body); text-align: left; color: #2c3850; }
-.goods-columns summary { width: fit-content; margin: .25rem auto; color: #2b43d8; font-weight: 600; cursor: pointer; }
-.goods-columns p { margin: .4rem 0 .6rem; color: #56637a; font-size: .8125rem; }
-.goods-columns ol { display: grid; gap: .35rem; margin: 0 0 .6rem; padding: 0; list-style: none; }
+.rows-editor { font: 400 .875rem/1.5 var(--body); text-align: left; color: #2c3850; }
+.rows-editor summary { width: fit-content; margin: .25rem auto; color: #2b43d8; font-weight: 600; cursor: pointer; }
+.rows-editor p { margin: .4rem 0 .6rem; color: #56637a; font-size: .8125rem; text-align: left !important; }
+.rows-editor ol { display: grid; gap: .35rem; margin: 0 0 .6rem; padding: 0; list-style: none; }
 .column-row { display: grid; grid-template-columns: 1.6rem minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: .5rem; align-items: center; }
 .column-no { text-align: right; color: #56637a; font-variant-numeric: tabular-nums; }
 .column-row :is(input, select) { --surface: #fff; --surface-2: #eef1f6; --ink: #1d2738; --line-strong: #c3ccdb; min-height: 2.1rem; font-size: .875rem; }
 .column-row .point-tools { padding: 0; opacity: 1; }
+.points-fixed .section-title { background: #fff; border-color: #cdd6e4; }
+.points-fixed .parties { gap: 1rem; margin: .6rem 0 .25rem; padding: .7rem .9rem; border: 1px solid #cdd6e4; background: #fff; font-size: .875rem; text-align: left; overflow-wrap: anywhere; }
+.points-fixed .parties > div > strong { margin-bottom: .1rem; }
+.points-fixed .parties > div > div:last-of-type { margin: 0; }
 .points-section { margin-bottom: 1.75rem; }
 .section-head { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto; align-items: center; gap: .35rem; margin-bottom: .25rem; }
 .section-no, .point-no { font-variant-numeric: tabular-nums; text-align: right; }

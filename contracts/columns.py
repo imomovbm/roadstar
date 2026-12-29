@@ -41,24 +41,34 @@ SAMPLE = Line(name='Автошина 315/80 R22.5', code='04011001001000000', cy
 def read_columns(raw):
     """The columns that the editor sent, checked, or None for the standard table. Raises SectionsError."""
     try:
-        columns = [{'data': str(column['data']), 'title': ' '.join(str(column['title']).split())} for column in json.loads(raw)]
-    except (ValueError, KeyError, TypeError, AttributeError):
-        raise SectionsError(_("Matn to'liq kelmadi. Sahifani yangilab, qayta urinib ko'ring."))
-    shown = {column['data'] for column in columns}
-    if len(shown) < len(columns) or not shown <= set(COLUMNS):  # the editor offers every kind of data once
-        raise SectionsError(_("Matn to'liq kelmadi. Sahifani yangilab, qayta urinib ko'ring."))
-    if any(not column['title'] or len(column['title']) > MAX_TITLE for column in columns):
-        raise SectionsError(_("Jadval ustuniga nom yozing, ko'pi bilan %(count)s ta belgi.") % {'count': MAX_TITLE})
-    if 'name' not in shown:
+        rows = json.loads(raw)
+    except ValueError:
+        rows = None
+    columns = read_rows(rows, COLUMNS)
+    if not any(column['data'] == 'name' for column in columns):
         raise SectionsError(_("Jadvalda mahsulot nomi bo'lishi kerak."))
     return None if columns == standard_columns() else columns
 
 
+def read_rows(rows, kinds):
+    """The columns of the table, or the lines of the last section (parties.py): [{data, title}], each of `kinds` once."""
+    try:
+        rows = [{'data': str(row['data']), 'title': ' '.join(str(row['title'] or '').split())} for row in rows]
+    except (KeyError, TypeError):
+        rows = []
+    shown = {row['data'] for row in rows}
+    if not rows or len(shown) < len(rows) or not shown <= set(kinds):
+        raise SectionsError(_("Matn to'liq kelmadi. Sahifani yangilab, qayta urinib ko'ring."))
+    if any(not row['title'] or len(row['title']) > MAX_TITLE for row in rows):
+        raise SectionsError(_("Har bir ustun va qatorga nom yozing, ko'pi bilan %(count)s ta belgi.") % {'count': MAX_TITLE})
+    return rows
+
+
 def columns_for_editor(columns, standard):
-    """What static/roadstar/js/columns.js works with. `standard` are the columns that it can put back."""
+    """What static/roadstar/js/rows.js works with. `standard` are the columns that it can put back."""
     [sample] = goods_table([SAMPLE], [{'data': data} for data in NAMES]).rows
     return {
-        'columns': columns or standard_columns(),
+        'now': columns or standard_columns(),
         'standard': standard or standard_columns(),
         'data': [{'key': data, 'name': str(name), 'title': COLUMNS[data].title, 'align': COLUMNS[data].align, 'sample': cell.text}
                  for (data, name), cell in zip(NAMES.items(), sample)],
