@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 16:41+0500\n"
+"POT-Creation-Date: 2026-12-29 16:51+0500\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -126,6 +126,9 @@ msgstr "Включён"
 
 msgid "Hamkor tokeni"
 msgstr "Партнёрский токен"
+
+msgid "E-IMZO sayt kaliti"
+msgstr "Ключ сайта E-IMZO"
 
 msgid "Shartnoma"
 msgstr "Договор"
@@ -272,6 +275,12 @@ msgstr "Текст получен не полностью. Обновите ст
 msgid "Har bir ustun va qatorga nom yozing, ko'pi bilan %(count)s ta belgi."
 msgstr "Введите название каждого столбца и строки, не длиннее %(count)s символов."
 
+msgid "Imzolanadigan qoralama yo'q. Didoxdagi holatini tekshiring."
+msgstr "Нет черновика для подписания. Проверьте статус в Didox."
+
+msgid "Shartnoma yoki uning qoralamasi hozirgina o'zgardi. Sahifani yangilab, qaytadan imzolang."
+msgstr "Договор или его черновик только что изменили. Обновите страницу и подпишите снова."
+
 msgid "Didoxdagi qoralama o'chirilmadi: u endi qoralama emas. Hozirgi holatini tekshiring."
 msgstr "Черновик в Didox не удалён: это уже не черновик. Проверьте его текущий статус."
 
@@ -310,6 +319,18 @@ msgstr "Didox не ответил. Черновик всё же мог быть 
 msgid "Didox javobini o'qib bo'lmadi (kod %(status)s)."
 msgstr "Не удалось прочитать ответ Didox (код %(status)s)."
 
+msgid "Didox imzolanadigan hujjatni bermadi. Keyinroq qayta urinib ko'ring."
+msgstr "Didox не отдал документ для подписания. Попробуйте ещё раз позже."
+
+msgid "Didox imzo vaqtini tasdiqlamadi. Qaytadan imzolab ko'ring."
+msgstr "Didox не подтвердил время подписи. Попробуйте подписать ещё раз."
+
+msgid "Didox javob bermadi. Imzo baribir qabul qilingan bo'lishi mumkin: birozdan keyin holatini tekshiring."
+msgstr "Didox не ответил. Подпись всё же могла быть принята: немного позже проверьте статус."
+
+msgid "Saytda imzolash yoqilmagan. Shartnomani didox.uz da imzolang."
+msgstr "Подписание на сайте не включено. Подпишите договор на didox.uz."
+
 #, python-format
 msgid "Didox hujjatning PDF faylini bermadi (kod %(status)s)."
 msgstr "Didox не отдал PDF-файл документа (код %(status)s)."
@@ -317,17 +338,27 @@ msgstr "Didox не отдал PDF-файл документа (код %(status)s
 msgid "Bu shartnoma bo'yicha Didoxdan hozir javob kutilmoqda. Birozdan keyin qayta urinib ko'ring."
 msgstr "По этому договору сейчас ожидается ответ Didox. Попробуйте ещё раз немного позже."
 
+msgid "Avval tashkilot nomidan didox.uz ga kirib, Didox ofertasini imzolang. Bu bir marta kerak."
+msgstr "Сначала войдите на didox.uz от имени организации и подпишите оферту Didox. Это нужно один раз."
+
 #, python-format
 msgid "Didox hujjatni qabul qilmadi (kod %(status)s)."
 msgstr "Didox не принял документ (код %(status)s)."
+
+msgid "E-IMZO javobini o'qib bo'lmadi. E-IMZO dasturini yangilab, qaytadan imzolang."
+msgstr "Не удалось прочитать ответ E-IMZO. Обновите программу E-IMZO и подпишите снова."
+
+#, python-format
+msgid "%(code)s-shartnoma imzolandi, Didox uni mijozga yuboradi."
+msgstr "Договор %(code)s подписан, Didox отправит его клиенту."
 
 #, python-format
 msgid "%(code)s-shartnoma ochiq emas, uni Didoxga yuborib bo'lmaydi."
 msgstr "Договор %(code)s не открыт, его нельзя отправить в Didox."
 
 #, python-format
-msgid "%(code)s-shartnoma Didoxga qoralama bo'lib tushdi. Endi uni didox.uz da imzolang."
-msgstr "Договор %(code)s попал в Didox как черновик. Теперь подпишите его на didox.uz."
+msgid "%(code)s-shartnoma Didoxga qoralama bo'lib tushdi. Endi uni imzolang."
+msgstr "Договор %(code)s попал в Didox как черновик. Теперь подпишите его."
 
 #, python-format
 msgid "Didoxdagi holati: %(status)s."
@@ -515,6 +546,9 @@ msgstr "Добавить столбец"
 msgid "Didox hozir o'chirilgan, shuning uchun bu holat yangilanmaydi."
 msgstr "Didox сейчас выключен, поэтому этот статус не обновляется."
 
+msgid "Mijozga hali bormagan. Uni E-IMZO kaliti bilan imzolang, shunda Didox mijozga yuboradi."
+msgstr "Клиент его ещё не получил. Подпишите договор ключом E-IMZO, и Didox отправит его клиенту."
+
 msgid "Mijozga hali bormagan. Uni didox.uz da E-IMZO kaliti bilan imzolang, shunda Didox mijozga yuboradi."
 msgstr "Клиент его ещё не получил. Подпишите договор ключом E-IMZO на didox.uz, и Didox отправит его клиенту."
 
@@ -554,8 +588,8 @@ msgstr "Чтобы отправить, сначала заполните:"
 msgid "Qoralamani yangilash"
 msgstr "Обновить черновик"
 
-msgid "Didoxda qoralama yaratiladi. Mijozga u faqat didox.uz da imzolaganingizdan keyin boradi."
-msgstr "В Didox появится черновик. Клиент получит его только после того, как вы подпишете его на didox.uz."
+msgid "Didoxda qoralama yaratiladi. Mijozga u faqat imzolaganingizdan keyin boradi."
+msgstr "В Didox появится черновик. Клиент получит его только после того, как вы его подпишете."
 
 #, python-format
 msgid "%(code)s-shartnoma tayyormi?"
@@ -566,6 +600,9 @@ msgstr "Отправить в Didox"
 
 msgid "Didoxga yangidan yuborish"
 msgstr "Отправить в Didox заново"
+
+msgid "E-IMZO bilan imzolash"
+msgstr "Подписать через E-IMZO"
 
 msgid "didox.uz da imzolash"
 msgstr "Подписать на didox.uz"
@@ -596,6 +633,26 @@ msgstr "Черновик"
 
 msgid "Tekshirildi"
 msgstr "Проверено"
+
+#, python-format
+msgid "%(code)s-shartnomani imzolash"
+msgstr "Подписание договора %(code)s"
+
+msgid "Yopish"
+msgstr "Закрыть"
+
+#, python-format
+msgid "Imzolaganingizdan keyin Didox shartnomani mijozga yuboradi: <b>%(client)s</b>. Undan keyin uni o'zgartirib bo'lmaydi."
+msgstr "Когда вы подпишете договор, Didox отправит его клиенту: <b>%(client)s</b>. После этого изменить его нельзя."
+
+msgid "Ortga"
+msgstr "Назад"
+
+msgid "Qaytadan urinish"
+msgstr "Попробовать снова"
+
+msgid "Imzolash"
+msgstr "Подписать"
 
 #, python-format
 msgid "%(number)s-band matni"
@@ -752,9 +809,6 @@ msgstr "Сохранить"
 msgid "Shartnoma tuzish"
 msgstr "Создать договор"
 
-msgid "Ortga"
-msgstr "Назад"
-
 msgid "Formani tozalash"
 msgstr "Очистить форму"
 
@@ -800,9 +854,6 @@ msgstr "Отправить email ещё раз"
 
 msgid "O'qildi"
 msgstr "Прочитано"
-
-msgid "Yopish"
-msgstr "Закрыть"
 
 msgid "Yuridik shaxs bilan"
 msgstr "С юридическим лицом"
@@ -1691,11 +1742,23 @@ msgstr "В ИНН должно быть 9 цифр, в ПИНФЛ 14."
 msgid "Bu boshqa tashkilotning INN raqami. Tashkilotning o'z INN raqamini yoki xodimning JSHSHIR raqamini yozing."
 msgstr "Это ИНН другой организации. Введите ИНН самой организации или ПИНФЛ сотрудника."
 
+msgid "Sayt kaliti (API-KEY)"
+msgstr "Ключ сайта (API-KEY)"
+
+msgid "Bu sayt kalitiga o'xshamaydi. Uni probelsiz va qo'shtirnoqsiz, to'liq nusxalang."
+msgstr "Это не похоже на ключ сайта. Скопируйте его полностью, без пробелов и кавычек."
+
 msgid "Didox o'chirildi. Kalitlar saqlab qolindi."
 msgstr "Didox выключен. Ключи сохранены."
 
 msgid "Didox yoqildi. Yangi mijozlarning bank rekvizitlari o'zi to'ladi."
 msgstr "Didox включён. Банковские реквизиты новых клиентов заполнятся сами."
+
+msgid "Endi shartnomalarni saytning o'zida imzolash mumkin."
+msgstr "Теперь договоры можно подписывать прямо на сайте."
+
+msgid "Saytda imzolash o'chirildi. Shartnomalar didox.uz da imzolanadi."
+msgstr "Подписание на сайте выключено. Договоры подписываются на didox.uz."
 
 msgid "Avval hamkor tokenini kiritib, Didoxni yoqing."
 msgstr "Сначала введите партнёрский токен и включите Didox."
@@ -2092,6 +2155,15 @@ msgstr "Сохранить и включить"
 msgctxt "Didox"
 msgid "O'chirish"
 msgstr "Выключить"
+
+msgid "Saytning o'zida imzolash"
+msgstr "Подписание прямо на сайте"
+
+msgid "Bu kalit bilan rahbar shartnomani shu saytda E-IMZO orqali imzolaydi, didox.uz ga kirmaydi. Kalit bo'lmasa, imzolash didox.uz da qoladi."
+msgstr "С этим ключом руководитель подписывает договор прямо здесь через E-IMZO, не заходя на didox.uz. Без ключа договоры подписываются на didox.uz."
+
+msgid "Bu tashkilotning E-IMZO kaliti emas. Uni “Yangi texnologiyalar” ilmiy-axborot markazi har bir sayt manzili uchun alohida beradi: <a href=\"https://yt.uz/services/5\" target=\"_blank\" rel=\"noopener\">yt.uz</a>, (71) 202-32-32, info@yt.uz. Tashkilot kaliti va uning paroli imzolovchining kompyuterida qoladi, saytga yuborilmaydi."
+msgstr "Это не ключ E-IMZO организации. Ключ сайта выдаёт научно-информационный центр «Новые технологии», отдельный для каждого адреса сайта: <a href=\"https://yt.uz/ru/services/5\" target=\"_blank\" rel=\"noopener\">yt.uz</a>, (71) 202-32-32, info@yt.uz. Ключ организации и его пароль остаются на компьютере подписанта и на сайт не передаются."
 
 msgid "Shartnomalarni Didoxga yuborish"
 msgstr "Отправка договоров в Didox"

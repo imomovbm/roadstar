@@ -4,7 +4,8 @@ Contracts in Didox (https://api-docs.didox.uz/ru/integrators-documents).
 Staff change a contract until it is final and then send it to Didox with a button; saving never does that. What
 Didox gets is the PDF of this site as "a document of any kind": it stays inside Didox and does not go to soliq.uz.
 
-* The site makes a draft. The client gets it only when the organisation signs it with its E-IMZO key, on didox.uz.
+* The site makes a draft. The client gets it only when the organisation signs it with its E-IMZO key: on didox.uz, or
+  on the contract page when the site key of E-IMZO is entered, see to_sign() and static/roadstar/js/eimzo.js.
 * From then on the text here cannot change, see is_locked(). A draft can still be replaced or deleted.
 * Didox does not tell the site about signatures. The site asks after visits to any page, at most every five
   minutes and only for organisations with a document that can still change. It needs no cron job.
@@ -44,6 +45,8 @@ BUSY = timedelta(minutes=2)            # longer than sending can take
 CHECK_EVERY = timedelta(minutes=5)     # documents that wait for somebody
 CHECK_SIGNED_EVERY = timedelta(hours=6)  # signed ones can only be cancelled
 PAGE = 100
+NO_DRAFT = gettext_noop("Imzolanadigan qoralama yo'q. Didoxdagi holatini tekshiring.")
+CHANGED = gettext_noop("Shartnoma yoki uning qoralamasi hozirgina o'zgardi. Sahifani yangilab, qaytadan imzolang.")
 NOT_DELETED = gettext_noop("Didoxdagi qoralama o'chirilmadi: u endi qoralama emas. Hozirgi holatini tekshiring.")
 
 
@@ -58,7 +61,8 @@ def document_of(contract):
 
 def card(contract):
     """What the contract page shows about Didox. None: nothing at all."""
-    document, on = document_of(contract), account_for(contract.partner) is not None
+    document, account = document_of(contract), account_for(contract.partner)
+    on = account is not None
     known = document is not None and bool(document.status)
     may_send = on and contract.status == ContractNew.OPEN and (
         not known or document.status == DidoxDocument.DRAFT or document.status in DidoxDocument.FINAL)
@@ -73,6 +77,8 @@ def card(contract):
         'document': document, 'status': document.status if document else '', 'on': on, 'missing': problems,
         'may_send': may_send and not problems,
         'is_changed': is_changed, 'is_locked': on and with_client,
+        # The site key of E-IMZO when the draft can be signed on this page, otherwise ''.
+        'eimzo_key': account.eimzo_key if may_send and not is_changed and known and document.status == DidoxDocument.DRAFT else '',
     }
 
 
@@ -180,6 +186,70 @@ def send(contract, user):
     return document
 
 
+def to_sign(contract):
+    """What the key of the signer has to sign: the draft as Didox keeps it."""
+    account, document = _account(contract), document_of(contract)
+    if document is None:
+        raise DidoxError(NO_DRAFT)
+    with _alone(document):
+        _must_be_ready(account, document)
+        data = _part(_answer(call(account, f'/v1/documents/{document.doc_id}?owner=1')), 'data')
+        status = _status(_part(data, 'document'))
+        if status not in (None, DidoxDocument.DRAFT):
+            _set_status(document, status, _part(data, 'document').get('status_comment'))
+            raise DidoxError(NO_DRAFT)
+        content = _part(data, 'json')
+        if not content:
+            raise DidoxError(gettext_noop("Didox imzolanadigan hujjatni bermadi. Keyinroq qayta urinib ko'ring."))
+    return {'document': document.doc_id, 'content': content}
+
+
+def sign(contract, doc_id, pkcs7, signature):
+    """
+    Pass the signature on to Didox, which then sends the contract to the client. `pkcs7` and `signature` come from the
+    E-IMZO program on the computer of the signer: the key itself and its password never reach this site.
+    """
+    account, document = _account(contract), document_of(contract)
+    if document is None:
+        raise DidoxError(NO_DRAFT)
+    with _alone(document):
+        _must_be_ready(account, document)
+        if document.doc_id != doc_id:  # somebody replaced the draft while the password was typed
+            raise DidoxError(CHANGED)
+        stamped = _answer(call(account, '/v1/dsvs/timestamp', timeout=UPLOAD_TIMEOUT,
+                               data={'pkcs7': pkcs7, 'signatureHex': signature})).get('timeStampTokenB64')
+        if not stamped or not isinstance(stamped, str):
+            raise DidoxError(gettext_noop("Didox imzo vaqtini tasdiqlamadi. Qaytadan imzolab ko'ring."))
+        try:
+            _answer(call(account, f'/v1/documents/{doc_id}/sign', data={'signature': stamped}, timeout=UPLOAD_TIMEOUT))
+        except DidoxError as error:
+            # It can be signed all the same, for example when the answer got lost on its way.
+            with suppress(DidoxError):
+                _refresh(account, document)
+            if document.status in DidoxDocument.WITH_CLIENT:
+                return
+            if isinstance(error, NoAnswer):
+                raise DidoxError(gettext_noop(
+                    "Didox javob bermadi. Imzo baribir qabul qilingan bo'lishi mumkin: birozdan keyin holatini tekshiring.")) from None
+            raise
+        # Not asked again now: Didox may need a moment, and "draft" would invite to sign twice.
+        document.checked_at = document.tried_at = timezone.now()
+        document.save(update_fields=['checked_at', 'tried_at'])
+        _set_status(document, DidoxDocument.WAITING)
+
+
+def _must_be_ready(account, document):
+    """What is signed has to be the contract as it is here now."""
+    contract = ContractNew.objects.select_related(
+        'partner', 'client_company', 'client_person').get(pk=document.contract_id)
+    if not account.eimzo_key:
+        raise DidoxError(gettext_noop("Saytda imzolash yoqilmagan. Shartnomani didox.uz da imzolang."))
+    if document.status != DidoxDocument.DRAFT or contract.status != ContractNew.OPEN:
+        raise DidoxError(NO_DRAFT)
+    if document.fingerprint != fingerprint(contract):
+        raise DidoxError(CHANGED)
+
+
 def delete_draft(contract):
     account, document = _account(contract), document_of(contract)
     if document is None:
@@ -281,6 +351,8 @@ def _answer(response):
     if response.status_code == 200 and isinstance(data, dict):
         return data
     logger.warning("Didox refused a document (HTTP %s): %s", response.status_code, response.text[:500])
+    if _part(_part(data, 'data'), 'context').get('offer') == 'required':
+        raise DidoxError(gettext_noop("Avval tashkilot nomidan didox.uz ga kirib, Didox ofertasini imzolang. Bu bir marta kerak."))
     message = _part(data, 'data').get('message') or (data.get('message') if isinstance(data, dict) else None)
     if message and isinstance(message, str):
         raise DidoxError(f'Didox: {message}')

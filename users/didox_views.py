@@ -1,7 +1,9 @@
 """
-Where the top admin turns Didox on and off: the main account with the partner token, and the accounts that send
-the contracts of the organisations. The saved secrets are never sent to the browser.
+Where the top admin turns Didox on and off: the main account with the partner token, the site key of E-IMZO, and the
+accounts that send the contracts of the organisations. The saved secrets are never sent to the browser.
 """
+import re
+
 from django import forms
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
@@ -61,6 +63,21 @@ class DidoxAccountForm(DidoxForm):
         return login
 
 
+class EimzoForm(forms.ModelForm):
+    """The site key. Everyone who signs gets it in the page, so it is shown here too."""
+    class Meta:
+        model = DidoxSettings
+        fields = ['eimzo_key']
+        labels = {'eimzo_key': _("Sayt kaliti (API-KEY)")}
+        widgets = {'eimzo_key': forms.TextInput(attrs={'class': 'form-control', 'autocomplete': 'off', 'spellcheck': 'false'})}
+
+    def clean_eimzo_key(self):
+        key = self.cleaned_data['eimzo_key']
+        if key and not re.fullmatch(r'[0-9A-Za-z+/=_-]{32,1000}', key):
+            raise forms.ValidationError(_("Bu sayt kalitiga o'xshamaydi. Uni probelsiz va qo'shtirnoqsiz, to'liq nusxalang."))
+        return key
+
+
 @superadmin_required
 def settings_page(request):
     current = DidoxSettings.objects.filter(pk=DidoxSettings.PK).first() or DidoxSettings(pk=DidoxSettings.PK)
@@ -71,14 +88,34 @@ def settings_page(request):
             current.save(update_fields=['enabled', 'user_token', 'last_error'])
         messages.success(request, _("Didox o'chirildi. Kalitlar saqlab qolindi."))
         return redirect('users:didox')
+    if request.method == 'POST' and request.POST.get('action') == 'eimzo':
+        return _save_site_key(request, current)
     if request.method == 'POST':
         form = DidoxForm(request.POST, instance=current)
         if form.is_valid():
             _turn_on(request, form, _("Didox yoqildi. Yangi mijozlarning bank rekvizitlari o'zi to'ladi."))
             return redirect('users:didox')
         current = DidoxSettings.objects.filter(pk=current.pk).first() or DidoxSettings()
+    return _settings(request, form, current, EimzoForm(instance=current))
+
+
+def _settings(request, form, current, eimzo):
     return render(request, 'users/didox.html', {
-        'form': form, 'didox': current, 'senders': _senders(current) if current.enabled else None})
+        'form': form, 'didox': current, 'eimzo': eimzo, 'senders': _senders(current) if current.enabled else None})
+
+
+def _save_site_key(request, current):
+    """A form of its own: saving the other one signs in to Didox, which counts wrong passwords."""
+    if not current.enabled:
+        return redirect('users:didox')
+    eimzo = EimzoForm(request.POST, instance=current)
+    if not eimzo.is_valid():
+        current = DidoxSettings.objects.get(pk=current.pk)
+        return _settings(request, DidoxForm(instance=current), current, eimzo)
+    current.save(update_fields=['eimzo_key'])
+    messages.success(request, _("Endi shartnomalarni saytning o'zida imzolash mumkin.") if current.eimzo_key else _(
+        "Saytda imzolash o'chirildi. Shartnomalar didox.uz da imzolanadi."))
+    return redirect('users:didox')
 
 
 def _senders(main):

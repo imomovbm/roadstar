@@ -42,6 +42,8 @@ urlpatterns = [
     path("notifications/<int:pk>/resend/", login_required(views.resend_notification), name="resend_notification"),
 
     path("<int:pk>/didox/send/", didox_views.send, name="didox_send"),
+    path("<int:pk>/didox/to-sign/", didox_views.to_sign, name="didox_to_sign"),
+    path("<int:pk>/didox/sign/", didox_views.sign, name="didox_sign"),
     path("<int:pk>/didox/check/", didox_views.check, name="didox_check"),
     path("<int:pk>/didox/delete-draft/", didox_views.delete_draft, name="didox_delete_draft"),
     path("<int:pk>/didox/pdf/", didox_views.pdf, name="didox_pdf"),

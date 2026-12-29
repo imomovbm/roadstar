@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 10:44+0500\n"
+"POT-Creation-Date: 2026-12-29 16:51+0500\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -149,6 +149,57 @@ msgstr "All required fields are filled in."
 
 msgid "%(total)s ta kerakli maydondan %(done)s tasi to'ldirilgan."
 msgstr "%(done)s of %(total)s required fields are filled in."
+
+msgid "E-IMZO dasturi bilan bog'lanib bo'lmadi. U shu kompyuterda o'rnatilgan va ishga tushirilgan bo'lishi kerak. Brauzer kompyuterdagi dasturlarga ulanish uchun ruxsat so'rasa, ruxsat bering."
+msgstr "The E-IMZO program could not be reached. It has to be installed and running on this computer. If the browser asks to allow access to programs on the computer, allow it."
+
+msgid "Kalit paroli noto'g'ri. Qaytadan urinib ko'ring."
+msgstr "Wrong password of the key. Try again."
+
+msgid "noma'lum xato"
+msgstr "unknown error"
+
+msgid "E-IMZO dasturining versiyasi eski. Yangisini o'rnating."
+msgstr "This version of the E-IMZO program is too old. Install the new one."
+
+msgid "E-IMZO bu sayt kalitini qabul qilmadi (%(site)s). Administrator uni Boshqaruv panelining Didox sahifasida tekshirishi kerak. %(reason)s"
+msgstr "E-IMZO did not accept the key of this site (%(site)s). An administrator has to check it in the admin panel, on the Didox page. %(reason)s"
+
+msgid "Sayt javob bermadi. Sahifani yangilab, shartnoma holatini tekshiring."
+msgstr "The site did not answer. Refresh the page and check the status of the contract."
+
+msgid "E-IMZO ni yuklab olish"
+msgstr "Download E-IMZO"
+
+msgid "muddati tugagan: %(day)s"
+msgstr "expired on %(day)s"
+
+msgid "%(day)s gacha amal qiladi"
+msgstr "valid until %(day)s"
+
+msgid "USB token yoki ID-karta"
+msgstr "USB token or ID card"
+
+msgid "Tashkilotning (INN %(tin)s) amaldagi kaliti bu kompyuterda topilmadi."
+msgstr "No valid key of the organisation (TIN %(tin)s) was found on this computer."
+
+msgid "Boshqa kalitlar (%(count)s)"
+msgstr "Other keys (%(count)s)"
+
+msgid "E-IMZO dasturidagi kalitlar qidirilmoqda…"
+msgstr "Looking for the keys in the E-IMZO program…"
+
+msgid "Bu kompyuterda E-IMZO kaliti topilmadi. Kalit fayli shu kompyuterda bo'lishi yoki token ulangan bo'lishi kerak."
+msgstr "There is no E-IMZO key on this computer. The key file has to be on this computer, or a token has to be connected."
+
+msgid "Imzolanadigan hujjat Didoxdan olinmoqda…"
+msgstr "Getting the document from Didox…"
+
+msgid "Kalit parolini E-IMZO oynasida kiriting. Oyna ko'rinmasa, u brauzerning orqasida bo'lishi mumkin."
+msgstr "Type the password of the key in the E-IMZO window. If you do not see it, it may be behind the browser."
+
+msgid "Imzo Didoxga yuborilmoqda. Sahifani yopmang."
+msgstr "Sending the signature to Didox. Do not close the page."
 
 #, javascript-format
 msgid "%s-band boshlang'ich matnga qaytarildi."

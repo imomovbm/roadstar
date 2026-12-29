@@ -54,7 +54,7 @@ def account_for(department):
         return None
     own = DidoxAccount.objects.filter(department=department, enabled=True).first()
     if own:
-        own.partner_token, own.department = main.partner_token, department
+        own.partner_token, own.eimzo_key, own.department = main.partner_token, main.eimzo_key, department
         return own
     return main if main.login == department.tin_number else None
 

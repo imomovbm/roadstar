@@ -134,6 +134,18 @@ Didox blocks an account for 10 minutes after 3 wrong passwords in a minute, for 
 after 25. So the site sends a password once. If Didox refuses it, that account is turned off and the password has to be
 typed again.
 
+### Signing on the site (optional)
+
+A contract in Didox is signed on didox.uz until you enter the site key of E-IMZO. This is not the key of your organisation:
+the New Technologies centre (“Yangi texnologiyalar” ilmiy-axborot markazi) gives out an API-KEY for one site address.
+
+1. Ask them for an E-IMZO API-KEY for the domain `roadstar.uz`: https://yt.uz/services/5 (a form to be called back),
+   (71) 202-32-32 or info@yt.uz. Say that contracts are signed in the browser through Didox. A VPN key and E-IMZO-SERVER are not needed. If people
+   also open the site as `www.roadstar.uz`, that address needs a key of its own, so choose one address.
+2. Open **Boshqaruv paneli**, **Didox** and paste the key into **Saytning o'zida imzolash**.
+3. On the computer that has the key of the organisation, start the E-IMZO program, open a contract that is a draft in Didox and
+   press **E-IMZO bilan imzolash**. Chrome may ask once to allow access to programs on the computer.
+
 `python manage.py didox_check 123456789` (any INN) lists the names of the fields that Didox returns. The values
 are hidden.
 

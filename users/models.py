@@ -116,6 +116,8 @@ class DidoxSettings(DidoxLogin):
     PK = 1
 
     partner_token = models.TextField(blank=True)
+    # The API-KEY that lets the pages of this site use the E-IMZO program of the signer. Bound to the domain, not a secret.
+    eimzo_key = models.TextField(blank=True)
     banks = models.JSONField(default=dict)      # MFO: name
     banks_at = models.DateTimeField(null=True)
 
@@ -126,7 +128,7 @@ class DidoxAccount(DidoxLogin):
     """The account that sends the contracts of one organisation. It uses the partner token of DidoxSettings."""
     department = models.OneToOneField(Department, on_delete=models.CASCADE, related_name='didox')
 
-    partner_token = ''  # not saved here: users/didox.py puts in the one of DidoxSettings
+    partner_token = eimzo_key = ''  # not saved here: account_for() puts in those of DidoxSettings
 
     def __str__(self):
         return f"{self.department}"
