@@ -97,6 +97,8 @@ it in the same editor. Everybody who may work in the department can do this, and
   rename columns, and choose what each one shows. The product's name is always one of them. A single contract can have other
   columns: change them on its **Shartnoma matni** page.
 - **Not in the template:** the title, the introduction, the text of section 1 and the last section (the parties). The site writes them.
+- **The names of the two sides** are “СОТУВЧИ” and “СОТИБ ОЛУВЧИ” everywhere. Contracts from before this keep the older names in
+  their introduction and section 1 (`ContractNew.old_party_names`), because their clients signed those words.
 
 ### Additional agreements
 

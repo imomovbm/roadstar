@@ -151,13 +151,13 @@ def qr_base64(url):
 # --------------------------------------------------------------------------
 
 PLACE = "Бухоро ш."
-SUBJECT = "<b>Ушбу шартномага биноан, Мижоз тўлайди ва қабул қилади ва Ижрочи қуйидаги шартлар асосида товарларни (хизматларни) етказиб беради:</b>"
 SUBJECT_CLAUSES = [
     ('1.1', "<b>“СОТУВЧИ”</b> қуйидаги товарларни етказиб бериш, <b>“СОТИБ ОЛУВЧИ”</b> товарлар учун шартномада кўрсатилган муддатларда хақ тўлаш ва товарларни тўлиқ миқдорда қабул қилиб олиш мажбуриятини ўз зиммасига олади."),
     ('1.2', "Товар ҳақида маълумотлар Ушбу шартноманинг № 1-жадвалида кўрсатилган ёки товар-транспорт юк хати орқали юборилган бўлади."),
     ('1.3', "<b>“СОТИБ ОЛУВЧИ”</b> 1-жадвалда кўрсатилган жами шартнома суммасидан ошмаган ҳолда бошқа товарлар олиш хуқуқига эга."),
 ]
 CANCELED = "ШАРТНОМА БЕКОР ҚИЛИНГАН"
+SELLER, BUYER = "“СОТУВЧИ”", "“СОТИБ ОЛУВЧИ”"
 
 
 def _day(date):
@@ -172,13 +172,20 @@ def _acts_through(contract, words):
 
 def intro_text(contract):
     seller = contract.partner
+    seller_name, buyer_name = ("“Бажарувчи”", "“Буюртмачи”") if contract.old_party_names else (SELLER, BUYER)
     return (
-        f"<b>{esc(seller and seller.department_name)}</b> (бундан буён - “Бажарувчи” деб аталади) номидан ҳаракат қилувчи директор "
+        f"<b>{esc(seller and seller.department_name)}</b> (бундан буён - {seller_name} деб аталади) номидан ҳаракат қилувчи директор "
         f"<b>{esc(seller and seller.head_of_company)}</b>, бир томондан, ва "
-        f"<b>{esc(contract.get_client_name())}</b> (бундан буён – “Буюртмачи” деб аталади)"
+        f"<b>{esc(contract.get_client_name())}</b> (бундан буён – {buyer_name} деб аталади)"
         f"{_acts_through(contract, 'номидан ҳаракат қилувчи директор')}, иккинчи томондан, "
         "биргаликда “Тарафлар”, алоҳида эса “Тараф” деб аталувчилар мазкур шартномани қуйидагилар ҳақида туздилар:"
     )
+
+
+def subject_text(contract):
+    seller_name, buyer_name = ("Ижрочи", "Мижоз") if contract.old_party_names else (SELLER, BUYER)
+    return (f"<b>Ушбу шартномага биноан, {buyer_name} тўлайди ва қабул қилади ва {seller_name} қуйидаги шартлар асосида "
+            "товарларни (хизматларни) етказиб беради:</b>")
 
 
 def total_text(table):
@@ -202,7 +209,7 @@ def _write_contract(kind, pk):
     paper.text(intro_text(contract))
 
     paper.heading("1. ШАРТНОМА ПРЕДМЕТИ")
-    paper.text(SUBJECT)
+    paper.text(subject_text(contract))
     paper.text("1-жадвал", align='right')
     table = contract_table(contract)
     paper.goods(table)
