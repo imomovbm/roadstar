@@ -20,13 +20,25 @@ Russian and English.
 
 ## Server steps still to do
 
-The site moves from webname.uz to Namecheap, and from PostgreSQL to MariaDB. The move also brings everything in this repository to
-the live site. [DEPLOY.md](DEPLOY.md#move-the-site-to-namecheap) has all the steps in order, with a way to check each one.
+The site runs at webname.uz. A move to Namecheap was stopped on 29 December 2026, and the server at webname.uz was updated the same
+evening. Later updates are in [DEPLOY.md](DEPLOY.md#update-the-site). These steps of that update are left:
 
-Do it before anybody creates a contract in 2027: the old version does not start the contract numbers again in the new year, so
-somebody would have to change them by hand once more.
+1. **Compare the newest contracts with the copy at Namecheap.** Contracts that were saved there on 29 December exist only there.
+2. **Boshqaruv paneli**, in the menu under your name: give every person the right role, and block those who have left.
+3. **Create a test contract** with your own e-mail and phone, wait a few seconds and refresh its page. Both messages must show
+   `yuborildi`. The contract keeps its number when you delete it. To use the number again, set the next number under
+   **Boshqaruv paneli**, **Tashkilotlar**.
+4. **When everything has worked for a few days,** remove what the update left behind. These files and the old code history hold old
+   keys and all clients:
 
-Remove this section when the move is done.
+   ```
+   rm -f ~/env-backup ~/server-changes.patch ~/roadstar-before-update.sql
+   git branch -D before-update
+   git reflog expire --expire=now --all
+   git gc --prune=now
+   ```
+
+Remove this section when they are done.
 
 ## What it does
 
