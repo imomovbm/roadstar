@@ -1,7 +1,7 @@
-{# The columns of the product table in the points editor, see js/columns.js. Parameter: columns, from columns_for_editor() #}
+{# The columns of the product table in the points editor, see js/rows.js. Parameter: columns, from columns_for_editor() #}
 {% load i18n %}{% get_current_language as LANGUAGE_CODE %}
 <div class="scroll"><table class="goods" id="columns-sample"></table></div>
-<details class="goods-columns" lang="{{ LANGUAGE_CODE }}">
+<details class="rows-editor" lang="{{ LANGUAGE_CODE }}">
   <summary>{% translate "Jadval ustunlarini o'zgartirish" %}</summary>
   <p>{% translate "Ustun qo'shing, o'chiring, suring, nomini va unda nima chiqishini o'zgartiring." %}</p>
   <ol id="columns"></ol>

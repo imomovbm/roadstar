@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 10:38+0500\n"
+"POT-Creation-Date: 2026-12-29 10:45+0500\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -171,6 +171,9 @@ msgstr "Организации"
 msgid "Jadval ustunlari"
 msgstr "Столбцы таблицы"
 
+msgid "Tomonlar rekvizitlari"
+msgstr "Реквизиты сторон"
+
 msgid "Dona"
 msgstr "Штука"
 
@@ -256,15 +259,15 @@ msgstr "Сумма НДС"
 msgid "Jami summa, QQS bilan"
 msgstr "Сумма с НДС"
 
+msgid "Jadvalda mahsulot nomi bo'lishi kerak."
+msgstr "В таблице должно быть название товара."
+
 msgid "Matn to'liq kelmadi. Sahifani yangilab, qayta urinib ko'ring."
 msgstr "Текст получен не полностью. Обновите страницу и попробуйте ещё раз."
 
 #, python-format
-msgid "Jadval ustuniga nom yozing, ko'pi bilan %(count)s ta belgi."
-msgstr "Введите название столбца, не больше %(count)s символов."
-
-msgid "Jadvalda mahsulot nomi bo'lishi kerak."
-msgstr "В таблице должно быть название товара."
+msgid "Har bir ustun va qatorga nom yozing, ko'pi bilan %(count)s ta belgi."
+msgstr "Введите название каждого столбца и строки, не длиннее %(count)s символов."
 
 msgctxt "ko'plik"
 msgid "O'qilmagan"
@@ -355,6 +358,9 @@ msgstr "В файле .env нет ESKIZ_EMAIL и ESKIZ_PASSWORD"
 
 msgid "Eskiz (SMS xizmati) bilan bog'lanib bo'lmadi, shuning uchun SMS hali yuborilmadi."
 msgstr "Не удалось связаться с Eskiz (служба SMS), поэтому SMS ещё не отправлено."
+
+msgid "Bo'lim sarlavhasini yozing."
+msgstr "Введите заголовок раздела."
 
 msgid "Bo'limlar juda ko'p."
 msgstr "Слишком много разделов."
@@ -705,6 +711,21 @@ msgstr "Добавить пункт"
 msgid "Tayyor band qo'shish"
 msgstr "Добавить готовый пункт"
 
+msgid "Oxirgi bo'lim sarlavhasi"
+msgstr "Заголовок последнего раздела"
+
+msgid "Tashkilot va mijoz ma'lumotlaridan o'zi yoziladi."
+msgstr "Заполняется автоматически из данных организации и клиента."
+
+msgid "Qatorlarni o'zgartirish"
+msgstr "Изменить строки"
+
+msgid "Qator qo'shing, o'chiring, suring, nomini va unda nima chiqishini o'zgartiring. Qatorlar ikkala tomon uchun bir xil. Tomonda yo'q ma'lumot, masalan yuridik shaxsning JSHSHIR va pasporti, shartnomaga chiqmaydi."
+msgstr "Добавляйте, удаляйте, переставляйте строки, меняйте их название и содержание. Строки одинаковы для обеих сторон. Чего у стороны нет, например ПИНФЛ и паспорта у юридического лица, в договоре не будет."
+
+msgid "Qator qo'shish"
+msgstr "Добавить строку"
+
 msgid "O'qilmagan deb belgilash"
 msgstr "Отметить как непрочитанное"
 
@@ -851,9 +872,6 @@ msgstr "Таблица товаров. Товары меняются на стр
 
 msgid "Yangi bo'lim qo'shish"
 msgstr "Добавить раздел"
-
-msgid "Tashkilot va mijoz ma'lumotlaridan o'zi yoziladi."
-msgstr "Заполняется автоматически из данных организации и клиента."
 
 msgid "Ko'rish"
 msgstr "Просмотр"

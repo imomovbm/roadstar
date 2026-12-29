@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 02:09+0500\n"
+"POT-Creation-Date: 2026-12-29 10:44+0500\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -110,32 +110,6 @@ msgstr "Заполнено из %s: %s."
 msgid "Ma'lumot olib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."
 msgstr "Не удалось получить данные. Проверьте интернет и попробуйте ещё раз."
 
-msgid "Ustun nomi"
-msgstr "Название столбца"
-
-msgid "Ustunni oldinga surish"
-msgstr "Переместить столбец назад"
-
-msgid "Ustunni keyinga surish"
-msgstr "Переместить столбец вперёд"
-
-msgid "Ustunni o'chirish"
-msgstr "Удалить столбец"
-
-#, javascript-format
-msgid "%s-ustun nomi"
-msgstr "Название столбца %s"
-
-#, javascript-format
-msgid "%s-ustunda nima chiqadi"
-msgstr "Что показывает столбец %s"
-
-msgid "Mahsulot nomi har doim bo'ladi"
-msgstr "Название товара есть всегда"
-
-msgid "Jadval ustuniga nom yozing."
-msgstr "Введите название столбца."
-
 msgid "Mahsulotni tanlang"
 msgstr "Выберите товар"
 
@@ -183,8 +157,8 @@ msgstr "Пункт %s возвращён к исходному тексту."
 msgid "Boshlang'ich matnga qaytarilsinmi?"
 msgstr "Вернуть исходный текст?"
 
-msgid "Hamma bo'lim, band va jadval ustunlari saytning boshlang'ich shartnomasidagidek bo'ladi. “Saqlash” tugmasini bosmaguningizcha shablon o'zgarmaydi."
-msgstr "Все разделы, пункты и столбцы таблицы станут как в исходном договоре сайта. Шаблон не изменится, пока вы не нажмёте «Сохранить»."
+msgid "Hamma bo'lim, band, jadval ustuni va oxirgi bo'lim qatorlari saytning boshlang'ich shartnomasidagidek bo'ladi. “Saqlash” tugmasini bosmaguningizcha shablon o'zgarmaydi."
+msgstr "Все разделы, пункты, столбцы таблицы и строки последнего раздела станут как в исходном договоре сайта. Шаблон не изменится, пока вы не нажмёте «Сохранить»."
 
 msgid "Shablondan olib tashlangan boshlang'ich bandlar"
 msgstr "Исходные пункты, которых нет в шаблоне"
@@ -196,8 +170,8 @@ msgstr "Пункт %s возвращён к тексту шаблона."
 msgid "Shablonga qaytarilsinmi?"
 msgstr "Вернуть текст шаблона?"
 
-msgid "Hamma bo'lim, band va jadval ustunlari tashkilot shablonidagidek bo'ladi. “Saqlash” tugmasini bosmaguningizcha shartnoma o'zgarmaydi."
-msgstr "Все разделы, пункты и столбцы таблицы станут как в шаблоне организации. Договор не изменится, пока вы не нажмёте «Сохранить»."
+msgid "Hamma bo'lim, band, jadval ustuni va oxirgi bo'lim qatorlari tashkilot shablonidagidek bo'ladi. “Saqlash” tugmasini bosmaguningizcha shartnoma o'zgarmaydi."
+msgstr "Все разделы, пункты, столбцы таблицы и строки последнего раздела станут как в шаблоне организации. Договор не изменится, пока вы не нажмёте «Сохранить»."
 
 msgid "Shablonda bor, bu shartnomada yo'q bandlar"
 msgstr "Пункты шаблона, которых нет в этом договоре"
@@ -287,7 +261,7 @@ msgid "Ko'rsatib bo'lmadi. Qayta urinib ko'ring."
 msgstr "Не удалось показать договор. Попробуйте ещё раз."
 
 msgid "Bo'lim sarlavhasini yozing."
-msgstr "Напишите заголовок раздела."
+msgstr "Введите заголовок раздела."
 
 #, javascript-format
 msgid "%s-band bo'sh. Matn yozing yoki bandni o'chiring."
@@ -311,3 +285,52 @@ msgstr "В тексте некоторых пунктов указан стар�
 
 msgid "Saqlanmadi. Internetni tekshirib, qayta urinib ko'ring."
 msgstr "Не сохранено. Проверьте интернет и попробуйте ещё раз."
+
+msgid "Ustun nomi"
+msgstr "Название столбца"
+
+#, javascript-format
+msgid "%s-ustun nomi"
+msgstr "Название столбца %s"
+
+#, javascript-format
+msgid "%s-ustunda nima chiqadi"
+msgstr "Что показывает столбец %s"
+
+msgid "Ustunni oldinga surish"
+msgstr "Переместить столбец назад"
+
+msgid "Ustunni keyinga surish"
+msgstr "Переместить столбец вперёд"
+
+msgid "Ustunni o'chirish"
+msgstr "Удалить столбец"
+
+msgid "Mahsulot nomi har doim bo'ladi"
+msgstr "Название товара есть всегда"
+
+msgid "Jadval ustuniga nom yozing."
+msgstr "Введите название столбца."
+
+msgid "Qator nomi"
+msgstr "Название строки"
+
+#, javascript-format
+msgid "%s-qator nomi"
+msgstr "Название строки %s"
+
+#, javascript-format
+msgid "%s-qatorda nima chiqadi"
+msgstr "Что показывает строка %s"
+
+msgid "Qatorni yuqoriga surish"
+msgstr "Переместить строку выше"
+
+msgid "Qatorni pastga surish"
+msgstr "Переместить строку ниже"
+
+msgid "Qatorni o'chirish"
+msgstr "Удалить строку"
+
+msgid "Qatorga nom yozing."
+msgstr "Введите название строки."

@@ -18,6 +18,7 @@ standard one with the changes kept in ContractContext.
 """
 import hashlib
 import json
+from typing import NamedTuple
 from uuid import uuid4
 
 from django.utils.translation import gettext as _
@@ -121,9 +122,22 @@ def plain_sections(sections):
     } for section in sections]
 
 
-def version(sections, columns=None):
-    """Changes when the text or the table changes. Tells the editor that somebody else saved in the meantime."""
-    return hashlib.sha256(json.dumps([plain_sections(sections), columns], sort_keys=True).encode()).hexdigest()[:16]
+class Draft(NamedTuple):
+    """Everything that the points editor changes in a contract or a template."""
+    sections: list
+    columns: list = None  # of the table of products, see columns.py
+    parties: dict = None  # the last section, see parties.py
+
+
+def draft_of(owner):
+    """What a contract or a template holds now, with the numbers of the points."""
+    sections = numbered_sections(owner.sections) if isinstance(owner, ContractTemplate) else contract_sections(owner)
+    return Draft(sections, owner.columns, owner.parties)
+
+
+def version(sections, columns=None, parties=None):
+    """Changes when anything of a Draft changes. Tells the editor that somebody else saved in the meantime."""
+    return hashlib.sha256(json.dumps([plain_sections(sections), columns, parties], sort_keys=True).encode()).hexdigest()[:16]
 
 
 def read_posted(post, current, standard):
@@ -169,9 +183,9 @@ def read_posted(post, current, standard):
     return sections
 
 
-def check_version(post, sections, columns):
+def check_version(post, draft):
     """Raises SectionsError when the text or the table in the database is not the one that this user began with."""
-    if post.get('version') != version(sections, columns):
+    if post.get('version') != version(*draft):
         raise SectionsError(_("Siz yozayotganda bu matnni boshqa xodim ham o'zgartirdi. Quyida sizning "
                               "matningiz. Saqlasangiz, ularning o'zgarishlari o'rniga shu yoziladi."))
 

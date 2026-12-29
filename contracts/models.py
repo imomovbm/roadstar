@@ -40,6 +40,8 @@ class ContractNew(models.Model):
     sections = models.JSONField(null=True, blank=True, editable=False)
     # The same for the columns of the product table, see columns.py. None: the table as it always was.
     columns = models.JSONField(null=True, blank=True, editable=False)
+    # And for the last section, with the details of the two sides, see parties.py. None: as it always was.
+    parties = models.JSONField(null=True, blank=True, editable=False)
     # A contract from before both sides had one pair of names. Its introduction and section 1 keep the words that were signed.
     old_party_names = models.BooleanField(default=False, editable=False)
     
@@ -159,6 +161,7 @@ class ContractTemplate(models.Model):
     department = models.OneToOneField(Department, on_delete=models.CASCADE, related_name='contract_template')
     sections = models.JSONField()
     columns = models.JSONField(null=True, blank=True)
+    parties = models.JSONField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):

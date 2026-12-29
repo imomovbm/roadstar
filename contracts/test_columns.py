@@ -90,7 +90,7 @@ class ColumnTests(Fixtures, TestCase):
         answer = self.client.post(self.template, {
             'version': 'old', 'sections': json.dumps(sections), 'columns': json.dumps([NAME, TOTAL])})
         self.assertContains(answer, 'boshqa xodim')
-        self.assertEqual(answer.context['columns']['columns'], [NAME, TOTAL])
+        self.assertEqual(answer.context['columns']['now'], [NAME, TOTAL])
         self.assertTrue(answer.context['unsaved'])
 
     def test_a_page_from_before_the_columns_does_not_reset_them(self):

@@ -31,7 +31,7 @@
     <p class="text-center" lang="{{ request.LANGUAGE_CODE }}">{% translate "Hozircha qo'shimcha bandlar mavjud emas." %}</p>
     {% endif %}{% endfor %}
     {% if text.closing %}<p>{{ text.closing|clause }}</p>{% endif %}
-    <h3>ТОМОНЛАРНИНГ ЮРИДИК МАНЗИЛИ ВА РЕКВИЗИТЛАРИ</h3>
+    <h3>{{ parties_heading }}</h3>
     {% include "contracts/_parties.html" with code=qr %}
   </article>
 

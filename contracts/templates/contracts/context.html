@@ -29,7 +29,7 @@
       {% for section in sections %}{% include "contracts/_section.html" with section=section put_back=put_back only %}{% endfor %}
     </div>
     <div class="points-add points-add-section" lang="{{ request.LANGUAGE_CODE }}"><button type="button" class="btn btn-quiet" data-do="add-section"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Yangi bo'lim qo'shish" %}</button></div>
-    <p class="points-fixed"><b><span id="last-number">{{ last }}</span>. ТОМОНЛАРНИНГ ЮРИДИК МАНЗИЛИ ВА РЕКВИЗИТЛАРИ</b><span lang="{{ request.LANGUAGE_CODE }}">{% translate "Tashkilot va mijoz ma'lumotlaridan o'zi yoziladi." %}</span></p>
+    <div class="points-fixed">{% include "contracts/_sides.html" with parties=parties last=last only %}</div>
   </div>
   <div class="points-foot">
     <div class="points-refs" id="refs" role="status" hidden></div>
@@ -58,4 +58,4 @@
 </dialog>
 {% endblock %}
 {% block here %}{% translate "Matni" %}{% endblock %}
-{% block scripts %}<script src="{% asset 'roadstar/js/editor.js' %}" defer></script><script src="{% asset 'roadstar/js/columns.js' %}" defer></script><script src="{% asset 'roadstar/js/points.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% asset 'roadstar/js/editor.js' %}" defer></script><script src="{% asset 'roadstar/js/rows.js' %}" defer></script><script src="{% asset 'roadstar/js/points.js' %}" defer></script>{% endblock %}

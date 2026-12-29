@@ -203,6 +203,7 @@ def create_contract(user, department, post, kind):
             summ=total,
             sections=template.sections,
             columns=template.columns,
+            parties=template.parties,
             **client,
         )
         _save_items(contract, rows)

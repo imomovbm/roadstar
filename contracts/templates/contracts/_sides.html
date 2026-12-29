@@ -1,0 +1,15 @@
+{# The last section in the points editor, see js/rows.js. Parameters: parties, from parties_for_editor(), and last, its number #}
+{% load i18n %}{% get_current_language as LANGUAGE_CODE %}
+<div class="section-head">
+  <span class="section-no" aria-hidden="true"><span id="last-number">{{ last }}</span>.</span>
+  <textarea class="section-title" id="parties-heading" rows="1" maxlength="500" aria-label="{% translate "Oxirgi bo'lim sarlavhasi" %}" placeholder="{% translate "Bo'lim sarlavhasi" %}">{{ parties.now.heading }}</textarea>
+</div>
+<span lang="{{ LANGUAGE_CODE }}">{% translate "Tashkilot va mijoz ma'lumotlaridan o'zi yoziladi." %}</span>
+<div class="parties" id="parties-sample"></div>
+<details class="rows-editor" lang="{{ LANGUAGE_CODE }}">
+  <summary>{% translate "Qatorlarni o'zgartirish" %}</summary>
+  <p>{% translate "Qator qo'shing, o'chiring, suring, nomini va unda nima chiqishini o'zgartiring. Qatorlar ikkala tomon uchun bir xil. Tomonda yo'q ma'lumot, masalan yuridik shaxsning JSHSHIR va pasporti, shartnomaga chiqmaydi." %}</p>
+  <ol id="party-lines"></ol>
+  <button type="button" class="btn btn-quiet btn-sm" id="add-party-line"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Qator qo'shish" %}</button>
+</details>
+{{ parties|json_script:"parties-data" }}

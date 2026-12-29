@@ -15,17 +15,18 @@
   const WORDS = form.hasAttribute('data-template') ? {
     back: gettext("%s-band boshlang'ich matnga qaytarildi."),
     allBack: gettext("Boshlang'ich matnga qaytarilsinmi?"),
-    allBackText: gettext("Hamma bo'lim, band va jadval ustunlari saytning boshlang'ich shartnomasidagidek bo'ladi. “Saqlash” tugmasini bosmaguningizcha shablon o'zgarmaydi."),
+    allBackText: gettext("Hamma bo'lim, band, jadval ustuni va oxirgi bo'lim qatorlari saytning boshlang'ich shartnomasidagidek bo'ladi. “Saqlash” tugmasini bosmaguningizcha shablon o'zgarmaydi."),
     missing: gettext("Shablondan olib tashlangan boshlang'ich bandlar"),
   } : {
     back: gettext('%s-band shablonga qaytarildi.'),
     allBack: gettext('Shablonga qaytarilsinmi?'),
-    allBackText: gettext("Hamma bo'lim, band va jadval ustunlari tashkilot shablonidagidek bo'ladi. “Saqlash” tugmasini bosmaguningizcha shartnoma o'zgarmaydi."),
+    allBackText: gettext("Hamma bo'lim, band, jadval ustuni va oxirgi bo'lim qatorlari tashkilot shablonidagidek bo'ladi. “Saqlash” tugmasini bosmaguningizcha shartnoma o'zgarmaydi."),
     missing: gettext("Shablonda bor, bu shartnomada yo'q bandlar"),
   };
   const still = matchMedia('(prefers-reduced-motion: reduce)');
 
   const allSections = () => [...sections.querySelectorAll('[data-section]')];
+  const allTitles = () => [...form.querySelectorAll('.section-title')]; // with that of the last section, rows.js
   const allPoints = (scope = sections) => [...scope.querySelectorAll('[data-point]')];
   const textOf = (point) => point.querySelector('.editor-text');
   const copyOf = (id) => document.getElementById(id).content.firstElementChild.cloneNode(true);
@@ -307,7 +308,7 @@
       section.querySelector('[data-points]').append(...row.clauses.map((key) => newPoint(standard.clauses[key], key)));
       return section;
     })));
-    form.dispatchEvent(new Event('put-back')); // the table, columns.js
+    form.dispatchEvent(new Event('put-back')); // the table and the last section, rows.js
     start();
   });
 
@@ -394,7 +395,7 @@
     if (!complete()) return;
     previewButton.disabled = true;
     try {
-      const response = await send(form.dataset.preview, Object.fromEntries(new FormData(form))); // with the columns of the table, columns.js
+      const response = await send(form.dataset.preview, Object.fromEntries(new FormData(form))); // with the table and the last section, rows.js
       if (!response.ok) throw new Error((await response.json().catch(() => ({}))).message || gettext("Ko'rsatib bo'lmadi. Qayta urinib ko'ring."));
       const body = preview.querySelector('.sheet-body');
       body.innerHTML = await response.text(); // our own page part, cleaned by the server
@@ -416,7 +417,7 @@
     })));
   }
   function complete() {
-    const titles = allSections().map((section) => section.querySelector('.section-title')).filter((title) => !title.value.trim());
+    const titles = allTitles().filter((title) => !title.value.trim());
     const texts = allPoints().map(textOf).filter(isEmpty);
     const bare = allSections().filter((section) => !allPoints(section).length);
     titles.forEach((title) => title.classList.add('is-empty'));
@@ -435,7 +436,7 @@
         : gettext("Shartnomada kamida bitta bo'lim bo'lishi kerak."), 'danger');
       return false;
     }
-    return window.RS.columnsComplete();
+    return window.RS.rowsComplete();
   }
   let sure = false;
   form.addEventListener('submit', async (event) => {
@@ -454,9 +455,9 @@
     number();
     allPoints().forEach((point) => { readMentions(point); markChanged(point); });
     showReferences();
-    sections.querySelectorAll('.section-title').forEach(fit);
+    allTitles().forEach(fit);
   }
   start();
-  document.fonts?.ready.then(() => sections.querySelectorAll('.section-title').forEach(fit));
+  document.fonts?.ready.then(() => allTitles().forEach(fit));
   if (form.hasAttribute('data-unsaved')) window.RS.touch();
 }());

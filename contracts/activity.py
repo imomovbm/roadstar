@@ -28,6 +28,7 @@ from users.models import Client_company, Client_Person, Department, DidoxSetting
 from .clauses import plain_text
 from .goods import standard_columns
 from .models import ActivityLog, Agreement, ContractNew, ContractTemplate, SavedClause
+from .parties import standard_parties
 from .sections import numbered_sections, plain_sections
 
 logger = logging.getLogger(__name__)
@@ -343,12 +344,17 @@ def text_changes(before, after):
 
 
 def document_changes(before, after):
-    """What differs between two (sections, columns) of a contract or a template. Empty: nothing."""
-    (old_text, old_columns), (new_text, new_columns) = before, after
-    changes = [] if plain_sections(old_text) == new_text else text_changes(old_text, numbered_sections(new_text))
-    if old_columns != new_columns:
-        changes.append(['columns', *(', '.join(column['title'] for column in columns or standard_columns())
-                                     for columns in (old_columns, new_columns))])
+    """What differs between two Drafts of a contract or a template, see sections.py. Empty: nothing."""
+    def titles(rows):
+        return ', '.join(row['title'] for row in rows)
+
+    old, new = plain_sections(before.sections), plain_sections(after.sections)
+    changes = [] if old == new else text_changes(before.sections, numbered_sections(new))
+    if before.columns != after.columns:
+        changes.append(['columns', *(titles(draft.columns or standard_columns()) for draft in (before, after))])
+    if before.parties != after.parties:
+        both = [draft.parties or standard_parties() for draft in (before, after)]
+        changes.append(['parties', *(f"{parties['heading']}: {titles(parties['lines'])}" for parties in both)])
     return changes
 
 
@@ -368,7 +374,7 @@ def _name(entry, field):
         return (gettext("%(number)s-band") if '.' in number else gettext("%(number)s-bo'lim")) % {'number': number}
     return _names(entry).get(field) or {
         'goods': _("Mahsulot"), 'text': _("Shartnoma matni"), 'departments': _("Tashkilotlari"),
-        'columns': _("Jadval ustunlari"),
+        'columns': _("Jadval ustunlari"), 'parties': _("Tomonlar rekvizitlari"),
         'sms': 'SMS', 'email': 'Email',
     }.get(field, field)
 

@@ -2,7 +2,7 @@
 Documents for clients: one description, two kinds of file.
 
     paper = PdfPaper(...)  or  WordPaper(...)
-    paper.title(...); paper.text(...); paper.goods(table); paper.parties(contract)
+    paper.title(...); paper.text(...); paper.goods(table); paper.parties(parties(contract))
     return paper.response(document_name(contract, paper.extension))
 
 PdfPaper and WordPaper have the same methods, so the PDF and the Word file of a document always say the
@@ -70,46 +70,6 @@ def qr_png(url):
     qrcode.make(url).save(buffer, format='PNG')
     buffer.seek(0)
     return buffer
-
-
-def parties(contract):
-    """
-    The two sides at the end of a document: [{title, name, details: [(label, value)], head}].
-    A person or a sole trader may have no INN; then only the JSHSHIR is shown.
-    """
-    seller, company, person = contract.partner, contract.client_company, contract.client_person
-    sides = [{
-        'title': 'СОТУВЧИ',
-        'name': seller and seller.department_name,
-        'details': seller and [
-            ('Адрес', seller.address), ('ИНН', seller.tin_number), ('Хисоб рақам', seller.account_number),
-            ('Банк', seller.bank_address), ('МФО', seller.mfo), ('Тел', seller.phone_number),
-        ],
-        'head': seller and seller.head_of_company,
-    }]
-    client = company or person
-    details = []
-    if client:
-        pinfl = company.pinfl_number_if_yatt if company else person.pinfl
-        passport = company.passport_series_number_if_yatt if company else person.passport_number
-        details.append(('Адрес', client.address))
-        if client.tin_number or not pinfl:
-            details.append(('ИНН', client.tin_number))
-        if pinfl:
-            details.append(('ЖШШИР', pinfl))
-        if passport:
-            details.append(('Паспорт серия', passport))
-        if company:
-            details += [('Хисоб рақам', company.account_number), ('Банк', company.bank_address), ('МФО', company.mfo)]
-        details.append(('Тел', client.phone_number))
-    sides.append({
-        'title': 'СОТИБ ОЛУВЧИ',
-        'name': contract.get_client_name(),
-        'details': details,
-        # a person signs with their own name
-        'head': contract.get_head_of_company() or (person and person.client_name),
-    })
-    return [{key: value or ([] if key == 'details' else '') for key, value in side.items()} for side in sides]
 
 
 def fit_columns(table, width, padding=5):

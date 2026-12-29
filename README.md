@@ -70,8 +70,8 @@ Didox documentation and has not been tried with a real token yet.
 **Shartnoma matni** shows the whole text of an open contract on one page. Staff can add, remove and move points
 and sections there, put back the template's text of one point or of the whole contract, keep a text to use it in
 other contracts, and see the finished contract before saving. The numbers follow from the order. If another
-point mentions a number that changed ("2.1-банд"), the page shows where and updates it with one click. Section 1 (the goods) and the last
-one (the parties) are written by the site.
+point mentions a number that changed ("2.1-банд"), the page shows where and updates it with one click. The site writes section 1 (the goods)
+and the values in the last one (the parties).
 
 The editor offers bold, italic, underline, strikethrough, superscript and subscript, lists and
 alignment. The page, the PDF and the Word file show the same result. Text pasted from Word keeps these
@@ -96,7 +96,11 @@ it in the same editor. Everybody who may work in the department can do this, and
 - **The table of products** in section 1 is changed there too, under **Jadval ustunlarini o'zgartirish**: add, delete, move and
   rename columns, and choose what each one shows. The product's name is always one of them. A single contract can have other
   columns: change them on its **Shartnoma matni** page.
-- **Not in the template:** the title, the introduction, the text of section 1 and the last section (the parties). The site writes them.
+- **The last section** has the details of the two sides, and the site fills in their values. Its heading can be changed, and under
+  **Qatorlarni o'zgartirish** its lines: add, delete, move and rename them, and choose what each one shows. Both sides have the
+  same lines. A line that a side cannot have, such as the bank of a person, is left out. A single contract can have other lines
+  too, and its additional agreements follow it.
+- **Not in the template:** the title, the introduction and the text of section 1. The site writes them.
 - **The names of the two sides** are “СОТУВЧИ” and “СОТИБ ОЛУВЧИ” everywhere. Contracts from before this keep the older names in
   their introduction and section 1 (`ContractNew.old_party_names`), because their clients signed those words.
 
@@ -262,6 +266,7 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `contracts/paper.py` | How a document is drawn. `PdfPaper` and `WordPaper` have the same methods, so one description gives both files |
 | `contracts/goods.py` | The table of products: its lines, columns and totals, for the page, the PDF and the Word file |
 | `contracts/columns.py` | Which columns the table of products has, in a template and in a contract |
+| `contracts/parties.py` | The last section: its heading, its lines and the details of the two sides |
 | `contracts/agreements.py` | What additional agreements change, and what is in force after them |
 | `contracts/agreement_views.py` | Their pages and files |
 | `contracts/sections.py` | The sections and points of a contract and of the templates |
@@ -279,7 +284,7 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `static/roadstar/js/contract-form.js` | Product rows, totals and client search on the contract form |
 | `static/roadstar/js/agreement-form.js` | The form of an additional agreement. The product rows come from `contract-form.js` |
 | `static/roadstar/js/client-lookup.js` | Fills the client fields on all forms |
-| `static/roadstar/js/columns.js` | The columns of the table of products, on the same page as the points |
+| `static/roadstar/js/rows.js` | The columns of the table of products and the lines of the last section, on the same page as the points |
 | `static/roadstar/js/points.js` | Adds, removes and moves the points of a contract, and follows their numbers |
 | `static/roadstar/js/editor.js` | The formatting buttons above the text |
 | `static/roadstar/js/city-chart.js` | The 3D city on the home page: a tower for every month and lorries on the streets. It uses `vendor/three/`, a small build of three.js |

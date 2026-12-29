@@ -18,6 +18,6 @@
   {% for clause in section.clauses %}<div class="clause">{% numbered_clause clause.text clause.number %}</div>{% endfor %}
   {% endfor %}
 
-  <h3>{{ last }}. ТОМОНЛАРНИНГ ЮРИДИК МАНЗИЛИ ВА РЕКВИЗИТЛАРИ.</h3>
+  <h3>{{ last }}. {{ parties_heading }}</h3>
   {% include "contracts/_parties.html" with code=qr %}
 </article>

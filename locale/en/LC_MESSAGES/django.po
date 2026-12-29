@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 10:38+0500\n"
+"POT-Creation-Date: 2026-12-29 10:45+0500\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -171,6 +171,9 @@ msgstr "Organisations"
 msgid "Jadval ustunlari"
 msgstr "Table columns"
 
+msgid "Tomonlar rekvizitlari"
+msgstr "Details of the parties"
+
 msgid "Dona"
 msgstr "Piece"
 
@@ -256,15 +259,15 @@ msgstr "VAT amount"
 msgid "Jami summa, QQS bilan"
 msgstr "Total with VAT"
 
+msgid "Jadvalda mahsulot nomi bo'lishi kerak."
+msgstr "The table must show the product name."
+
 msgid "Matn to'liq kelmadi. Sahifani yangilab, qayta urinib ko'ring."
 msgstr "The text did not arrive in full. Reload the page and try again."
 
 #, python-format
-msgid "Jadval ustuniga nom yozing, ko'pi bilan %(count)s ta belgi."
-msgstr "Enter a name for the column, at most %(count)s characters."
-
-msgid "Jadvalda mahsulot nomi bo'lishi kerak."
-msgstr "The table must show the product name."
+msgid "Har bir ustun va qatorga nom yozing, ko'pi bilan %(count)s ta belgi."
+msgstr "Enter a name for every column and line, at most %(count)s characters."
 
 msgctxt "ko'plik"
 msgid "O'qilmagan"
@@ -355,6 +358,9 @@ msgstr "ESKIZ_EMAIL and ESKIZ_PASSWORD are missing from the .env file"
 
 msgid "Eskiz (SMS xizmati) bilan bog'lanib bo'lmadi, shuning uchun SMS hali yuborilmadi."
 msgstr "Eskiz (the SMS service) could not be reached, so the SMS has not been sent yet."
+
+msgid "Bo'lim sarlavhasini yozing."
+msgstr "Enter the heading of the section."
 
 msgid "Bo'limlar juda ko'p."
 msgstr "There are too many sections."
@@ -705,6 +711,21 @@ msgstr "Add a clause"
 msgid "Tayyor band qo'shish"
 msgstr "Add a ready-made clause"
 
+msgid "Oxirgi bo'lim sarlavhasi"
+msgstr "Heading of the last section"
+
+msgid "Tashkilot va mijoz ma'lumotlaridan o'zi yoziladi."
+msgstr "Filled in automatically from the details of the organisation and the client."
+
+msgid "Qatorlarni o'zgartirish"
+msgstr "Change the lines"
+
+msgid "Qator qo'shing, o'chiring, suring, nomini va unda nima chiqishini o'zgartiring. Qatorlar ikkala tomon uchun bir xil. Tomonda yo'q ma'lumot, masalan yuridik shaxsning JSHSHIR va pasporti, shartnomaga chiqmaydi."
+msgstr "Add, delete and move lines, change their names and what they show. The lines are the same for both parties. What a party does not have, for example the PINFL and passport of a company, does not appear in the contract."
+
+msgid "Qator qo'shish"
+msgstr "Add a line"
+
 msgid "O'qilmagan deb belgilash"
 msgstr "Mark as unread"
 
@@ -851,9 +872,6 @@ msgstr "The table of products. Change the products on the page <a href=\"%(goods
 
 msgid "Yangi bo'lim qo'shish"
 msgstr "Add a section"
-
-msgid "Tashkilot va mijoz ma'lumotlaridan o'zi yoziladi."
-msgstr "Filled in automatically from the details of the organisation and the client."
 
 msgid "Ko'rish"
 msgstr "Preview"

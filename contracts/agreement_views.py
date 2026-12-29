@@ -15,7 +15,7 @@ from .agreements import (
     last_agreement, may_change, points_for_form, read_goods, read_points, save_agreement, total,
 )
 from .models import Agreement, ContractNew
-from .paper import parties
+from .parties import parties, parties_heading
 from .utils import agreement_qr_url, agreement_text, generate_agreement_docx, generate_agreement_pdf, qr_base64
 from .views import SAVE_ERROR, _contract, item_rows, product_options
 
@@ -85,6 +85,7 @@ def show_agreement(request, pk, num):
         "summ_before": total(goods_before(contract, agreement)),
         "may_edit": may_change(contract) and agreement == last_agreement(contract),
         "sides": parties(contract),
+        "parties_heading": parties_heading(contract),
         "qr": qr_base64(agreement_qr_url(contract, agreement)),
     })
 
