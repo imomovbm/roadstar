@@ -277,9 +277,13 @@ def resend_notification(request, pk):
     )
     if not may_open(request.user, notification.contract.partner_id):
         raise Http404
-    if notification.status == Notification.FAILED:
+    if notification.status in (Notification.FAILED, Notification.PENDING):
         resend(notification)
         messages.success(request, _("Xabar navbatga qo'yildi va tez orada qayta yuboriladi."))
+    elif notification.status == Notification.SENDING:
+        messages.info(request, _("Bu xabar hozir yuborilmoqda."))
+    else:
+        messages.info(request, _("Bu xabar allaqachon yuborilgan."))
     return redirect(page_before(request, reverse('contracts:detail', args=[notification.contract_id])))
 
 
@@ -295,6 +299,7 @@ def contract_detail(request, pk):
         "notifications": notifications,
         "messages_sent": any(n.status == Notification.SENT for n in notifications),
         "messages_failed": any(n.status == Notification.FAILED for n in notifications),
+        "messages_in_progress": any(n.in_progress for n in notifications),
         "messages_unread": any(n.status == Notification.FAILED and not n.read_at for n in notifications),
         "agreements": contract.agreement.filter(deleted=False).order_by('pk'),
         "may_agree": may_change(contract),

@@ -4,6 +4,7 @@ from django.db.models.functions import Coalesce
 from users.models import Client_company, Client_Person, Department
 from products.models import Mahsulot
 import uuid
+from datetime import timedelta
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericForeignKey
     
@@ -297,6 +298,23 @@ class Notification(models.Model):
     read_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
 
     UNREAD = models.Q(status=FAILED, read_at=None, contract__deleted=False)
+
+    @property
+    def can_resend(self):
+        """Not sent, and not going to be sent in the next seconds anyway."""
+        if self.status == self.PENDING:
+            return bool(self.last_error) or self.next_attempt_at < timezone.now() - timedelta(minutes=1)
+        return self.status == self.FAILED
+
+    @property
+    def in_progress(self):
+        return self.status in (self.PENDING, self.SENDING) and not self.can_resend
+
+    @property
+    def retry_at(self):
+        """When the site tries again by itself."""
+        if self.status == self.PENDING and self.last_error and self.next_attempt_at > timezone.now():
+            return self.next_attempt_at
 
     class Meta:
         indexes = [

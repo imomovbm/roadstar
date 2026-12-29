@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 09:44+0500\n"
+"POT-Creation-Date: 2026-12-29 10:38+0500\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -335,11 +335,26 @@ msgstr "No answer came, so the message may have arrived. To avoid sending it to 
 msgid "Shartnoma o'chirilgan"
 msgstr "The contract has been deleted"
 
+msgid "Eskiz login yoki parolni qabul qilmadi. .env faylidagi ESKIZ_EMAIL va ESKIZ_PASSWORD ni tekshiring."
+msgstr "Eskiz refused the login or the password. Check ESKIZ_EMAIL and ESKIZ_PASSWORD in the .env file."
+
+msgid "Gmail tashkilotning emaili yoki app parolini qabul qilmadi. Ularni tashkilot ma'lumotlarida tekshiring."
+msgstr "Gmail refused the organisation's e-mail or app password. Check them in the organisation's details."
+
+msgid "Gmail mijozning email manzilini qabul qilmadi. Manzilni tekshiring."
+msgstr "Gmail refused the client's e-mail address. Check the address."
+
 msgid "Tashkilot uchun email yoki app parol kiritilmagan"
 msgstr "The organisation has no email or app password"
 
+msgid "Gmail bilan bog'lanib bo'lmadi, shuning uchun email hali yuborilmadi."
+msgstr "Gmail could not be reached, so the e-mail has not been sent yet."
+
 msgid ".env faylida ESKIZ_EMAIL va ESKIZ_PASSWORD yo'q"
 msgstr "ESKIZ_EMAIL and ESKIZ_PASSWORD are missing from the .env file"
+
+msgid "Eskiz (SMS xizmati) bilan bog'lanib bo'lmadi, shuning uchun SMS hali yuborilmadi."
+msgstr "Eskiz (the SMS service) could not be reached, so the SMS has not been sent yet."
 
 msgid "Bo'limlar juda ko'p."
 msgstr "There are too many sections."
@@ -470,12 +485,6 @@ msgstr "Justify"
 msgid "Formatni tozalash"
 msgstr "Clear formatting"
 
-msgid "Qayta yuborish"
-msgstr "Send again"
-
-msgid "O'qildi"
-msgstr "Read"
-
 #, python-format
 msgid "%(code)s-shartnomani o'zgartirish"
 msgstr "Edit contract %(code)s"
@@ -596,6 +605,19 @@ msgstr "Total, UZS"
 
 msgid "Mahsulot qo'shish"
 msgstr "Add a product"
+
+#, python-format
+msgid "Sayt soat %(time)s da o'zi yana urinadi."
+msgstr "The site tries again by itself at %(time)s."
+
+msgid "SMSni qayta yuborish"
+msgstr "Send the SMS again"
+
+msgid "Emailni qayta yuborish"
+msgstr "Send the e-mail again"
+
+msgid "O'qildi"
+msgstr "Read"
 
 msgid "Yopish"
 msgstr "Close"
@@ -1102,6 +1124,12 @@ msgstr "Contract %(code)s has been saved."
 
 msgid "Xabar navbatga qo'yildi va tez orada qayta yuboriladi."
 msgstr "The message is queued and will be sent again shortly."
+
+msgid "Bu xabar hozir yuborilmoqda."
+msgstr "This message is being sent right now."
+
+msgid "Bu xabar allaqachon yuborilgan."
+msgstr "This message has already been sent."
 
 #, python-format
 msgid "%(code)s-shartnoma ochiq emas, matnini o'zgartirib bo'lmaydi."

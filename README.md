@@ -189,11 +189,13 @@ Creating a contract does not wait for Gmail or Eskiz. The messages are saved in 
 with the contract, and a background thread of the web process sends them a few seconds later. No cron
 job is needed.
 
-A failed message is retried four times over about two and a half hours. After that the contract page
-shows it in red with a **Qayta yuborish** (send again) button, and the bell counts it until somebody marks it
-as read. **Xabarlar tarixi**, under the bell, lists all messages with the error for each.
+A failed message is retried four times over about two and a half hours. After that it is shown in red, and the
+bell counts it until somebody marks it as read. **Xabarlar tarixi**, under the bell, lists all messages with the
+error for each.
 
-The button sends only that one message: sending an SMS again does not send the e-mail again. When a message was
+After the first failure every message has its own button, **SMSni qayta yuborish** or **Emailni qayta yuborish**,
+on the contract page and in the history. Nobody has to wait for the next retry. The button sends only that one
+message: sending an SMS again does not send the e-mail again. When a message was
 handed over but no answer came, the client may have it already. The site then does not repeat it, shows it in
 red and leaves the decision to the staff.
 
@@ -205,12 +207,14 @@ stopped the site because nobody uses it, that happens at the next visit to any p
 |---|---|
 | `Tashkilot uchun email yoki app parol kiritilmagan` | The department has no e-mail or Gmail app password. Add both under **Bizning tashkilotlar**, as a superuser or SuperAdmin. |
 | `.env faylida ESKIZ_EMAIL va ESKIZ_PASSWORD yo'q` | The Eskiz keys are missing from `.env`. |
+| `Eskiz (SMS xizmati) bilan bog'lanib bo'lmadi` | Eskiz is down, or this computer cannot reach `notify.eskiz.uz`. Open that address in its browser, and check the VPN and the firewall. |
+| `Gmail bilan bog'lanib bo'lmadi` | No internet, or port 587 to `smtp.gmail.com` is closed. |
 | `Soliq xizmati sozlanmagan` | `SOLIQ_API_KEY` is missing from `.env`. |
 | `Soliq xizmati kalitni qabul qilmadi` | soliq.uz refused `SOLIQ_API_KEY`. Check that the new key is in `.env`. |
 | Bank details are not filled in for new clients | Open **Boshqaruv paneli**, **Didox**. It shows whether Didox is on and why it last refused. |
 | `Soliq xizmati javob bermadi` | soliq.uz is not answering. Type the details by hand or try again later. |
 | A page has no styling or its buttons do nothing | `collectstatic` was not run after the update. |
-| Messages stay at `navbatda` (queued) after refreshing the page | The message is waiting for its next retry, or `NOTIFICATIONS_BACKGROUND` is `False`. |
+| Messages stay at `navbatda` (queued) without an error | `NOTIFICATIONS_BACKGROUND` is `False`. |
 
 ## Languages
 

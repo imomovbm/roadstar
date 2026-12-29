@@ -466,7 +466,7 @@ h1 > .kind { width: 2rem; height: 2rem; margin: -.2rem .55rem .15rem 0; font-siz
 .data .message-text { margin-top: .2rem; font-size: .8125rem; color: var(--ink-2); }
 .data summary { width: max-content; color: var(--sign); font-size: .8125rem; cursor: pointer; }
 .message-state small { margin-left: .35rem; }
-.message-state .why { display: block; margin: .3rem 0; color: var(--bad); font-size: .8125rem; }
+.message-state .why { display: block; max-width: 20rem; margin: .3rem 0; color: var(--bad); font-size: .8125rem; }
 .selects { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: .6rem; }
 .selects .filter-select { flex: 0 1 13.5rem; width: auto; min-width: 9rem; }
 .log td { vertical-align: top; }
@@ -584,6 +584,7 @@ h1 > .kind { width: 2rem; height: 2rem; margin: -.2rem .55rem .15rem 0; font-siz
 .message-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; }
 .read-by { color: var(--ink-3); font-size: .8125rem; }
 .message-row .why { display: block; margin: .3rem 0 .5rem; color: var(--bad); font-size: .8125rem; overflow-wrap: anywhere; }
+:is(.message-row, .message-state) .why.is-waiting { color: var(--wait); }
 
 /* The document itself is always black on white paper, like the PDF. */
 .paper { padding: clamp(1.25rem, 2.3vw, 3.5rem); border: 1px solid var(--line); border-radius: .35rem; background: #fff; color: #111; box-shadow: var(--shadow-1);

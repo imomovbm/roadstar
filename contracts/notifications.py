@@ -26,6 +26,7 @@ import threading
 import time
 from contextlib import suppress
 from datetime import timedelta
+from types import SimpleNamespace
 
 import httpx
 from django.conf import settings
@@ -34,7 +35,7 @@ from django.db import connection, transaction
 from django.db.models import Min, Q
 from django.utils import timezone
 from django.utils.translation import gettext_noop
-from eskiz_sms import EskizSMS
+from eskiz_sms import EskizSMS, request as eskiz_request
 from eskiz_sms.exceptions import BadRequest, HTTPError, InvalidCredentials
 
 from . import activity
@@ -43,6 +44,7 @@ from .models import Notification
 logger = logging.getLogger(__name__)
 
 SMTP_TIMEOUT = 20  # seconds
+ESKIZ_TIMEOUT = httpx.Timeout(20, connect=10)
 # Wait before attempt 2, 3, 4 and 5. After the fifth failure the row is "failed".
 RETRY_DELAYS = [timedelta(minutes=1), timedelta(minutes=5), timedelta(minutes=30), timedelta(hours=2)]
 MAX_ATTEMPTS = len(RETRY_DELAYS) + 1
@@ -50,6 +52,19 @@ MAX_ATTEMPTS = len(RETRY_DELAYS) + 1
 STALE_AFTER = timedelta(minutes=10)
 # How often visits make a web process look for messages left by a stopped one.
 CHECK_INTERVAL = 60  # seconds
+
+
+class _EskizConnection(httpx.Client):
+    def __init__(self):
+        super().__init__(timeout=ESKIZ_TIMEOUT)
+
+
+# The library gives Eskiz only 5 seconds and has no setting for it.
+eskiz_request.httpx = SimpleNamespace(Client=_EskizConnection, HTTPError=httpx.HTTPError)
+
+
+class Unreachable(Exception):
+    """No connection to the provider, so nothing was sent. The site tries again later."""
 
 
 class PermanentError(Exception):
@@ -140,7 +155,10 @@ def notify_contract_status(contract, status_text):
 
 
 def resend(notification):
-    """Queue a failed message again, to the client's current address."""
+    """
+    Send this message now, to the client's current address. A waiting one goes earlier: it is
+    the same row, so its next automatic attempt does not come on top of this one.
+    """
     client = notification.contract.get_client()
     if client is not None:
         current = client.email if notification.channel == Notification.EMAIL else client.phone_number
@@ -349,8 +367,18 @@ def _is_permanent(exc):
     return isinstance(exc, (PermanentError, InvalidCredentials))
 
 
+# What the staff read instead of the provider's own words, which stay in the log.
+REASONS = {
+    InvalidCredentials: gettext_noop(
+        "Eskiz login yoki parolni qabul qilmadi. .env faylidagi ESKIZ_EMAIL va ESKIZ_PASSWORD ni tekshiring."),
+    smtplib.SMTPAuthenticationError: gettext_noop(
+        "Gmail tashkilotning emaili yoki app parolini qabul qilmadi. Ularni tashkilot ma'lumotlarida tekshiring."),
+    smtplib.SMTPRecipientsRefused: gettext_noop("Gmail mijozning email manzilini qabul qilmadi. Manzilni tekshiring."),
+}
+
+
 def _record_failure(row, exc):
-    row.last_error = (str(exc) or type(exc).__name__)[:500]
+    row.last_error = (REASONS.get(type(exc)) or str(exc) or type(exc).__name__)[:500]
     if _is_permanent(exc) or row.attempts >= MAX_ATTEMPTS:
         row.status = Notification.FAILED
     else:
@@ -358,8 +386,8 @@ def _record_failure(row, exc):
         row.next_attempt_at = timezone.now() + RETRY_DELAYS[row.attempts - 1]
     row.save(update_fields=['status', 'last_error', 'next_attempt_at'])
     logger.warning(
-        "Notification %s (%s) attempt %s failed: %s",
-        row.pk, row.channel, row.attempts, row.last_error,
+        "Notification %s (%s) attempt %s failed: %r",
+        row.pk, row.channel, row.attempts, exc.__cause__ or exc,
     )
 
 
@@ -388,7 +416,12 @@ def _send_email(row):
         from .utils import generate_contract_pdf
         pdf = generate_contract_pdf(row.contract_id)
         message.attach(document_name(row.contract, 'pdf'), pdf.getvalue(), "application/pdf")
-    server.open()  # signs in: after an error here nothing has been sent yet
+    try:
+        server.open()  # and sign in
+    except smtplib.SMTPResponseException:  # Gmail has answered, for example that the password is wrong
+        raise
+    except OSError as exc:  # smtplib's own errors are OSErrors too
+        raise Unreachable(gettext_noop("Gmail bilan bog'lanib bo'lmadi, shuning uchun email hali yuborilmadi.")) from exc
     try:
         message.send(fail_silently=False)
     except smtplib.SMTPServerDisconnected as exc:
@@ -405,11 +438,13 @@ def _sms_client():
 
 
 def _send_sms(client, row):
-    client.token.get()  # signs in: after an error here nothing has been sent yet
+    signed_in = False
     try:
+        client.token.get()
+        signed_in = True
         client.send_sms(row.recipient, message=row.body, from_whom='4546', callback_url=None)
     except HTTPError as exc:
         # The library keeps the reason only as the context. Without a connection nothing was sent.
-        if isinstance(exc.__context__, (httpx.ReadTimeout, httpx.ReadError, httpx.RemoteProtocolError)):
+        if signed_in and isinstance(exc.__context__, (httpx.ReadTimeout, httpx.ReadError, httpx.RemoteProtocolError)):
             raise MaybeSent from exc
-        raise
+        raise Unreachable(gettext_noop("Eskiz (SMS xizmati) bilan bog'lanib bo'lmadi, shuning uchun SMS hali yuborilmadi.")) from exc
