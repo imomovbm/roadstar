@@ -123,4 +123,5 @@
 </div>
 {% endblock %}
 {% block scripts %}<script src="{% asset 'roadstar/js/road-truck.js' %}" defer></script>
+{% if didox.eimzo_key %}<script src="{% asset 'roadstar/js/eimzo.js' %}" defer></script>{% endif %}
 {% endblock %}

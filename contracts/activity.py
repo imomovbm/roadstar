@@ -67,11 +67,12 @@ TRACKED = {
     UserProfile: {'role': _("Roli"), 'department': _("Tashkilot"), 'phone': _("Telefon")},  # part of its user
     SavedClause: {'text': _("Matn")},
     DidoxSettings: {
-        'enabled': _("Yoqilgan"), 'login': _("Login"), 'partner_token': _("Hamkor tokeni"), 'password': _("Parol")},
+        'enabled': _("Yoqilgan"), 'login': _("Login"), 'partner_token': _("Hamkor tokeni"), 'password': _("Parol"),
+        'eimzo_key': _("E-IMZO sayt kaliti")},
     DidoxAccount: {'enabled': _("Yoqilgan"), 'login': _("Login"), 'password': _("Parol")},
 }
 EVERYWHERE = 'all'  # the "departments" of a user who is not limited to some of them
-SECRET = {'password', 'app_password', 'partner_token'}  # logged as changed, without the value
+SECRET = {'password', 'app_password', 'partner_token', 'eimzo_key'}  # logged as changed, without the value
 
 # A flag that is switched on or off is an event of its own.
 FLAGS = {

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 10:44+0500\n"
+"POT-Creation-Date: 2026-12-29 16:51+0500\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -149,6 +149,57 @@ msgstr "Все обязательные поля заполнены."
 
 msgid "%(total)s ta kerakli maydondan %(done)s tasi to'ldirilgan."
 msgstr "Заполнено обязательных полей: %(done)s из %(total)s."
+
+msgid "E-IMZO dasturi bilan bog'lanib bo'lmadi. U shu kompyuterda o'rnatilgan va ishga tushirilgan bo'lishi kerak. Brauzer kompyuterdagi dasturlarga ulanish uchun ruxsat so'rasa, ruxsat bering."
+msgstr "Не удалось связаться с программой E-IMZO. Она должна быть установлена и запущена на этом компьютере. Если браузер просит разрешить доступ к программам на компьютере, разрешите."
+
+msgid "Kalit paroli noto'g'ri. Qaytadan urinib ko'ring."
+msgstr "Неверный пароль ключа. Попробуйте ещё раз."
+
+msgid "noma'lum xato"
+msgstr "неизвестная ошибка"
+
+msgid "E-IMZO dasturining versiyasi eski. Yangisini o'rnating."
+msgstr "Программа E-IMZO устарела. Установите новую версию."
+
+msgid "E-IMZO bu sayt kalitini qabul qilmadi (%(site)s). Administrator uni Boshqaruv panelining Didox sahifasida tekshirishi kerak. %(reason)s"
+msgstr "E-IMZO не принял ключ этого сайта (%(site)s). Администратору нужно проверить его в панели управления на странице Didox. %(reason)s"
+
+msgid "Sayt javob bermadi. Sahifani yangilab, shartnoma holatini tekshiring."
+msgstr "Сайт не ответил. Обновите страницу и проверьте статус договора."
+
+msgid "E-IMZO ni yuklab olish"
+msgstr "Скачать E-IMZO"
+
+msgid "muddati tugagan: %(day)s"
+msgstr "срок истёк: %(day)s"
+
+msgid "%(day)s gacha amal qiladi"
+msgstr "действует до %(day)s"
+
+msgid "USB token yoki ID-karta"
+msgstr "USB-токен или ID-карта"
+
+msgid "Tashkilotning (INN %(tin)s) amaldagi kaliti bu kompyuterda topilmadi."
+msgstr "Действующий ключ организации (ИНН %(tin)s) на этом компьютере не найден."
+
+msgid "Boshqa kalitlar (%(count)s)"
+msgstr "Другие ключи (%(count)s)"
+
+msgid "E-IMZO dasturidagi kalitlar qidirilmoqda…"
+msgstr "Ищем ключи в программе E-IMZO…"
+
+msgid "Bu kompyuterda E-IMZO kaliti topilmadi. Kalit fayli shu kompyuterda bo'lishi yoki token ulangan bo'lishi kerak."
+msgstr "На этом компьютере нет ключа E-IMZO. Файл ключа должен быть на этом компьютере, или должен быть подключён токен."
+
+msgid "Imzolanadigan hujjat Didoxdan olinmoqda…"
+msgstr "Получаем документ из Didox…"
+
+msgid "Kalit parolini E-IMZO oynasida kiriting. Oyna ko'rinmasa, u brauzerning orqasida bo'lishi mumkin."
+msgstr "Введите пароль ключа в окне E-IMZO. Если окна не видно, оно может быть за окном браузера."
+
+msgid "Imzo Didoxga yuborilmoqda. Sahifani yopmang."
+msgstr "Отправляем подпись в Didox. Не закрывайте страницу."
 
 #, javascript-format
 msgid "%s-band boshlang'ich matnga qaytarildi."

@@ -127,7 +127,8 @@ JSHSHIR of an employee who may act for it. The account beside the token counts f
 1. Staff change the contract until it is final, then press **Didoxga yuborish** on its page. Saving a contract never sends it.
 2. The site puts the PDF into Didox as an unsigned draft. Without a name, an address and an INN or JSHSHIR of both sides the
    button is not there, and the page says what is missing.
-3. Somebody with the E-IMZO key of the organisation signs the draft on [didox.uz](https://didox.uz). Didox then sends it to the client.
+3. Somebody with the E-IMZO key of the organisation signs the draft, [on this page](#signing-with-e-imzo) or on
+   [didox.uz](https://didox.uz). Didox then sends it to the client.
 4. The contract page and the list show the status: draft, waiting for the client, signed, rejected with the reason, or cancelled.
    A signed document can be downloaded with its signatures.
 
@@ -139,9 +140,28 @@ JSHSHIR of an employee who may act for it. The account beside the token counts f
   When nobody visits the site, they wait for the next visit. Nothing is closed or cancelled here by itself.
 - The document is of Didox's type "any document" (`000`). It stays in Didox and does not go to soliq.uz. Every document
   that is signed and sent counts in Didox's [prices](https://didox.uz/tariffs), even when the client rejects it.
-- Additional agreements are not sent yet, and signing or cancelling is not possible on this site.
+- Additional agreements are not sent yet, and a sent document can only be cancelled on didox.uz.
 
 `contracts/didox_documents.py` does the work. `contracts/test_didox.py` has a pretend Didox for tests.
+
+#### Signing with E-IMZO
+
+The button **E-IMZO bilan imzolash** is shown on a draft once the site key is entered under **Boshqaruv paneli**, **Didox**. Without
+it, the page sends people to didox.uz. The site key (API-KEY) is not a key that signs. It only lets the pages of one domain talk
+to the E-IMZO program, and the New Technologies centre gives it out, see [DEPLOY.md](DEPLOY.md#signing-on-the-site-optional).
+
+The signer needs the E-IMZO program (3.37 or newer) running on a computer, and the key of the organisation there as a file, a USB token or an
+ID card. Then:
+
+1. `static/roadstar/js/eimzo.js` asks the program for its keys and offers the ones with the INN of the organisation first.
+2. The server fetches the JSON of the draft from Didox, and only when the contract here has not changed since.
+3. E-IMZO asks for the password in its own window and signs. The key and the password never leave the signer's computer.
+4. The server gets a timestamp from Didox (`/v1/dsvs/timestamp`), so no E-IMZO-SERVER is needed, and passes the signature on
+   (`/v1/documents/{id}/sign`). Didox checks it and sends the contract to the client.
+
+Both parts were built from the documentation ([Didox](https://api-docs.didox.uz/ru/integrators-eimzo),
+[E-IMZO](https://github.com/qo0p/e-imzo-doc)) and have not been tried with a real key. On your own computer
+(`127.0.0.1` or `localhost`) you can use the keys for these two addresses from section 1.1 of the E-IMZO document.
 
 ## Run it on your computer
 
@@ -242,6 +262,8 @@ stopped the site because nobody uses it, that happens at the next visit to any p
 | `Soliq xizmati sozlanmagan` | `SOLIQ_API_KEY` is missing from `.env`. |
 | `Soliq xizmati kalitni qabul qilmadi` | soliq.uz refused `SOLIQ_API_KEY`. Check that the new key is in `.env`. |
 | There is no button **Didoxga yuborish** | The organisation is not connected: **Boshqaruv paneli**, **Didox**. Or the contract is closed or cancelled. |
+| There is no button **E-IMZO bilan imzolash** | The site key is not entered (**Boshqaruv paneli**, **Didox**), or the draft is out of date: press **Qoralamani yangilash** first. |
+| The page cannot reach E-IMZO | The program is not running on that computer, or the browser asked for access to programs on the computer and somebody refused: allow it in the settings of the site, beside the address. |
 | Bank details are not filled in for new clients | Open **Boshqaruv paneli**, **Didox**. It shows whether Didox is on and why it last refused. |
 | `Soliq xizmati javob bermadi` | soliq.uz is not answering. Type the details by hand or try again later. |
 | A page has no styling or its buttons do nothing | `collectstatic` was not run after the update. |
@@ -287,7 +309,8 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `contracts/` | Contracts, clauses, additional agreements and messages |
 | `contracts/services.py` | Creating and editing a contract, contract numbers |
 | `contracts/notifications.py` | The e-mail and SMS queue, and what the bell shows |
-| `contracts/didox_documents.py`, `didox_views.py` | Contracts in Didox: sending, statuses, and what the contract page shows about them |
+| `contracts/didox_documents.py`, `didox_views.py` | Contracts in Didox: sending, signing, statuses, and what the contract page shows about them |
+| `static/roadstar/js/eimzo.js` | Signing on the contract page with the E-IMZO program of the signer |
 | `contracts/message_views.py` | The message history and the "mark as read" ticks |
 | `contracts/activity.py`, `users/activity_views.py` | The log of who did what, and its page |
 | `contracts/utils.py` | What each document says, QR codes, default clause texts |
@@ -352,7 +375,7 @@ Django's own admin is not installed, so nobody can change the data past the rule
 |---|---|
 | **Foydalanuvchilar** | Add a person, change their login, role and organisations, give them a new password, block and unblock them |
 | **Tashkilotlar** | Who works in which organisation, and the number that the next contract gets |
-| **Didox** | The partner token: turns the lookup of bank details on or off. Below it, the Didox account of each organisation that [sends contracts](#contracts-in-didox) |
+| **Didox** | The partner token: turns the lookup of bank details on or off. Below it, the site key for [signing here](#signing-with-e-imzo) and the Didox account of each organisation that [sends contracts](#contracts-in-didox) |
 | **Harakatlar tarixi** | Who created, changed or deleted what, and when. The page of a person links to what that person did |
 
 - **Passwords:** the site keeps only a hash, so an old password cannot be shown. A new one is shown once, right after it

@@ -25,6 +25,7 @@ from reportlab.platypus import Paragraph
 
 from contracts import activity
 from contracts.activity import SECRET, TRACKED
+from contracts.didox_documents import fingerprint
 from contracts.models import ActivityLog, Agreement, AgreementContext, ContractNew, ContractTemplate, DidoxDocument, Notification
 from contracts.sections import contract_sections, standard_sections, version
 from contracts.tests import Fixtures
@@ -79,7 +80,7 @@ class PageTexts(HTMLParser):
 
 
 def latin_words(text):
-    text = text.replace('E-IMZO', '')  # a name, but "imzo" alone is an Uzbek word
+    text = re.sub(r'E-IMZO|API-KEY|(info@)?yt\.uz', '', text)  # names, but "imzo" alone is an Uzbek word
     return {word.lower() for word in re.findall(r'[A-Za-z]+', text)} - SAME
 
 
@@ -353,6 +354,11 @@ class TranslatedPagesTests(TestCase):
                 url = reverse('contracts:detail', args=[item.pk])
                 with self.subTest(where, status=status):
                     self.assertTranslated(*(self.texts(url, language) for language in ('uz', 'ru', 'en')), url)
+        draft = self.in_didox['draft']
+        DidoxSettings.objects.update(eimzo_key='я')
+        DidoxDocument.objects.filter(contract=draft).update(fingerprint=fingerprint(draft))
+        self.assertContains(self.client.get(reverse('contracts:detail', args=[draft.pk])), 'id="eimzo"')
+        check('signing here')
         ContractNew.objects.update(done_deal=True)
         check('closed')
         ContractNew.objects.update(canceled=True)
@@ -394,7 +400,8 @@ class TranslatedPagesTests(TestCase):
             (reverse('users:save_client_company'), {'client_name': 'Дельта', 'tin_number': '1'}),
             (reverse('users:save_client_person'), {'client_name': 'Эта', 'pinfl': '1'}),
             (reverse('users:save_department'), {'department': 'Третья', 'tin_number': '1', 'category': '1'}),
-            (reverse('users:didox'), {'action': 'save'}),
+            (reverse('users:didox'), {'action': 'eimzo', 'eimzo_key': 'я'}), (reverse('users:didox'), {'action': 'eimzo', 'eimzo_key': 'A7' * 64}),
+            (reverse('users:didox'), {'action': 'eimzo'}), (reverse('users:didox'), {'action': 'save'}),
             didox('send', 'gone'), didox('send', 'signed'), didox('check', 'waiting'), didox('delete_draft', 'draft'),
             didox('delete_draft', 'signed'), (reverse('contracts:didox_send', args=[self.closed.pk]), empty),
             (reverse('contracts:context', args=[self.in_didox['signed'].pk]), empty),

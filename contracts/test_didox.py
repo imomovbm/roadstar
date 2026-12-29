@@ -1,5 +1,6 @@
 """Contracts in Didox. PretendDidox answers the way https://api-docs.didox.uz/ru/integrators-documents describes."""
 import base64
+import json
 import logging
 from contextlib import contextmanager
 from datetime import timedelta
@@ -21,6 +22,17 @@ from .tests import Fixtures
 from .utils import generate_contract_pdf
 
 ORGANISATION, OTHER, WORKER = '300000000', '311111111', '31234567890123'
+SITE_KEY = 'A7' * 64
+
+
+def small(data):
+    """Didox gives the names of its fields back in small letters."""
+    return {key.lower(): small(value) for key, value in data.items()} if isinstance(data, dict) else data
+
+
+def signature(content):
+    """What E-IMZO makes in the browser: the signed text is inside."""
+    return base64.b64encode(b'PKCS7' + json.dumps(content).encode()).decode()
 
 
 class PretendDidox:
@@ -29,7 +41,7 @@ class PretendDidox:
     def __init__(self):
         self.passwords = {ORGANISATION: 'sir', WORKER: 'xodim'}
         self.workplaces = {WORKER: [ORGANISATION, OTHER]}
-        self.documents, self.calls, self.broken = {}, [], {}
+        self.documents, self.calls, self.broken, self.has_offer = {}, [], {}, True
 
     @contextmanager
     def answering(self):
@@ -62,6 +74,8 @@ class PretendDidox:
         if not headers.get('user-key'):
             return 401, {}
         me = headers['user-key'].removeprefix('key-')
+        if steps[1] == 'dsvs':
+            return 200, {'timeStampTokenB64': base64.b64encode(b'TIME' + data['pkcs7'].encode()).decode(), 'success': True}
         if method == 'POST' and steps[3] == 'create':
             return self.create(me, steps[2], data)
         if steps[0] == 'v2':
@@ -82,7 +96,9 @@ class PretendDidox:
                 return 422, {'data': {'status': 'error', 'message': 'Not a draft', 'context': []}}
             row['doc_status'] = 55
             return 200, {'data': True}
-        return 200, {'data': {'json': {}, 'document': {'doc_status': row['doc_status'], 'status_comment': row['comment']}}}
+        if steps[3:] == ['sign']:
+            return self.sign(row, data)
+        return 200, {'data': {'json': small(row['body']), 'document': {'doc_status': row['doc_status'], 'status_comment': row['comment']}}}
 
     def create(self, me, kind, body):
         data, (start, pdf) = body['data'], body['document'].split(',')
@@ -96,6 +112,16 @@ class PretendDidox:
         self.documents[number] = {
             'number': number, 'owner': me, 'doc_status': 0, 'comment': None, 'updated': timezone.localdate(), 'body': data, 'pdf': pdf}
         return 200, {'pending_document': {}, '_id': number, 'created_date': '2026-12-29 16:00:00'}
+
+    def sign(self, row, body):
+        stamped = base64.b64decode(body['signature'])
+        content = base64.b64decode(stamped.removeprefix(b'TIME'))
+        if row['doc_status'] != 0 or not stamped.startswith(b'TIME') or json.loads(content.removeprefix(b'PKCS7')) != small(row['body']):
+            return 422, {'data': {'status': 'error', 'message': 'Imzo hujjatga mos emas', 'context': []}}
+        if not self.has_offer:
+            return 422, {'data': {'status': 'error', 'message': 'Оферта не подписана', 'context': {'offer': 'required'}}}
+        row.update(doc_status=1, updated=timezone.localdate())
+        return 200, {'data': True, 'warningDetails': None}
 
     @property
     def last(self):
@@ -265,6 +291,117 @@ class SendTests(DidoxFixtures, TestCase):
         self.assertEqual(self.client.get(reverse('contracts:didox_send', args=[contract.pk])).status_code, 405)
         self.client.logout()
         self.press(contract, 'send')
+        self.assertEqual(self.didox.calls, [])
+
+
+class SignTests(DidoxFixtures, TestCase):
+    """The part of the server. The browser and E-IMZO: static/roadstar/js/eimzo.js"""
+    BUTTON = 'data-eimzo'
+
+    def setUp(self):
+        super().setUp()
+        DidoxSettings.objects.update(eimzo_key=SITE_KEY)
+        self.contract = self.create()
+        self.press(self.contract, 'send')
+
+    def ask(self, step, **data):
+        return self.client.post(reverse(f'contracts:didox_{step}', args=[self.contract.pk]), data)
+
+    def sign(self, **changes):
+        draft = self.ask('to_sign').json()
+        data = {'document': draft['document'], 'pkcs7': signature(draft['content']), 'signature': 'ab' * 64, **changes}
+        return self.ask('sign', **data)
+
+    def page(self):
+        return self.client.get(reverse('contracts:detail', args=[self.contract.pk]))
+
+    def refused(self, response, reason):
+        self.assertEqual(response.status_code, 422)
+        self.assertIn(reason, response.json()['error'])
+        self.assertEqual(self.didox.last['doc_status'], 0)
+
+    def test_the_client_gets_the_signed_contract(self):
+        self.assertContains(self.page(), self.BUTTON)
+        self.assertEqual(self.sign().status_code, 200)
+        self.assertEqual(self.didox.last['doc_status'], 1)
+        self.assertEqual(self.document(self.contract).status, DidoxDocument.WAITING)
+        page = self.page()
+        self.assertContains(page, 'imzolandi, Didox uni mijozga yuboradi')
+        self.assertNotContains(page, self.BUTTON)
+        entry = ActivityLog.objects.filter(changes__contains=[['didox', 'draft', 'waiting']]).get()
+        self.assertEqual((entry.author, entry.object_id), (self.user, self.contract.pk))
+        self.assertTrue(didox_documents.is_locked(ContractNew.objects.get(pk=self.contract.pk)))
+
+    def test_hidden_without_the_site_key(self):
+        DidoxSettings.objects.update(eimzo_key='')
+        page = self.page()
+        self.assertNotContains(page, 'eimzo')
+        self.assertContains(page, 'didox.uz da imzolash')
+        self.refused(self.ask('to_sign'), 'Saytda imzolash yoqilmagan')
+
+    def test_hidden_without_a_token(self):
+        DidoxSettings.objects.update(enabled=False)
+        self.assertNotContains(self.page(), 'eimzo')
+        self.refused(self.ask('to_sign'), 'Didox yoqilmagan')
+
+    def test_an_organisation_with_its_own_account_uses_the_same_site_key(self):
+        DidoxSettings.objects.update(login=OTHER)
+        DidoxAccount.objects.create(department=self.department, enabled=True, login=ORGANISATION, password='sir')
+        self.assertContains(self.page(), SITE_KEY)
+        self.assertEqual(self.sign().status_code, 200)
+
+    def test_only_the_contract_as_it_is_now(self):
+        draft = self.ask('to_sign').json()
+        ContractNew.objects.filter(pk=self.contract.pk).update(code='77')
+        self.assertNotContains(self.page(), self.BUTTON)
+        self.refused(self.ask('to_sign'), "hozirgina o'zgardi")
+        self.refused(self.ask('sign', document=draft['document'], pkcs7=signature(draft['content']), signature='ab' * 64), "hozirgina o'zgardi")
+
+    def test_a_draft_replaced_while_the_password_was_typed(self):
+        draft = self.ask('to_sign').json()
+        didox_documents.send(self.contract, self.user)
+        self.refused(self.ask('sign', document=draft['document'], pkcs7=signature(draft['content']), signature='ab' * 64), "hozirgina o'zgardi")
+
+    def test_already_signed_on_didox(self):
+        self.didox.move(1)
+        self.assertIn("qoralama yo'q", self.ask('to_sign').json()['error'])
+        self.assertEqual(self.document(self.contract).status, DidoxDocument.WAITING)
+
+    def test_refusals_are_explained(self):
+        self.refused(self.sign(pkcs7=signature({'boshqa': 'hujjat' * 20})), 'Didox: Imzo hujjatga mos emas')
+        self.didox.has_offer = False
+        self.refused(self.sign(), 'ofertasini imzolang')
+        self.didox.broken = {'timestamp': (200, {'success': False})}
+        self.refused(self.sign(), 'imzo vaqtini tasdiqlamadi')
+        self.refused(self.sign(pkcs7='<b>'), "E-IMZO javobini o'qib bo'lmadi")
+        self.refused(self.sign(signature=''), "E-IMZO javobini o'qib bo'lmadi")
+        self.assertContains(self.page(), self.BUTTON)
+
+    def test_an_answer_that_got_lost(self):
+        self.didox.broken = {'/sign': (None, None)}
+        self.refused(self.sign(), "baribir qabul qilingan bo'lishi mumkin")
+        real = self.didox.sign
+
+        def signed_but_lost(row, body):
+            real(row, body)
+            return 503, {}
+        self.didox.broken, self.didox.sign = {}, signed_but_lost
+        self.assertEqual(self.sign().status_code, 200)
+        self.assertEqual(self.document(self.contract).status, DidoxDocument.WAITING)
+
+    def test_only_of_ones_own_organisation(self):
+        self.user.userprofile.departments.add(Department.objects.create(tin_number=OTHER, category='1'))
+        for step in ('to_sign', 'sign'):
+            self.assertEqual(self.ask(step).status_code, 404)
+        self.client.logout()
+        self.assertEqual(self.ask('sign').status_code, 302)
+        self.assertEqual(self.client.get(reverse('contracts:didox_sign', args=[self.contract.pk])).status_code, 405)
+
+    def test_didox_is_not_asked_again_at_once(self):
+        """It may need a moment, and "draft" would invite to sign twice."""
+        self.sign()
+        self.didox.calls.clear()
+        didox_documents.check_due()
         self.assertEqual(self.didox.calls, [])
 
 
@@ -465,6 +602,24 @@ class AccountTests(DidoxFixtures, TestCase):
         contract = self.create()
         self.assertEqual(contract.partner, self.other)
         return contract, self.press(contract, 'send')
+
+    def test_the_site_key(self):
+        def save(key):
+            return self.client.post(reverse('users:didox'), {'action': 'eimzo', 'eimzo_key': key}, follow=True)
+
+        self.didox.calls.clear()
+        self.assertContains(save('bu kalit emas'), "sayt kalitiga o")
+        self.assertEqual(DidoxSettings.objects.get().eimzo_key, '')
+        self.assertContains(save(f' {SITE_KEY} '), "saytning o&#x27;zida imzolash mumkin")
+        saved = DidoxSettings.objects.get()
+        self.assertEqual((saved.eimzo_key, saved.partner_token, saved.password, saved.enabled), (SITE_KEY, 'hamkor', 'sir', True))
+        self.assertEqual(self.didox.calls, [])  # no login
+        self.assertNotIn(SITE_KEY, str(list(ActivityLog.objects.values_list('changes', flat=True))))
+        self.assertContains(save(''), "Saytda imzolash o&#x27;chirildi")
+        self.assertEqual(DidoxSettings.objects.get().eimzo_key, '')
+        DidoxSettings.objects.update(enabled=False)
+        self.assertNotContains(save(SITE_KEY), 'API-KEY')
+        self.assertEqual(DidoxSettings.objects.get().eimzo_key, '')
 
     def test_the_list_shows_who_can_send(self):
         page = self.client.get(reverse('users:didox'))

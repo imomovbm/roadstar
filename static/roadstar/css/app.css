@@ -720,6 +720,7 @@ h1 > .kind { width: 2rem; height: 2rem; margin: -.2rem .55rem .15rem 0; font-siz
 .sheet-body h3 { margin: .75rem 0 .5rem; color: var(--ink-3); font-size: .8125rem; font-weight: 600; }
 .sheet-body .paper h3 { margin: 1.5rem 0 .75rem; color: inherit; font-size: 1.05rem; font-weight: 700; }
 .sheet-body > h3:first-child { margin-top: 0; }
+.sheet-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; padding: .9rem 1.25rem; border-top: 1px solid var(--line); }
 .choice-row { display: flex; align-items: stretch; gap: .35rem; margin-bottom: .45rem; }
 .choice { flex: 1; min-width: 0; padding: .6rem .8rem; border: 1px solid var(--line-strong); border-radius: .375rem; background: none; color: var(--ink); text-align: left; transition: border-color .15s, background-color .15s; }
 .choice:hover, .choice:focus-visible { border-color: var(--sign); background: var(--sign-wash); }
@@ -837,6 +838,21 @@ a.tile:hover { color: var(--ink); box-shadow: 0 .4rem 1.9rem rgb(1 41 112 / .18)
 .bars li > div span { min-width: 0; overflow-wrap: anywhere; }
 .bars .bar { display: block; height: .5rem; border-radius: 0 4px 4px 0; background: var(--sign); transform-origin: left; animation: grow-x .5s cubic-bezier(.2, .8, .3, 1) backwards; }
 .bars small { color: var(--ink-3); }
+
+/* ---------- Signing with E-IMZO ---------- */
+.eimzo-wait { display: flex; align-items: center; gap: .7rem; margin: 0 0 1rem; color: var(--ink-2); }
+.eimzo-wait .spinner-border { flex: none; color: var(--sign); }
+.eimzo-keys { display: grid; gap: .5rem; }
+.eimzo-keys p { margin: 0; }
+.eimzo-keys summary { padding: .35rem 0; color: var(--sign); font-weight: 600; cursor: pointer; }
+.eimzo-keys details .eimzo-key { margin-top: .5rem; }
+.eimzo-key { display: flex; gap: .75rem; padding: .7rem .85rem; border: 1px solid var(--line-strong); border-radius: .375rem; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.eimzo-key:hover, .eimzo-key:has(:checked) { border-color: var(--sign); background: var(--sign-wash); }
+.eimzo-key:has(:focus-visible) { outline: 2px solid var(--sign); outline-offset: 2px; }
+.eimzo-key .form-check-input { flex: none; }
+.eimzo-key > span { min-width: 0; overflow-wrap: anywhere; }
+.eimzo-key small { display: block; color: var(--ink-2); }
+.eimzo-key.is-over { border-style: dashed; background: none; cursor: default; opacity: .7; }
 
 /* ---------- Admin panel ---------- */
 .data .with-avatar { position: relative; padding-left: 4.1rem; }

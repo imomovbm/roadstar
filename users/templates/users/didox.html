@@ -30,6 +30,23 @@
   </div>
 </form>
 {% if senders != None %}
+<form method="post" class="card narrow mt-4" id="eimzo" autocomplete="off" data-guard>
+  {% csrf_token %}
+  <div class="card-head"><h2>{% translate "Saytning o'zida imzolash" %}</h2>
+    <p>{% blocktranslate trimmed %}
+      Bu kalit bilan rahbar shartnomani shu saytda E-IMZO orqali imzolaydi, didox.uz ga kirmaydi.
+      Kalit bo'lmasa, imzolash didox.uz da qoladi.
+    {% endblocktranslate %}</p></div>
+  <div class="card-body">
+    {% include "users/_didox_fields.html" with form=eimzo %}
+    <p class="small muted mb-0">{% blocktranslate trimmed %}
+      Bu tashkilotning E-IMZO kaliti emas. Uni “Yangi texnologiyalar” ilmiy-axborot markazi har bir sayt manzili uchun alohida beradi:
+      <a href="https://yt.uz/services/5" target="_blank" rel="noopener">yt.uz</a>, (71) 202-32-32, info@yt.uz.
+      Tashkilot kaliti va uning paroli imzolovchining kompyuterida qoladi, saytga yuborilmaydi.
+    {% endblocktranslate %}</p>
+  </div>
+  <div class="form-foot"><button type="submit" class="btn btn-primary" name="action" value="eimzo">{% translate "Saqlash" %}</button></div>
+</form>
 <div class="card mt-4" id="senders">
   <div class="card-head"><h2>{% translate "Shartnomalarni Didoxga yuborish" %}</h2>
     <p>{% translate "Har bir tashkilot Didoxga o'z nomidan kiradi. Hisobi ulangan tashkilotning shartnomalarida “Didoxga yuborish” tugmasi chiqadi." %}</p></div>
