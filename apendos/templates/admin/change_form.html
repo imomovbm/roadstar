@@ -1,0 +1,44 @@
+{% extends "admin/base.html" %}
+{% load ui i18n admin_urls %}
+{% block crumbs %}<li><a href="{% url opts|admin_urlname:'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a></li>{% endblock %}
+{% block panel_heading %}{{ title|truncatechars:120 }}{% endblock %}
+{% block panel_here %}{{ title|truncatechars:60 }}{% endblock %}
+{% block actions %}
+  {% include "apendos/_buttons.html" %}
+  {% if absolute_url %}<a class="btn btn-quiet" href="{{ absolute_url }}"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>{% translate "Saytda ochish" %}</a>{% endif %}
+  {% if original and has_delete_permission %}<a class="btn btn-bad" href="{% url opts|admin_urlname:'delete' original.pk|admin_urlquote %}"><i class="bi bi-trash" aria-hidden="true"></i>{% translate "Butunlay o'chirish" %}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if locked %}<div class="alert alert-warning"><i class="bi bi-lock-fill" aria-hidden="true"></i><div>{{ locked }}</div></div>{% endif %}
+<div class="{% if original %}with-aside record{% else %}narrow{% endif %}">
+  <div class="stack">
+    {% if form.fields %}
+    <form class="card" method="post" novalidate data-guard>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger m-3 mb-0" role="alert"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i><div>{{ form.non_field_errors }}</div></div>{% endif %}
+      <div class="record-fields">
+        {% for field in form %}
+        {% if field.widget_type == 'checkbox' %}
+        <div class="form-check form-switch" data-field>{{ field }}<label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+        {% else %}
+        <div data-field{% if field.errors %} class="has-error"{% endif %}>
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="req" aria-hidden="true"></span>{% endif %}</label>
+          {{ field }}
+          {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+      <div class="form-foot">
+        <button class="btn btn-good" type="submit" name="_save" value="1"><i class="bi bi-check-lg" aria-hidden="true"></i>{% translate "Saqlash" %}</button>
+        {% if original %}<button class="btn btn-quiet" type="submit" name="_continue" value="1">{% translate "Saqlash va shu yerda qolish" %}</button>{% endif %}
+      </div>
+    </form>
+    {% endif %}
+    {% if facts %}<section class="card"><div class="card-body">{% include "apendos/_facts.html" %}</div></section>{% endif %}
+    {% include "apendos/_related.html" %}
+  </div>
+  {% if original %}<aside class="aside">{% include "apendos/_history.html" %}</aside>{% endif %}
+</div>
+{% endblock %}

@@ -105,7 +105,7 @@ saved before are still filled in.
    - **Bizning tashkilotlar**, each organisation, **Email yuborish**: it needs a Gmail address and its app password. Only a
      superuser or a SuperAdmin sees these fields.
    - **Boshqaruv paneli**, in the menu under your name: give every person the right role, and block those who have left. Django's
-     own admin panel is gone. Somebody who used it without being a superuser needs the SuperAdmin role.
+     own admin panel is for superusers only. Somebody who used it without being one needs the SuperAdmin role.
 
    Then set `NOTIFICATIONS_BACKGROUND=True` and run `touch tmp/restart.txt`. **Create a test contract** with your own e-mail and
    phone, close the browser, and open the contract again after a minute. Both messages must show `yuborildi`, and must have

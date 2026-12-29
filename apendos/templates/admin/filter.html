@@ -1,0 +1,5 @@
+{# One filter of a list. The value of a choice is its address, apendos.js opens it. #}
+<select class="form-select filter-select" data-go aria-label="{{ title }}">
+  {% for choice in choices %}<option value="{{ choice.query_string|default:"?" }}" {% if choice.selected %}selected{% endif %}>{% if forloop.first %}{{ title|capfirst }}: {{ choice.display|lower }}{% else %}{{ choice.display|capfirst }}{% endif %}</option>
+  {% endfor %}
+</select>

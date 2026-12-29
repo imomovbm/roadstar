@@ -1,0 +1,10 @@
+{% load ui i18n admin_list %}
+<div class="pager" data-total="{{ cl.result_count }}">
+  <span>{% blocktranslate with total=cl.result_count|money %}Jami {{ total }} ta{% endblocktranslate %}</span>
+  {% if pagination_required %}
+  <nav aria-label="{% translate "Sahifalar" %}">
+    {% for number in page_range %}{% if number == cl.page_num %}<span aria-current="page">{{ number }}</span>{% elif number == cl.paginator.ELLIPSIS %}<span>…</span>{% else %}<a href="{% querystring p=number %}">{{ number }}</a>{% endif %}
+    {% endfor %}
+  </nav>
+  {% endif %}
+</div>

@@ -3,24 +3,733 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 16:51+0500\n"
+"POT-Creation-Date: 2026-12-29 23:55+0500\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgctxt "shartnoma"
+msgid "O'chirilgan"
+msgstr "Deleted"
+
+msgid "Bu tashkilotda shu yil bunday raqamli shartnoma bor."
+msgstr "This organisation already has a contract with this number this year."
+
+msgid "Mijoz bitta bo'lsin: tashkilot yoki jismoniy shaxs."
+msgstr "Choose one client only: a company or a person."
+
+msgid "Mijoz: yuridik shaxs yoki YATT"
+msgstr "Client: company or sole trader"
+
+msgid "Mijoz: jismoniy shaxs"
+msgstr "Client: person"
+
+msgid "Holati"
+msgstr "Status"
+
+msgid "Bu matn Didox orqali mijozga yuborilgan. Bu yerda o'zgartirilsa, bir raqamli ikki xil shartnoma bo'lib qoladi."
+msgstr "The client already has this text in Didox. Changing it here would make two different contracts with one number."
+
+msgid "Raqami"
+msgstr "Number"
+
+msgid "Mijoz"
+msgstr "Client"
+
+msgid "Summa, so'm"
+msgstr "Amount, UZS"
+
+msgid "Kelishuvlardan oldingi summa"
+msgstr "Sum before the agreements"
+
+msgid "Mahsulotlar"
+msgstr "Products"
+
 msgid "Nomi"
 msgstr "Name"
+
+msgid "Soni"
+msgstr "Quantity"
+
+msgid "Narxi"
+msgstr "Price"
+
+msgid "Summa"
+msgstr "Amount"
+
+msgid "Qo'shimcha kelishuvlar"
+msgstr "Additional agreements"
+
+msgid "Sana"
+msgstr "Date"
+
+msgid "Yangi summa"
+msgstr "New sum"
+
+msgid "Xabarlar"
+msgstr "Messages"
+
+msgid "Kimga"
+msgstr "To"
+
+msgid "Vaqti"
+msgstr "Time"
+
+msgid "Xato"
+msgstr "Error"
+
+msgid "O'chirilganini qaytarish"
+msgstr "Restore"
+
+#, python-format
+msgid "Qaytarilgan shartnomalar: %(count)s."
+msgstr "Contracts restored: %(count)s."
+
+msgid "Bandlar"
+msgstr "Clauses"
+
+msgid "Matn"
+msgstr "Text"
+
+msgid "O'qilgan"
+msgstr "Read"
+
+msgid "Yetib bormagan va o'qilmagan"
+msgstr "Not delivered and not read"
+
+msgid "O'qilgan deb belgilash"
+msgstr "Mark as read"
+
+#, python-format
+msgid "O'qilgan deb belgilandi: %(count)s."
+msgstr "Marked as read: %(count)s."
+
+msgid "Xatosi bor"
+msgstr "With an error"
+
+msgid "Yuborilmagan"
+msgstr "Not sent"
+
+msgid "Bandlar soni"
+msgstr "Number of clauses"
+
+msgid "Shartnomalar"
+msgstr "Contracts"
+
+msgid "Tashkilot"
+msgstr "Organisation"
+
+msgid "Turi"
+msgstr "Type"
+
+msgid "Yuridik shaxs"
+msgstr "Company"
+
+msgid "YATT"
+msgstr "Sole trader"
+
+msgid "Arxiv"
+msgstr "Archive"
+
+msgid "Email yuborish"
+msgstr "Sending email"
+
+msgid "sozlanmagan"
+msgstr "not set up"
+
+msgid "Bu sizning hisobingiz. O'zingizni bloklab qo'ymasligingiz uchun uni boshqa superuser o'zgartiradi."
+msgstr "This is your own account. Another superuser changes it, so that you cannot lock yourself out."
+
+msgid "Ism"
+msgstr "First name"
+
+msgid "Roli"
+msgstr "Role"
+
+msgid "Superuser"
+msgstr "Superuser"
+
+msgid "Tashkilotlari"
+msgstr "Organisations"
+
+msgid "Barchasi"
+msgstr "All"
+
+msgid "Telefon"
+msgstr "Phone"
+
+msgid "Oxirgi harakatlari"
+msgstr "Latest actions"
+
+msgid "Harakat"
+msgstr "Action"
+
+msgid "Nima"
+msgstr "What"
+
+msgid "Hamkor tokeni"
+msgstr "Partner token"
+
+msgid "Kiritilgan"
+msgstr "Entered"
+
+msgid "Kiritilmagan"
+msgstr "Not entered"
+
+msgid "Kim"
+msgstr "Who"
+
+msgid "O'zgarishlar"
+msgstr "Changes"
+
+msgid "Hal qilinmagan"
+msgstr "Not solved"
+
+msgid "Hal qilingan"
+msgstr "Solved"
+
+msgid "Tafsilotlar"
+msgstr "Details"
+
+msgid "Xato matni nusxalandi. Uni dasturchiga yuboring."
+msgstr "The error text is copied. Send it to the developer."
+
+msgid "Nusxalash"
+msgstr "Copy"
+
+msgid "Hal qilindi"
+msgstr "Solved"
+
+#, python-format
+msgid "Hal qilingan xatolar: %(count)s. Xato takrorlansa, yana ro'yxatga chiqadi."
+msgstr "Errors solved: %(count)s. If one happens again, it returns to the list."
+
+msgid "Qayta ochish"
+msgstr "Open again"
+
+#, python-format
+msgid "Qayta ochilgan xatolar: %(count)s."
+msgstr "Errors opened again: %(count)s."
+
+msgid "Hisob"
+msgstr "Account"
+
+msgid "Saytda bor"
+msgstr "Exists"
+
+msgid "Bunday login yo'q"
+msgstr "No such login"
+
+msgid "Bloklangan"
+msgstr "Blocked"
+
+msgid "Kuzatuv"
+msgstr "Monitoring"
+
+msgctxt "menyu"
+msgid "Ma'lumotlar"
+msgstr "Data"
+
+msgid "Yaratilgan"
+msgstr "Created"
+
+msgid "O'zgartirilgan"
+msgstr "Changed"
+
+msgid "Muallif"
+msgstr "Author"
+
+msgid "Shartnoma"
+msgstr "Contract"
+
+msgid "Mavzu"
+msgstr "Subject"
+
+msgid "Urinishlar"
+msgstr "Attempts"
+
+msgid "Yuborilgan"
+msgstr "Sent"
+
+msgid "Keyingi urinish"
+msgstr "Next attempt"
+
+msgid "Kim o'qigan"
+msgstr "Read by"
+
+msgid "Kim yuborgan"
+msgstr "Sent by"
+
+msgid "Didox oxirgi javob bergan"
+msgstr "Didox last answered"
+
+msgid "Mijoz izohi"
+msgstr "Client's comment"
+
+msgid "Didoxdagi raqami"
+msgstr "Number in Didox"
+
+msgid "Koddagi joyi"
+msgstr "Place in the code"
+
+msgid "Sahifa"
+msgstr "Page"
+
+msgid "Foydalanuvchi"
+msgstr "User"
+
+msgid "Necha marta"
+msgstr "Times"
+
+msgid "Birinchi marta"
+msgstr "First time"
+
+msgid "Oxirgi marta"
+msgstr "Last time"
+
+msgid "Login"
+msgstr "Username"
+
+msgid "IP manzil"
+msgstr "IP address"
+
+msgid "Brauzer"
+msgstr "Browser"
+
+msgid "Qo'shilgan"
+msgstr "Added"
+
+msgid "Oxirgi kirish"
+msgstr "Last sign-in"
+
+msgid "Yoqilgan"
+msgstr "On"
+
+msgid "Ha"
+msgstr "Yes"
+
+msgid "Yo'q"
+msgstr "No"
+
+msgid "Vaqt"
+msgstr "Time"
+
+msgid "Bugun"
+msgstr "Today"
+
+msgid "Kecha"
+msgstr "Yesterday"
+
+msgid "7 kun"
+msgstr "7 days"
+
+msgid "30 kun"
+msgstr "30 days"
+
+msgid "1 yil"
+msgstr "1 year"
+
+msgid "Tunda, 30 kun"
+msgstr "At night, 30 days"
+
+msgid "Yangi yozuv"
+msgstr "New record"
+
+#, python-format
+msgid "%(name)s: yaratildi."
+msgstr "%(name)s: created."
+
+#, python-format
+msgid "%(name)s: o'zgarishlar saqlandi."
+msgstr "%(name)s: changes saved."
+
+#, python-format
+msgid "%(name)s: butunlay o'chirildi."
+msgstr "%(name)s: deleted for good."
+
+msgid "Butunlay o'chirish"
+msgstr "Delete for good"
+
+msgid "Sayt xatolari"
+msgstr "Site errors"
+
+msgid "Sahifa ochilmagan yoki kodda xato bo'lgan. Xatoni ochib, matnini nusxalang va dasturchiga yuboring."
+msgstr "A page did not open, or something failed in the code. Open the error, copy its text and send it to the developer."
+
+msgid "Server sozlamalari"
+msgstr "Server settings"
+
+msgid "Serverdagi .env faylini to'g'rilang va saytni qayta ishga tushiring. Tartibi DEPLOY.md da."
+msgstr "Correct the .env file on the server and restart the site. DEPLOY.md says how."
+
+msgid "Xato sahifalari kod va sozlamalarni begonalarga ko'rsatadi"
+msgstr "Error pages show the code and the settings to strangers"
+
+msgid "Email va SMS o'zi yuborilmaydi"
+msgstr "Email and SMS are not sent by themselves"
+
+msgid "Mijozga yetib bormagan xabarlar"
+msgstr "Messages that did not reach the client"
+
+msgid "Sayt barcha urinishlarni tugatgan. Sababini ko'ring, shartnoma sahifasidan qayta yuboring yoki o'qilgan deb belgilang."
+msgstr "The site has stopped trying. See the reason, then send it again from the contract page or mark it as read."
+
+msgid "Navbatda qolib ketgan xabarlar"
+msgstr "Messages stuck in the queue"
+
+msgid "Bir soatdan beri yuborilmagan. Odatda bu fon jarayoni to'xtaganini bildiradi: saytni qayta ishga tushiring."
+msgstr "Not sent for more than an hour. Usually the background sending has stopped: restart the site."
+
+msgid "Bir xil raqamli shartnomalar"
+msgstr "Contracts with the same number"
+
+msgid "Bitta tashkilotda, bitta yilda bir raqam ikki marta ishlatilgan. Birining raqamini shu yerda o'zgartiring."
+msgstr "One organisation used a number twice in a year. Change the number of one of them here."
+
+#, python-format
+msgid "%(year)s-yil, %(count)s marta"
+msgstr "%(year)s, %(count)s times"
+
+msgid "Mijozi yoki tashkiloti yo'q shartnomalar"
+msgstr "Contracts without a client or an organisation"
+
+msgid "Mijoz yoki tashkilot keyinchalik o'chirilgan. Shartnomani ochib, kerakligini tanlang."
+msgstr "The client or the organisation was deleted later. Open the contract and choose the right one."
+
+msgid "Mahsuloti yo'q shartnomalar"
+msgstr "Contracts without products"
+
+msgid "Hujjatdagi jadval bo'sh chiqadi. Shartnomani saytda ochib, mahsulotini kiriting."
+msgstr "The table in the document is empty. Open the contract on the site and add its products."
+
+msgid "Summasi mahsulotlariga to'g'ri kelmaydi"
+msgstr "The sum does not match the products"
+
+msgid "Shartnoma summasi jadvaldagi narx va sonlardan chiqadigan summadan farq qiladi."
+msgstr "The sum of the contract differs from the prices and quantities in its table."
+
+#, python-format
+msgid "%(sum)s o'rniga %(goods)s"
+msgstr "%(sum)s instead of %(goods)s"
+
+msgid "Didox xatolari"
+msgstr "Didox errors"
+
+msgid "Didox shartnomani yoki kirish ma'lumotlarini qabul qilmagan."
+msgstr "Didox did not accept the contract or the sign-in details."
+
+msgid "Parolni topishga urinishlar"
+msgstr "Attempts to guess a password"
+
+msgid "Bir hafta ichida bitta loginga ko'p marta noto'g'ri parol kiritilgan. Xodimdan so'rang, kerak bo'lsa parolini almashtiring."
+msgstr "Within a week, wrong passwords were entered many times for one login. Ask the person, and change the password if needed."
+
+#, python-format
+msgid "%(count)s marta, oxirgisi %(time)s"
+msgstr "%(count)s times, the last one %(time)s"
+
+msgid "Parol va huquqlar o'zgargan"
+msgstr "Passwords or rights changed"
+
+msgid "30 kun ichida kimdir foydalanuvchi qo'shgan, o'chirgan yoki uning paroli, roli, tashkilotlarini o'zgartirgan."
+msgstr "Within 30 days somebody added or deleted a user, or changed a password, a role or the organisations of a user."
+
+msgid "Summasi keskin kamaytirilgan shartnomalar"
+msgstr "Contracts with a much lower sum"
+
+msgid "30 kun ichida shartnoma summasi 20% yoki undan ko'proqqa tushirilgan."
+msgstr "Within 30 days the sum of the contract was lowered by 20% or more."
+
+msgid "O'chirilgan shartnomalar"
+msgstr "Deleted contracts"
+
+msgid "30 kun ichida o'chirilgan. Shartnomalar ro'yxatida «O'chirilgan» holatini tanlab, qaytarish mumkin."
+msgstr "Deleted within 30 days. To restore one, choose the state «Deleted» in the list of contracts."
+
+msgid "Yopilgandan keyin bekor qilingan"
+msgstr "Cancelled after closing"
+
+msgid "Savdo tugagan deb belgilangan shartnoma 30 kun ichida bekor qilingan."
+msgstr "A contract marked as a finished sale was cancelled within 30 days."
+
+msgid "Tundagi ish"
+msgstr "Work at night"
+
+msgid "30 kun ichida soat 22:00 dan 06:00 gacha qilingan ishlar, xodimlar bo'yicha."
+msgstr "Actions between 22:00 and 06:00 within 30 days, by person."
+
+#, python-format
+msgid "%(count)s ta harakat, oxirgisi %(time)s"
+msgstr "%(count)s actions, the last one %(time)s"
+
+msgid "Ishlatilmayotgan hisoblar"
+msgstr "Unused accounts"
+
+msgid "90 kundan beri hech kim kirmagan, lekin hisob ochiq. Xodim ishdan ketgan bo'lsa, uni bloklang."
+msgstr "Nobody has signed in for 90 days, but the account is open. If the person has left, block it."
+
+msgid "hech qachon kirmagan"
+msgstr "never signed in"
+
+msgid "Sayt xatosi"
+msgstr "Site error"
+
+msgid "Rad etilgan kirish"
+msgstr "Refused sign-in"
+
+msgid "Rad etilgan kirishlar"
+msgstr "Refused sign-ins"
+
+msgid "Nazorat paneli"
+msgstr "Control panel"
+
+msgid "Menyu"
+msgstr "Menu"
+
+msgid "Hamma ro'yxatlardan qidirish"
+msgstr "Search all lists"
+
+msgid "Natijalar"
+msgstr "Results"
+
+msgid "Sayt tili"
+msgstr "Site language"
+
+msgid "Yorug' yoki qorong'i ko'rinish"
+msgstr "Light or dark look"
+
+msgid "Saytga o'tish"
+msgstr "Go to the site"
+
+msgid "Asosiy menyu"
+msgstr "Main menu"
+
+msgid "Umumiy holat"
+msgstr "Overview"
+
+msgid "Sahifa yo'li"
+msgstr "Breadcrumbs"
+
+msgid "Yozuv"
+msgstr "Record"
+
+msgid "Ortga"
+msgstr "Back"
+
+msgid "Oldingi yozuv (↑)"
+msgstr "Previous record (↑)"
+
+msgid "Oldingi yozuv"
+msgstr "Previous record"
+
+msgid "Keyingi yozuv (↓)"
+msgstr "Next record (↓)"
+
+msgid "Keyingi yozuv"
+msgstr "Next record"
+
+msgid "To'liq ochish"
+msgstr "Open in full"
+
+msgid "Yopish (Esc)"
+msgstr "Close (Esc)"
+
+msgid "Yopish"
+msgstr "Close"
+
+msgid "Saytda ochish"
+msgstr "Open on the site"
+
+msgid "Saqlash"
+msgstr "Save"
+
+msgid "Saqlash va shu yerda qolish"
+msgstr "Save and stay here"
+
+msgid "Qo'shish"
+msgstr "Add"
+
+msgid "Shu ro'yxatdan qidirish"
+msgstr "Search this list"
+
+msgid "Tozalash"
+msgstr "Clear"
+
+msgid "Mos yozuv topilmadi"
+msgstr "Nothing matches"
+
+msgid "Boshqa filtr yoki so'z bilan qidirib ko'ring."
+msgstr "Try another filter or another word."
+
+msgid "Hammasini ko'rsatish"
+msgstr "Show everything"
+
+msgid "Bu yerda hali hech narsa yo'q"
+msgstr "Nothing here yet"
+
+msgid "Tanlangan yozuvlar"
+msgstr "Chosen records"
+
+msgid "Tanlandi"
+msgstr "Chosen"
+
+msgid "Hamma sahifalardagini tanlash"
+msgstr "Choose on every page"
+
+msgid "Tanlovni bekor qilish"
+msgstr "Clear the choice"
+
+msgid "Shu ustun bo'yicha tartiblash"
+msgstr "Sort by this column"
+
+msgid "Qayta tekshirish"
+msgstr "Check again"
+
+msgid "Topilgan holatlar"
+msgstr "Findings"
+
+#, python-format
+msgid "%(time)s da tekshirildi"
+msgstr "checked at %(time)s"
+
+msgid "hal qilinmagan"
+msgstr "not solved"
+
+msgid "Bugungi harakatlar"
+msgstr "Actions today"
+
+#, python-format
+msgid "kecha %(count)s ta"
+msgstr "%(count)s yesterday"
+
+msgid "Bugun ishlaganlar"
+msgstr "People at work today"
+
+#, python-format
+msgid "%(count)s ta ochiq hisobdan"
+msgstr "of %(count)s open accounts"
+
+msgid "Nosozliklar"
+msgstr "Failures"
+
+msgid "E'tibor berish kerak"
+msgstr "Worth a look"
+
+msgid "Sayt yoki ma'lumotlardagi xatolar."
+msgstr "Errors of the site or in the data."
+
+msgid "Noto'g'ri ishlatish yoki suiiste'mol bo'lishi mumkin bo'lgan ishlar. Ro'yxatdagi har bir ish xato degani emas."
+msgstr "Work that may be a mistake or misuse. Not everything in this list is wrong."
+
+msgid "Ro'yxatda ochish"
+msgstr "Open in the list"
+
+msgid "Shu yerda eng yangilari ko'rsatilgan."
+msgstr "The newest ones are shown here."
+
+msgid "Ko'rdim"
+msgstr "Seen"
+
+msgid "Hech narsa topilmadi."
+msgstr "Nothing found."
+
+#, python-format
+msgid "Muammo topilmagan tekshiruvlar: %(count)s"
+msgstr "Checks that found nothing: %(count)s"
+
+msgid "Hozir nima bo'lyapti"
+msgstr "What happens now"
+
+msgid "Jonli"
+msgstr "Live"
+
+msgid "Barcha harakatlar"
+msgstr "All actions"
+
+msgid "Qaysi soatlarda ishlashadi"
+msgstr "When people work"
+
+#, python-format
+msgid "oxirgi %(days)s kun"
+msgstr "last %(days)s days"
+
+msgid "Xodim"
+msgstr "Person"
+
+msgid "Hamma xodimlar"
+msgstr "Everybody"
+
+msgid "Jami"
+msgstr "Total"
+
+msgid "kam"
+msgstr "fewer"
+
+msgid "ko'p"
+msgstr "more"
+
+msgid "Katakni bossangiz, o'sha soatdagi harakatlar ochiladi."
+msgstr "Press a cell to open the actions of that hour."
+
+msgid "Xodimlar"
+msgstr "People"
+
+msgid "Harakatlar"
+msgstr "Actions"
+
+msgid "Yaratgan"
+msgstr "Created"
+
+msgid "O'chirgan"
+msgstr "Deleted"
+
+msgid "Tunda"
+msgstr "At night"
+
+msgid "Oxirgi harakat"
+msgstr "Last action"
+
+msgid "Hali harakat yo'q"
+msgstr "No actions yet"
+
+#, python-format
+msgid "Jami %(total)s ta"
+msgstr "%(total)s in total"
+
+msgid "Sahifalar"
+msgstr "Pages"
+
+msgid "Bularni butunlay o'chirib bo'lmaydi"
+msgstr "These cannot be deleted for good"
+
+msgid "Tanlanganlar orasida ishlatilayotgan yozuv bor: o'chirilsa, boshqa yozuvlar ularsiz qoladi. Shartnomani avval saytda o'chiring, keyin bu yerda butunlay o'chirish mumkin."
+msgstr "Some of the chosen records are in use, and others would be left without them. Delete a contract on the site first, then it can be deleted for good here."
+
+msgid "Buni qaytarib bo'lmaydi."
+msgstr "This cannot be undone."
+
+msgid "Bazadan quyidagilar o'chiriladi:"
+msgstr "This will be deleted from the database:"
+
+msgid "To'liq ro'yxat"
+msgstr "Full list"
+
+msgid "O'zgarishlar tarixi"
+msgstr "History of changes"
+
+msgid "Hammasi"
+msgstr "All"
+
+msgid "Yozuv yo'q"
+msgstr "No entries"
 
 msgid "Manzil"
 msgstr "Address"
 
 msgid "INN"
 msgstr "TIN"
-
-msgid "Telefon"
-msgstr "Phone"
 
 msgid "Direktor"
 msgstr "Director"
@@ -37,20 +746,8 @@ msgstr "Bank"
 msgid "MFO"
 msgstr "MFO"
 
-msgid "Raqami"
-msgstr "Number"
-
-msgid "Summa"
-msgstr "Amount"
-
-msgid "Tashkilot"
-msgstr "Organisation"
-
 msgid "Menejer"
 msgstr "Manager"
-
-msgid "Mijoz"
-msgstr "Client"
 
 msgid "QR kod"
 msgstr "QR code"
@@ -76,32 +773,17 @@ msgstr "IKPU code"
 msgid "Shifr kodi"
 msgstr "Cypher code"
 
-msgid "Turi"
-msgstr "Type"
-
 msgid "O'lchov birligi"
 msgstr "Unit"
 
-msgid "Narxi"
-msgstr "Price"
-
 msgid "Mahsulot rasmi"
 msgstr "Picture of the product"
-
-msgid "Arxiv"
-msgstr "Archive"
 
 msgid "Gmail ilova paroli"
 msgstr "Gmail app password"
 
 msgid "Keyingi shartnoma raqami"
 msgstr "Number of the next contract"
-
-msgid "Login"
-msgstr "Username"
-
-msgid "Ism"
-msgstr "First name"
 
 msgid "Familiya"
 msgstr "Last name"
@@ -112,26 +794,8 @@ msgstr "Password"
 msgid "Faol"
 msgstr "Active"
 
-msgid "Superuser"
-msgstr "Superuser"
-
-msgid "Roli"
-msgstr "Role"
-
-msgid "Matn"
-msgstr "Text"
-
-msgid "Yoqilgan"
-msgstr "On"
-
-msgid "Hamkor tokeni"
-msgstr "Partner token"
-
 msgid "E-IMZO sayt kaliti"
 msgstr "E-IMZO site key"
-
-msgid "Shartnoma"
-msgstr "Contract"
 
 msgid "Qo'shimcha kelishuv"
 msgstr "Additional agreement"
@@ -144,9 +808,6 @@ msgstr "Individual"
 
 msgid "Mahsulot"
 msgstr "Product"
-
-msgid "Foydalanuvchi"
-msgstr "User"
 
 msgid "Shartnoma shabloni"
 msgstr "Contract template"
@@ -171,9 +832,6 @@ msgstr "Section %(number)s"
 msgid "Shartnoma matni"
 msgstr "Contract text"
 
-msgid "Tashkilotlari"
-msgstr "Organisations"
-
 msgid "Jadval ustunlari"
 msgstr "Table columns"
 
@@ -189,21 +847,12 @@ msgstr "Litre"
 msgid "Barcha tashkilotlar"
 msgstr "All organisations"
 
-msgid "Ha"
-msgstr "Yes"
-
-msgid "Yo'q"
-msgstr "No"
-
 msgid "Sayt o'zi"
 msgstr "The site itself"
 
 #, python-format
 msgid "Yana %(count)s ta"
 msgstr "%(count)s more"
-
-msgid "Tafsilotlar"
-msgstr "Details"
 
 #, python-format
 msgid "%(code)s-shartnoma bekor qilingan, unga qo'shimcha kelishuv tuzib bo'lmaydi."
@@ -385,11 +1034,14 @@ msgstr "Queued"
 msgid "Sana noto'g'ri. Kun, oy va yilni tekshiring."
 msgstr "Wrong date. Check the day, month and year."
 
-msgid "Barchasi"
-msgstr "All"
-
 msgid "Ochiq"
 msgstr "Open"
+
+msgid "Shartnoma shablonlari"
+msgstr "Contract templates"
+
+msgid "Tayyor bandlar"
+msgstr "Ready-made clauses"
 
 msgid "yaratildi"
 msgstr "created"
@@ -418,6 +1070,9 @@ msgstr "message sent again"
 msgid "saytga kirdi"
 msgstr "signed in"
 
+msgid "Harakatlar tarixi"
+msgstr "Activity log"
+
 msgid "navbatda"
 msgstr "queued"
 
@@ -429,6 +1084,9 @@ msgstr "sent"
 
 msgid "yuborilmadi"
 msgstr "not sent"
+
+msgid "Xabar"
+msgstr "Message"
 
 msgid "imzolanmagan qoralama"
 msgstr "unsigned draft"
@@ -453,6 +1111,12 @@ msgstr "draft deleted"
 
 msgid "holatini didox.uz da ko'ring"
 msgstr "see the status on didox.uz"
+
+msgid "Didoxdagi hujjat"
+msgstr "Document in Didox"
+
+msgid "Didoxdagi hujjatlar"
+msgstr "Documents in Didox"
 
 msgid "Javob kelmadi, xabar yetib borgan bo'lishi mumkin. Mijozga ikki marta ketmasligi uchun u o'zi qayta yuborilmaydi."
 msgstr "No answer came, so the message may have arrived. To avoid sending it to the client twice, the site does not repeat it by itself."
@@ -518,9 +1182,6 @@ msgstr "Each product needs a quantity of at least 1, and its price cannot be neg
 
 msgid "Shartnomaga kamida bitta mahsulot qo'shing."
 msgstr "Add at least one product to the contract."
-
-msgid "Mijozga yetib bormagan xabarlar"
-msgstr "Messages that did not reach the client"
 
 msgid "Hammasi o'qildi"
 msgstr "Mark all as read"
@@ -638,15 +1299,9 @@ msgstr "Checked"
 msgid "%(code)s-shartnomani imzolash"
 msgstr "Sign contract %(code)s"
 
-msgid "Yopish"
-msgstr "Close"
-
 #, python-format
 msgid "Imzolaganingizdan keyin Didox shartnomani mijozga yuboradi: <b>%(client)s</b>. Undan keyin uni o'zgartirib bo'lmaydi."
 msgstr "After you sign it, Didox sends the contract to the client: <b>%(client)s</b>. It cannot be changed after that."
-
-msgid "Ortga"
-msgstr "Back"
 
 msgid "Qaytadan urinish"
 msgstr "Try again"
@@ -731,21 +1386,12 @@ msgstr "Edit contract %(code)s"
 msgid "Yangi shartnoma"
 msgstr "New contract"
 
-msgid "Shartnomalar"
-msgstr "Contracts"
-
 #, python-format
 msgid "Mahsulotlar <a href=\"%(agreement_url)s\">%(code)s-kelishuvda</a> o'zgartirilgan. Bu yerda shartnomaning asl jadvali o'zgaradi, kelishuvdagi jadval o'zgarmaydi."
 msgstr "The products were changed in <a href=\"%(agreement_url)s\">agreement %(code)s</a>. Here you change the contract's own table; the table in the agreement stays as it is."
 
 msgid "Mijoz turi"
 msgstr "Client type"
-
-msgid "Yuridik shaxs"
-msgstr "Company"
-
-msgid "YATT"
-msgstr "Sole trader"
 
 #, python-format
 msgid "№ %(code)s shartnomadan nusxa olindi. Mijoz va mahsulotlarni tekshirib, kerakli joyini o'zgartiring."
@@ -778,9 +1424,6 @@ msgstr "Name, TIN, PINFL or phone"
 msgid "Qo'lda o'zgartirish"
 msgstr "Edit by hand"
 
-msgid "Mahsulotlar"
-msgstr "Products"
-
 msgid "Narx QQS bilan kiritiladi. Izoh ixtiyoriy: u faqat shu shartnomada, mahsulot nomidan keyin yoziladi."
 msgstr "Enter the price with VAT. The note is optional: it is printed only in this contract, after the product name."
 
@@ -794,17 +1437,11 @@ msgstr "Without VAT"
 msgid "QQS 12%%"
 msgstr "VAT 12%%"
 
-msgid "Jami"
-msgstr "Total"
-
 msgid "QR kod yaratish"
 msgstr "Create a QR code"
 
 msgid "PDF, Word va mijozga boradigan SMS havolasi uchun kerak."
 msgstr "Needed for PDF, Word and the link in the client's SMS."
-
-msgid "Saqlash"
-msgstr "Save"
 
 msgid "Shartnoma tuzish"
 msgstr "Create contract"
@@ -820,9 +1457,6 @@ msgstr "Price, UZS"
 
 msgid "Kamida 1"
 msgstr "At least 1"
-
-msgid "Soni"
-msgstr "Quantity"
 
 msgid "Mahsulotni olib tashlash"
 msgstr "Remove the product"
@@ -955,9 +1589,6 @@ msgstr "Add a line"
 
 msgid "O'qilmagan deb belgilash"
 msgstr "Mark as unread"
-
-msgid "O'qilgan deb belgilash"
-msgstr "Mark as read"
 
 #, python-format
 msgid "Bu shartnoma %(own)s nomidan tuzilgan."
@@ -1112,9 +1743,6 @@ msgstr "Search the ready-made clauses"
 msgid "Matni"
 msgstr "Text"
 
-msgid "Sahifa yo'li"
-msgstr "Breadcrumbs"
-
 msgid "Bosh sahifa"
 msgstr "Home"
 
@@ -1205,12 +1833,6 @@ msgstr "Cancel contract %(code)s?"
 msgid "Shartnomani bekor qilish"
 msgstr "Cancel the contract"
 
-msgid "O'zgarishlar tarixi"
-msgstr "History of changes"
-
-msgid "Qo'shimcha kelishuvlar"
-msgstr "Additional agreements"
-
 #, python-format
 msgid "%(summ)s so'm"
 msgstr "%(summ)s UZS"
@@ -1241,18 +1863,6 @@ msgstr "Didox: all"
 
 msgid "Ko'rsatish"
 msgstr "Show"
-
-msgid "Tozalash"
-msgstr "Clear"
-
-msgid "Sana"
-msgstr "Date"
-
-msgid "Holati"
-msgstr "Status"
-
-msgid "Summa, so'm"
-msgstr "Amount, UZS"
 
 msgid "kelishuv bilan"
 msgstr "with an agreement"
@@ -1287,12 +1897,6 @@ msgstr "Contract, client, phone or email"
 
 msgid "Xabarlardan qidirish"
 msgstr "Search messages"
-
-msgid "Vaqti"
-msgstr "Time"
-
-msgid "Xabar"
-msgstr "Message"
 
 msgid "Xabar matni"
 msgstr "Message text"
@@ -1336,9 +1940,6 @@ msgstr "Amount (UZS)"
 
 msgid "shundan QQS 12% (so'm)"
 msgstr "including VAT 12% (UZS)"
-
-msgid "Muallif"
-msgstr "Author"
 
 msgid "Sotuvchi"
 msgstr "Seller"
@@ -1563,9 +2164,6 @@ msgstr "Search the products"
 msgid "Qidirish"
 msgstr "Search"
 
-msgid "O'zgartirilgan"
-msgstr "Changed"
-
 msgid "Amallar"
 msgstr "Actions"
 
@@ -1673,20 +2271,8 @@ msgstr "The file could not be read. Check that it is .xls or .xlsx and is not da
 msgid "%(total)s ta mijoz topildi."
 msgstr "Clients found: %(total)s."
 
-msgid "Kim"
-msgstr "Who"
-
 msgid "Barcha xodimlar"
 msgstr "All staff"
-
-msgid "Harakat"
-msgstr "Action"
-
-msgid "Barcha harakatlar"
-msgstr "All actions"
-
-msgid "Nima"
-msgstr "What"
 
 msgid "Barcha ma'lumotlar"
 msgstr "All data"
@@ -1823,9 +2409,6 @@ msgstr "The number is too large."
 msgid "Shu yil %(last)s-shartnoma bor. Undan katta raqam yozing."
 msgstr "There is already contract No. %(last)s this year. Enter a larger number."
 
-msgid "Bugun"
-msgstr "Today"
-
 msgid "Shu oy"
 msgstr "This month"
 
@@ -1853,6 +2436,15 @@ msgstr "soliq.uz and Didox"
 msgid "Avtosalon"
 msgstr "Showroom"
 
+msgid "Tashkilotlar"
+msgstr "Organisations"
+
+msgid "Yuridik shaxs va YATT"
+msgstr "Businesses"
+
+msgid "Jismoniy shaxslar"
+msgstr "Individuals"
+
 msgid "SuperAdmin"
 msgstr "Super admin"
 
@@ -1862,6 +2454,9 @@ msgstr "Branch"
 msgid "Moder"
 msgstr "Moderator"
 
+msgid "Didox hisoblari"
+msgstr "Didox accounts"
+
 msgctxt "ko'plik"
 msgid "Faol"
 msgstr "Active"
@@ -1869,10 +2464,6 @@ msgstr "Active"
 msgctxt "ko'plik"
 msgid "Bloklangan"
 msgstr "Blocked"
-
-#, python-format
-msgid "%(name)s: o'zgarishlar saqlandi."
-msgstr "%(name)s: changes saved."
 
 #, python-format
 msgid "%(name)s yana saytga kira oladi."
@@ -1965,9 +2556,6 @@ msgstr "All contracts of the client"
 msgid "Bu mijoz bilan hali shartnoma tuzilmagan."
 msgstr "There are no contracts with this client yet."
 
-msgid "Sayt tili"
-msgstr "Site language"
-
 msgid "Mos mijoz topilmadi"
 msgstr "No matching clients"
 
@@ -1986,9 +2574,6 @@ msgstr "A client is added by itself with the first contract. You can also enter 
 #, python-format
 msgid "%(first)s–%(last)s, jami %(total)s ta"
 msgstr "%(first)s–%(last)s of %(total)s"
-
-msgid "Sahifalar"
-msgstr "Pages"
 
 msgid "Oldingi sahifa"
 msgstr "Previous page"
@@ -2018,9 +2603,6 @@ msgstr "Contracts: <b>%(total)s</b>"
 msgid "Tekshirilmagan"
 msgstr "Not verified"
 
-msgid "Harakatlar tarixi"
-msgstr "Activity log"
-
 msgid "Boshqaruv paneli"
 msgstr "Admin panel"
 
@@ -2030,20 +2612,11 @@ msgstr "Contract number, name or staff member"
 msgid "Harakatlardan qidirish"
 msgstr "Search the log"
 
-msgid "O'zgarishlar"
-msgstr "Changes"
-
 msgid "Mos harakat topilmadi"
 msgstr "No matching actions"
 
-msgid "Hali harakat yo'q"
-msgstr "No actions yet"
-
 msgid "Kim nimani yaratgani, o'zgartirgani yoki o'chirgani shu yerda ko'rinadi."
 msgstr "Who created, changed or deleted what appears here."
-
-msgid "Yuridik shaxs va YATT"
-msgstr "Businesses"
 
 msgid "Yangi tashkilot"
 msgstr "New organisation"
@@ -2072,9 +2645,6 @@ msgstr "What it sells"
 msgid "Yuk mashinalari (avtosalon)"
 msgstr "Trucks (showroom)"
 
-msgid "Email yuborish"
-msgstr "Sending email"
-
 msgid "Shartnomalar mijozga shu Gmail manzilidan yuboriladi. Bu sozlamasiz shartnoma tuziladi, lekin email ketmaydi."
 msgstr "Contracts are sent to clients from this Gmail address. Without this setting a contract is still created, but no email goes out."
 
@@ -2096,9 +2666,6 @@ msgstr "This is not the normal password. You create it %(link)sin your Google ac
 
 msgid "Tashkilot binosi"
 msgstr "Building of the organisation"
-
-msgid "Jismoniy shaxslar"
-msgstr "Individuals"
 
 msgid "Tashkilotni tanlash"
 msgstr "Choose an organisation"
@@ -2260,26 +2827,17 @@ msgstr "Head"
 msgid "Road Star, bosh sahifa"
 msgstr "Road Star, home page"
 
-msgid "Menyu"
-msgstr "Menu"
-
 msgid "Qidirish: shartnoma, mijoz, mahsulot"
 msgstr "Search: contract, client, product"
 
 msgid "Shartnoma, mijoz yoki mahsulotni qidirish"
 msgstr "Search for a contract, client or product"
 
-msgid "Natijalar"
-msgstr "Results"
-
 msgid "Tashkilotni almashtirish"
 msgstr "Switch organisation"
 
 msgid "Tashkilot tanlanmagan"
 msgstr "No organisation chosen"
-
-msgid "Yorug' yoki qorong'i ko'rinish"
-msgstr "Light or dark look"
 
 msgid "Yetib bormagan xabarlar"
 msgstr "Undelivered messages"
@@ -2357,9 +2915,6 @@ msgstr "Latest contracts"
 msgid "So'nggi o'zgarishlar"
 msgstr "Latest changes"
 
-msgid "Hammasi"
-msgstr "All"
-
 msgid "Hali o'zgarish yo'q."
 msgstr "No changes yet."
 
@@ -2409,14 +2964,8 @@ msgstr "Forgot your password? Your administrator will give you a new one."
 msgid "O'ylab topish"
 msgstr "Generate"
 
-msgid "Bloklangan"
-msgstr "Blocked"
-
 msgid "Foydalanuvchilar"
 msgstr "Users"
-
-msgid "Tashkilotlar"
-msgstr "Organisations"
 
 msgid "Biriktirilgan foydalanuvchilar"
 msgstr "Assigned users"
@@ -2462,9 +3011,6 @@ msgstr "Website"
 
 msgid "Login va parol nusxalandi."
 msgstr "Login and password copied."
-
-msgid "Nusxalash"
-msgstr "Copy"
 
 msgid "Foydalanuvchilar ro'yxati"
 msgstr "List of users"
@@ -2528,9 +3074,6 @@ msgstr "Not chosen"
 msgid "Tanlagan tashkiloti"
 msgstr "Chosen organisation"
 
-msgid "Oxirgi kirish"
-msgstr "Last sign-in"
-
 msgid "hali kirmagan"
 msgstr "never"
 
@@ -2581,9 +3124,6 @@ msgstr "Name, PINFL, passport or phone"
 
 msgid "Ismi kiritilmagan"
 msgstr "No name"
-
-msgid "Asosiy menyu"
-msgstr "Main menu"
 
 msgid "Mijozlar"
 msgstr "Clients"

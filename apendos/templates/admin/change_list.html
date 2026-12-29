@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}
+{% load ui i18n admin_list admin_urls %}
+{% block actions %}{% if has_add_permission %}<a class="btn btn-primary" href="{% url opts|admin_urlname:'add' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>{% translate "Qo'shish" %}</a>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card filters filters-tall">
+  <div class="toolbar">
+    {% if cl.search_fields %}
+    <form class="search" id="list-search" method="get" role="search">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input type="search" name="q" value="{{ cl.query }}" autocomplete="off" placeholder="{% translate "Shu ro'yxatdan qidirish" %}" aria-label="{% translate "Shu ro'yxatdan qidirish" %}">
+    </form>
+    {% endif %}
+    <div class="selects" data-live>
+      {% for spec in cl.filter_specs %}{% admin_list_filter cl spec %}{% endfor %}
+      {% if filtered %}<a class="btn btn-quiet" href="?"><i class="bi bi-x-lg" aria-hidden="true"></i>{% translate "Tozalash" %}</a>{% endif %}
+    </div>
+  </div>
+</div>
+
+<form id="list" method="post" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="index" value="0">
+  <input type="hidden" name="select_across" value="0">
+  <div class="card" data-live>
+    {% if cl.result_list %}
+    {% result_list cl %}
+    {% pagination cl %}
+    {% elif filtered %}
+    <div class="empty"><i class="bi bi-search" aria-hidden="true"></i><h3>{% translate "Mos yozuv topilmadi" %}</h3><p>{% translate "Boshqa filtr yoki so'z bilan qidirib ko'ring." %}</p><a class="btn btn-quiet" href="?">{% translate "Hammasini ko'rsatish" %}</a></div>
+    {% else %}
+    <div class="empty"><i class="bi bi-inbox" aria-hidden="true"></i><h3>{% translate "Bu yerda hali hech narsa yo'q" %}</h3></div>
+    {% endif %}
+  </div>
+  {% if action_form %}
+  <div class="chosen" id="chosen" role="region" aria-label="{% translate "Tanlangan yozuvlar" %}" hidden>
+    <span>{% translate "Tanlandi" %}: <b data-chosen-count></b></span>
+    <button type="button" class="chosen-all" data-choose-all hidden>{% translate "Hamma sahifalardagini tanlash" %}</button>
+    <span class="chosen-actions">
+      {% for name, text in action_form.fields.action.choices %}{% if name %}
+      <button class="btn btn-sm {% if name == 'delete_selected' %}btn-bad{% else %}btn-primary{% endif %}" type="submit" name="action" value="{{ name }}">{{ text }}</button>
+      {% endif %}{% endfor %}
+    </span>
+    <button type="button" class="icon-btn" data-choose-none aria-label="{% translate "Tanlovni bekor qilish" %}" title="{% translate "Tanlovni bekor qilish" %}"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+  </div>
+  {% endif %}
+</form>
+{% endblock %}

@@ -1,0 +1,23 @@
+{# Parameters: name, items (nested lists of everything that goes), back (address), chosen (the rows of a list, when there are several) #}
+{% load i18n l10n %}
+<div class="card narrow">
+  <div class="card-body">
+  {% if perms_lacking or protected %}
+    <h2 class="h5">{% translate "Bularni butunlay o'chirib bo'lmaydi" %}</h2>
+    <p>{% translate "Tanlanganlar orasida ishlatilayotgan yozuv bor: o'chirilsa, boshqa yozuvlar ularsiz qoladi. Shartnomani avval saytda o'chiring, keyin bu yerda butunlay o'chirish mumkin." %}</p>
+    <a class="btn btn-quiet" href="{{ back }}">{% translate "Ortga" %}</a>
+  {% else %}
+    <h2 class="h5">{{ name|capfirst }}</h2>
+    <p><b>{% translate "Buni qaytarib bo'lmaydi." %}</b> {% translate "Bazadan quyidagilar o'chiriladi:" %}</p>
+    <ul class="gone">{% for kind, count in model_count %}<li>{{ kind|capfirst }}: <b>{{ count }}</b></li>{% endfor %}</ul>
+    <details><summary>{% translate "To'liq ro'yxat" %}</summary><ul class="gone-list">{{ items|unordered_list }}</ul></details>
+    <form method="post" class="form-foot px-0 pb-0 mt-3">
+      {% csrf_token %}
+      <input type="hidden" name="post" value="yes">
+      {% if chosen %}<input type="hidden" name="action" value="delete_selected">{% for row in chosen %}<input type="hidden" name="{{ action_checkbox_name }}" value="{{ row.pk|unlocalize }}">{% endfor %}{% endif %}
+      <button class="btn btn-bad"><i class="bi bi-trash" aria-hidden="true"></i>{% translate "Butunlay o'chirish" %}</button>
+      <a class="btn btn-quiet" href="{{ back }}">{% translate "Ortga" %}</a>
+    </form>
+  {% endif %}
+  </div>
+</div>

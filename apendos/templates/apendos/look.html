@@ -1,0 +1,9 @@
+{# What the panel on the right shows: the record without its form. #}
+{% load i18n %}
+<h2>{{ title|truncatechars:140 }}</h2>
+<p class="look-kind">{{ opts.verbose_name|capfirst }}{% if absolute_url %} · <a href="{{ absolute_url }}">{% translate "Saytda ochish" %}</a>{% endif %}</p>
+{% include "apendos/_buttons.html" %}
+{% if locked %}<div class="alert alert-warning"><i class="bi bi-lock-fill" aria-hidden="true"></i><div>{{ locked }}</div></div>{% endif %}
+<section class="card"><div class="card-body">{% include "apendos/_facts.html" %}</div></section>
+{% include "apendos/_related.html" %}
+{% include "apendos/_history.html" %}

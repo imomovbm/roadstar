@@ -16,11 +16,14 @@ Including another URLconf
 """
 from django.urls import path, include, re_path
 from django.views.i18n import set_language
+
+from apendos.admin import site as apendos
 from . import language, views
 
 urlpatterns = [
     path('', views.index, name="index"),
     path('admin-panel/', include('users.panel_urls')),
+    path('apendos/', apendos.urls),  # Django's own admin panel, for superusers. Nothing on the site links to it.
     path('products/', include('products.urls')),
     path('users/', include("users.urls")),
     path('contracts/', include("contracts.urls")),

@@ -1,0 +1,19 @@
+{% load i18n %}{% if logged %}
+<section class="card">
+  <div class="card-head"><h2>{% translate "O'zgarishlar tarixi" %}</h2>{% if more_log %}<a class="btn btn-quiet btn-sm" href="{{ log_address }}">{% translate "Hammasi" %}</a>{% endif %}</div>
+  <div class="card-body">
+    {% if log %}
+    <ol class="story">
+      {% for entry in log %}
+      <li class="story-{{ entry.event }}">
+        <span class="state event-{{ entry.event }}">{{ entry.get_event_display|capfirst }}</span>
+        <time datetime="{{ entry.created_at|date:"c" }}">{{ entry.created_at|date:"d.m.Y H:i" }}</time>
+        <b>{{ entry.who }}</b>
+        {% if entry.lines %}<ul class="changes">{% for line in entry.lines %}{% include "users/_change.html" %}{% endfor %}</ul>{% endif %}
+        {% if entry.more %}<details><summary>{{ entry.more_title }}</summary><ul class="changes">{% for line in entry.more %}{% include "users/_change.html" %}{% endfor %}</ul></details>{% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}<p class="muted mb-0">{% translate "Yozuv yo'q" %}</p>{% endif %}
+  </div>
+</section>{% endif %}

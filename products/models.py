@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 # Create your models here.
@@ -15,5 +16,9 @@ class Mahsulot(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        verbose_name = _("Mahsulot")
+        verbose_name_plural = _("Mahsulotlar")
+
     def __str__(self):
-        return f"{self.item_name} dan" 
+        return f"{self.item_name}"
