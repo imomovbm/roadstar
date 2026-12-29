@@ -8,6 +8,7 @@ from datetime import date, datetime, timedelta
 from io import BytesIO
 from unittest.mock import patch
 
+import httpx
 from django.contrib.auth.models import User
 from django.core import mail
 from django.core.management import call_command
@@ -240,12 +241,62 @@ class DeliveryTests(Fixtures, TestCase):
         notifications.deliver_due()
         self.assertEqual(mail.outbox[0].to, ['corrected@example.com'])
 
-    def test_message_of_a_stopped_process_is_recovered(self):
+    def test_sending_the_sms_again_leaves_the_email_alone(self):
+        contract = self.create()
+        with patch('contracts.notifications.EskizSMS') as eskiz, self.assertLogs('contracts.notifications'):
+            eskiz.return_value.send_sms.side_effect = [BadRequest(message='no money', status_code=400), None]
+            notifications.deliver_due()
+            for _ in range(2):  # the second click finds nothing to do
+                self.client.post(reverse('contracts:resend_notification', args=[contract.notifications.get(channel='sms').pk]))
+                notifications.deliver_due()
+        self.assertEqual(eskiz.return_value.send_sms.call_count, 2)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_message_that_may_have_arrived_is_not_sent_twice(self):
+        """The staff decide. An error before the message is handed over is repeated as usual."""
+        self.create(phone_number='')
+        self.create(email='')
+        lost = smtplib.SMTPServerDisconnected('Connection unexpectedly closed')
+
+        def sms_error(cause):
+            def send(*args, **kwargs):
+                try:
+                    raise cause
+                except httpx.HTTPError as exc:
+                    raise HTTPError(message=str(exc))
+            return send
+
+        email, client = 'django.core.mail.backends.locmem.EmailBackend', 'contracts.notifications.EskizSMS'
+        for channel, target, cause, status in (
+            ('email', f'{email}.send_messages', lost, 'failed'),
+            ('email', f'{email}.open', lost, 'pending'),
+            ('sms', 'send_sms', sms_error(httpx.ReadTimeout('timed out')), 'failed'),
+            ('sms', 'send_sms', sms_error(httpx.ConnectTimeout('timed out')), 'pending'),
+            ('sms', 'token.get', sms_error(httpx.ReadTimeout('timed out')), 'pending'),
+        ):
+            Notification.objects.update(status='sent')
+            message = Notification.objects.get(channel=channel)
+            Notification.objects.filter(pk=message.pk).update(status='pending', attempts=0, next_attempt_at=timezone.now())
+            with self.subTest(target=target, cause=cause), patch(client) as eskiz, self.assertLogs('contracts.notifications'):
+                if channel == 'sms':
+                    eskiz.return_value.configure_mock(**{f'{target}.side_effect': cause})
+                    notifications.deliver_due()
+                else:
+                    with patch(target, side_effect=cause):
+                        notifications.deliver_due()
+                message.refresh_from_db()
+                self.assertEqual(message.status, status)
+                self.assertEqual('yetib borgan' in message.last_error, status == 'failed')
+
+    def test_message_of_a_killed_process_is_left_to_the_staff(self):
         self.create(phone_number='')
         Notification.objects.update(status='sending', attempts=1, locked_at=timezone.now())
         self.assertEqual(notifications.deliver_due(), (0, 0))
         Notification.objects.update(locked_at=timezone.now() - timedelta(minutes=11))
-        self.assertEqual(notifications.deliver_due(), (1, 0))
+        with self.assertLogs('contracts.notifications'):
+            self.assertEqual(notifications.deliver_due(), (0, 1))
+        self.assertEqual(Notification.objects.get().status, 'failed')
+        self.assertFalse(mail.outbox)
 
     def test_deleted_contract_is_not_sent(self):
         contract = self.create(phone_number='')
@@ -376,10 +427,11 @@ class BackgroundTests(ThreadTestCase):
         # The process was killed while it was sending the SMS.
         Notification.objects.filter(channel='sms').update(status='sending', locked_at=timezone.now())
         self.client.logout()
-        with patch.object(notifications, 'STALE_AFTER', timedelta(seconds=1)):
+        with patch.object(notifications, 'STALE_AFTER', timedelta(seconds=1)), self.assertLogs('contracts.notifications'):
             self.client.get(reverse('users:login'))
             self.wait_for(sent=1, sending=1)
-            self.wait_for(sent=2)
+            self.wait_for(sent=1, failed=1)  # it may have arrived
+        self.send_sms.assert_not_called()
 
     def test_new_process_sends_waiting_messages_without_a_visit(self):
         with override_settings(NOTIFICATIONS_BACKGROUND=False):

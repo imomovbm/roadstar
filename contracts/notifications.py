@@ -12,6 +12,8 @@ of the web process:
   a while), another process takes over: every process looks at the queue when it
   starts and then after visits to any page, at most once a minute. The visitor
   already has the page by then.
+* If the answer of the provider is lost, the client may have the message already.
+  It is not sent again by itself: the staff see it as failed and decide.
 
 Rows are claimed with ``SELECT ... FOR UPDATE SKIP LOCKED``, so several web
 processes can deliver at the same time without sending a message twice.
@@ -22,8 +24,10 @@ import re
 import smtplib
 import threading
 import time
+from contextlib import suppress
 from datetime import timedelta
 
+import httpx
 from django.conf import settings
 from django.core.mail import EmailMessage, get_connection
 from django.db import connection, transaction
@@ -31,7 +35,7 @@ from django.db.models import Min, Q
 from django.utils import timezone
 from django.utils.translation import gettext_noop
 from eskiz_sms import EskizSMS
-from eskiz_sms.exceptions import BadRequest, InvalidCredentials
+from eskiz_sms.exceptions import BadRequest, HTTPError, InvalidCredentials
 
 from . import activity
 from .models import Notification
@@ -50,6 +54,14 @@ CHECK_INTERVAL = 60  # seconds
 
 class PermanentError(Exception):
     """Retrying cannot help; a person has to fix something first."""
+
+
+class MaybeSent(PermanentError):
+    """The message was handed over, but no answer came. Trying again could bring it to the client twice."""
+
+    def __init__(self):
+        super().__init__(gettext_noop(
+            "Javob kelmadi, xabar yetib borgan bo'lishi mumkin. Mijozga ikki marta ketmasligi uchun u o'zi qayta yuborilmaydi."))
 
 
 # --------------------------------------------------------------------------
@@ -263,13 +275,16 @@ def _claim_next():
         )
         if row is None:
             return None
+        interrupted = row.status == Notification.SENDING
         row.status = Notification.SENDING
         row.attempts += 1
         row.locked_at = now
         row.save(update_fields=['status', 'attempts', 'locked_at'])
-    return Notification.objects.select_related(
+    row = Notification.objects.select_related(
         'contract__partner', 'contract__client_company', 'contract__client_person'
     ).get(pk=row.pk)
+    row.interrupted = interrupted  # its process died while sending it
+    return row
 
 
 def _seconds_until_next():
@@ -304,6 +319,8 @@ def deliver_due(limit=50, should_stop=lambda: False):
         try:
             if row.contract.deleted:
                 raise PermanentError(gettext_noop("Shartnoma o'chirilgan"))
+            if row.interrupted:
+                raise MaybeSent
             if row.channel == Notification.EMAIL:
                 _send_email(row)
             else:
@@ -351,26 +368,34 @@ def _send_email(row):
     if department is None or not department.email or not department.app_password:
         raise PermanentError(gettext_noop("Tashkilot uchun email yoki app parol kiritilmagan"))
 
+    server = get_connection(
+        host='smtp.gmail.com',
+        port=587,
+        username=department.email,
+        password=department.app_password,
+        use_tls=True,
+        timeout=SMTP_TIMEOUT,
+    )
     message = EmailMessage(
         subject=row.subject,
         body=row.body,
         from_email=department.email,
         to=[row.recipient],
-        connection=get_connection(
-            host='smtp.gmail.com',
-            port=587,
-            username=department.email,
-            password=department.app_password,
-            use_tls=True,
-            timeout=SMTP_TIMEOUT,
-        ),
+        connection=server,
     )
     if row.attach_pdf:
         from .paper import document_name
         from .utils import generate_contract_pdf
         pdf = generate_contract_pdf(row.contract_id)
         message.attach(document_name(row.contract, 'pdf'), pdf.getvalue(), "application/pdf")
-    message.send(fail_silently=False)
+    server.open()  # signs in: after an error here nothing has been sent yet
+    try:
+        message.send(fail_silently=False)
+    except smtplib.SMTPServerDisconnected as exc:
+        raise MaybeSent from exc
+    finally:
+        with suppress(smtplib.SMTPException):  # the message is already accepted or refused
+            server.close()
 
 
 def _sms_client():
@@ -380,4 +405,11 @@ def _sms_client():
 
 
 def _send_sms(client, row):
-    client.send_sms(row.recipient, message=row.body, from_whom='4546', callback_url=None)
+    client.token.get()  # signs in: after an error here nothing has been sent yet
+    try:
+        client.send_sms(row.recipient, message=row.body, from_whom='4546', callback_url=None)
+    except HTTPError as exc:
+        # The library keeps the reason only as the context. Without a connection nothing was sent.
+        if isinstance(exc.__context__, (httpx.ReadTimeout, httpx.ReadError, httpx.RemoteProtocolError)):
+            raise MaybeSent from exc
+        raise
