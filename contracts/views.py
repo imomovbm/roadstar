@@ -32,7 +32,7 @@ from .sections import (
 )
 from .services import GoodsError, create_contract, update_contract
 from .utils import (
-    PLACE, SUBJECT, SUBJECT_CLAUSES, contract_qr_url, generate_contract_canceled_pdf, generate_contract_docx, generate_contract_pdf, intro_text, qr_base64, total_text,
+    PLACE, SUBJECT_CLAUSES, contract_qr_url, generate_contract_canceled_pdf, generate_contract_docx, generate_contract_pdf, intro_text, qr_base64, subject_text, total_text,
 )
 
 
@@ -308,7 +308,7 @@ def _paper_context(contract, sections, lines=None):
     table = goods_table(contract_lines(contract) if lines is None else lines, contract_columns(contract))
     return {
         "contract": contract, "sections": sections, "last": last_number(sections),
-        "place": PLACE, "intro": intro_text(contract), "subject": SUBJECT, "subject_clauses": SUBJECT_CLAUSES,
+        "place": PLACE, "intro": intro_text(contract), "subject": subject_text(contract), "subject_clauses": SUBJECT_CLAUSES,
         "table": table, "total": total_text(table), "sides": parties(contract),
     }
 
