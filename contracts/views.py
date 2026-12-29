@@ -269,9 +269,11 @@ def edit_contract_person(request, pk):
 
 
 @require_POST
+@transaction.atomic
 def resend_notification(request, pk):
+    # Locked: a double click sends the message once.
     notification = get_object_or_404(
-        Notification.objects.select_related('contract'), pk=pk, contract__deleted=False
+        Notification.objects.select_related('contract').select_for_update(of=['self']), pk=pk, contract__deleted=False
     )
     if not may_open(request.user, notification.contract.partner_id):
         raise Http404

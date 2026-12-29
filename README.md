@@ -193,6 +193,10 @@ A failed message is retried four times over about two and a half hours. After th
 shows it in red with a **Qayta yuborish** (send again) button, and the bell counts it until somebody marks it
 as read. **Xabarlar tarixi**, under the bell, lists all messages with the error for each.
 
+The button sends only that one message: sending an SMS again does not send the e-mail again. When a message was
+handed over but no answer came, the client may have it already. The site then does not repeat it, shows it in
+red and leaves the decision to the staff.
+
 If the web process stops while a message is waiting, the next process continues. When Passenger has
 stopped the site because nobody uses it, that happens at the next visit to any page.
 `python manage.py send_notifications` sends everything that is due by hand.
