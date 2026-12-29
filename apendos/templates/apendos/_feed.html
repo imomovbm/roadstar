@@ -1,0 +1,13 @@
+{% load i18n %}
+{% for entry in feed %}
+<li data-id="{{ entry.pk }}">
+  <a href="{{ entry.address }}" data-look>
+    <span class="state event-{{ entry.event }}">{{ entry.get_event_display|capfirst }}</span>
+    <time datetime="{{ entry.created_at|date:"c" }}">{{ entry.created_at|date:"d.m H:i" }}</time>
+    <b>{{ entry.who }}</b>
+    <span class="feed-what">{{ entry.kind }}{% if entry.label %}: {{ entry.label|truncatechars:70 }}{% endif %}</span>
+  </a>
+</li>
+{% empty %}
+<li class="muted">{% translate "Hali harakat yo'q" %}</li>
+{% endfor %}

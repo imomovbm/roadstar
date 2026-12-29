@@ -15,6 +15,7 @@ Russian and English.
 - [Languages](#languages)
 - [Project structure](#project-structure)
 - [Admin panel](#admin-panel)
+- [Django's own panel](#djangos-own-panel)
 - [Things to know before changing the code](#things-to-know-before-changing-the-code)
 
 ## Server steps still to do
@@ -312,7 +313,7 @@ The texts in the code are the Uzbek ones, and `locale/ru` and `locale/en` hold t
    ```
    python manage.py makemessages -l ru -l en --no-location --no-wrap --no-obsolete
    python manage.py makemessages -l ru -l en -d djangojs --no-location --no-wrap --no-obsolete -i vendor -i admin -i assets
-   python manage.py compilemessages -l ru -l en
+   python manage.py compilemessages -l ru -l en -l uz
    ```
 
 3. Remove the lines marked `fuzzy` after checking those translations: gettext guessed them.
@@ -347,7 +348,7 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `roadstar_project/language.py` | The chosen language, and the texts for the scripts |
 | `roadstar_project/requests.py` | Compresses the pages, and leads back to a form after the login |
 | `roadstar_project/warmup.py` | What a new web process prepares before its first visitor |
-| `locale/` | The Russian and English texts |
+| `locale/` | The Russian and English texts. `locale/uz` has only texts of Django that it does not have in Uzbek itself |
 | `static/fonts/` | Fonts for the PDF files |
 | `static/roadstar/` | The design of the site: `css/app.css`, and `js/app.js` for all pages |
 | `static/roadstar/js/contract-form.js` | Product rows, totals and client search on the contract form |
@@ -368,6 +369,7 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `static/roadstar/img/logo.svg` | The Road Star logo |
 | `users/templates/users/layout.html` | The frame of every page: menu, search, messages |
 | `users/panel.py`, `forms.py`, `panel_urls.py` | The admin panel. A new page of it adds its tab to `users/templates/users/panel/_tabs.html` |
+| `apendos/` | [Django's own panel](#djangos-own-panel): `admin.py` its lists, `findings.py` its checks, `recording.py` what the site writes down for it |
 | `users/listing.py`, `xlsx.py` | Paging, date filters and Excel export of the lists |
 | `users/saving.py` | Saves a form, or says what is wrong with it instead of an error page |
 | `passenger_wsgi.py`, `tmp/restart.txt` | Start and restart the application under Passenger |
@@ -387,7 +389,7 @@ Slow for a reason: checking a password, and the questions to soliq.uz and Didox,
 ## Admin panel
 
 **Boshqaruv paneli** is in the menu under the name of a superuser or a SuperAdmin, at the top right (`/admin-panel/`).
-Django's own admin is not installed, so nobody can change the data past the rules of the site.
+It keeps the rules of the site. Django's own admin is [for superusers only](#djangos-own-panel), at an address that no page shows.
 
 | Tab | What it does |
 |---|---|
@@ -404,6 +406,29 @@ Django's own admin is not installed, so nobody can change the data past the rule
 - **Roles:** SuperAdmin has the panel, the e-mail settings of the organisations and all organisations. Filial and Moder have the same rights.
 - **Leaving staff:** block them. Users are not deleted, because contracts and the log keep their author.
 - **Superusers** (`createsuperuser`) are like SuperAdmin, and only another superuser can change them.
+
+## Django's own panel
+
+Type `/apendos/` after the address of the site. It opens for superusers. Anybody else who is signed in, SuperAdmin included, gets
+the usual "page not found", and somebody who is signed out gets the sign-in page. No page of the site links to it: keep it so.
+
+- **The start page** looks for bugs and misuse by itself, with 16 checks. Among them are errors of the site, missing server settings, messages
+  that did not leave, two contracts with one number, sums that do not match the products, guessed passwords, changed rights,
+  deleted contracts, sums that became much lower, and work at night. Below them are what happens at this moment, a map of the hours
+  when people work, and what each of them did. **Ko'rdim** puts a finding away until something new is found, in this browser only.
+- **The lists** have everything that the site saves, with search and filters. A click on a row opens it beside the list, and the
+  arrow keys go through the list. A record shows what belongs to it and who changed it when.
+- **What can be changed** is limited to what does not break the documents. Texts, products and sums of a contract are changed on the
+  site. A contract that the client has in Didox, and your own account, are locked. Every change is in **Harakatlar tarixi**.
+- **What can be deleted for good:** contracts that were deleted on the site before (from here they can also be brought back), clients
+  without contracts, products that no contract has, ready clauses, errors and refused sign-ins.
+- **Passwords and tokens** are never shown, only whether they are there.
+
+The site writes down its errors (each once, with a counter) and refused sign-ins for 180 days. Of a login that does not exist it
+keeps only the first two characters, because people sometimes type their password there.
+
+The code is in `apendos/`. A new check is one function in `findings.py`, and a new list is one class in `admin.py` and a line in the menu at the
+end of that file. `fields` can be changed there, `facts` are only shown. Never put a password or a token in either.
 
 ## Things to know before changing the code
 

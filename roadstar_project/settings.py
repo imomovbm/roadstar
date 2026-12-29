@@ -42,10 +42,12 @@ ALLOWED_HOSTS = [
 # Application definition
 
 INSTALLED_APPS = [
+    'apendos',  # before Django's admin, whose templates it replaces
     'products',
     'users',
     'contracts',
     'sms_gate',
+    'django.contrib.admin.apps.SimpleAdminConfig',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
@@ -214,11 +216,14 @@ DIDOX_URL = config("DIDOX_URL", default="https://api-partners.didox.uz")
 # Bootstrap calls the red alert "danger", Django calls it "error".
 MESSAGE_TAGS = {message_constants.ERROR: 'danger'}
 
-# Errors go to stderr, which Passenger writes to its log file.
+# Errors go to stderr, which Passenger writes to its log file, and to the list in /apendos/.
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
     'formatters': {'plain': {'format': '{asctime} {levelname} {name}: {message}', 'style': '{'}},
-    'handlers': {'stderr': {'class': 'logging.StreamHandler', 'formatter': 'plain'}},
-    'root': {'handlers': ['stderr'], 'level': 'WARNING'},
+    'handlers': {
+        'stderr': {'class': 'logging.StreamHandler', 'formatter': 'plain'},
+        'apendos': {'class': 'apendos.recording.SaveErrors', 'level': 'ERROR'},
+    },
+    'root': {'handlers': ['stderr', 'apendos'], 'level': 'WARNING'},
 }

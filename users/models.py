@@ -24,6 +24,11 @@ class Department(models.Model):
     next_number_year = models.PositiveSmallIntegerField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _("Tashkilot")
+        verbose_name_plural = _("Tashkilotlar")
+
     def __str__(self):
         return f"{self.department_name}"
 
@@ -49,6 +54,10 @@ class Client_company(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        verbose_name = _("Yuridik shaxs yoki YATT")
+        verbose_name_plural = _("Yuridik shaxs va YATT")
+
     def __str__(self):
         return f"{self.client_name}"
 
@@ -71,6 +80,11 @@ class Client_Person(models.Model):
     verified = models.BooleanField(default=False)  
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _("Jismoniy shaxs")
+        verbose_name_plural = _("Jismoniy shaxslar")
+
     def __str__(self):
         return f"{self.client_name}"
 
@@ -128,12 +142,19 @@ class DidoxSettings(DidoxLogin):
 
     company = ''  # signs in as itself, see DidoxAccount.company
 
+    class Meta:
+        verbose_name = verbose_name_plural = _("Didox sozlamalari")
+
 
 class DidoxAccount(DidoxLogin):
     """The account that sends the contracts of one organisation. It uses the partner token of DidoxSettings."""
     department = models.OneToOneField(Department, on_delete=models.CASCADE, related_name='didox')
 
     partner_token = eimzo_key = ''  # not saved here: account_for() puts in those of DidoxSettings
+
+    class Meta:
+        verbose_name = _("Tashkilotning Didox hisobi")
+        verbose_name_plural = _("Didox hisoblari")
 
     def __str__(self):
         return f"{self.department}"

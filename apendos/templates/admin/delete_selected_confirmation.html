@@ -1,0 +1,6 @@
+{% extends "admin/delete_confirmation.html" %}
+{% load admin_urls %}
+{% block content %}
+{% url opts|admin_urlname:'changelist' as back %}
+{% include "apendos/_delete.html" with name=opts.verbose_name_plural items=deletable_objects.0 chosen=queryset %}
+{% endblock %}
