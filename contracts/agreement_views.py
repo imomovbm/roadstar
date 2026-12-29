@@ -10,9 +10,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from products.models import Mahsulot
-from users.models import UserProfile
 from .agreements import (
-    PLACEHOLDER, AgreementError, agreement_goods, agreement_points, compare_goods, delete_agreement, goods_before,
+    AgreementError, agreement_goods, agreement_points, compare_goods, delete_agreement, goods_before,
     last_agreement, may_change, points_for_form, read_goods, read_points, save_agreement, total,
 )
 from .models import Agreement, ContractNew
@@ -61,13 +60,12 @@ def edit_agreement(request, pk, num=None):
 
     products = Mahsulot.objects.filter(Q(deleted=False) | Q(pk__in=[row['id'] for row in rows]))
     return render(request, "contracts/agreement_form.html", {
-        "profile": UserProfile.objects.select_related('department').get(user=request.user),
         "contract": contract,
         "agreement": agreement,
         "rows": rows,
         "before": item_rows(before),
         "summ_before": total(before),
-        "products": product_options(products.exclude(pk=PLACEHOLDER)),
+        "products": product_options(products),
         "sections": points_for_form(contract, agreement, points),
     })
 
@@ -80,7 +78,6 @@ def show_agreement(request, pk, num):
     if agreement.changes_goods:
         changes = compare_goods(goods_before(contract, agreement), agreement_goods(agreement))
     return render(request, "contracts/additional_agreement.html", {
-        "profile": UserProfile.objects.select_related('department').get(user=request.user),
         "contract": contract,
         "additional": agreement,
         "text": agreement_text(contract, agreement),

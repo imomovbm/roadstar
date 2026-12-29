@@ -71,11 +71,15 @@ class ContractNew(models.Model):
     def __str__(self):
         return f"{self.code} raqamli yangi shartnoma"
 
+    @classmethod
+    def status_of(cls, done_deal, canceled):
+        if canceled:
+            return cls.CANCELED
+        return cls.CLOSED if done_deal else cls.OPEN
+
     @property
     def status(self):
-        if self.canceled:
-            return self.CANCELED
-        return self.CLOSED if self.done_deal else self.OPEN
+        return self.status_of(self.done_deal, self.canceled)
 
     @property
     def current_summ(self):

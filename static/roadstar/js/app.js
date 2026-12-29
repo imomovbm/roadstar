@@ -437,8 +437,8 @@
     }
   });
 
-  // A contract that was saved no longer needs its draft (see contract-form.js).
-  if (!$('#contract-form')) {
+  // A contract that was saved no longer needs its draft (see contract-form.js). A login on the way to the form keeps it.
+  if (!$('#contract-form') && !$('input[name="next"]')) {
     try {
       Object.keys(sessionStorage).filter((key) => key.startsWith('rs-draft:')).forEach((key) => sessionStorage.removeItem(key));
     } catch (error) { /* storage is off */ }

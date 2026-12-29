@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Roadstar\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 02:44+0500\n"
+"POT-Creation-Date: 2026-12-29 03:05+0500\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -366,6 +366,12 @@ msgstr "Пункт %(number)s пуст. Напишите текст или уд�
 
 msgid "Siz yozayotganda bu matnni boshqa xodim ham o'zgartirdi. Quyida sizning matningiz. Saqlasangiz, ularning o'zgarishlari o'rniga shu yoziladi."
 msgstr "Пока вы писали, этот текст изменил другой сотрудник. Ниже ваш вариант. Если вы сохраните его, он заменит те изменения."
+
+msgid "Har bir mahsulotning soni kamida 1 bo'lsin, narxi esa manfiy bo'lmasin."
+msgstr "Количество каждого товара должно быть не меньше 1, а цена не может быть отрицательной."
+
+msgid "Shartnomaga kamida bitta mahsulot qo'shing."
+msgstr "Добавьте в договор хотя бы один товар."
 
 msgid "Mijozga yetib bormagan xabarlar"
 msgstr "Сообщения, которые не дошли до клиента"
@@ -1084,6 +1090,10 @@ msgid "Shartnoma hali tuzilmadi: bu forma ochilgandan keyin boshqa tashkilot tan
 msgstr "Договор ещё не создан: после открытия этой формы была выбрана другая организация. Теперь договор будет создан от имени %(name)s. Если всё верно, нажмите «Создать договор» ещё раз."
 
 #, python-format
+msgid "%(code)s-shartnoma ochiq emas, uni o'zgartirib bo'lmaydi."
+msgstr "Договор %(code)s не открыт, его нельзя изменить."
+
+#, python-format
 msgid "%(code)s-shartnoma saqlandi."
 msgstr "Договор %(code)s сохранён."
 
@@ -1114,6 +1124,10 @@ msgid "Band bo'sh."
 msgstr "Пункт пуст."
 
 #, python-format
+msgid "%(code)s-shartnoma o'chirilgan."
+msgstr "Договор %(code)s уже удалён."
+
+#, python-format
 msgid "%(code)s-shartnoma yopilgan, uni o'chirib bo'lmaydi."
 msgstr "Договор %(code)s закрыт, его нельзя удалить."
 
@@ -1122,16 +1136,16 @@ msgid "%(code)s-shartnoma o'chirildi."
 msgstr "Договор %(code)s удалён."
 
 #, python-format
-msgid "%(code)s-shartnoma o'chirilgan."
-msgstr "Договор %(code)s уже удалён."
+msgid "%(code)s-shartnoma avval bekor qilingan."
+msgstr "Договор %(code)s уже отменён."
+
+#, python-format
+msgid "%(code)s-shartnoma avval yopilgan."
+msgstr "Договор %(code)s уже закрыт."
 
 #, python-format
 msgid "%(code)s-shartnoma yopildi."
 msgstr "Договор %(code)s закрыт."
-
-#, python-format
-msgid "%(code)s-shartnoma avval bekor qilingan."
-msgstr "Договор %(code)s уже отменён."
 
 #, python-format
 msgid "%(code)s-shartnoma bekor qilindi."
@@ -1541,6 +1555,12 @@ msgstr "%(name)s: вход заблокирован, сеансы заверше
 #, python-format
 msgid "%(name)s: keyingi shartnoma raqami %(number)s."
 msgstr "%(name)s: номер следующего договора %(number)s."
+
+msgid "Saqlanmadi: maydonlardan biri noto'g'ri to'ldirilgan."
+msgstr "Не сохранено: одно из полей заполнено неверно."
+
+msgid "Saqlanmadi: maydonlardan biri juda uzun yoki raqam juda katta."
+msgstr "Не сохранено: текст в одном из полей слишком длинный или число слишком большое."
 
 msgid "Soliq xizmati sozlanmagan"
 msgstr "Налоговый сервис не настроен"
@@ -2268,6 +2288,9 @@ msgstr "ПИНФЛ (ИП)"
 msgid "Saqlanmadi: bu INN yoki JSHSHIR boshqa mijozga tegishli."
 msgstr "Не сохранено: этот ИНН или ПИНФЛ принадлежит другому клиенту."
 
+msgid "JSHSHIRni kiriting."
+msgstr "Введите ПИНФЛ."
+
 msgid "Yangi mijoz saqlandi."
 msgstr "Новый клиент сохранён."
 
@@ -2276,6 +2299,9 @@ msgstr "Данные клиента обновлены."
 
 msgid "INN, JSHSHIR yoki pasport noto'g'ri kiritilgan."
 msgstr "ИНН, ПИНФЛ или паспорт указан неверно."
+
+msgid "Saqlanmadi: bu INN boshqa tashkilotga tegishli yoki maydonlardan biri to'ldirilmagan."
+msgstr "Не сохранено: этот ИНН принадлежит другой организации, либо одно из полей не заполнено."
 
 msgid "Yangi tashkilot saqlandi."
 msgstr "Новая организация сохранена."

@@ -179,7 +179,8 @@
   function restoreDraft() {
     let draft;
     try { draft = JSON.parse(sessionStorage.getItem(DRAFT)); sessionStorage.removeItem(DRAFT); } catch { /* storage is off */ }
-    if (!draft || !document.querySelector('[data-message="danger"]')) return;
+    // after an error, or when the login was asked again before saving
+    if (!draft || !(document.querySelector('[data-message="danger"]') || document.referrer.includes('/users/login'))) return;
     draft.fields.forEach(([name, value]) => {
       const input = form.elements[name];
       if (input && input.type !== 'checkbox') input.value = value;

@@ -11,6 +11,7 @@
 <div class="with-aside">
   {# The same texts as in the PDF and the Word file: agreement_text() in utils.py #}
   <article class="paper" lang="uz-Cyrl">
+    {% if contract.canceled %}<div class="text-center"><span class="stamp">Шартнома бекор қилинган</span></div>{% endif %}
     <h2>{% for line in text.title %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</h2>
     <div class="between"><span>{{ text.date }}</span><span>{{ text.place }}</span></div>
     <p style="text-indent: 3em">{{ text.intro|clause }}</p>

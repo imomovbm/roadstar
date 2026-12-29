@@ -39,7 +39,7 @@ def users(request):
     for word in query.split():
         people = people.filter(Q(*[(f'{field}__icontains', word) for field in STAFF_SEARCH], _connector=Q.OR))
     chosen = request.GET.get('department', '')
-    department = Department.objects.filter(pk=chosen).first() if chosen.isdigit() else None
+    department = Department.objects.filter(pk=chosen).first() if chosen.isdecimal() else None
     if department:
         people = people.filter(pk__in=User.objects.filter(EVERYWHERE | Q(userprofile__departments=department)).values('pk'))
 
@@ -52,7 +52,7 @@ def users(request):
         status = 'all'
     people = people.select_related('userprofile').prefetch_related('userprofile__departments')
     return render(request, 'users/panel/users.html', {
-        'page': paginate(request, people.order_by('-is_active', SHOWN_NAME)),
+        'page': paginate(request, people.order_by('-is_active', SHOWN_NAME), count=counts[status]),
         'query': query,
         'department': department,
         'departments': Department.objects.order_by('department_name'),
@@ -80,7 +80,7 @@ def _show_login(request, person, password, created):
 @superadmin_required
 def create_user(request):
     chosen = request.GET.get('department', '')
-    department = Department.objects.filter(pk=chosen).first() if chosen.isdigit() else None
+    department = Department.objects.filter(pk=chosen).first() if chosen.isdecimal() else None
     form = StaffForm(request.POST or None, by=request.user, department=department)
     if request.method == 'POST' and form.is_valid():
         return _show_login(request, form.save(), form.cleaned_data['password'], created=True)

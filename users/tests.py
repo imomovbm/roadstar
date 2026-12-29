@@ -53,7 +53,7 @@ class UsersTests(TestCase):
 
     def test_password_change_keeps_user_logged_in(self):
         self.client.post(reverse('users:save_password'), {
-            'id': self.user.pk, 'password': 'old', 'newpassword': 'new', 'renewpassword': 'new'})
+            'id': self.user.pk, 'password': 'old', 'newpassword': 'yangi-parol-8', 'renewpassword': 'yangi-parol-8'})
         self.assertEqual(self.client.get(reverse('users:user_profile')).status_code, 200)
 
 

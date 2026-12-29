@@ -10,7 +10,7 @@ import re
 from collections import defaultdict
 
 from django.db import transaction
-from django.db.models import F, Sum
+from django.db.models import Count, F, Q, Sum
 from django.utils.translation import gettext as _
 
 from products.models import Mahsulot
@@ -18,7 +18,7 @@ from . import activity
 from .clauses import clean_clause, plain_text
 from .models import Agreement, AgreementContext, AgreementItem, ContractItem, ContractNew
 from .sections import contract_sections
-from .services import parse_items
+from .services import BAD_ITEM, parse_items
 
 PLACEHOLDER = 1  # this product is never shown in a document, see goods.contract_lines()
 
@@ -128,6 +128,8 @@ def save_agreement(contract, post, agreement=None):
         contract = ContractNew.objects.select_for_update(of=('self',)).get(pk=contract.pk)
         if agreement is not None and agreement != last_agreement(contract):
             raise AgreementError(_("Faqat oxirgi kelishuvni o'zgartirish mumkin."))
+        if any(row.amount < 1 or row.cost < 0 for row in goods):
+            raise AgreementError(BAD_ITEM)
         wanted = {row.item_id for row in goods}
         if Mahsulot.objects.filter(pk__in=wanted).count() != len(wanted):
             raise AgreementError(_("Tanlangan mahsulot topilmadi. Sahifani yangilab, qayta urinib ko'ring."))
@@ -158,10 +160,12 @@ def save_agreement(contract, post, agreement=None):
         _put_in_force(contract)
 
         after = agreement_goods(agreement) or goods_before(contract, agreement)
-        activity.record(agreement, changes=activity.goods_changes(activity.goods(before), activity.goods(after)) + [
+        changes = activity.goods_changes(activity.goods(before), activity.goods(after)) + [
             [f'point {number}', plain_text(old_points[number]) if number in old_points else None,
              plain_text(points[number]) if number in points else None]
-            for number in dict.fromkeys([*old_points, *points]) if old_points.get(number) != points.get(number)])
+            for number in dict.fromkeys([*old_points, *points]) if old_points.get(number) != points.get(number)]
+        if changes:
+            activity.record(agreement, changes=changes)
     return agreement
 
 
@@ -204,18 +208,33 @@ def compare_goods(before, after):
 # What was sold, for the home page
 # --------------------------------------------------------------------------
 
-def goods_sold(contracts):
-    """[{'name', 'items', 'pieces', 'summ'}]: the products of these contracts, as their agreements left them."""
+def goods_sold(departments, since):
+    """
+    What the contracts of these organisations (None: of all) sold, as their agreements left them, in one row for
+    each product name: `items` with the ids, `all_pieces`, and for the contracts from the day `since` on: `recent`
+    (how many table rows), `pieces` and `summ`.
+    """
     sources = [
-        ContractItem.objects.filter(contract__in=contracts.filter(goods_agreement=None)),
-        AgreementItem.objects.filter(agreement__in=contracts.values('goods_agreement')),
+        ('contract', ContractItem.objects.filter(contract__goods_agreement=None)),
+        ('agreement__contract', AgreementItem.objects.filter(agreement=F('agreement__contract__goods_agreement'))),
     ]
+    numbers = ('all_pieces', 'recent', 'pieces', 'summ')
+    found = []
+    for contract, rows in sources:
+        rows = rows.filter(**{f'{contract}__deleted': False, f'{contract}__canceled': False}, deleted=False).exclude(item=PLACEHOLDER)
+        if departments is not None:
+            rows = rows.filter(**{f'{contract}__partner__in': departments})
+        recent = Q(**{f'{contract}__created_date__gte': since})
+        found += rows.values('item').annotate(
+            all_pieces=Sum('amount'), recent=Count('pk', filter=recent), pieces=Sum('amount', filter=recent),
+            summ=Sum(F('cost') * F('amount'), filter=recent))
+
+    names = dict(Mahsulot.objects.filter(pk__in={row['item'] for row in found}).values_list('pk', 'item_name'))
     sold = {}
-    for rows in sources:
-        for row in (rows.filter(deleted=False).values('item', name=F('item__item_name'))
-                    .annotate(pieces=Sum('amount'), summ=Sum(F('cost') * F('amount')))):
-            product = sold.setdefault(row['name'], {'name': row['name'], 'items': set(), 'pieces': 0, 'summ': 0})
-            product['items'].add(row['item'])
-            product['pieces'] += row['pieces'] or 0
-            product['summ'] += row['summ'] or 0
+    for row in found:
+        name = names[row['item']]
+        product = sold.setdefault(name, {'name': name, 'items': set(), **dict.fromkeys(numbers, 0)})
+        product['items'].add(row['item'])
+        for number in numbers:
+            product[number] += row[number] or 0
     return list(sold.values())

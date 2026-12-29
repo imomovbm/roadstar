@@ -14,13 +14,13 @@ from django.views.decorators.http import require_POST
 from products.models import Mahsulot
 from users.decorators import department_required, departments_of, is_superadmin, may_open
 from users.listing import paginate, period_presets, requested_period, xlsx_response
-from users.models import Client_company, Client_Person, Department, UserProfile
+from users.models import Client_company, Client_Person, Department
+from users.saving import page_before
 from . import activity
-from .agreements import may_change
+from .agreements import PLACEHOLDER, may_change
 from .clauses import clean_clause, plain_text, simplify_html
 from .columns import SAMPLE, columns_for_editor, read_columns
 from .goods import contract_columns, contract_lines, goods_table
-from .message_views import page_before
 from .models import (
     ContractNew, ContractTemplate, Notification, SavedClause,
 )
@@ -30,7 +30,7 @@ from .sections import (
     SectionsError, check_version, contract_sections, last_number, numbered_sections, read_posted,
     standard_for_editor, standard_sections, template_of, version, with_keys,
 )
-from .services import create_contract, update_contract
+from .services import GoodsError, create_contract, update_contract
 from .utils import (
     PLACE, SUBJECT_CLAUSES, contract_qr_url, generate_contract_canceled_pdf, generate_contract_docx, generate_contract_pdf, intro_text, qr_base64, subject_text, total_text,
 )
@@ -43,21 +43,31 @@ CONTRACT_SEARCH = [
 ]
 
 
-def _contract(request, pk, **conditions):
-    """The contract, or "not found" when it belongs to an organisation that this person may not open."""
-    contract = get_object_or_404(ContractNew, pk=pk, **conditions)
+def _contract(request, pk, lock=False, **conditions):
+    """
+    The contract, or "not found" when it belongs to an organisation that this person may not open.
+    `lock`: inside a transaction, nobody else changes it before the end. A second click waits and sees the new state.
+    """
+    contracts = ContractNew.objects.select_for_update(no_key=True) if lock else ContractNew
+    contract = get_object_or_404(contracts, pk=pk, **conditions)
     if not may_open(request.user, contract.partner_id):
         raise Http404
     return contract
 
 
-def _client_number(contract):
-    """INN, or JSHSHIR for a client without INN."""
-    if contract.client_company:
-        return contract.client_company.tin_number or contract.client_company.pinfl_number_if_yatt or ''
-    if contract.client_person:
-        return contract.client_person.tin_number or contract.client_person.pinfl or ''
-    return ''
+def _export_rows(contracts):
+    """The rows of the Excel file. Without model objects, which a list of thousands makes slow."""
+    labels = {status: str(label) for status, label in ContractNew.STATUS_LABELS.items()}
+    fields = ['client_name', 'tin_number', 'phone_number']
+    rows = contracts.values_list(
+        'code', 'created_date', 'done_deal', 'canceled', ContractNew.CURRENT_SUMM, 'manager', 'author__username', 'partner__department_name',
+        'client_company', *[f'client_company__{field}' for field in fields + ['pinfl_number_if_yatt']],
+        *[f'client_person__{field}' for field in fields + ['pinfl']])
+    for (code, day, done_deal, canceled, summ, manager, author, seller, company, *client) in rows.iterator():
+        name, tin, phone, pinfl = client[:4] if company else client[4:]
+        summ = summ or 0
+        yield (code, day, labels[ContractNew.status_of(done_deal, canceled)], name, tin or pinfl, phone,
+               summ, round(summ / 112 * 12), manager, author, seller)
 
 
 @department_required
@@ -77,34 +87,35 @@ def index(request):
         contracts = contracts.filter(Q(*[(f'{field}__icontains', word) for field in CONTRACT_SEARCH], _connector=Q.OR))
 
     filters = ContractNew.STATUS_FILTERS
-    counts = contracts.aggregate(all=Count('id'), **{key: Count('id', filter=q) for key, q in filters.items()})
+    totals = contracts.aggregate(  # the numbers on the tabs and their sums at once
+        all_count=Count('id'), all_summ=Sum(ContractNew.CURRENT_SUMM),
+        **{f'{key}_count': Count('id', filter=q) for key, q in filters.items()},
+        **{f'{key}_summ': Sum(ContractNew.CURRENT_SUMM, filter=q) for key, q in filters.items()})
     status = request.GET.get('contract_status')
     if status in filters:
         contracts = contracts.filter(filters[status])
     else:
         status = 'all'
-    contracts = contracts.select_related(
-        'author', 'partner', 'client_company', 'client_person', 'goods_agreement').defer('sections').order_by('-id')
+    contracts = contracts.order_by('-id')
 
     if request.GET.get('export') == 'xlsx':
         return xlsx_response(
             '%s-%s.xlsx' % (_('shartnomalar'), timezone.localdate()),
             [_('Raqami'), _('Sana'), _('Holati'), _('Mijoz'), _('INN / JSHSHIR'), _('Telefon'), _("Summa (so'm)"), _("shundan QQS 12% (so'm)"),
              _('Menejer'), _('Muallif'), _('Sotuvchi')],
-            ([c.code, c.created_date, str(c.status_label), c.get_client_name(), _client_number(c), c.get_phone_number(),
-              c.current_summ or 0, round((c.current_summ or 0) / 112 * 12), c.manager, c.author.username if c.author else '',
-              c.partner.department_name] for c in contracts.iterator()),
+            _export_rows(contracts),
             [10, 12, 15, 40, 17, 18, 18, 20, 20, 16, 30],
         )
 
     return render(request, "contracts/index.html", {
         "profile": request.profile,
-        "page": paginate(request, contracts),
-        "summ": contracts.order_by().aggregate(total=Sum(ContractNew.CURRENT_SUMM))['total'],
+        "page": paginate(request, contracts.select_related(
+            'author', 'client_company', 'client_person', 'goods_agreement').defer('sections', 'columns'), count=totals[f'{status}_count']),
+        "summ": totals[f'{status}_summ'],
         "query": query,
         "status": status,
-        "tabs": [('all', _('Barchasi'), counts['all'], 'files')] + [
-            (key, label, counts[key], icon) for key, (label, icon) in STATUS_TABS.items()],
+        "tabs": [('all', _('Barchasi'), totals['all_count'], 'files')] + [
+            (key, label, totals[f'{key}_count'], icon) for key, (label, icon) in STATUS_TABS.items()],
         "start": start,
         "end": end,
         "presets": period_presets(),
@@ -143,6 +154,9 @@ def _create_contract_view(request, kind):
             return redirect(request.path)
         try:
             contract = create_contract(request.user, profile.department, request.POST, kind)
+        except GoodsError as error:
+            messages.error(request, str(error))
+            return redirect(request.path)
         except (IntegrityError, DataError):
             messages.error(request, SAVE_ERROR)
             return redirect(request.path)
@@ -153,7 +167,10 @@ def _create_contract_view(request, kind):
     })
 
 
-def product_options(products):
+def product_options(products, used=()):
+    """The products to choose from. The placeholder is never printed, so it is offered only where it was chosen before."""
+    if PLACEHOLDER not in used:
+        products = products.exclude(pk=PLACEHOLDER)
     return [{'id': p.pk, 'name': p.item_name or '', 'code': p.code or p.cypher_code or '', 'cost': p.default_cost}
             for p in products.order_by('item_name')]
 
@@ -176,38 +193,45 @@ def _new_contract_context(request, profile, kind):
     model, name = (Client_Person, 'person') if kind == 'person' else (Client_company, 'client')
     source = request.GET.get('copy', '')
     client_id = request.GET.get('client', '')
-    if source.isdigit():
+    if source.isdecimal():
         contract = ContractNew.objects.filter(pk=source, deleted=False).first()
         if contract and not may_open(request.user, contract.partner_id):
             contract = None
         client = contract and (contract.client_person if kind == 'person' else contract.client_company)
         if client:
             context.update({name: client, 'rows': _contract_rows(contract) or context['rows'], 'copied_from': contract})
-    elif client_id.isdigit():
+    elif client_id.isdecimal():
         context[name] = model.objects.filter(pk=client_id).first()
 
     used = [row['id'] for row in context['rows'] if row.get('id')]
     context['products'] = product_options(Mahsulot.objects.filter(
-        Q(deleted=False, category=profile.department.category) | Q(pk__in=used)))
+        Q(deleted=False, category=profile.department.category) | Q(pk__in=used)), used)
     return context
 
 
 def _edit_contract_view(request, pk, kind):
     profile = request.profile
-    contract = _contract(request, pk)
-    if contract.done_deal:
+    try:
+        with transaction.atomic():
+            contract = _contract(request, pk, lock=request.method == 'POST', deleted=False)
+            is_open = contract.status == ContractNew.OPEN
+            if is_open and request.method == 'POST':
+                update_contract(profile.department, contract, request.POST, kind)
+    except GoodsError as error:
+        messages.error(request, str(error))
+        return redirect(request.path)
+    except (IntegrityError, DataError):
+        messages.error(request, SAVE_ERROR)
+        return redirect(request.path)
+    if not is_open:
+        messages.warning(request, _("%(code)s-shartnoma ochiq emas, uni o'zgartirib bo'lmaydi.") % {'code': contract.code})
         return redirect('contracts:detail', pk=contract.pk)
-
     if request.method == 'POST':
-        try:
-            update_contract(profile.department, contract, request.POST, kind)
-        except (IntegrityError, DataError):
-            messages.error(request, SAVE_ERROR)
-            return redirect(request.path)
         messages.success(request, _("%(code)s-shartnoma saqlandi.") % {'code': contract.code})
         return redirect('contracts:detail', pk=contract.pk)
 
     rows = _contract_rows(contract)
+    used = [row['id'] for row in rows]
     return render(request, CREATE_TEMPLATES[kind], {
         "profile": profile,
         "kind": kind,
@@ -215,7 +239,7 @@ def _edit_contract_view(request, pk, kind):
         "client": contract.client_company,
         "person": contract.client_person,
         "rows": rows or [{'amount': 1}],
-        "products": product_options(Mahsulot.objects.filter(Q(deleted=False) | Q(pk__in=[row['id'] for row in rows]))),
+        "products": product_options(Mahsulot.objects.filter(Q(deleted=False) | Q(pk__in=used)), used),
     })
 
 
@@ -259,10 +283,6 @@ def resend_notification(request, pk):
 
 @login_required
 def contract_detail(request, pk):
-    
-    profile = UserProfile.objects.select_related('user').get(user=request.user)
-    # print(ContractNew.objects.filter(pk=pk))
-        # Only fetch contracts that are not deleted
     contract = _contract(request, pk, deleted=False)
     notifications = list(contract.notifications.select_related('read_by').order_by('pk'))
     client_kind = 'person' if contract.client_person else 'company'
@@ -277,7 +297,6 @@ def contract_detail(request, pk):
         "agreements": contract.agreement.filter(deleted=False).order_by('pk'),
         "may_agree": may_change(contract),
         "client_kind": client_kind,
-        "profile": profile,
         "sees_log": is_superadmin(request.user),
         **_paper_context(contract, contract_sections(contract)),
         "qr": qr_base64(contract_qr_url(contract)),
@@ -459,46 +478,58 @@ def delete_clause(request, pk):
     return JsonResponse({})
 
 
+def _deleted(request, contract):
+    messages.error(request, _("%(code)s-shartnoma o'chirilgan.") % {'code': contract.code})
+    return redirect('contracts:index')
+
+
 @require_POST
+@transaction.atomic
 def delete_contract(request, pk):
-    contract = _contract(request, pk)
-    if contract.done_deal == True:
+    contract = _contract(request, pk, lock=True)
+    if contract.deleted:
+        return _deleted(request, contract)
+    if contract.done_deal:
         messages.warning(request, _("%(code)s-shartnoma yopilgan, uni o'chirib bo'lmaydi.") % {'code': contract.code})
         return redirect('contracts:detail', pk=contract.pk)
     contract.deleted = True
-    contract.save()
+    contract.save(update_fields=['deleted', 'updated_at'])
     messages.success(request, _("%(code)s-shartnoma o'chirildi.") % {'code': contract.code})
     return redirect('contracts:index')
-# You can also use messages.warning, messages.info, or messages.error.
 
-    
 
 @require_POST
+@transaction.atomic
 def close_contract(request, pk):
-    contract = _contract(request, pk)
-    if contract.deleted == True:
-        messages.error(request, _("%(code)s-shartnoma o'chirilgan.") % {'code': contract.code})
-        return redirect('contracts:index')
-    contract.done_deal = True
-    contract.save()
-    messages.success(request, _("%(code)s-shartnoma yopildi.") % {'code': contract.code})
-    notify_contract_status(contract, "muvaffaqiyatli tasdiqlandi")
+    contract = _contract(request, pk, lock=True)
+    if contract.deleted:
+        return _deleted(request, contract)
+    if contract.status == ContractNew.CANCELED:
+        messages.error(request, _("%(code)s-shartnoma avval bekor qilingan.") % {'code': contract.code})
+    elif contract.status == ContractNew.CLOSED:
+        messages.warning(request, _("%(code)s-shartnoma avval yopilgan.") % {'code': contract.code})
+    else:
+        contract.done_deal = True
+        contract.save(update_fields=['done_deal', 'updated_at'])
+        messages.success(request, _("%(code)s-shartnoma yopildi.") % {'code': contract.code})
+        notify_contract_status(contract, "muvaffaqiyatli tasdiqlandi")
     return redirect('contracts:detail', pk=contract.pk)
-# You can also use messages.warning, messages.info, or messages.error.
+
 
 @require_POST
+@transaction.atomic
 def cancel_contract(request, pk):
-    contract = _contract(request, pk)
-    if contract.canceled == True:
+    contract = _contract(request, pk, lock=True)
+    if contract.deleted:
+        return _deleted(request, contract)
+    if contract.canceled:
         messages.error(request, _("%(code)s-shartnoma avval bekor qilingan.") % {'code': contract.code})
-        return redirect('contracts:detail', pk=contract.pk)
-    contract.canceled = True
-    contract.save()
-
-    messages.success(request, _("%(code)s-shartnoma bekor qilindi.") % {'code': contract.code})
-    notify_contract_status(contract, "bekor qilindi")
+    else:
+        contract.canceled = True
+        contract.save(update_fields=['canceled', 'updated_at'])
+        messages.success(request, _("%(code)s-shartnoma bekor qilindi.") % {'code': contract.code})
+        notify_contract_status(contract, "bekor qilindi")
     return redirect('contracts:detail', pk=contract.pk)
-# You can also use messages.warning, messages.info, or messages.error.
 
 
 @login_required

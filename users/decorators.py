@@ -7,6 +7,16 @@ from django.shortcuts import redirect
 from .models import Department, UserProfile
 
 
+def profile_of(user):
+    """The profile of the person who is signed in, with its organisation. Read once per request; None without one."""
+    if not hasattr(user, 'own_profile'):
+        profile = UserProfile.objects.select_related('department').filter(user_id=user.pk).first()
+        if profile:
+            profile.user = user
+        user.own_profile = profile
+    return user.own_profile
+
+
 def department_required(view):
     """
     Log in and have a department selected. The profile, with its user and
@@ -15,10 +25,7 @@ def department_required(view):
     @login_required
     @wraps(view)
     def wrapper(request, *args, **kwargs):
-        profile = (
-            UserProfile.objects.select_related('user', 'department')
-            .filter(user=request.user).first()
-        )
+        profile = profile_of(request.user)
         if profile is None or profile.department is None:
             return redirect('users:choose_department')
         request.profile = profile
@@ -28,7 +35,8 @@ def department_required(view):
 
 def is_superadmin(user):
     """The administrator of the whole site: a superuser, or a profile with the SuperAdmin role."""
-    return user.is_superuser or UserProfile.objects.filter(user_id=user.pk, role='superadmin').exists()
+    profile = profile_of(user)
+    return user.is_superuser or (profile is not None and profile.role == 'superadmin')
 
 
 def superadmin_required(view):
@@ -44,12 +52,12 @@ def superadmin_required(view):
 
 def departments_of(user):
     """The organisations that this person may open."""
-    profile = UserProfile.objects.select_related('user').filter(user_id=user.pk).first()
+    profile = profile_of(user)
     return profile.allowed_departments() if profile else Department.objects.all()
 
 
 def may_open(user, department_id):
     """False when the admin panel limits this person to other organisations."""
-    profile = UserProfile.objects.select_related('user').filter(user_id=user.pk).first()
+    profile = profile_of(user)
     limit = profile.department_ids() if profile else None
     return limit is None or department_id in limit

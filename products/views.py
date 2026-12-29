@@ -6,6 +6,7 @@ from contracts.services import parse_decimal
 from users.decorators import department_required
 from users.listing import paginate
 from users.models import UserProfile
+from users.saving import page_before, save_checked
 from . import kinds
 from .models import Mahsulot
 from django.shortcuts import get_object_or_404, render, redirect
@@ -27,7 +28,7 @@ def index(request):
 
     return render(request, "products/index.html", {
         "profile": request.profile,
-        "page": paginate(request, products),
+        "page": paginate(request, products, count=counts['archived' if archived else 'active']),
         "query": query,
         "status": 'archived' if archived else 'active',
         "tabs": [('active', _('Sotuvda'), counts['active']), ('archived', _('Arxiv'), counts['archived'])],
@@ -83,7 +84,8 @@ def save_product(request):
         product.default_cost = int(parse_decimal(request.POST.get("cost")))
         picture = request.POST.get("picture", product.picture)
         product.picture = picture if kinds.fits(picture, product.category) else ''
-        product.save()
+        if not save_checked(request, product):
+            return redirect(page_before(request, "products:index"))
 
         if created:
             messages.success(request, _("Yangi mahsulot saqlandi."))

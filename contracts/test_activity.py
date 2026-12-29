@@ -142,7 +142,7 @@ class ActivityTests(Fixtures, TestCase):
             'head_of_company': 'Direktor', 'email': 'dep@example.com', 'app_password': 'maxfiy'})
         self.assertEqual(self.log(), [('edit', '"ROADSTAR" MCHJ', [['app_password', None, None]])])
         self.client.post(reverse('users:save_password'), {
-            'id': admin.pk, 'password': 'x', 'newpassword': 'maxfiy', 'renewpassword': 'maxfiy'})
+            'id': admin.pk, 'password': 'x', 'newpassword': 'maxfiy-7xp4', 'renewpassword': 'maxfiy-7xp4'})
         self.assertEqual(self.log(), [('edit', 'root', [['password', None, None]])])
         self.client.post(reverse('panel:create_user'), {'username': 'yangi', 'password': 'maxfiy-7xp4', 'role': 'moder', 'scope': 'all'})
         person = User.objects.get(username='yangi')
@@ -179,7 +179,7 @@ class ActivityTests(Fixtures, TestCase):
         self.client.logout()
         self.log()
         with override_settings(PASSWORD_HASHERS=[
-                'django.contrib.auth.hashers.ScryptPasswordHasher', 'django.contrib.auth.hashers.PBKDF2PasswordHasher']):
+                'django.contrib.auth.hashers.PBKDF2PasswordHasher', 'django.contrib.auth.hashers.ScryptPasswordHasher']):
             before = User.objects.get(pk=self.user.pk).password
             self.client.post(reverse('users:login'), {'username': 'operator', 'password': 'pass'})
         self.assertNotEqual(User.objects.get(pk=self.user.pk).password, before)

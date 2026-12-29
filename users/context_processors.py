@@ -1,7 +1,7 @@
 from django.utils.functional import SimpleLazyObject
 
 from contracts.notifications import bell
-from .models import UserProfile
+from .decorators import profile_of
 
 
 def workspace(request):
@@ -13,11 +13,7 @@ def workspace(request):
     if user is None or not user.is_authenticated:
         return {}
 
-    def load_profile():
-        loaded = getattr(request, 'profile', None)
-        return loaded or UserProfile.objects.select_related('user', 'department').filter(user=user).first()
-
-    profile = SimpleLazyObject(load_profile)
+    profile = SimpleLazyObject(lambda: profile_of(user))
 
     def load_bell():
         return bell(profile.department_id if profile else None)
