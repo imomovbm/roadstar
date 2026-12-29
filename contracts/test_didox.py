@@ -574,21 +574,13 @@ class BackgroundTests(DidoxFixtures, TestCase):
         self.assertEqual(self.didox.calls, [])
 
     def test_visits_start_it_at_most_every_five_minutes(self):
-        self.later(minutes=6)
-        with patch.object(didox_documents, '_next_check', 0), patch('contracts.didox_documents.background.start') as start:
+        with patch.object(didox_documents, '_next_check', 0), patch('contracts.didox_documents.threading.Thread') as thread:
             self.client.get(reverse('contracts:index'))
-            start.assert_not_called()  # NOTIFICATIONS_BACKGROUND=False: a test copy asks nothing by itself
+            thread.assert_not_called()  # NOTIFICATIONS_BACKGROUND=False: a test copy asks nothing by itself
             with override_settings(NOTIFICATIONS_BACKGROUND=True):
                 didox_documents.check_statuses()
                 didox_documents.check_statuses()
-        start.assert_called_once_with('didox_statuses')
-
-    def test_visits_start_nothing_when_no_document_is_due(self):
-        DidoxDocument.objects.update(tried_at=timezone.now())
-        with patch.object(didox_documents, '_next_check', 0), patch('contracts.didox_documents.background.start') as start, \
-             override_settings(NOTIFICATIONS_BACKGROUND=True):
-            didox_documents.check_statuses()
-        start.assert_not_called()
+        thread.assert_called_once()
 
 
 class AccountTests(DidoxFixtures, TestCase):

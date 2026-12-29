@@ -66,8 +66,12 @@ class ContractNew(models.Model):
     }
     STATUS_LABELS = {OPEN: _('Ochiq'), CLOSED: _('Yopilgan'), CANCELED: _('Bekor qilingan')}
 
+    class Meta:
+        verbose_name = _("Shartnoma")
+        verbose_name_plural = _("Shartnomalar")
+
     def __str__(self):
-        return f"{self.code} raqamli yangi shartnoma"
+        return f"№ {self.code}"
 
     @classmethod
     def status_of(cls, done_deal, canceled):
@@ -159,6 +163,10 @@ class ContractTemplate(models.Model):
     parties = models.JSONField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        verbose_name = _("Shartnoma shabloni")
+        verbose_name_plural = _("Shartnoma shablonlari")
+
     def __str__(self):
         return f"{self.department} shabloni"
 
@@ -169,8 +177,12 @@ class SavedClause(models.Model):
     author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        verbose_name = _("Tayyor band")
+        verbose_name_plural = _("Tayyor bandlar")
+
     def __str__(self):
-        return f"Saqlangan band {self.pk}"
+        return f"{self._meta.verbose_name} {self.pk}"
 
 
 class Agreement(models.Model):
@@ -181,6 +193,10 @@ class Agreement(models.Model):
     deleted = models.BooleanField(default=False)
     # Only when it changes the product table (AgreementItem): the new sum of the contract.
     summ = models.BigIntegerField(blank=True, null=True)
+
+    class Meta:
+        verbose_name = _("Qo'shimcha kelishuv")
+        verbose_name_plural = _("Qo'shimcha kelishuvlar")
 
     @property
     def changes_goods(self):
@@ -255,6 +271,8 @@ class ActivityLog(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        verbose_name = _("Harakat")
+        verbose_name_plural = _("Harakatlar tarixi")
         indexes = [models.Index(fields=['content_type', 'object_id'], name='activity_object_idx')]
 
     def __str__(self):
@@ -315,6 +333,8 @@ class Notification(models.Model):
             return self.next_attempt_at
 
     class Meta:
+        verbose_name = _("Xabar")
+        verbose_name_plural = _("Xabarlar")
         indexes = [
             models.Index(fields=['status', 'next_attempt_at'], name='notification_due_idx'),
             models.Index(fields=['-id'], condition=models.Q(status='failed', read_at=None), name='notification_unread_idx'),
@@ -356,5 +376,9 @@ class DidoxDocument(models.Model):
     busy_until = models.DateTimeField(null=True)  # somebody is sending it at this moment
     last_error = models.CharField(max_length=500, blank=True)
 
+    class Meta:
+        verbose_name = _("Didoxdagi hujjat")
+        verbose_name_plural = _("Didoxdagi hujjatlar")
+
     def __str__(self):
-        return f"{self.contract_id} in Didox: {self.status}"
+        return f"Didox: {self.contract}"

@@ -42,10 +42,12 @@ ALLOWED_HOSTS = [
 # Application definition
 
 INSTALLED_APPS = [
+    'apendos',  # before Django's admin, whose templates it replaces
     'products',
     'users',
     'contracts',
     'sms_gate',
+    'django.contrib.admin.apps.SimpleAdminConfig',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
@@ -185,11 +187,14 @@ LOGIN_URL = '/users/login'
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = config("EMAIL_PORT", default=587, cast=int)
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
-EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")  # app password
+# The site's own mailbox. Contract e-mails of every organisation that has no Gmail of its own go out from it
+# (contracts/notifications.py). It is off while the password is empty. `manage.py sendtestemail` tries it.
+EMAIL_HOST = config("SITE_EMAIL_HOST", default="web4.webspace.uz")  # must be a name in the certificate of the server
+EMAIL_PORT = config("SITE_EMAIL_PORT", default=587, cast=int)
+EMAIL_USE_SSL = EMAIL_PORT == 465
+EMAIL_USE_TLS = not EMAIL_USE_SSL
+EMAIL_HOST_USER = DEFAULT_FROM_EMAIL = config("SITE_EMAIL", default="shartnomalar@roadstar.uz")
+EMAIL_HOST_PASSWORD = config("SITE_EMAIL_PASSWORD", default="")
 EMAIL_TIMEOUT = 20
 
 # Contract e-mails and SMS (contracts/notifications.py).
@@ -211,11 +216,14 @@ DIDOX_URL = config("DIDOX_URL", default="https://api-partners.didox.uz")
 # Bootstrap calls the red alert "danger", Django calls it "error".
 MESSAGE_TAGS = {message_constants.ERROR: 'danger'}
 
-# Errors go to stderr, which Passenger writes to its log file.
+# Errors go to stderr, which Passenger writes to its log file, and to the list in /apendos/.
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
     'formatters': {'plain': {'format': '{asctime} {levelname} {name}: {message}', 'style': '{'}},
-    'handlers': {'stderr': {'class': 'logging.StreamHandler', 'formatter': 'plain'}},
-    'root': {'handlers': ['stderr'], 'level': 'WARNING'},
+    'handlers': {
+        'stderr': {'class': 'logging.StreamHandler', 'formatter': 'plain'},
+        'apendos': {'class': 'apendos.recording.SaveErrors', 'level': 'ERROR'},
+    },
+    'root': {'handlers': ['stderr', 'apendos'], 'level': 'WARNING'},
 }

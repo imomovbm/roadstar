@@ -141,7 +141,7 @@ def activity_middleware(get_response):
 # Writing
 # --------------------------------------------------------------------------
 
-def _label(obj):
+def label_of(obj):
     if isinstance(obj, (ContractNew, Agreement)):
         contract = obj if isinstance(obj, ContractNew) else obj.contract
         number = f"№ {contract.code}" if obj is contract else f"№ {contract.code} / {obj.code}"
@@ -207,7 +207,7 @@ def record(obj, event='edit', changes=()):
             if event == 'delete' and user is not None and isinstance(obj, User) and obj.pk == user.pk:
                 entry.author = None  # this account is being deleted
             entry.department_id = _department_id(obj, event, visit)
-            entry.label = _label(obj)[:255]
+            entry.label = label_of(obj)[:255]
             entry.save()
     except Exception:
         logger.exception("Could not write the activity log for %s %s", model.__name__, obj.pk)
@@ -392,7 +392,7 @@ CHOICES = {
 }
 
 
-def _text(field, value):
+def shown_value(field, value):
     if isinstance(value, bool):
         return gettext("Ha") if value else gettext("Yo'q")
     if isinstance(value, int):
@@ -400,7 +400,7 @@ def _text(field, value):
     return CHOICES.get(field, {}).get(value, value)
 
 
-def _url(obj):
+def page_of(obj):
     """The page of an object, or None if there is none to open."""
     if isinstance(obj, ContractNew):
         return None if obj.deleted else reverse('contracts:detail', args=[obj.pk])
@@ -445,8 +445,8 @@ def describe(entries):
         model = entry.content_type.model_class()
         entry.kind = kinds.get(model, entry.content_type.name)
         entry.who = (entry.author and (entry.author.get_full_name() or entry.author.username)) or entry.author_name or gettext("Sayt o'zi")
-        entry.url = _url(found.get(model, {}).get(entry.object_id))
-        lines = [{'name': _name(entry, field), 'old': _text(field, old), 'new': _text(field, new)}
+        entry.url = page_of(found.get(model, {}).get(entry.object_id))
+        lines = [{'name': _name(entry, field), 'old': shown_value(field, old), 'new': shown_value(field, new)}
                  for field, old, new in entry.changes]
         short = [line for line in lines if len(str(line['old'] or '')) + len(str(line['new'] or '')) <= SHORT][:SHOWN]
         # A new or a deleted object lists all its fields: too much to show at once.

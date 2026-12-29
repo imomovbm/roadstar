@@ -15,12 +15,28 @@ Russian and English.
 - [Languages](#languages)
 - [Project structure](#project-structure)
 - [Admin panel](#admin-panel)
+- [Django's own panel](#djangos-own-panel)
 - [Things to know before changing the code](#things-to-know-before-changing-the-code)
 
 ## Server steps still to do
 
-The site moved from webname.uz to Namecheap on 29 December 2026. Steps 8 and 9 of
-[DEPLOY.md](DEPLOY.md#move-the-site-to-another-hosting) are left: look at the site, send a test contract, and close the old hosting.
+The site runs at webname.uz. A move to Namecheap was stopped on 29 December 2026, and the server at webname.uz was updated the same
+evening. Later updates are in [DEPLOY.md](DEPLOY.md#update-the-site). These steps of that update are left:
+
+1. **Compare the newest contracts with the copy at Namecheap.** Contracts that were saved there on 29 December exist only there.
+2. **Boshqaruv paneli**, in the menu under your name: give every person the right role, and block those who have left.
+3. **Create a test contract** with your own e-mail and phone, wait a few seconds and refresh its page. Both messages must show
+   `yuborildi`. The contract keeps its number when you delete it. To use the number again, set the next number under
+   **Boshqaruv paneli**, **Tashkilotlar**.
+4. **When everything has worked for a few days,** remove what the update left behind. These files and the old code history hold old
+   keys and all clients:
+
+   ```
+   rm -f ~/env-backup ~/server-changes.patch ~/roadstar-before-update.sql
+   git branch -D before-update
+   git reflog expire --expire=now --all
+   git gc --prune=now
+   ```
 
 Remove this section when they are done.
 
@@ -231,12 +247,24 @@ All settings are read from `.env`, which is never committed.
 | `SOLIQ_API_KEY` | For lookup | Key for company and YATT lookup at soliq.uz |
 | `DIDOX_URL` | No | `https://testapi3.didox.uz`, Didox's test server, on a test copy. Default: the real Didox |
 | `NOTIFICATIONS_BACKGROUND` | No | `False` stops the automatic sending of e-mail and SMS, and the automatic look at the statuses in Didox. Use it for a test copy that has the real database. Default `True` |
-| `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | No | Not used for contract e-mails, which go out from each department's own Gmail |
+| `SITE_EMAIL_PASSWORD` | For e-mail | Password of the site's own mailbox. While it is empty, only organisations with their own Gmail send e-mails |
+| `SITE_EMAIL`, `SITE_EMAIL_HOST`, `SITE_EMAIL_PORT` | No | Another mailbox, its server and port. Default `shartnomalar@roadstar.uz`, `web4.webspace.uz` and `587` |
 
 ## E-mail and SMS
 
-Creating a contract does not wait for Gmail or Eskiz. The messages are saved in the database together
-with the contract, and a process of its own sends them a few seconds later. No cron
+The client gets the e-mail in the name of the organisation that made the contract:
+
+| The organisation has | The e-mail comes from | The client's reply goes to |
+|---|---|---|
+| A Gmail address and its app password | Its own Gmail | Its own Gmail |
+| Only an address | The site's mailbox | That address |
+| Neither | The site's mailbox | The site's mailbox |
+
+Both are entered under **Bizning tashkilotlar**, **Email yuborish**. To go back to the site's mailbox, empty the address
+there. If Gmail refuses the password, the e-mail does not go out from the site's mailbox instead: the staff see the error.
+
+Creating a contract does not wait for the mail server or Eskiz. The messages are saved in the database together
+with the contract, and a background thread of the web process sends them a few seconds later. No cron
 job is needed.
 
 A failed message is retried four times over about two and a half hours. After that it is shown in red, and the
@@ -249,13 +277,16 @@ message: sending an SMS again does not send the e-mail again. When a message was
 handed over but no answer came, the client may have it already. The site then does not repeat it, shows it in
 red and leaves the decision to the staff.
 
-That process is `manage.py send_notifications --wait`. It runs only while something is waiting. If it is stopped, the next visit to
-any page starts it again. Its errors are in `tmp/background.log`.
+If the web process stops while a message is waiting, the next process continues. When Passenger has
+stopped the site because nobody uses it, that happens at the next visit to any page.
 `python manage.py send_notifications` sends everything that is due by hand.
 
 | Problem | Likely cause |
 |---|---|
-| `Tashkilot uchun email yoki app parol kiritilmagan` | The department has no e-mail or Gmail app password. Add both under **Bizning tashkilotlar**, as a superuser or SuperAdmin. |
+| `Tashkilotning Gmaili ham, saytning umumiy pochtasi ham sozlanmagan` | `SITE_EMAIL_PASSWORD` is missing from `.env`. Or give the organisation its own Gmail under **Bizning tashkilotlar**, as a superuser or SuperAdmin. |
+| `Saytning umumiy pochtasi parolni qabul qilmadi` | `SITE_EMAIL_PASSWORD` in `.env` is not the password of the mailbox. |
+| `Saytning umumiy pochtasi bilan bog'lanib bo'lmadi` | `SITE_EMAIL_HOST` is not the mail server, its certificate is for another name, or the port is closed. `python manage.py sendtestemail YOUR_ADDRESS` shows the exact reason. |
+| The e-mail is `yuborildi`, but the client does not have it | Their spam folder first. Then the inbox of the site's mailbox: a mail server that refuses the e-mail later writes there. |
 | `.env faylida ESKIZ_EMAIL va ESKIZ_PASSWORD yo'q` | The Eskiz keys are missing from `.env`. |
 | `Eskiz (SMS xizmati) bilan bog'lanib bo'lmadi` | Eskiz is down, or this computer cannot reach `notify.eskiz.uz`. Open that address in its browser, and check the VPN and the firewall. |
 | `Gmail bilan bog'lanib bo'lmadi` | No internet, or port 587 to `smtp.gmail.com` is closed. |
@@ -294,7 +325,7 @@ The texts in the code are the Uzbek ones, and `locale/ru` and `locale/en` hold t
    ```
    python manage.py makemessages -l ru -l en --no-location --no-wrap --no-obsolete
    python manage.py makemessages -l ru -l en -d djangojs --no-location --no-wrap --no-obsolete -i vendor -i admin -i assets
-   python manage.py compilemessages -l ru -l en
+   python manage.py compilemessages -l ru -l en -l uz
    ```
 
 3. Remove the lines marked `fuzzy` after checking those translations: gettext guessed them.
@@ -329,7 +360,7 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `roadstar_project/language.py` | The chosen language, and the texts for the scripts |
 | `roadstar_project/requests.py` | Compresses the pages, and leads back to a form after the login |
 | `roadstar_project/warmup.py` | What a new web process prepares before its first visitor |
-| `locale/` | The Russian and English texts |
+| `locale/` | The Russian and English texts. `locale/uz` has only texts of Django that it does not have in Uzbek itself |
 | `static/fonts/` | Fonts for the PDF files |
 | `static/roadstar/` | The design of the site: `css/app.css`, and `js/app.js` for all pages |
 | `static/roadstar/js/contract-form.js` | Product rows, totals and client search on the contract form |
@@ -350,9 +381,10 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `static/roadstar/img/logo.svg` | The Road Star logo |
 | `users/templates/users/layout.html` | The frame of every page: menu, search, messages |
 | `users/panel.py`, `forms.py`, `panel_urls.py` | The admin panel. A new page of it adds its tab to `users/templates/users/panel/_tabs.html` |
+| `apendos/` | [Django's own panel](#djangos-own-panel): `admin.py` its lists, `findings.py` its checks, `recording.py` what the site writes down for it |
 | `users/listing.py`, `xlsx.py` | Paging, date filters and Excel export of the lists |
 | `users/saving.py` | Saves a form, or says what is wrong with it instead of an error page |
-| `passenger_wsgi.py`, `tmp/restart.txt` | Start and restart the application on the server |
+| `passenger_wsgi.py`, `tmp/restart.txt` | Start and restart the application under Passenger |
 
 ## Speed
 
@@ -369,7 +401,7 @@ Slow for a reason: checking a password, and the questions to soliq.uz and Didox,
 ## Admin panel
 
 **Boshqaruv paneli** is in the menu under the name of a superuser or a SuperAdmin, at the top right (`/admin-panel/`).
-Django's own admin is not installed, so nobody can change the data past the rules of the site.
+It keeps the rules of the site. Django's own admin is [for superusers only](#djangos-own-panel), at an address that no page shows.
 
 | Tab | What it does |
 |---|---|
@@ -386,6 +418,29 @@ Django's own admin is not installed, so nobody can change the data past the rule
 - **Roles:** SuperAdmin has the panel, the e-mail settings of the organisations and all organisations. Filial and Moder have the same rights.
 - **Leaving staff:** block them. Users are not deleted, because contracts and the log keep their author.
 - **Superusers** (`createsuperuser`) are like SuperAdmin, and only another superuser can change them.
+
+## Django's own panel
+
+Type `/apendos/` after the address of the site. It opens for superusers. Anybody else who is signed in, SuperAdmin included, gets
+the usual "page not found", and somebody who is signed out gets the sign-in page. No page of the site links to it: keep it so.
+
+- **The start page** looks for bugs and misuse by itself, with 16 checks. Among them are errors of the site, missing server settings, messages
+  that did not leave, two contracts with one number, sums that do not match the products, guessed passwords, changed rights,
+  deleted contracts, sums that became much lower, and work at night. Below them are what happens at this moment, a map of the hours
+  when people work, and what each of them did. **Ko'rdim** puts a finding away until something new is found, in this browser only.
+- **The lists** have everything that the site saves, with search and filters. A click on a row opens it beside the list, and the
+  arrow keys go through the list. A record shows what belongs to it and who changed it when.
+- **What can be changed** is limited to what does not break the documents. Texts, products and sums of a contract are changed on the
+  site. A contract that the client has in Didox, and your own account, are locked. Every change is in **Harakatlar tarixi**.
+- **What can be deleted for good:** contracts that were deleted on the site before (from here they can also be brought back), clients
+  without contracts, products that no contract has, ready clauses, errors and refused sign-ins.
+- **Passwords and tokens** are never shown, only whether they are there.
+
+The site writes down its errors (each once, with a counter) and refused sign-ins for 180 days. Of a login that does not exist it
+keeps only the first two characters, because people sometimes type their password there.
+
+The code is in `apendos/`. A new check is one function in `findings.py`, and a new list is one class in `admin.py` and a line in the menu at the
+end of that file. `fields` can be changed there, `facts` are only shown. Never put a password or a token in either.
 
 ## Things to know before changing the code
 

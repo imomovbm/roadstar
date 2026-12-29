@@ -1,14 +1,14 @@
 import itertools
 import json
-import os
 import runpy
 import smtplib
+import ssl
 import threading
 import time
 from datetime import date, datetime, timedelta
+from email.header import decode_header, make_header
+from email.utils import parseaddr
 from io import BytesIO
-from pathlib import Path
-from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import httpx
@@ -33,7 +33,6 @@ from contracts.sections import contract_sections, plain_sections, standard_secti
 from contracts.services import create_contract, parse_decimal
 from contracts.utils import num_to_uz_cyrillic_text
 from products.models import Mahsulot
-from roadstar_project import background
 from users.models import Client_company, Client_Person, Department, UserProfile
 
 
@@ -171,7 +170,7 @@ class ContractCreationTests(Fixtures, TestCase):
             self.assertRedirects(self.client.get(reverse(name)), reverse('users:choose_department'))
 
 
-@override_settings(NOTIFICATIONS_BACKGROUND=False, ESKIZ_EMAIL='e', ESKIZ_PASSWORD='p')
+@override_settings(NOTIFICATIONS_BACKGROUND=False, ESKIZ_EMAIL='e', ESKIZ_PASSWORD='p', EMAIL_HOST_PASSWORD='')
 class DeliveryTests(Fixtures, TestCase):
     def test_command_sends_email_with_pdf_and_sms(self):
         contract = self.create()
@@ -245,6 +244,63 @@ class DeliveryTests(Fixtures, TestCase):
         self.client.post(url)
         notifications.deliver_due()
         self.assertEqual(mail.outbox[0].to, ['corrected@example.com'])
+
+    @override_settings(EMAIL_HOST_PASSWORD='p', EMAIL_HOST_USER='site@roadstar.uz')
+    def test_site_mailbox_sends_in_the_name_of_an_organisation_without_gmail(self):
+        def sent(**department):
+            mail.outbox.clear()
+            Department.objects.update(**department)
+            self.create(phone_number='')
+            self.assertEqual(notifications.deliver_due(), (1, 0))
+            headers = mail.outbox[0].message()
+            self.assertTrue(mail.outbox[0].attachments[0][1].startswith(b'%PDF'))
+            return [parseaddr(str(make_header(decode_header(headers.get(name, ''))))) for name in ('From', 'Reply-To')]
+
+        nobody = ('', '')
+        self.assertEqual(sent(), [('', 'dep@example.com'), nobody])
+        name = self.department.department_name
+        self.assertEqual(sent(app_password=None), [(name, 'site@roadstar.uz'), ('', 'dep@example.com')])
+        self.assertEqual(sent(email=None, app_password='secret'), [(name, 'site@roadstar.uz'), nobody])
+        self.assertEqual(sent(department_name='«ЙЎЛ ЮЛДУЗИ» МЧЖ')[0], ('«ЙЎЛ ЮЛДУЗИ» МЧЖ', 'site@roadstar.uz'))
+        self.assertEqual(sent(department_name=None)[0], ('', 'site@roadstar.uz'))
+
+    @override_settings(
+        EMAIL_BACKEND='django.core.mail.backends.smtp.EmailBackend', EMAIL_HOST='mail.example.com', EMAIL_PORT=465,
+        EMAIL_USE_SSL=True, EMAIL_USE_TLS=False, EMAIL_HOST_USER='site@roadstar.uz', EMAIL_HOST_PASSWORD='p')
+    def test_every_mailbox_has_its_own_server_and_password(self):
+        self.create(phone_number='')
+        with patch('smtplib.SMTP') as gmail, patch('smtplib.SMTP_SSL') as site:
+            self.assertEqual(notifications.deliver_due(), (1, 0))
+            site.assert_not_called()
+            self.assertEqual(gmail.call_args.args, ('smtp.gmail.com', 587))
+            gmail.return_value.login.assert_called_once_with('dep@example.com', 'secret')
+        Department.objects.update(app_password='')
+        self.create(phone_number='')
+        with patch('smtplib.SMTP') as gmail, patch('smtplib.SMTP_SSL') as site:
+            self.assertEqual(notifications.deliver_due(), (1, 0))
+            gmail.assert_not_called()
+            self.assertEqual(site.call_args.args, ('mail.example.com', 465))
+            site.return_value.login.assert_called_once_with('site@roadstar.uz', 'p')
+            sender, recipients, _message = site.return_value.sendmail.call_args.args
+            self.assertEqual((parseaddr(sender)[1], recipients), ('site@roadstar.uz', ['client@example.com']))
+
+    @override_settings(EMAIL_HOST_PASSWORD='p')
+    def test_trouble_with_the_site_mailbox_names_the_setting(self):
+        Department.objects.update(app_password='')
+        self.create(phone_number='')
+        for error, setting in (
+            (smtplib.SMTPAuthenticationError(535, b'Incorrect authentication data'), 'SITE_EMAIL_PASSWORD'),
+            (ssl.SSLCertVerificationError('Hostname mismatch'), 'SITE_EMAIL_HOST'),
+            (TimeoutError('timed out'), 'SITE_EMAIL_HOST'),
+        ):
+            Notification.objects.update(attempts=0, next_attempt_at=timezone.now())
+            with patch('django.core.mail.backends.locmem.EmailBackend.open', side_effect=error), \
+                 self.assertLogs('contracts.notifications') as log:
+                notifications.deliver_due()
+            email = Notification.objects.get()
+            self.assertEqual(email.status, 'pending')
+            self.assertIn(setting, email.last_error)
+            self.assertIn(type(error).__name__, log.output[0])
 
     def test_sending_the_sms_again_leaves_the_email_alone(self):
         contract = self.create()
@@ -404,41 +460,16 @@ class BackgroundTests(ThreadTestCase):
         eskiz = patch('contracts.notifications.EskizSMS')
         self.send_sms = eskiz.start().return_value.send_sms
         self.addCleanup(eskiz.stop)
-        folder = TemporaryDirectory()
-        self.addCleanup(folder.cleanup)
-        self.restart = Path(folder.name) / 'restart.txt'
-        self.senders = []
-        for target, name, value in (
-            (notifications, 'LOCK', Path(folder.name) / 'sender.lock'), (notifications, 'RESTART', self.restart),
-            (notifications, 'LOOK_EVERY', 0.1), (background, 'start', self.start_sender),
-            (notifications, '_next_check', float('inf')),  # visits start nothing until the test calls visit()
-        ):
-            patcher = patch.object(target, name, value)
+        self.start_process()
+
+    def start_process(self):
+        """From here on, behave like a web process that has just started."""
+        self.worker = notifications.Worker()
+        for name, value in (('worker', self.worker), ('_next_check', 0)):
+            patcher = patch.object(notifications, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
-        self.addCleanup(self.stop_senders)
-
-    def start_sender(self, *command):
-        """The sending process, here a thread, so that it uses the database of the test."""
-        def run():
-            try:
-                call_command(*command)
-            except DatabaseError:
-                pass  # ends this process
-            finally:
-                connection.close()
-        self.senders.append(threading.Thread(target=run))
-        self.senders[-1].start()
-
-    def stop_senders(self):
-        self.restart.touch()
-        os.utime(self.restart, (time.time() + 60,) * 2)
-        [sender.join(20) for sender in self.senders]
-
-    def visit(self):
-        """The first one of a web process."""
-        notifications._next_check = 0
-        self.client.get(reverse('users:login'))
+        self.addCleanup(self.worker.stop)
 
     def wait_for(self, **counts):
         """Wait until exactly these numbers of messages have these statuses."""
@@ -475,30 +506,23 @@ class BackgroundTests(ThreadTestCase):
         Notification.objects.filter(channel='sms').update(status='sending', locked_at=timezone.now())
         self.client.logout()
         with patch.object(notifications, 'STALE_AFTER', timedelta(seconds=1)), self.assertLogs('contracts.notifications'):
-            self.visit()
+            self.client.get(reverse('users:login'))
             self.wait_for(sent=1, sending=1)
             self.wait_for(sent=1, failed=1)  # it may have arrived
         self.send_sms.assert_not_called()
 
-    def test_a_new_web_process_leaves_the_database_alone(self):
-        """LiteSpeed copies it, and the copies would share its connection."""
-        with patch.object(notifications, 'start_sender') as start, self.assertNumQueries(0):
-            runpy.run_module('roadstar_project.wsgi')
-        start.assert_not_called()
-
-    def test_visits_look_at_the_queue_once_a_minute(self):
+    def test_new_process_sends_waiting_messages_without_a_visit(self):
         with override_settings(NOTIFICATIONS_BACKGROUND=False):
             self.create()
-        notifications._next_check = 0
-        with patch.object(notifications, 'start_sender') as start, patch.object(notifications, 'time') as clock:
+        runpy.run_module('roadstar_project.wsgi')
+        self.wait_for(sent=2)
+
+    def test_visits_look_at_the_queue_once_a_minute(self):
+        with patch.object(self.worker, 'wake') as wake, patch.object(notifications, 'time') as clock:
             for now, looks in ((1000, 1), (1001, 1), (1059, 1), (1060, 2), (1061, 2)):
                 clock.monotonic.return_value = now
                 self.client.get(reverse('users:login'))
-                self.assertEqual(start.call_count, looks, now)
-
-    def test_visits_start_nothing_when_no_message_waits(self):
-        self.visit()
-        self.assertEqual(self.senders, [])
+                self.assertEqual(wake.call_count, looks, now)
 
     def test_restart_finishes_the_message_being_sent(self):
         answer = threading.Event()
@@ -506,50 +530,24 @@ class BackgroundTests(ThreadTestCase):
         with override_settings(NOTIFICATIONS_BACKGROUND=False):
             for i in range(3):
                 self.create(email='', tin_number=str(100000000 + i))
-        self.visit()
+        self.worker.wake()
         self.wait_for(sending=1, pending=2)
         threading.Timer(0.3, answer.set).start()
-        self.stop_senders()
+        self.worker.stop()
+        self.assertEqual(Notification.objects.filter(status='sent').count(), 1)
         self.wait_for(sent=1, pending=2)
-        self.restart.unlink()
-        self.visit()
+        self.start_process()
+        self.client.get(reverse('users:login'))
         self.wait_for(sent=3)
         self.assertEqual(self.send_sms.call_count, 3)
 
     def test_database_error_does_not_end_delivery_for_good(self):
-        with patch.object(notifications, 'deliver_due', side_effect=DatabaseError):
+        with patch.object(notifications, 'deliver_due', side_effect=DatabaseError), \
+             self.assertLogs('contracts.notifications', 'ERROR'):
             self.create()
-            self.senders[0].join(20)
+            [t.join(20) for t in threading.enumerate() if t.name == 'notifications']
         self.wait_for(pending=2)
-        self.visit()
-        self.wait_for(sent=2)
-
-    def test_a_running_sender_finds_new_messages_by_itself(self):
-        """Also while it waits a long time for the next attempt of an old one."""
-        self.send_sms.side_effect = [HTTPError(message='timeout'), None]
-        with self.assertLogs('contracts.notifications'):
-            self.create(email='')
-            while not Notification.objects.filter(status='pending', attempts=1):
-                time.sleep(0.02)
-            self.create(email='', tin_number='100000001')
-            self.wait_for(pending=1, sent=1)
-        self.assertEqual(len(self.senders), 1)
-
-    def test_a_message_saved_while_the_sender_ends_is_sent(self):
-        """Its web process still finds the lock closed and starts nothing."""
-        self.create(email='')
-        self.senders[0].join(20)
-        real, late = notifications._seconds_until_next, [None]
-
-        def look():
-            answer = real()
-            if answer is None and late:
-                late.pop()
-                with override_settings(NOTIFICATIONS_BACKGROUND=False):
-                    self.create(email='', tin_number='100000001')
-            return answer
-        with patch.object(notifications, '_seconds_until_next', look):
-            self.in_threads(lambda i: notifications.run_sender(), 1)
+        self.worker.wake()
         self.wait_for(sent=2)
 
     def test_many_contracts_are_sent_one_by_one_and_once(self):
@@ -568,8 +566,7 @@ class BackgroundTests(ThreadTestCase):
     @override_settings(NOTIFICATIONS_BACKGROUND=False)
     def test_switched_off(self):
         self.create()
-        self.visit()
-        self.assertEqual(self.senders, [])
+        self.assertIsNone(self.worker._thread)
         self.wait_for(pending=2)
 
 

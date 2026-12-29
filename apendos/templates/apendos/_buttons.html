@@ -1,0 +1,7 @@
+{% load l10n %}{# What can be done with this one record at once: the actions of its list. #}
+{% if buttons %}
+<form class="record-actions" method="post" action="{{ list_address }}">
+  {% csrf_token %}<input type="hidden" name="index" value="0"><input type="hidden" name="_selected_action" value="{{ original.pk|unlocalize }}">
+  {% for name, text in buttons %}<button class="btn btn-good" name="action" value="{{ name }}"><i class="bi bi-check-lg" aria-hidden="true"></i>{{ text }}</button>{% endfor %}
+</form>
+{% endif %}

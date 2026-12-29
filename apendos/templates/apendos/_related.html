@@ -1,0 +1,12 @@
+{% load i18n %}
+{% for table in related %}{% if table.rows %}
+<section class="card related">
+  <div class="card-head"><h2>{{ table.title }}</h2>{% if table.address %}<a class="btn btn-quiet btn-sm" href="{{ table.address }}">{% translate "Hammasi" %}</a>{% endif %}</div>
+  <div class="scroll">
+  <table class="data">
+    <thead><tr>{% for name in table.headers %}<th>{{ name }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in table.rows %}<tr>{% for value in row %}<td>{{ value|default_if_none:"—" }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+  </div>
+</section>
+{% endif %}{% endfor %}

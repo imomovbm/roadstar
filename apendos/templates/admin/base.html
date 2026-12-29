@@ -1,0 +1,78 @@
+{# Every page of /apendos/. The same frame as users/layout.html, with its own menu and search. #}
+{% extends "users/layout.html" %}
+{% load ui i18n %}
+{% block styles %}<link rel="stylesheet" href="{% asset 'roadstar/vendor/tom-select/tom-select.bootstrap5.min.css' %}">{% endblock %}
+{% block own_styles %}<link rel="stylesheet" href="{% asset 'roadstar/css/apendos.css' %}">{% endblock %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block header %}{% get_current_language as current_language %}
+<header class="topbar">
+  <a class="brand" href="{% url 'admin:index' %}"><img src="{% asset 'roadstar/img/logo.svg' %}" alt="{{ site_title }}"></a>
+  <button type="button" class="icon-btn menu-btn" aria-label="{% translate "Menyu" %}" aria-expanded="true" aria-controls="sidebar"><i class="bi bi-list" aria-hidden="true"></i></button>
+  <div class="search" id="global-search" data-url="{% url 'admin:search' %}" role="search">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input type="search" placeholder="{% translate "Hamma ro'yxatlardan qidirish" %}" aria-label="{% translate "Hamma ro'yxatlardan qidirish" %}"
+           autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="global-results" aria-autocomplete="list">
+    <kbd aria-hidden="true">/</kbd>
+    <div class="search-results" id="global-results" role="listbox" aria-label="{% translate "Natijalar" %}" hidden></div>
+  </div>
+  <span class="org-badge panel-badge">{{ site_title }}</span>
+  <div class="ms-auto d-flex align-items-center gap-1">
+    <div class="dropdown">
+      <button type="button" class="icon-btn language-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% translate "Sayt tili" %}" title="{% translate "Sayt tili" %}"><i class="bi bi-globe2" aria-hidden="true"></i><span aria-hidden="true">{{ current_language|upper }}</span></button>
+      <div class="dropdown-menu dropdown-menu-end">{% include "users/_languages.html" with look="menu" %}</div>
+    </div>
+    <button type="button" class="icon-btn" data-theme-toggle aria-label="{% translate "Yorug' yoki qorong'i ko'rinish" %}" title="{% translate "Yorug' yoki qorong'i ko'rinish" %}"><i class="bi bi-circle-half" aria-hidden="true"></i></button>
+    <a class="btn btn-quiet btn-sm to-site" href="{% url 'users:index' %}"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span>{% translate "Saytga o'tish" %}</span></a>
+  </div>
+</header>
+{% endblock %}
+
+{% block sidebar %}
+<nav class="sidebar" id="sidebar" aria-label="{% translate "Asosiy menyu" %}">
+  <ul class="side-nav">
+    {% url 'admin:index' as start %}
+    <li><a class="side-link" href="{{ start }}" {% if request.path == start %}aria-current="page"{% endif %}><i class="bi bi-speedometer2" aria-hidden="true"></i><span>{% translate "Umumiy holat" %}</span></a></li>
+    {% for name, lists in menu %}
+    <li class="side-title">{{ name }}</li>
+    {% for list in lists %}
+    <li><a class="side-link" href="{{ list.url }}" {% if list.url in request.path %}aria-current="page"{% endif %}><i class="bi bi-{{ list.icon }} {{ list.colour }}" aria-hidden="true"></i><span>{{ list.name|capfirst }}</span>{% if list.count %}<b class="side-count">{{ list.count }}</b>{% endif %}</a></li>
+    {% endfor %}
+    {% endfor %}
+  </ul>
+</nav>
+{% endblock %}
+
+{% block page_head %}
+<div class="page-head">
+  <div>
+    <h1>{% block panel_heading %}{{ title }}{% endblock %}</h1>
+    <ol class="crumbs" aria-label="{% translate "Sahifa yo'li" %}">
+      <li><a href="{% url 'admin:index' %}">{{ site_title }}</a></li>
+      {% block crumbs %}{% endblock %}
+      <li aria-current="page">{% block panel_here %}{{ title }}{% endblock %}</li>
+    </ol>
+  </div>
+  <div class="page-actions">{% block actions %}{% endblock %}</div>
+</div>
+{% endblock %}
+
+{% block footer %}
+{% include "users/footer.html" %}
+{# The quick look at one record. apendos.js puts its page here. #}
+<aside class="look" id="look" aria-label="{% translate "Yozuv" %}" tabindex="-1" hidden>
+  <div class="look-bar">
+    <button type="button" class="icon-btn" data-look-back title="{% translate "Ortga" %}" aria-label="{% translate "Ortga" %}" hidden><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+    <button type="button" class="icon-btn" data-look-step="-1" title="{% translate "Oldingi yozuv (↑)" %}" aria-label="{% translate "Oldingi yozuv" %}"><i class="bi bi-chevron-up" aria-hidden="true"></i></button>
+    <button type="button" class="icon-btn" data-look-step="1" title="{% translate "Keyingi yozuv (↓)" %}" aria-label="{% translate "Keyingi yozuv" %}"><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+    <a class="btn btn-primary btn-sm ms-auto" data-look-open href="#"><i class="bi bi-arrows-angle-expand" aria-hidden="true"></i>{% translate "To'liq ochish" %}</a>
+    <button type="button" class="icon-btn" data-look-close title="{% translate "Yopish (Esc)" %}" aria-label="{% translate "Yopish" %}"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+  </div>
+  <div class="look-body" aria-live="polite"></div>
+</aside>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% asset 'roadstar/vendor/tom-select/tom-select.complete.min.js' %}"></script>
+<script src="{% asset 'roadstar/js/apendos.js' %}"></script>
+{% endblock %}

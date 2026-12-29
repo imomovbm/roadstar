@@ -3,6 +3,7 @@ import json
 import logging
 import re
 from collections import Counter
+from datetime import timedelta
 from gettext import GNUTranslations
 from html.parser import HTMLParser
 from io import BytesIO, StringIO
@@ -23,10 +24,12 @@ from docx import Document
 from openpyxl import Workbook, load_workbook
 from reportlab.platypus import Paragraph
 
+from apendos.models import FailedSignIn, SiteError
+from apendos.site import site as panel
 from contracts import activity
 from contracts.activity import SECRET, TRACKED
 from contracts.didox_documents import fingerprint
-from contracts.models import ActivityLog, Agreement, AgreementContext, ContractNew, ContractTemplate, DidoxDocument, Notification
+from contracts.models import ActivityLog, Agreement, AgreementContext, ContractNew, ContractTemplate, DidoxDocument, Notification, SavedClause
 from contracts.sections import contract_sections, standard_sections, version
 from contracts.tests import Fixtures
 from products.models import Mahsulot
@@ -37,7 +40,7 @@ from users.models import Client_company, Client_Person, Department, DidoxAccount
 SAME = {
     'roadstar', 'uz', 'ru', 'road', 'star', 'sms', 'pdf', 'word', 'excel', 'xls', 'xlsx', 'qr', 'email', 'mail', 'gmail',
     'com', 'firma', 'google', 'didox', 'soliq', 'tasnif', 'ctrl', 'esc', 'aa', 'ab', 'ism', 'o', 'zbekcha', 'english', 'eskiz',
-    'ikpu', 'vin', 'http', 'testserver', 'b', 'i', 'u', 'z', 'y', 'm', 'h', 'n', 'a', 'j', 'k', 'd',  # d as in 3D
+    'ikpu', 'vin', 'ip', 'http', 'testserver', 'b', 'i', 'u', 'z', 'y', 'm', 'h', 'n', 'a', 'j', 'k', 'd',  # d as in 3D
 }
 TEXT_ATTRIBUTES = {
     'title', 'aria-label', 'placeholder', 'alt', 'data-label', 'data-error', 'data-download', 'data-placeholder',
@@ -80,7 +83,8 @@ class PageTexts(HTMLParser):
 
 
 def latin_words(text):
-    text = re.sub(r'E-IMZO|API-KEY|(info@)?yt\.uz', '', text)  # names, but "imzo" alone is an Uzbek word
+    # names, but "imzo" alone is an Uzbek word
+    text = re.sub(r'E-IMZO|API-KEY|(info@)?yt\.uz|\.env|DEPLOY\.md|DEBUG=True|NOTIFICATIONS_BACKGROUND=False|SOLIQ_API_KEY|SITE_EMAIL_PASSWORD', '', text)
     return {word.lower() for word in re.findall(r'[A-Za-z]+', text)} - SAME
 
 
@@ -109,6 +113,7 @@ class CatalogueTests(SimpleTestCase):
         for language in ('ru', 'en'):
             for domain in ('django', 'djangojs'):
                 yield LOCALE / language / 'LC_MESSAGES' / f'{domain}.po'
+        yield LOCALE / 'uz' / 'LC_MESSAGES' / 'django.po'  # what Django's own Uzbek texts lack
 
     def test_every_text_is_translated(self):
         for path in self.catalogues():
@@ -249,8 +254,8 @@ class TranslatedPagesTests(TestCase):
             cls.agreement_goods.items.create(item=item, amount=amount, cost=cost, note='белый')
         ContractNew.objects.filter(pk=cls.opened.pk).update(goods_agreement=cls.agreement_goods)
         cls.agreement_draft = Agreement.objects.create(contract=cls.opened, code=3)
-        for status, error in (('failed', 'Tashkilot uchun email yoki app parol kiritilmagan'), ('sent', ''), ('pending', ''),
-                              ('sending', ''), ('failed', "Didox hisobi bloklangan (kod 422). Didox bilan bog'laning.")):
+        for status, error in (('failed', "Shartnoma o'chirilgan"), ('sent', ''), ('pending', ''), ('sending', ''),
+                              ('failed', "Didox hisobi bloklangan (kod 422). Didox bilan bog'laning.")):
             for channel in ('sms', 'email'):
                 Notification.objects.create(
                     contract=cls.opened, channel=channel, recipient='+998901234567', body='матн', status=status, last_error=error)
@@ -332,7 +337,7 @@ class TranslatedPagesTests(TestCase):
     def texts(self, url, language):
         speak(self.client, language)
         response = self.client.get(url)
-        self.assertIn(response.status_code, (200, 302, 404), url)
+        self.assertIn(response.status_code, (200, 302, 403, 404), url)
         return PageTexts(response.content.decode()).found
 
     def assertTranslated(self, uzbek, russian, english, where):
@@ -346,6 +351,41 @@ class TranslatedPagesTests(TestCase):
         for url in self.pages():
             with self.subTest(url):
                 self.assertTranslated(*(self.texts(url, language) for language in ('uz', 'ru', 'en')), url)
+
+    def test_the_panel_of_django(self):
+        """/apendos/, with something for each of its checks to find."""
+        long_ago = timezone.now() - timedelta(days=100)
+        night = timezone.now().replace(hour=20) - timedelta(days=1)  # UTC
+        SiteError.objects.create(key='1', title='я', place='я', address='я', details='я', person=self.user)
+        SiteError.objects.create(key='2', title='я', solved_at=long_ago)
+        for person, login in ((self.clerk, 'кассир'), (self.gone, 'ушёл'), (None, 'па…')):
+            FailedSignIn.objects.create(login=login, person=person, count=9, ip='10.0.0.1', browser='я')
+        entry = ActivityLog.objects.create(event='edit', label='№ 1', object_id=1, author=self.user, changes=[['summ', 100, 10]],
+                                           content_type=ContentType.objects.get_for_model(ContractNew))
+        ActivityLog.objects.filter(pk=entry.pk).update(created_at=night)
+        SavedClause.objects.create(text='матн', author=self.user)
+        Notification.objects.filter(status='pending').update(next_attempt_at=long_ago)
+        for fields in ({}, {'deleted': True}, {'canceled': True, 'done_deal': True}):
+            ContractNew.objects.create(partner=self.department, code='1', **fields)
+        ContractNew.objects.filter(pk=self.opened.pk).update(goods_agreement=None, summ=1)
+        User.objects.filter(pk=self.clerk.pk).update(date_joined=long_ago)
+        with override_settings(DEBUG=True, SOLIQ_API_KEY=''):
+            self.assertEqual(self.client.get('/apendos/').context['fine'], [])
+        pages = ['/apendos/', '/apendos/?person=%s' % self.user.pk]
+        for model in panel._registry:
+            address = reverse(f'admin:{model._meta.app_label}_{model._meta.model_name}_changelist')
+            pages += [address, f'{address}?q=нет', f'{address}add/']
+            for record in model.objects.order_by('-pk')[:12]:
+                pages += [f'{address}{record.pk}/change/', f'{address}{record.pk}/change/?_look=1', f'{address}{record.pk}/delete/']
+        for url in pages:
+            with self.subTest(url):
+                self.assertTranslated(*(self.texts(url, language) for language in ('uz', 'ru', 'en')), url)
+
+    @override_settings(EMAIL_HOST_USER='почта@сайт', EMAIL_HOST_PASSWORD='я')
+    def test_site_mailbox(self):
+        Department.objects.filter(pk=self.other.pk).update(app_password='')
+        for url in (reverse('users:departments'), reverse('users:edit_department', args=[self.other.pk])):
+            self.assertTranslated(*(self.texts(url, language) for language in ('uz', 'ru', 'en')), url)
 
     def test_didox_on_the_contract_page(self):
         """What depends on more than the status in Didox."""
@@ -498,7 +538,7 @@ class TranslatedPagesTests(TestCase):
             self.assertEqual(translate_stored(None), '')
 
 
-@override_settings(NOTIFICATIONS_BACKGROUND=False, ESKIZ_EMAIL='e', ESKIZ_PASSWORD='p')
+@override_settings(NOTIFICATIONS_BACKGROUND=False, ESKIZ_EMAIL='e', ESKIZ_PASSWORD='p', EMAIL_HOST_PASSWORD='')
 class ClientTextsTests(Fixtures, TestCase):
     """The language of the person at the screen must not change what the client gets."""
 
@@ -521,8 +561,9 @@ class ClientTextsTests(Fixtures, TestCase):
         with patch('contracts.notifications.EskizSMS'), self.assertLogs('contracts.notifications'):
             call_command('send_notifications', verbosity=0, stdout=StringIO())
         errors = {n.last_error for n in contract.notifications.filter(channel='email')}
-        self.assertEqual(errors, {'Tashkilot uchun email yoki app parol kiritilmagan'})
-        self.assertContains(self.detail(contract), 'Для организации не указан email или пароль приложения')
+        self.assertEqual(errors, {
+            "Tashkilotning Gmaili ham, saytning umumiy pochtasi ham sozlanmagan, shuning uchun email yuborilmadi."})
+        self.assertContains(self.detail(contract), 'Не настроены ни Gmail организации, ни общая почта сайта')
         self.assertEqual(mail.outbox, [])
 
     def test_contract_page_and_files_do_not_change(self):

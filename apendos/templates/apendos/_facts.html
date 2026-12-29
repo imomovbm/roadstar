@@ -1,0 +1,5 @@
+<dl class="facts">
+  {% for fact in facts %}
+  <dt{% if fact.long %} class="long"{% endif %}>{{ fact.name }}</dt><dd{% if fact.long %} class="long"{% endif %}>{{ fact.value|default:"—" }}</dd>
+  {% endfor %}
+</dl>

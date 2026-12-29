@@ -1,0 +1,129 @@
+{% extends "admin/base.html" %}
+{% load ui i18n %}
+{% block title %}{{ site_title }}{% endblock %}
+{% block panel_heading %}{% translate "Umumiy holat" %}{% endblock %}
+{% block panel_here %}{% translate "Umumiy holat" %}{% endblock %}
+{% block actions %}
+<button type="button" class="btn btn-primary" data-check-again><i class="bi bi-arrow-repeat" aria-hidden="true"></i>{% translate "Qayta tekshirish" %}</button>
+{% endblock %}
+
+{% block content %}
+<section class="tiles" data-live aria-label="{% translate "Bugun" %}">
+  <a class="tile {% if found %}tile-orange{% else %}tile-green{% endif %}" href="#bugs">
+    <h2>{% translate "Topilgan holatlar" %}</h2>
+    <div><i class="bi bi-{% if found %}clipboard2-pulse{% else %}shield-check{% endif %}" aria-hidden="true"></i><div><strong data-new-count>{{ found|length }}</strong><small>{% blocktranslate with time=checked_at|date:"H:i" %}{{ time }} da tekshirildi{% endblocktranslate %}</small></div></div>
+  </a>
+  <a class="tile {% if errors %}tile-orange{% else %}tile-green{% endif %}" href="{{ errors_address }}">
+    <h2>{% translate "Sayt xatolari" %}</h2>
+    <div><i class="bi bi-bug" aria-hidden="true"></i><div><strong>{{ errors }}</strong><small>{% translate "hal qilinmagan" %}</small></div></div>
+  </a>
+  <a class="tile tile-blue" href="{{ today_address }}">
+    <h2>{% translate "Bugungi harakatlar" %}</h2>
+    <div><i class="bi bi-activity" aria-hidden="true"></i><div><strong>{{ work.today|money }}</strong><small>{% blocktranslate with count=work.yesterday|money %}kecha {{ count }} ta{% endblocktranslate %}</small></div></div>
+  </a>
+  <a class="tile tile-yellow" href="{{ users_address }}">
+    <h2>{% translate "Bugun ishlaganlar" %}</h2>
+    <div><i class="bi bi-people" aria-hidden="true"></i><div><strong>{{ work.people }}</strong><small>{% blocktranslate with count=active_users %}{{ count }} ta ochiq hisobdan{% endblocktranslate %}</small></div></div>
+  </a>
+</section>
+
+<div class="with-aside overview">
+  <div class="stack" data-live id="findings">
+    {% for group, rows in groups %}
+    <section class="card findings" id="{{ group }}">
+      <div class="card-head">
+        <h2>{% if group == 'bugs' %}{% translate "Nosozliklar" %}{% else %}{% translate "E'tibor berish kerak" %}{% endif %}</h2>
+        <p>{% if group == 'bugs' %}{% translate "Sayt yoki ma'lumotlardagi xatolar." %}{% else %}{% translate "Noto'g'ri ishlatish yoki suiiste'mol bo'lishi mumkin bo'lgan ishlar. Ro'yxatdagi har bir ish xato degani emas." %}{% endif %}</p>
+      </div>
+      <div class="finding-list">
+      {% for row in rows %}
+      <details class="finding finding-{{ row.level }}" data-key="{{ row.key }}" data-mark="{{ row.mark }}">
+        <summary>
+          <i class="bi bi-{% if row.level == 'bad' %}exclamation-octagon-fill{% elif row.level == 'warn' %}exclamation-triangle-fill{% else %}info-circle-fill{% endif %}" aria-hidden="true"></i>
+          <span>{{ row.title }}</span>
+          <b class="finding-count">{{ row.count|money }}</b>
+          <i class="bi bi-chevron-down" aria-hidden="true"></i>
+        </summary>
+        <p class="finding-hint">{{ row.hint }}</p>
+        <ul>
+          {% for item in row.rows %}
+          <li>{% if item.address %}<a href="{{ item.address }}" {% if item.look %}data-look{% endif %}><b>{{ item.title|truncatechars:110 }}</b><small>{{ item.note|truncatechars:160 }}</small></a>{% else %}<span><b>{{ item.title }}</b><small>{{ item.note }}</small></span>{% endif %}</li>
+          {% endfor %}
+        </ul>
+        <div class="finding-foot">
+          {% if row.address %}<a class="btn btn-quiet btn-sm" href="{{ row.address }}">{% translate "Ro'yxatda ochish" %}</a>
+          {% elif row.more %}<small class="muted">{% translate "Shu yerda eng yangilari ko'rsatilgan." %}</small>{% endif %}
+          <button type="button" class="btn btn-quiet btn-sm ms-auto" data-seen><i class="bi bi-check2-all" aria-hidden="true"></i><span>{% translate "Ko'rdim" %}</span></button>
+        </div>
+      </details>
+      {% endfor %}
+      </div>
+      {% if not rows %}<p class="all-fine"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>{% translate "Hech narsa topilmadi." %}</p>{% endif %}
+    </section>
+    {% endfor %}
+    <details class="card passed">
+      <summary><i class="bi bi-check-circle-fill" aria-hidden="true"></i>{% blocktranslate with count=fine|length %}Muammo topilmagan tekshiruvlar: {{ count }}{% endblocktranslate %}</summary>
+      <ul>{% for row in fine %}<li><b>{{ row.title }}</b><small>{{ row.hint }}</small></li>{% endfor %}</ul>
+    </details>
+  </div>
+
+  <aside class="aside">
+    <section class="card feed" id="feed" data-url="{% url 'admin:feed' %}">
+      <div class="card-head">
+        <h2>{% translate "Hozir nima bo'lyapti" %}</h2>
+        <button type="button" class="live-switch" data-live-switch aria-pressed="true"><i aria-hidden="true"></i>{% translate "Jonli" %}</button>
+      </div>
+      <ol>{% include "apendos/_feed.html" %}</ol>
+      <a class="dropdown-item bell-foot" href="{{ log_address }}">{% translate "Barcha harakatlar" %}</a>
+    </section>
+  </aside>
+</div>
+
+<section class="card hours" data-live>
+  <div class="card-head">
+    <h2>{% translate "Qaysi soatlarda ishlashadi" %} <span class="sub">{% blocktranslate with days=map.days|length %}oxirgi {{ days }} kun{% endblocktranslate %}</span></h2>
+    <select class="form-select filter-select" data-go aria-label="{% translate "Xodim" %}">
+      <option value="?">{% translate "Hamma xodimlar" %}</option>
+      {% for row in people %}<option value="?person={{ row.author }}" {% if row.person == chosen %}selected{% endif %}>{{ row.person.get_full_name|default:row.person.username }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="scroll">
+  <table class="hour-map">
+    <thead><tr><td></td>{% for hour in map.hours %}<th scope="col">{{ hour|stringformat:"02d" }}</th>{% endfor %}<th scope="col">{% translate "Jami" %}</th></tr></thead>
+    <tbody>
+      {% for row in map.days %}
+      <tr>
+        <th scope="row">{{ row.day|date:"d.m" }} <small>{{ row.day|date:"D" }}</small></th>
+        {% for cell in row.cells %}<td>{% if cell.count %}<a class="hour level-{{ cell.level }}" href="{{ cell.address }}" data-tip="{{ row.day|date:"d.m.Y" }}, {{ cell.hour|stringformat:"02d" }}:00–{{ cell.hour|stringformat:"02d" }}:59" data-count="{{ cell.count }}"><span class="visually-hidden">{{ cell.count }}</span></a>{% else %}<i class="hour{% if cell.night %} is-night{% endif %}"></i>{% endif %}</td>{% endfor %}
+        <td class="num">{% if row.count %}<a href="{{ row.address }}">{{ row.count|money }}</a>{% else %}<span class="muted">0</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="hour-key"><span>{% translate "kam" %}</span>{% for level in map.levels %}<i class="hour level-{{ level }}" aria-hidden="true"></i>{% endfor %}<span>{% translate "ko'p" %}</span><span class="push">{% translate "Katakni bossangiz, o'sha soatdagi harakatlar ochiladi." %}</span></p>
+</section>
+
+<section class="card people" data-live>
+  <div class="card-head"><h2>{% translate "Xodimlar" %} <span class="sub">{% blocktranslate with days=month %}oxirgi {{ days }} kun{% endblocktranslate %}</span></h2></div>
+  {% if people %}
+  <div class="scroll">
+  <table class="data">
+    <thead><tr><th>{% translate "Xodim" %}</th><th>{% translate "Harakatlar" %}</th><th>{% translate "Yaratgan" %}</th><th>{% translate "O'chirgan" %}</th><th>{% translate "Tunda" %}</th><th>{% translate "Oxirgi harakat" %}</th></tr></thead>
+    <tbody>
+      {% for row in people %}
+      <tr>
+        <td class="main-cell"><a class="with-icon" href="{{ row.look }}" data-look><span class="avatar" aria-hidden="true">{{ row.person|initials }}</span>{{ row.person.get_full_name|default:row.person.username }}</a></td>
+        <td data-label="{% translate "Harakatlar" %}"><a class="share" href="{{ row.address }}"><i style="width: {{ row.share }}%" aria-hidden="true"></i><span class="num">{{ row.times|money }}</span></a></td>
+        <td class="num" data-label="{% translate "Yaratgan" %}">{{ row.made|money }}</td>
+        <td class="num" data-label="{% translate "O'chirgan" %}">{% if row.deleted %}<a href="{{ row.deleted_address }}">{{ row.deleted|money }}</a>{% else %}0{% endif %}</td>
+        <td class="num" data-label="{% translate "Tunda" %}">{% if row.night %}<a href="{{ row.night_address }}">{{ row.night|money }}</a>{% else %}0{% endif %}</td>
+        <td class="num nowrap" data-label="{% translate "Oxirgi harakat" %}">{{ row.last }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<div class="empty"><i class="bi bi-people" aria-hidden="true"></i><h3>{% translate "Hali harakat yo'q" %}</h3></div>{% endif %}
+</section>
+{% endblock %}

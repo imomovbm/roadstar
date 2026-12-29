@@ -1,0 +1,32 @@
+# Only the texts of Django itself that its own Uzbek translation lacks and /apendos/ shows. Ours are Uzbek in the code.
+msgid ""
+msgstr ""
+"Language: uz\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "user"
+msgstr "foydalanuvchi"
+
+msgid "users"
+msgstr "foydalanuvchilar"
+
+msgid "Items must be selected in order to perform actions on them. No items have been changed."
+msgstr "Avval ro'yxatdan yozuvlarni belgilang. Hech narsa o'zgarmadi."
+
+msgid "No action selected."
+msgstr "Amal tanlanmagan."
+
+msgid "Successfully deleted %(count)d %(items)s."
+msgstr "O'chirildi: %(count)d %(items)s."
+
+msgid "%(name)s with ID “%(key)s” doesn’t exist. Perhaps it was deleted?"
+msgstr "%(name)s topilmadi (ID “%(key)s”). Balki u o'chirilgandir?"
+
+msgid "Select all objects on this page for an action"
+msgstr "Shu sahifadagi hamma yozuvlarni belgilash"
+
+msgid "Select this object for an action - {}"
+msgstr "Yozuvni belgilash: {}"

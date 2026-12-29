@@ -1,0 +1,9 @@
+{% extends "admin/base.html" %}
+{% load i18n admin_urls %}
+{% block crumbs %}<li><a href="{% url opts|admin_urlname:'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a></li>{% endblock %}
+{% block panel_heading %}{% translate "Butunlay o'chirish" %}{% endblock %}
+{% block panel_here %}{% translate "Butunlay o'chirish" %}{% endblock %}
+{% block content %}
+{% url opts|admin_urlname:'change' object.pk|admin_urlquote as back %}
+{% include "apendos/_delete.html" with name=object items=deleted_objects %}
+{% endblock %}

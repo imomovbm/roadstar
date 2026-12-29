@@ -161,6 +161,19 @@ class PagesTests(TestCase):
         self.assertEqual(self.save_department(), ('yangi@gmail.com', 'maxfiy'))
         self.assertEqual(self.save_department(app_password='abcd efgh ijkl mnop'), ('yangi@gmail.com', 'abcdefghijklmnop'))
 
+    @override_settings(EMAIL_HOST_USER='site@roadstar.uz', EMAIL_HOST_PASSWORD='p')
+    def test_organisation_goes_back_to_the_site_mailbox(self):
+        self.profile.role = 'superadmin'
+        self.profile.save()
+        form, table = reverse('users:edit_department', args=[self.department.pk]), reverse('users:departments')
+        self.assertContains(self.client.get(form), 'site@roadstar.uz')
+        self.assertContains(self.client.get(table), "O'z Gmaili")
+        self.assertEqual(self.save_department(email='', app_password='x'), (None, None))
+        self.assertContains(self.client.get(table), 'Sayt pochtasi')
+        with override_settings(EMAIL_HOST_PASSWORD=''):
+            self.assertContains(self.client.get(table), 'Sozlanmagan')
+            self.assertNotContains(self.client.get(form), 'site@roadstar.uz')
+
     def test_new_superuser_can_start(self):
         self.client.force_login(User.objects.create_superuser('boss', password='pass'))
         self.assertRedirects(self.client.get(reverse('users:index')), reverse('users:choose_department'))
