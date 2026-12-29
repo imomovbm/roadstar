@@ -4,7 +4,7 @@ Roadstar is the contract system behind [roadstar.uz](https://roadstar.uz). Staff
 choose products and create a sales contract. The system numbers the contract, produces the PDF and
 Word files, and sends the client an e-mail and an SMS.
 
-It is a Django 5.2 application with a PostgreSQL database. The pages are in Uzbek,
+It is a Django 5.2 application with a PostgreSQL or MariaDB database. The pages are in Uzbek,
 Russian and English.
 
 - [Server steps still to do](#server-steps-still-to-do)
@@ -19,13 +19,13 @@ Russian and English.
 
 ## Server steps still to do
 
-One update of the server is left. It brings everything in this repository to the live site in one go.
-[DEPLOY.md](DEPLOY.md) has all the steps in order, with a way to check each one.
+The site moves from webname.uz to Namecheap, and from PostgreSQL to MariaDB. The move also brings everything in this repository to
+the live site. [DEPLOY.md](DEPLOY.md#move-the-site-to-namecheap) has all the steps in order, with a way to check each one.
 
-Do it before 1 January 2027: the version without it does not start the contract numbers again in the new year, so
+Do it before anybody creates a contract in 2027: the old version does not start the contract numbers again in the new year, so
 somebody would have to change them by hand once more.
 
-Remove this section when the update is done.
+Remove this section when the move is done.
 
 ## What it does
 
@@ -165,7 +165,8 @@ Both parts were built from the documentation ([Didox](https://api-docs.didox.uz/
 
 ## Run it on your computer
 
-You need Python 3.10 or newer and PostgreSQL.
+You need Python 3.10 or newer and a database: PostgreSQL 14 or newer, or MariaDB 10.5 or newer. The steps are for PostgreSQL.
+For MariaDB, make the database with the character set `utf8mb4` and set `DB_ENGINE=mysql` in `.env`.
 
 1. Get the code and install the requirements.
 
@@ -206,7 +207,7 @@ You need Python 3.10 or newer and PostgreSQL.
 5. Log in. In a new database the site first asks you to add a department (tashkilot). Then choose it.
 
 The design is in `static/roadstar/` and needs no internet connection: Bootstrap, icons and fonts are stored
-there too. The older `static/assets/` on the server is no longer used by any page. DEPLOY.md says when it can be deleted.
+there too.
 
 ### Tests
 
@@ -214,7 +215,8 @@ there too. The older `static/assets/` on the server is no longer used by any pag
 python manage.py test
 ```
 
-The tests need PostgreSQL. They never send a real e-mail or SMS.
+The tests run on the database that `DB_ENGINE` names. Run them on both when you change a query or a model: the live site uses
+MariaDB. They never send a real e-mail or SMS.
 
 ## Settings
 
@@ -224,8 +226,9 @@ All settings are read from `.env`, which is never committed.
 |---|---|---|
 | `DJANGO_SECRET_KEY` | Yes | Random secret, different on every installation |
 | `DEBUG` | No | `True` only on your own computer. Default `False` |
-| `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Yes | PostgreSQL database |
-| `DB_HOST`, `DB_PORT` | No | Default `localhost` and `5432` |
+| `DB_ENGINE` | For MariaDB | `mysql` for MariaDB or MySQL. Default `postgresql` |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Yes | The database |
+| `DB_HOST`, `DB_PORT` | No | Default `localhost` and the usual port of the database |
 | `DB_CONN_MAX_AGE` | No | Seconds to keep a database connection open. Default `60` |
 | `ESKIZ_EMAIL`, `ESKIZ_PASSWORD` | For SMS | Eskiz.uz account |
 | `SOLIQ_API_KEY` | For lookup | Key for company and YATT lookup at soliq.uz |

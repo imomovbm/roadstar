@@ -29,7 +29,12 @@ class OddRequestsMiddleware:
             response['Location'] = f"{settings.LOGIN_URL}?{urlencode({'next': page_before(request, '/')})}"
         return response
 
+    def process_view(self, request, *view):
+        # Only robots send the NUL character. PostgreSQL refuses it, MariaDB would save it and spoil the Word files.
+        if any('\0' in value for data in (request.GET, request.POST) for _name, values in data.lists() for value in values):
+            return HttpResponseBadRequest('Bad request')
+
     def process_exception(self, request, exception):
-        # PostgreSQL has no NUL character, and only robots send it. It is not worth an error in the log.
+        # The same inside JSON, where PostgreSQL finds it. It is not worth an error in the log.
         if isinstance(exception, ValueError) and 'NUL (0x00)' in str(exception):
             return HttpResponseBadRequest('Bad request')

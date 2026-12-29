@@ -8,7 +8,6 @@ from datetime import timedelta
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericForeignKey
     
-from django.contrib.postgres.fields import ArrayField
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -30,11 +29,7 @@ class ContractNew(models.Model):
     canceled = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
     deleted = models.BooleanField(default=False)
-    paragraph_numbers = ArrayField(
-        base_field=models.IntegerField(),
-        default=default_paragraph_numbers,
-        blank=True
-    )
+    paragraph_numbers = models.JSONField(default=default_paragraph_numbers, blank=True)
     # Copied from the organisation's template when the contract is made, then changed by the points editor. None: a contract
     # from before the templates, whose text nobody edited, see sections.py.
     sections = models.JSONField(null=True, blank=True, editable=False)
@@ -148,7 +143,7 @@ class ContractContext(models.Model):
     ]
     contract = models.ForeignKey(ContractNew, on_delete=models.CASCADE, related_name="contexts")
     paragraph_number = models.IntegerField(blank=True, null=True)
-    key = models.CharField(blank=True, null=True, choices=KEY_CHOICES)
+    key = models.CharField(max_length=10, blank=True, null=True, choices=KEY_CHOICES)
     value = models.IntegerField(blank=True, null=True)
     paragraph_text = models.TextField(blank=True, null=True)
     deleted = models.BooleanField(default=False)

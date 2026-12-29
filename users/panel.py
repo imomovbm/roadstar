@@ -22,6 +22,7 @@ from .decorators import superadmin_required
 from .forms import NumberForm, PasswordForm, StaffForm
 from .listing import paginate
 from .models import Department
+from .saving import for_update
 
 SHOWN_NAME = Lower(Coalesce(NullIf('first_name', Value('')), 'username'))
 STAFF_SEARCH = ['username', 'first_name', 'last_name', 'email', 'userprofile__phone']
@@ -161,7 +162,7 @@ def contract_number(request, pk):
     """Correct the number that the organisation's next contract gets. Existing contracts keep theirs."""
     year = timezone.localdate().year
     with transaction.atomic():
-        department = get_object_or_404(Department.objects.select_for_update(no_key=True, of=('self',)), pk=pk)
+        department = get_object_or_404(for_update(Department.objects), pk=pk)
         last, upcoming = last_used_number(department, year), upcoming_number(department, year)
         form = NumberForm(request.POST or None, last=last, initial={'number': upcoming})
         if request.method == 'POST' and form.is_valid():

@@ -9,7 +9,7 @@ from django.utils.translation import gettext as _
 from contracts.activity import KINDS, describe
 from contracts.models import ActivityLog
 from .decorators import superadmin_required
-from .listing import paginate, period_presets, requested_period
+from .listing import paginate, period_presets, requested_period, within_days
 from .models import Department
 
 
@@ -20,10 +20,7 @@ def index(request):
     start, end, period_error = requested_period(request)
     if period_error:
         messages.warning(request, _("Sana noto'g'ri. Kun, oy va yilni tekshiring."))
-    if start:
-        logs = logs.filter(created_at__date__gte=start)
-    if end:
-        logs = logs.filter(created_at__date__lte=end)
+    logs = logs.filter(within_days('created_at', start, end))
     query = request.GET.get('q', '').strip()
     for word in query.split():
         logs = logs.filter(Q(label__icontains=word) | Q(author_name__icontains=word) | Q(author__username__icontains=word))

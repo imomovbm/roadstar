@@ -14,6 +14,7 @@ from django.db.models import Count, F, Q, Sum
 from django.utils.translation import gettext as _
 
 from products.models import Mahsulot
+from users.saving import for_update
 from . import activity
 from .clauses import clean_clause, plain_text
 from .models import Agreement, AgreementContext, AgreementItem, ContractItem, ContractNew
@@ -125,7 +126,7 @@ def save_agreement(contract, post, agreement=None):
     goods, points = read_goods(post), read_points(post)
     with transaction.atomic():
         # two people at the same moment get different numbers
-        contract = ContractNew.objects.select_for_update(of=('self',)).get(pk=contract.pk)
+        contract = for_update(ContractNew.objects).get(pk=contract.pk)
         if agreement is not None and agreement != last_agreement(contract):
             raise AgreementError(_("Faqat oxirgi kelishuvni o'zgartirish mumkin."))
         if any(row.amount < 1 or row.cost < 0 for row in goods):
@@ -171,7 +172,7 @@ def save_agreement(contract, post, agreement=None):
 
 def delete_agreement(contract, agreement):
     with transaction.atomic():
-        contract = ContractNew.objects.select_for_update(of=('self',)).get(pk=contract.pk)
+        contract = for_update(ContractNew.objects).get(pk=contract.pk)
         if agreement != last_agreement(contract):
             raise AgreementError(_("Faqat oxirgi kelishuvni o'chirish mumkin."))
         agreement.deleted = True

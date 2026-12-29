@@ -9,7 +9,7 @@ from django.utils.translation import gettext as _, gettext_lazy, pgettext_lazy
 from django.views.decorators.http import require_POST
 
 from users.decorators import department_required
-from users.listing import paginate, period_presets, requested_period
+from users.listing import paginate, period_presets, requested_period, within_days
 from users.saving import page_before
 from .models import Notification
 from .notifications import bell
@@ -32,10 +32,7 @@ def index(request):
     start, end, period_error = requested_period(request)
     if period_error:
         messages.warning(request, _("Sana noto'g'ri. Kun, oy va yilni tekshiring."))
-    if start:
-        rows = rows.filter(created_at__date__gte=start)
-    if end:
-        rows = rows.filter(created_at__date__lte=end)
+    rows = rows.filter(within_days('created_at', start, end))
     query = request.GET.get('q', '').strip()
     for word in query.split():
         rows = rows.filter(Q(*[(f'{field}__icontains', word) for field in SEARCH], _connector=Q.OR))
