@@ -327,3 +327,39 @@ class Notification(models.Model):
 
     def __str__(self):
         return f"{self.get_channel_display()} {self.recipient}: {self.get_status_display()}"
+
+
+class DidoxDocument(models.Model):
+    """The contract as a document in Didox. One row: sending it again replaces the earlier document. See didox_documents.py."""
+    DRAFT, WAITING, OURS, SIGNED, REJECTED, CANCELED, GONE, OTHER = (
+        'draft', 'waiting', 'ours', 'signed', 'rejected', 'canceled', 'gone', 'other')
+    STATUS_CHOICES = [
+        (DRAFT, _('imzolanmagan qoralama')),
+        (WAITING, _('mijoz imzosi kutilmoqda')),
+        (OURS, _('sizning imzongiz kutilmoqda')),
+        (SIGNED, _('ikki tomon imzoladi')),
+        (REJECTED, _('mijoz rad etdi')),
+        (CANCELED, _('Didoxda bekor qilindi')),
+        (GONE, _("qoralama o'chirildi")),
+        (OTHER, _("holatini didox.uz da ko'ring")),
+    ]
+    # Didox's own numbers: https://api-docs.didox.uz/ru/integrators-catalogs
+    CODES = {0: DRAFT, 1: WAITING, 2: OURS, 3: SIGNED, 4: REJECTED, 5: CANCELED, 55: GONE}
+    WITH_CLIENT = (WAITING, OURS, SIGNED)  # the text cannot change any more
+    FINAL = (REJECTED, CANCELED, GONE)     # it can be sent again
+
+    contract = models.OneToOneField(ContractNew, on_delete=models.CASCADE, related_name='didox')
+    doc_id = models.CharField(max_length=64, blank=True)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, blank=True)  # '': Didox has never had it
+    comment = models.TextField(blank=True)  # why the client rejected it
+    fingerprint = models.CharField(max_length=64, blank=True)  # of what was sent, to see later changes
+    sent_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
+    sent_at = models.DateTimeField(null=True)     # when the draft was made
+    changed_at = models.DateTimeField(null=True)  # when the site saw the present status first
+    checked_at = models.DateTimeField(null=True)  # when Didox last answered about it
+    tried_at = models.DateTimeField(null=True)    # when it was last asked in the background
+    busy_until = models.DateTimeField(null=True)  # somebody is sending it at this moment
+    last_error = models.CharField(max_length=500, blank=True)
+
+    def __str__(self):
+        return f"{self.contract_id} in Didox: {self.status}"

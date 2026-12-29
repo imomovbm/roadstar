@@ -20,6 +20,7 @@ urlpatterns = [
     
     path("departments/edit/<int:pk>/", login_required(views.edit_department), name="edit_department"),  
     path("didox", didox_views.settings_page, name="didox"),
+    path("didox/<int:pk>", didox_views.account_page, name="didox_account"),
     path("activity", activity_views.index, name="activity"),
     
     # Company Routes

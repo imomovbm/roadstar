@@ -115,9 +115,10 @@ Passenger can stop the site while nobody uses it. A message that was waiting to 
 goes out when somebody next opens any page.
 
 If you make a test copy of the site with the real database, set `NOTIFICATIONS_BACKGROUND=False` in
-its `.env`. Otherwise the copy also sends the waiting messages to real clients.
+its `.env`. Otherwise the copy also sends the waiting messages to real clients. Set `DIDOX_URL=https://testapi3.didox.uz`
+too, with a test token from Didox, so that the copy never puts a contract into the real Didox.
 
-## Bank details from Didox (optional)
+## Didox (optional)
 
 Nothing has to be done for this. The site works without Didox, and it is off after an update.
 
@@ -125,8 +126,12 @@ If you get a partner token from Didox (https://t.me/Didox_account or +998 50 122
 admin, open **Boshqaruv paneli** in the menu under your name, then **Didox**, and enter the token with the INN or JSHSHIR and the password of
 your Didox account. The forms then also fill in the bank account, MFO and bank name of a new client.
 
+The same page then lists your organisations. Connect the Didox account of each one that sends contracts through Didox. Only
+its contracts get the button **Didoxga yuborish**. Send one contract that you really need first, and look at the draft on
+[didox.uz](https://didox.uz) before you sign it: this part has only been tried against a copy of Didox's documentation.
+
 Didox blocks an account for 10 minutes after 3 wrong passwords in a minute, for 24 hours after 10, and for good
-after 25. So the site sends a password once. If Didox refuses it, Didox is turned off and the password has to be
+after 25. So the site sends a password once. If Didox refuses it, that account is turned off and the password has to be
 typed again.
 
 `python manage.py didox_check 123456789` (any INN) lists the names of the fields that Didox returns. The values

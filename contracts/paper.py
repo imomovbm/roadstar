@@ -9,6 +9,7 @@ PdfPaper and WordPaper have the same methods, so the PDF and the Word file of a 
 same. Texts are the little HTML of clauses.py: <b>...</b> and <br/>, with values passed through esc().
 """
 import re
+from hashlib import sha256
 from html import escape
 from io import BytesIO
 
@@ -239,6 +240,20 @@ class PdfPaper:
 
         self.document.build(self.parts, canvasmaker=canvas)
         return file_response(self.buffer.getvalue(), self.content_type, filename)
+
+
+class Fingerprint:
+    """A "paper" that only remembers what is written on it: two documents that say the same have the same one."""
+    extension = ''
+
+    def __init__(self, *args, **options):
+        self._hash = sha256(repr((args, sorted(options.items()))).encode())
+
+    def __getattr__(self, method):
+        return lambda *args, **options: self._hash.update(repr((method, args, sorted(options.items()))).encode())
+
+    def response(self, filename):
+        return self._hash.hexdigest()
 
 
 # --------------------------------------------------------------------------

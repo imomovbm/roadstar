@@ -17,15 +17,9 @@
     <p class="muted">{% blocktranslate trimmed %}
       Didox yangi mijozning hisob raqami, MFO va bank nomini INN bo'yicha to'ldiradi. Buning uchun
       Didoxdan hamkor tokeni kerak. U bo'lmasa, sayt hozirgidek ishlaydi va bu maydonlar qo'lda yoziladi.
+      Token bilan tayyor shartnomalarni Didoxga yuborish ham mumkin bo'ladi.
     {% endblocktranslate %}</p>
-    {% for field in form %}
-    <div class="mb-3" data-field>
-      <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
-      {{ field }}
-      {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
-      {% if field.errors %}<div class="invalid-feedback d-block">{{ field.errors|join:" " }}</div>{% endif %}
-    </div>
-    {% endfor %}
+    {% include "users/_didox_fields.html" %}
     <p class="small muted mb-0">
       {% translate "Saqlaganda parol bir marta tekshiriladi. Diqqat: Didox 25 ta noto'g'ri paroldan keyin hisobni butunlay bloklaydi." %}
     </p>
@@ -35,4 +29,28 @@
     {% if didox.enabled %}<button type="submit" class="btn btn-quiet" name="action" value="off" formnovalidate>{% translate "O'chirish" context "Didox" %}</button>{% endif %}
   </div>
 </form>
+{% if senders != None %}
+<div class="card mt-4" id="senders">
+  <div class="card-head"><h2>{% translate "Shartnomalarni Didoxga yuborish" %}</h2>
+    <p>{% translate "Har bir tashkilot Didoxga o'z nomidan kiradi. Hisobi ulangan tashkilotning shartnomalarida “Didoxga yuborish” tugmasi chiqadi." %}</p></div>
+  {% if senders %}
+  <table class="data">
+    <thead><tr><th>{% translate "Tashkilot" %}</th><th>{% translate "Holati" %}</th><th></th></tr></thead>
+    <tbody>
+      {% for d in senders %}
+      <tr>
+        <td class="main-cell"><a href="{% url 'users:didox_account' d.pk %}">{{ d.department_name|default:_("Nomi kiritilmagan") }}</a><small>{% translate "INN" %} {{ d.tin_number }}</small></td>
+        <td class="wrap-any">{% if d.own_didox.enabled or d.uses_main %}<span class="state state-closed"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>{% translate "Ulangan" %}</span>{% if d.uses_main %}<small class="d-block muted">{% translate "yuqoridagi hisob orqali" %}</small>{% endif %}
+          {% elif d.own_didox.last_error %}<span class="state state-failed"><i class="bi bi-x-circle-fill" aria-hidden="true"></i>{% translate "O'chirilgan" %}</span><small class="d-block muted">{{ d.own_didox.last_error|translate_stored }}</small>
+          {% else %}<span class="state state-off"><i class="bi bi-dash-circle-fill" aria-hidden="true"></i>{% translate "Ulanmagan" %}</span>{% endif %}</td>
+        <td class="end">{% if not d.uses_main %}<a class="btn btn-quiet btn-sm" href="{% url 'users:didox_account' d.pk %}">{% if d.own_didox.enabled %}{% translate "O'zgartirish" %}{% else %}{% translate "Hisobni ulash" %}{% endif %}</a>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty"><i class="bi bi-building" aria-hidden="true"></i><h3>{% translate "Hali tashkilot yo'q" %}</h3></div>
+  {% endif %}
+</div>
+{% endif %}
 {% endblock %}

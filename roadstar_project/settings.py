@@ -194,6 +194,9 @@ ESKIZ_PASSWORD = config("ESKIZ_PASSWORD", default="")
 # Company lookup at my3.soliq.uz
 SOLIQ_API_KEY = config("SOLIQ_API_KEY", default="")
 
+# Didox (users/didox.py). A test copy of the site uses Didox's test server: https://testapi3.didox.uz
+DIDOX_URL = config("DIDOX_URL", default="https://api-partners.didox.uz")
+
 # Bootstrap calls the red alert "danger", Django calls it "error".
 MESSAGE_TAGS = {message_constants.ERROR: 'danger'}
 

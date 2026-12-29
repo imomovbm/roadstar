@@ -28,6 +28,12 @@
     <input type="search" name="q" value="{{ query }}" placeholder="{% translate "Raqam, mijoz, INN yoki telefon" %}" aria-label="{% translate "Shartnomalardan qidirish" %}">
   </div>
   {% include "users/_period.html" %}
+  {% if with_didox %}
+  <select class="form-select filter-select" name="didox" aria-label="{% translate "Didoxdagi holati" %}">
+    <option value="">{% translate "Didox: barchasi" %}</option>
+    {% for key, title in didox_filters %}<option value="{{ key }}"{% if key == didox %} selected{% endif %}>Didox: {{ title }}</option>{% endfor %}
+  </select>
+  {% endif %}
   <noscript><button class="btn btn-primary">{% translate "Ko'rsatish" %}</button></noscript>
   <span data-live>{% if is_filtered %}<a class="btn btn-quiet" href="{% url 'contracts:index' %}"><i class="bi bi-trash" aria-hidden="true"></i>{% translate "Tozalash" %}</a>{% endif %}</span>
 </form>
@@ -47,7 +53,7 @@
         <td class="num late" data-label="{% translate "INN" %}">{{ contract.get_tin_number|default_if_none:'' }}</td>
         <td class="num nowrap hide-sm">{{ contract.get_phone_number|default_if_none:'' }}</td>
         <td class="num nowrap">{{ contract.created_date|date:"d.m.Y" }}</td>
-        <td>{% include "contracts/_status.html" %}</td>
+        <td>{% include "contracts/_status.html" %}{% if with_didox and contract.didox.status %}<small class="didox-line didox-{{ contract.didox.status }}">Didox: {{ contract.didox.get_status_display }}</small>{% endif %}</td>
         <td class="end num nowrap"><b>{{ contract.current_summ|money }}</b>{% if contract.goods_agreement %}<small class="d-block muted">{% translate "kelishuv bilan" %}</small>{% endif %}</td>
       </tr>
       {% endfor %}

@@ -32,8 +32,8 @@ Remove this section when the update is done.
 | Section | What staff can do there |
 |---|---|
 | Bosh sahifa | See this month's contracts, open and closed totals, the last six months, and best-selling products, for the chosen department or for all. A SuperAdmin also sees the latest changes. |
-| Shartnomalar | Create a contract with a company, a sole trader (YATT) or a person, or copy an older one. Search by number, client, INN or phone, filter by date and status, and download the list to Excel. |
-| Contract page | See which stage the contract has reached, edit its text, make [additional agreements](#additional-agreements), mark the contract as signed, cancel or delete it, download PDF and Word, and see whether each message was sent. |
+| Shartnomalar | Create a contract with a company, a sole trader (YATT) or a person, or copy an older one. Search by number, client, INN or phone, filter by date and status, and download the list to Excel. With Didox on, also filter by the status there. |
+| Contract page | See which stage the contract has reached, edit its text, make [additional agreements](#additional-agreements), mark the contract as signed, cancel or delete it, download PDF and Word, and see whether each message was sent. With Didox on, [send it to Didox](#contracts-in-didox) and see whether the client has signed. |
 | Yuridik shaxs va YATT, Jismoniy shaxslar | Keep the client lists, search them, download them to Excel and start a contract from a client's page. |
 | Bizning tashkilotlar | Keep the departments that sell. Each has its own bank details, its own [contract template](#contract-templates) and its own contract numbers, which start from 1 every year. |
 | Mahsulotlar | Keep the products, their units and default prices. An archived product is not offered in new contracts, and old contracts keep it. The site picks the picture of a product from its name, and you can choose another one on the product form. It is only a picture and does not appear in contracts. |
@@ -64,8 +64,8 @@ sources, `users/soliq.py` and `users/didox.py` pick the fields. `python manage.p
 
 Didox is off until an administrator (a superuser or a SuperAdmin profile) turns it on in the admin panel
 (**Boshqaruv paneli**, **Didox**), which needs a partner token from Didox. While it is off, nothing is sent to Didox and everything
-works without it. While it is on, the site sends it the INN or JSHSHIR that staff type. It was built from the
-Didox documentation and has not been tried with a real token yet.
+works without it. While it is on, the site sends it the INN or JSHSHIR that staff type, and the contracts that staff
+[send to it](#contracts-in-didox). It was built from the Didox documentation and has not been tried with a real token yet.
 
 **Shartnoma matni** shows the whole text of an open contract on one page. Staff can add, remove and move points
 and sections there, put back the template's text of one point or of the whole contract, keep a text to use it in
@@ -117,6 +117,31 @@ agreement to contract 12.
   deleted, the contract is back to what the one before it says, and its number is not used again.
 - **Sums:** the home page, the lists and their Excel files count the sum of the last agreement that has a table. Under the sum, the
   contract page also shows the one in the contract.
+
+### Contracts in Didox
+
+Nothing of this is shown until an administrator enters the partner token and connects the Didox account of the
+organisation, both under **Boshqaruv paneli**, **Didox**. An account signs in with the INN of the organisation, or with the
+JSHSHIR of an employee who may act for it. The account beside the token counts for the organisation with the same INN.
+
+1. Staff change the contract until it is final, then press **Didoxga yuborish** on its page. Saving a contract never sends it.
+2. The site puts the PDF into Didox as an unsigned draft. Without a name, an address and an INN or JSHSHIR of both sides the
+   button is not there, and the page says what is missing.
+3. Somebody with the E-IMZO key of the organisation signs the draft on [didox.uz](https://didox.uz). Didox then sends it to the client.
+4. The contract page and the list show the status: draft, waiting for the client, signed, rejected with the reason, or cancelled.
+   A signed document can be downloaded with its signatures.
+
+- **A change after step 2:** the page says that the draft is out of date, and **Qoralamani yangilash** replaces it. If
+  somebody signs the old draft anyway, the page says that Didox has another text.
+- **After step 3** the client has the text, so the contract cannot be edited or deleted here. Cancel it on didox.uz first, or
+  make an additional agreement. A rejected or cancelled contract can be corrected and sent again.
+- **Statuses** are asked for after visits to any page, at most every five minutes, and with the button **Holatini tekshirish**.
+  When nobody visits the site, they wait for the next visit. Nothing is closed or cancelled here by itself.
+- The document is of Didox's type "any document" (`000`). It stays in Didox and does not go to soliq.uz. Every document
+  that is signed and sent counts in Didox's [prices](https://didox.uz/tariffs), even when the client rejects it.
+- Additional agreements are not sent yet, and signing or cancelling is not possible on this site.
+
+`contracts/didox_documents.py` does the work. `contracts/test_didox.py` has a pretend Didox for tests.
 
 ## Run it on your computer
 
@@ -184,7 +209,8 @@ All settings are read from `.env`, which is never committed.
 | `DB_CONN_MAX_AGE` | No | Seconds to keep a database connection open. Default `60` |
 | `ESKIZ_EMAIL`, `ESKIZ_PASSWORD` | For SMS | Eskiz.uz account |
 | `SOLIQ_API_KEY` | For lookup | Key for company and YATT lookup at soliq.uz |
-| `NOTIFICATIONS_BACKGROUND` | No | `False` stops the automatic sending of e-mail and SMS. Use it for a test copy that has the real database. Default `True` |
+| `DIDOX_URL` | No | `https://testapi3.didox.uz`, Didox's test server, on a test copy. Default: the real Didox |
+| `NOTIFICATIONS_BACKGROUND` | No | `False` stops the automatic sending of e-mail and SMS, and the automatic look at the statuses in Didox. Use it for a test copy that has the real database. Default `True` |
 | `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | No | Not used for contract e-mails, which go out from each department's own Gmail |
 
 ## E-mail and SMS
@@ -215,6 +241,7 @@ stopped the site because nobody uses it, that happens at the next visit to any p
 | `Gmail bilan bog'lanib bo'lmadi` | No internet, or port 587 to `smtp.gmail.com` is closed. |
 | `Soliq xizmati sozlanmagan` | `SOLIQ_API_KEY` is missing from `.env`. |
 | `Soliq xizmati kalitni qabul qilmadi` | soliq.uz refused `SOLIQ_API_KEY`. Check that the new key is in `.env`. |
+| There is no button **Didoxga yuborish** | The organisation is not connected: **Boshqaruv paneli**, **Didox**. Or the contract is closed or cancelled. |
 | Bank details are not filled in for new clients | Open **Boshqaruv paneli**, **Didox**. It shows whether Didox is on and why it last refused. |
 | `Soliq xizmati javob bermadi` | soliq.uz is not answering. Type the details by hand or try again later. |
 | A page has no styling or its buttons do nothing | `collectstatic` was not run after the update. |
@@ -260,6 +287,7 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 | `contracts/` | Contracts, clauses, additional agreements and messages |
 | `contracts/services.py` | Creating and editing a contract, contract numbers |
 | `contracts/notifications.py` | The e-mail and SMS queue, and what the bell shows |
+| `contracts/didox_documents.py`, `didox_views.py` | Contracts in Didox: sending, statuses, and what the contract page shows about them |
 | `contracts/message_views.py` | The message history and the "mark as read" ticks |
 | `contracts/activity.py`, `users/activity_views.py` | The log of who did what, and its page |
 | `contracts/utils.py` | What each document says, QR codes, default clause texts |
@@ -311,7 +339,7 @@ The tests in `roadstar_project/tests.py` open every page in each language and fa
 - **Lists** count their rows once: give the number to `paginate(..., count=...)`. Leave out what a list does not show,
   above all the text of the contracts: `.defer('sections')`.
 - **Excel files** are written by `users/xlsx.py`, because openpyxl needs about ten times as long.
-- **Messages** to clients are sent after the page is answered (`contracts/notifications.py`).
+- **Messages** to clients are sent, and statuses are asked from Didox, after the page is answered.
 
 Slow for a reason: checking a password, and the questions to soliq.uz and Didox, which take as long as those sites need.
 
@@ -324,7 +352,7 @@ Django's own admin is not installed, so nobody can change the data past the rule
 |---|---|
 | **Foydalanuvchilar** | Add a person, change their login, role and organisations, give them a new password, block and unblock them |
 | **Tashkilotlar** | Who works in which organisation, and the number that the next contract gets |
-| **Didox** | Turn the lookup of bank details on or off |
+| **Didox** | The partner token: turns the lookup of bank details on or off. Below it, the Didox account of each organisation that [sends contracts](#contracts-in-didox) |
 | **Harakatlar tarixi** | Who created, changed or deleted what, and when. The page of a person links to what that person did |
 
 - **Passwords:** the site keeps only a hash, so an old password cannot be shown. A new one is shown once, right after it

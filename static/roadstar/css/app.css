@@ -467,6 +467,11 @@ h1 > .kind { width: 2rem; height: 2rem; margin: -.2rem .55rem .15rem 0; font-siz
 .data summary { width: max-content; color: var(--sign); font-size: .8125rem; cursor: pointer; }
 .message-state small { margin-left: .35rem; }
 .message-state .why { display: block; max-width: 20rem; margin: .3rem 0; color: var(--bad); font-size: .8125rem; }
+.toolbar > .filter-select { flex: 0 1 17rem; width: auto; min-width: 11rem; }
+.didox-line { display: block; margin-top: .2rem; color: var(--ink-3); white-space: normal; }
+.didox-waiting, .didox-draft, .didox-ours { color: var(--wait); }
+.didox-signed { color: var(--good); }
+.didox-rejected, .didox-canceled { color: var(--bad); }
 .selects { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: .6rem; }
 .selects .filter-select { flex: 0 1 13.5rem; width: auto; min-width: 9rem; }
 .log td { vertical-align: top; }
@@ -937,7 +942,7 @@ a.tile:hover { color: var(--ink); box-shadow: 0 .4rem 1.9rem rgb(1 41 112 / .18)
   .topbar .search > .bi { left: .65rem; }
   .filters { padding: .75rem; }
   .filters .toolbar { flex-basis: 100%; justify-content: flex-start; }
-  .toolbar .search, .toolbar .dates { flex: 1 1 100%; max-width: none; }
+  .toolbar .search, .toolbar .dates, .toolbar > .filter-select { flex: 1 1 100%; max-width: none; }
   .dates .form-control { flex: 1; width: auto; min-width: 0; }
   .toolbar .push { margin-left: 0; }
   .seg { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }

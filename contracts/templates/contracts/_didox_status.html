@@ -1,0 +1,2 @@
+{# The status of the contract in Didox: status, title #}
+<span class="state state-{% if status == 'signed' %}closed{% elif status == 'rejected' or status == 'canceled' %}canceled{% elif status == 'gone' or status == 'other' %}off{% else %}open{% endif %}"><i class="bi bi-{% if status == 'signed' %}check-circle-fill{% elif status == 'rejected' or status == 'canceled' %}x-circle-fill{% elif status == 'draft' or status == 'ours' %}pen-fill{% elif status == 'waiting' %}clock-fill{% else %}dash-circle-fill{% endif %}" aria-hidden="true"></i>{{ title|capfirst }}</span>
